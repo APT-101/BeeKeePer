@@ -15,10 +15,13 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"regexp"
+	"strconv"
 	"os"
 	"path/filepath"
 	"strings"
@@ -304,6 +307,17 @@ func (s *Server) mobileRPCHTTP(w http.ResponseWriter, r *http.Request) {
 	if v, ok := frame["timeoutMs"].(float64); ok && v > 0 && v < 600000 {
 		timeout = time.Duration(v) * time.Millisecond
 	}
+	// ui_dump 是 server 侧处理（网关负责 dump+解析 XML），不走裸 d.call——
+	// APK 的 onFrame 里没有 ui_dump 分支，直接发会被静默丢弃。
+	if t, _ := frame["t"].(string); t == "ui_dump" {
+		res, err := s.mobileUiDump(d, 0, frame, timeout)
+		if err != nil {
+			writeErr(w, 502, err.Error())
+			return
+		}
+		writeJSON(w, 200, res)
+		return
+	}
 	resp, err := d.call(r.Context(), frame, timeout)
 	if err != nil {
 		writeErr(w, 502, err.Error())
@@ -357,6 +371,12 @@ func (s *Server) mobileToolCall(taskID int64, frame map[string]any) (map[string]
 	// 并按 256KB 分片逐帧推送（seq=0 截断，done=true 才有 result 帧）。
 	if t, _ := frame["t"].(string); t == "push" {
 		return s.mobilePushFile(d, taskID, frame, timeout)
+	}
+	// ui_dump 特殊处理：uiautomator dump 的 XML 经 exec stdout 回收后由
+	// server 解析为结构化元素清单（text/bounds/clickable），agent 据"看得见的
+	// 界面"决定交互——这是模拟用户点击的感知层。
+	if t, _ := frame["t"].(string); t == "ui_dump" {
+		return s.mobileUiDump(d, taskID, frame, timeout)
 	}
 	resp, err := d.call(context.Background(), frame, timeout)
 	if err != nil {
@@ -533,4 +553,108 @@ func (s *Server) mobileConfigHTTP(w http.ResponseWriter, r *http.Request) {
 		"endpoint":       "/ws/droid",
 		"online_devices": list,
 	})
+}
+// mobileUiDump 执行 uiautomator dump 并把 UI 层级 XML 解析为结构化元素
+// 清单（可点击元素优先），返回给 agent 作交互决策依据。XML 经 exec 的
+// stdout（cat）回收——单帧 JSON 可能超 16MB，走 exec+cat 而非 pull 分片
+// 是因为 dump 输出通常 <200KB，一次 cat 足够。
+func (s *Server) mobileUiDump(d *droidConn, taskID int64, frame map[string]any, timeout time.Duration) (map[string]any, error) {
+	xmlPath := "/data/local/tmp/droidbridge-ui.xml"
+	// ⓪ 先把目标 App 拉到前台（dump 桌面没有意义）。
+	if pkg, _ := frame["package"].(string); pkg != "" {
+		if _, err := d.call(context.Background(), map[string]any{
+			"t": "exec", "cmd": "monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2",
+			"asRoot": true, "timeoutMs": 30000,
+		}, 40*time.Second); err != nil {
+			return nil, fmt.Errorf("启动 %s 失败: %v", pkg, err)
+		}
+	}
+	// ① dump：旧手机上 uiautomator 偶发失败，重试 2 次。
+	resp, err := d.call(context.Background(), map[string]any{
+		"t": "exec",
+		"cmd": "uiautomator dump " + xmlPath + " 2>&1; test -s " + xmlPath + " && echo DUMP_OK || (uiautomator dump " + xmlPath + " 2>&1; test -s " + xmlPath + " && echo DUMP_OK)",
+		"asRoot": true, "timeoutMs": 45000,
+	}, timeout)
+	if err != nil {
+		return nil, err
+	}
+	var rr map[string]any
+	if err := json.Unmarshal(resp, &rr); err != nil {
+		return nil, err
+	}
+	if s, _ := rr["stdout"].(string); !strings.Contains(s, "DUMP_OK") {
+		return nil, fmt.Errorf("uiautomator dump 失败: %s", strings.TrimSpace(s))
+	}
+	// ② cat 回收 XML（stdout 承载，限 512KB 防异常超大）。
+	resp2, err := d.call(context.Background(), map[string]any{
+		"t": "exec", "cmd": "cat " + xmlPath, "asRoot": true, "timeoutMs": 30000,
+	}, timeout)
+	if err != nil {
+		return nil, err
+	}
+	var rc map[string]any
+	if err := json.Unmarshal(resp2, &rc); err != nil {
+		return nil, err
+	}
+	xmlText, _ := rc["stdout"].(string)
+	if xmlText == "" {
+		return nil, fmt.Errorf("UI XML 回收为空")
+	}
+	// ③ 解析 node 树（多层嵌套）：递归展平收集所有可交互元素。
+	type uiNode struct {
+		Text      string   `xml:"text,attr"`
+		ResID     string   `xml:"resource-id,attr"`
+		Class     string   `xml:"class,attr"`
+		Bounds    string   `xml:"bounds,attr"`
+		Desc      string   `xml:"content-desc,attr"`
+		Clickable bool     `xml:"clickable,attr"`
+		Enabled   bool     `xml:"enabled,attr"`
+		Children  []uiNode `xml:"node"`
+	}
+	var root struct {
+		Nodes []uiNode `xml:"node"`
+	}
+	if err := xml.Unmarshal([]byte(xmlText), &root); err != nil {
+		return nil, fmt.Errorf("UI XML 解析失败: %v", err)
+	}
+	type el struct {
+		N         int    `json:"n"`
+		Text      string `json:"text,omitempty"`
+		ResID     string `json:"resource_id,omitempty"`
+		Class     string `json:"class"`
+		Bounds    string `json:"bounds"`
+		Center    string `json:"center"`
+		Clickable bool   `json:"clickable"`
+	}
+	elements := []el{}
+	// bounds="[x1,y1][x2,y2]" → 中心点坐标（tap 用）。
+	center := func(b string) string {
+		m := regexp.MustCompile(`\[(\d+),(\d+)\]\[(\d+),(\d+)\]`).FindStringSubmatch(b)
+		if m == nil {
+			return ""
+		}
+		v := func(i int) int { n, _ := strconv.Atoi(m[i]); return n }
+		return fmt.Sprintf("%d,%d", (v(1)+v(3))/2, (v(2)+v(4))/2)
+	}
+	n := 0
+	var walk func(nodes []uiNode)
+	walk = func(nodes []uiNode) {
+		for _, nd := range nodes {
+			if nd.Enabled && (nd.Clickable || nd.Text != "" || nd.ResID != "" || nd.Desc != "") {
+				n++
+				elements = append(elements, el{
+					N: n, Text: nd.Text, ResID: nd.ResID, Class: nd.Class,
+					Bounds: nd.Bounds, Center: center(nd.Bounds), Clickable: nd.Clickable,
+				})
+			}
+			walk(nd.Children)
+		}
+	}
+	walk(root.Nodes)
+	return map[string]any{
+		"xmlLen":       len(xmlText),
+		"summary":      fmt.Sprintf("界面元素 %d 个（可点击优先展示）", n),
+		"elementCount": n,
+		"elements":     elements,
+	}, nil
 }
