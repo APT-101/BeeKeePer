@@ -495,6 +495,18 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if err := pg.EnsureLLMUsageTable(); err != nil {
 		log.Printf("[llmusage] create table: %v", err)
 	}
+	if err := pg.EnsureMobileCommandsTable(); err != nil {
+		log.Printf("[mobilecmd] create table: %v", err)
+	}
+	// 回收设备失联期间的 executing 命令（>120s 未回结果 → 重派）。
+	go func() {
+		for {
+			time.Sleep(60 * time.Second)
+			if n, err := pg.RequeueStaleMobileCommands(120); err == nil && n > 0 {
+				log.Printf("[mobilecmd] recycled %d stale executing command(s)", n)
+			}
+		}
+	}()
 	m := &Manager{dir: dir, pg: pg, assets: pg.Assets(), tasks: map[string]*Task{}, interceptor: intercept.New(pg)}
 	// 数据根目录回填到 DB：组件/固件解包登记等需要宿主任务目录的 store 经 DB.DataDir() 取用。
 	pg.SetDataDir(dir)

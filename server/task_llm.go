@@ -589,7 +589,7 @@ func (s *Server) agentsForTask(t *Task) *taskAgentBundle {
 	}
 	// M2 动态轨：mobile_* 工具的设备命令通道（复用 hub，任务占用自动登记）。
 	wk.SetMobileFn(func(taskID int64, frame map[string]any) (map[string]any, error) {
-		return s.mobileToolCall(taskID, frame)
+		return s.mobileQueueToolCall(taskID, frame)
 	})
 	pl := agent.NewPlanner(plannerRuntime, "task-router", s.m.dir, tx, plannerRuntime.CompactionWindow(), s.agentMaxTurns("planner"))
 	pl.SetFindingRecorder(s.evidenceStore())
@@ -622,7 +622,7 @@ func (s *Server) agentsForTask(t *Task) *taskAgentBundle {
 	}
 	// M2 动态轨：mobile_* 工具的设备命令通道。
 	main.SetMobileFn(func(taskID int64, frame map[string]any) (map[string]any, error) {
-		return s.mobileToolCall(taskID, frame)
+		return s.mobileQueueToolCall(taskID, frame)
 	})
 	main.SetCompactionWindowResolver(mainRuntime.CompactionWindow)
 	main.SetNonStreaming(mainRuntime.nonStreaming)

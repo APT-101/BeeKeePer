@@ -658,3 +658,167 @@ func (s *Server) mobileUiDump(d *droidConn, taskID int64, frame map[string]any, 
 		"elements":     elements,
 	}, nil
 }
+// ---- 命令队列传输层（HTTP 轮询模式）----
+//
+// 架构：agent 工具 → POST /api/mobile/queue（入队）→ 轮询 GET /api/mobile/queue/cmd/{id}
+// 设备端 Worker → GET /api/mobile/queue/poll（认领）→ 执行 → POST /api/mobile/queue/result
+//
+// 为什么不直发：WS 长连接在远程设备上反复被设备 OS/网络中间层切断。
+// 轮询模式无长连接可断——每次 poll 独立，掉线后自动恢复不丢命令。
+
+// POST /api/mobile/queue —— agent 提交一条命令到队列（返回 id，供轮询结果）。
+func (s *Server) mobileQueueSubmitHTTP(w http.ResponseWriter, r *http.Request) {
+	pg := s.m.PG()
+	if pg == nil {
+		writeErr(w, 503, "database unavailable")
+		return
+	}
+	var req struct {
+		DeviceID string         `json:"device_id"`
+		TaskID   int64          `json:"task_id"`
+		Cmd      map[string]any `json:"cmd"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&req); err != nil {
+		writeErr(w, 400, "bad json: "+err.Error())
+		return
+	}
+	if req.Cmd == nil || req.Cmd["t"] == nil {
+		writeErr(w, 400, "缺少 cmd.t")
+		return
+	}
+	// device_id 为空 = 任何 Worker 均可认领（单设备场景简化）——不阻断提交。
+	_ = s.mobileFirstDeviceID()
+	id, err := pg.InsertMobileCommand(req.DeviceID, req.TaskID, req.Cmd)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"id": id, "device_id": req.DeviceID, "status": "pending"})
+}
+
+// GET /api/mobile/queue/cmd/{id} —— agent 轮询命令执行结果。
+func (s *Server) mobileQueueStatusHTTP(w http.ResponseWriter, r *http.Request) {
+	pg := s.m.PG()
+	if pg == nil {
+		writeErr(w, 503, "database unavailable")
+		return
+	}
+	idStr := r.PathValue("id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		writeErr(w, 400, "bad id")
+		return
+	}
+	mc, err := pg.GetMobileCommand(id)
+	if err != nil {
+		writeErr(w, 404, "command not found")
+		return
+	}
+	writeJSON(w, 200, mc)
+}
+
+// mobileFirstDeviceID 空返回 = 任何 Worker 均可认领（单设备场景简化）。
+// 不再生成假 ID——假 ID 会导致命令被绑到不存在的设备而永远 pending。
+func (s *Server) mobileFirstDeviceID() string {
+	return ""
+}
+
+// GET /api/mobile/queue/poll —— 设备端 Worker 认领待执行命令。
+// 认证：查询串 token（与配对 token 同源）。可带 deviceId 过滤（多设备）。
+func (s *Server) mobileQueuePollHTTP(w http.ResponseWriter, r *http.Request) {
+	pg := s.m.PG()
+	if pg == nil {
+		writeErr(w, 503, "database unavailable")
+		return
+	}
+	token := s.mobileBridgeToken()
+	if token == "" || strings.TrimSpace(r.URL.Query().Get("token")) != token {
+		writeErr(w, 401, "token 不匹配")
+		return
+	}
+	deviceID := strings.TrimSpace(r.URL.Query().Get("deviceId"))
+	limit := 8
+	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 && v <= 32 {
+		limit = v
+	}
+	// 周期性回收超时命令（每次 poll 顺带触发，幂等）。
+	_, _ = pg.RequeueStaleMobileCommands(120)
+	cmds, err := pg.ClaimMobileCommands(deviceID, limit)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"commands": cmds, "count": len(cmds)})
+}
+
+// POST /api/mobile/queue/result —— 设备端 Worker 回传执行结果。
+func (s *Server) mobileQueueResultHTTP(w http.ResponseWriter, r *http.Request) {
+	pg := s.m.PG()
+	if pg == nil {
+		writeErr(w, 503, "database unavailable")
+		return
+	}
+	token := s.mobileBridgeToken()
+	if token == "" {
+		writeErr(w, 503, "mobile bridge 未启用")
+		return
+	}
+	if strings.TrimSpace(r.URL.Query().Get("token")) != token {
+		writeErr(w, 401, "token 不匹配")
+		return
+	}
+	var req struct {
+		ID     int64          `json:"id"`
+		OK     bool           `json:"ok"`
+		Result map[string]any `json:"result"`
+		Error  string         `json:"error"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 16<<20)).Decode(&req); err != nil {
+		writeErr(w, 400, "bad json: "+err.Error())
+		return
+	}
+	if err := pg.FinishMobileCommand(req.ID, req.OK, req.Result, req.Error); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true})
+}
+// mobileQueueToolCall —— 命令队列模式执行（HTTP 轮询传输层的 agent 侧入口）。
+// 入队 → 周期轮询 mobile_commands 状态 → done/failed 后返回结果。
+// 替代 WS 直发：无长连接可断，设备 Worker 掉线后命令排队等待其恢复。
+func (s *Server) mobileQueueToolCall(taskID int64, frame map[string]any) (map[string]any, error) {
+	pg := s.m.PG()
+	if pg == nil {
+		return nil, fmt.Errorf("database unavailable")
+	}
+	deviceID, _ := frame["deviceId"].(string)
+	// 入队（deviceID 可为空——单设备场景自动路由）。
+	id, err := pg.InsertMobileCommand(deviceID, taskID, frame)
+	if err != nil {
+		return nil, fmt.Errorf("入队失败: %v", err)
+	}
+	// 轮询结果（最长 timeoutMs + 30s 缓冲；poll 间隔 2s）。
+	timeoutMs := 60000
+	if v, ok := frame["timeoutMs"].(float64); ok && v > 0 {
+		timeoutMs = int(v) + 30000
+	}
+	deadline := time.Now().Add(time.Duration(timeoutMs) * time.Millisecond)
+	for time.Now().Before(deadline) {
+		time.Sleep(2 * time.Second)
+		mc, err := pg.GetMobileCommand(id)
+		if err != nil {
+			return nil, fmt.Errorf("查询命令 %d 失败: %v", id, err)
+		}
+		switch mc.Status {
+		case "done":
+			if mc.Result != nil {
+				return mc.Result, nil
+			}
+			return map[string]any{"ok": true, "id": id}, nil
+		case "failed":
+			return nil, fmt.Errorf("设备执行失败: %s", mc.Error)
+		}
+		// pending/executing → 继续等
+	}
+	return nil, fmt.Errorf("命令 %d 超时（%dms）——设备 Worker 可能离线，命令保留在队列中待重派", id, timeoutMs)
+}

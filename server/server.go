@@ -1036,6 +1036,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/mobile/devices", s.mobileDevicesHTTP)          // 在线设备列表
 	mux.HandleFunc("POST /api/mobile/devices/{id}/rpc", s.mobileRPCHTTP)    // 向设备投递协议命令
 	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP)                // Bridge 配对 token 读写 + 在线设备列表
+	// 命令队列传输层（HTTP 轮询模式——设备端 Worker 与 agent 共用）。
+	mux.HandleFunc("POST /api/mobile/queue", s.mobileQueueSubmitHTTP)        // agent 入队
+	mux.HandleFunc("/api/mobile/queue/cmd/{id}", s.mobileQueueStatusHTTP)    // agent 轮询结果
+	mux.HandleFunc("/api/mobile/queue/poll", s.mobileQueuePollHTTP)          // 设备认领（根 mux，token 认证）
+	mux.HandleFunc("POST /api/mobile/queue/result", s.mobileQueueResultHTTP) // 设备回传（根 mux，token 认证）
 	mux.HandleFunc("GET /api/tasks/{id}/chat/status", s.taskChatStatus)
 	mux.HandleFunc("POST /api/tasks/{id}/chat/stop", s.stopChat)
 
@@ -1156,6 +1161,9 @@ func (s *Server) Handler() http.Handler {
 	root.HandleFunc("/ws/droid", s.mobileGatewayWS)
 	// 设备侧大文件拉取（push 大文件的替代通道：一次 HTTP 下载而非 73 帧 WS 分片）。
 	root.HandleFunc("/api/mobile/file", s.mobileFileHTTP)
+	// 设备端命令队列 poll/result（与 /api/mobile/file 同理：设备无 JWT，token 查询串认证）。
+	root.HandleFunc("/api/mobile/queue/poll", s.mobileQueuePollHTTP)
+	root.HandleFunc("/api/mobile/queue/result", s.mobileQueueResultHTTP)
 	// M0: aggregating counters only — no task data — so it can stay public
 	// (matches the docs: /metrics scraped by Prometheus, no auth required).
 	root.Handle("/metrics", s.metricsHandler())
