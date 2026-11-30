@@ -91,29 +91,26 @@ export function EnginesCard() {
       <span className="text-muted-foreground">● {p.reason || "未测试"}</span>
     );
 
-  const wsUrl = React.useMemo(() => {
+  const consoleUrl = React.useMemo(() => {
     if (typeof window === "undefined") return "";
-    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    return proto + "//" + window.location.host + "/ws/droid";
+    return window.location.origin;
   }, []);
-  // ---- M2 动态轨：DroidBridge 反连网关 ----
-  type MobileDevice = {
-    deviceId: string;
-    model: string;
-    androidVersion: string;
-    rooted: boolean;
-    connectedFor: number;
-    occupiedBy: string;
-  };
+  // ---- M2 动态轨：Device Worker（移动动态执行节点，HTTP 轮询命令队列）----
   const [mobileCfg, setMobileCfg] = React.useState<{
     configured: boolean;
     token: string;
     token_masked: string;
-    online_devices: MobileDevice[];
+    worker_online: boolean;
+    worker_devices: string[];
+    worker_last_seen: string;
   } | null>(null);
   const [mobileLoaded, setMobileLoaded] = React.useState(false);
   const [rotating, setRotating] = React.useState(false);
 
+  const workerStartCmd = React.useMemo(() => {
+    if (!consoleUrl || !mobileCfg?.token) return "";
+    return "python device_worker.py --console " + consoleUrl + " --token " + mobileCfg.token;
+  }, [consoleUrl, mobileCfg?.token]);
   const loadMobile = React.useCallback(() => {
     api
       .getMobileConfig()
@@ -126,7 +123,7 @@ export function EnginesCard() {
 
   React.useEffect(() => {
     loadMobile();
-    const timer = setInterval(loadMobile, 10000); // 设备在线状态 10s 自动刷新
+    const timer = setInterval(loadMobile, 10000); // Worker 心跳状态 10s 自动刷新
     return () => clearInterval(timer);
   }, [loadMobile]);
 
@@ -140,12 +137,12 @@ export function EnginesCard() {
             ? {
                 ...prev,
                 configured: c.configured,
+                token: c.token,
                 token_masked: c.token_masked,
-                online_devices: c.online_devices,
               }
             : prev
         );
-        toast.success("配对 token 已更换——旧 token 立即失效，设备需重填后重新反连");
+        toast.success("认证 token 已更换——旧 token 立即失效，Device Worker 需重启");
       })
       .catch((e) => toast.error("更换失败：" + (e as Error).message))
       .finally(() => setRotating(false));
@@ -228,44 +225,45 @@ export function EnginesCard() {
           </p>
         </div>
 
-        {/* ---- M2 动态轨：DroidBridge 反连网关 ---- */}
+        {/* ---- M2 动态轨：Device Worker（移动动态执行节点）---- */}
         <div className="border-t pt-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-semibold">DroidBridge（移动动态分析 · 设备反连）</Label>
+            <Label className="text-sm font-semibold">Device Worker（移动动态分析 · 设备执行节点）</Label>
             <span
               className={`text-xs ${
-                mobileCfg?.configured && (mobileCfg.online_devices?.length ?? 0) > 0
+                mobileCfg?.worker_online
                   ? "text-emerald-500"
                   : "text-muted-foreground"
               }`}
             >
-              {mobileCfg?.configured
-                ? `${mobileCfg.online_devices?.length ?? 0} 台设备在线`
-                : "未配置"}
+              {mobileCfg?.worker_online
+                ? `● 在线 · ${mobileCfg.worker_devices?.length ?? 0} 台设备` + (mobileCfg.worker_last_seen ? ` · 最近心跳 ${mobileCfg.worker_last_seen}` : "")
+                : "● 离线（Worker 未连接）"}
             </span>
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
-            在 root Android 设备上安装 DroidBridge APK，反连地址填{" "}
-            <code className="font-mono">ws://&lt;控制台IP&gt;:8787/ws/droid</code>，token 填下方配对令牌。
-            设备上线后，任务里的 <b>mobile_exec / mobile_screencap / mobile_push</b> 等工具即可操作真机
-            （安装运行应用、frida hook、抓包、拉取文件），发现自动落 finding。
+            在<b>能通过 adb 连接到目标设备</b>的机器上运行 Device Worker（Python 轻量进程），
+            它通过 HTTP 轮询本控制台的命令队列领取任务，经 adb 在模拟器/真机上执行，
+            结果回传。无长连接可断——网络波动、设备重启不影响命令投递。
+            任务里的 <b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b> 等工具
+            经由队列路由到 Worker 执行，发现自动落 finding。
           </p>
           <div className="flex flex-col gap-1.5">
             <Label className="text-muted-foreground text-sm font-normal">
-              设备端反连地址（复制到 DroidBridge 的「服务器地址」）
+              Worker 启动命令（在有 adb 的机器上执行）
             </Label>
             <div className="flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-xs">
-                {wsUrl || `ws://<控制台IP>:8787/ws/droid`}
+                {workerStartCmd || "—"}
               </code>
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => {
-                  navigator.clipboard.writeText(wsUrl);
-                  toast.success("反连地址已复制");
+                  navigator.clipboard.writeText(workerStartCmd);
+                  toast.success("启动命令已复制");
                 }}
-                disabled={!wsUrl}
+                disabled={!workerStartCmd}
               >
                 复制
               </Button>
@@ -273,7 +271,7 @@ export function EnginesCard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label className="text-muted-foreground text-sm font-normal">
-              配对 Token（复制到 DroidBridge 的「token」）{mobileCfg?.configured && mobileCfg.token_masked && (
+              认证 Token {mobileCfg?.configured && mobileCfg.token_masked && (
                 <span className="ml-1 font-mono text-emerald-500">
                   已配置（{mobileCfg.token_masked}）
                 </span>
@@ -295,31 +293,28 @@ export function EnginesCard() {
                 复制
               </Button>
               <Button size="sm" variant="outline" onClick={rotateMobileToken} disabled={!mobileLoaded || rotating}>
-                {rotating ? "更换中…" : "更换配对 Token"}
+                {rotating ? "更换中…" : "更换 Token"}
               </Button>
               <Button size="sm" variant="ghost" onClick={loadMobile} disabled={!mobileLoaded}>
-                刷新设备列表
+                刷新状态
               </Button>
             </div>
           </div>
-          {(mobileCfg?.online_devices?.length ?? 0) > 0 && (
-            <div className="rounded-md border p-2 flex flex-col gap-2">
-              {mobileCfg!.online_devices.map((d) => (
-                <div key={d.deviceId} className="flex items-center justify-between text-xs">
-                  <div className="min-w-0">
-                    <span className="font-medium">{d.model}</span>
-                    <span className="ml-2 text-muted-foreground">
-                      Android {d.androidVersion} · root={String(d.rooted)} · 在线 {d.connectedFor}s
-                      {d.occupiedBy ? ` · 被任务 ${d.occupiedBy} 占用` : ""}
-                    </span>
-                  </div>
-                  <span className="font-mono text-muted-foreground">{d.deviceId.slice(0, 8)}…</span>
-                </div>
-              ))}
+          {mobileCfg?.worker_online && (mobileCfg.worker_devices?.length ?? 0) > 0 && (
+            <div className="rounded-md border p-2">
+              <div className="text-xs text-muted-foreground mb-1">Worker 可见的 adb 设备：</div>
+              <div className="flex flex-wrap gap-1.5">
+                {mobileCfg!.worker_devices.map((d) => (
+                  <span key={d} className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-xs">
+                    {d}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
+        {/* ---- AI-Infra-Guard（预留）---- */}
         {/* ---- AI-Infra-Guard（预留）---- */}
         <div className="border-t pt-4">
           <div className="flex items-center justify-between">

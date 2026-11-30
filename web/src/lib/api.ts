@@ -1204,29 +1204,15 @@ export const api = {
       configured: boolean;
       token: string;
       token_masked: string;
-      endpoint: string;
-      online_devices: {
-        deviceId: string;
-        model: string;
-        androidVersion: string;
-        rooted: boolean;
-        connectedFor: number;
-        occupiedBy: string;
-      }[];
+      worker_online: boolean;
+      worker_devices: string[];
+      worker_last_seen: string;
     }>(`/mobile/config`),
   rotateMobileToken: () =>
     post<{
       configured: boolean;
       token: string;
       token_masked: string;
-      online_devices: {
-        deviceId: string;
-        model: string;
-        androidVersion: string;
-        rooted: boolean;
-        connectedFor: number;
-        occupiedBy: string;
-      }[];
     }>(`/mobile/config`, {
       regenerate: true,
     }),

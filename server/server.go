@@ -603,9 +603,9 @@ func (s *Server) applyLLM(cfg agent.Config) error {
 			return s.runMobsfScan(context.Background(), t, relPath)
 		}
 		s.mainAgent.SetMobsfScan(scanFn)
-	// M2 动态轨：mobile_* 工具的设备命令通道。
+	// M2 动态轨：mobile_* 工具的设备命令通道（命令队列模式——Worker 经 adb 执行）。
 	s.mainAgent.SetMobileFn(func(taskID int64, frame map[string]any) (map[string]any, error) {
-		return s.mobileToolCall(taskID, frame)
+		return s.mobileQueueToolCall(taskID, frame)
 	})
 	}
 	s.mainAgent.SetFindingRecorder(s.evidenceStore())
@@ -1031,16 +1031,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/mobsf/config", s.mobsfConfigHTTP) // MobSF 静态引擎接入配置（GET 读/POST 写）
 	mux.HandleFunc("POST /api/mobsf/test", s.mobsfTestHTTP) // MobSF 连通性测试（设置页"测试连接"）
 	mux.HandleFunc("POST /api/tasks/{id}/mobsf/scan", s.mobsfScanHTTP) // MobSF 静态扫描（GUI/调试用；agent 走 mobsf_scan 工具）
-	// M2 动态轨：DroidBridge 设备反连网关 + 管理 API
-	mux.HandleFunc("/ws/droid", s.mobileGatewayWS)                          // 设备反连 WebSocket（token 查询串配对）
-	mux.HandleFunc("GET /api/mobile/devices", s.mobileDevicesHTTP)          // 在线设备列表
-	mux.HandleFunc("POST /api/mobile/devices/{id}/rpc", s.mobileRPCHTTP)    // 向设备投递协议命令
-	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP)                // Bridge 配对 token 读写 + 在线设备列表
-	// 命令队列传输层（HTTP 轮询模式——设备端 Worker 与 agent 共用）。
-	mux.HandleFunc("POST /api/mobile/queue", s.mobileQueueSubmitHTTP)        // agent 入队
-	mux.HandleFunc("/api/mobile/queue/cmd/{id}", s.mobileQueueStatusHTTP)    // agent 轮询结果
-	mux.HandleFunc("/api/mobile/queue/poll", s.mobileQueuePollHTTP)          // 设备认领（根 mux，token 认证）
-	mux.HandleFunc("POST /api/mobile/queue/result", s.mobileQueueResultHTTP) // 设备回传（根 mux，token 认证）
+	// M2 动态轨：Device Worker 命令队列 + 管理 API（WS 反连已移除——
+	// 传输层为 HTTP 轮询命令队列，见 mobilegateway.go 头注释）
+	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP) // Worker 认证 token 读写 + Worker 在线状态
+	// 命令队列传输层（HTTP 轮询模式——Device Worker 与 agent 共用）。
+	mux.HandleFunc("POST /api/mobile/queue", s.mobileQueueSubmitHTTP)     // agent 入队
+	mux.HandleFunc("/api/mobile/queue/cmd/{id}", s.mobileQueueStatusHTTP) // agent 轮询结果
+	mux.HandleFunc("POST /api/mobile/queue/result", s.mobileQueueResultHTTP) // 设备回传
 	mux.HandleFunc("GET /api/tasks/{id}/chat/status", s.taskChatStatus)
 	mux.HandleFunc("POST /api/tasks/{id}/chat/stop", s.stopChat)
 
@@ -1156,12 +1153,7 @@ func (s *Server) Handler() http.Handler {
 	api := cors(s.requireAuth(mux))
 	root := http.NewServeMux()
 	root.Handle("/api/", api)
-	// M2 动态轨：DroidBridge 设备反连 WebSocket 挂根 mux（不走 /api/ 前缀——
-	// 设备没有 JWT，认证就是查询串里的配对 token，handler 内自行校验）。
-	root.HandleFunc("/ws/droid", s.mobileGatewayWS)
-	// 设备侧大文件拉取（push 大文件的替代通道：一次 HTTP 下载而非 73 帧 WS 分片）。
-	root.HandleFunc("/api/mobile/file", s.mobileFileHTTP)
-	// 设备端命令队列 poll/result（与 /api/mobile/file 同理：设备无 JWT，token 查询串认证）。
+	// 设备端命令队列 poll/result（设备/Worker 无 JWT，token 查询串认证）。
 	root.HandleFunc("/api/mobile/queue/poll", s.mobileQueuePollHTTP)
 	root.HandleFunc("/api/mobile/queue/result", s.mobileQueueResultHTTP)
 	// M0: aggregating counters only — no task data — so it can stay public
