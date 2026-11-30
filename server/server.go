@@ -3904,6 +3904,49 @@ func (s *Server) finishTaskChat(taskID string, cancel context.CancelCauseFunc) {
 	delete(s.chatBusy, taskID)
 	delete(s.chatCancel, taskID)
 	s.chatMu.Unlock()
+	// chat 回合结束后检查任务生命周期：若无待处理意图且引擎空闲，
+	// 自动落终态 done——否则任务永远停留在 running/paused，GUI 显示
+	// "运行中"误导用户（BugBazaar 316/317/318 实测踩坑）。
+	go s.maybeAutoCompleteTask(taskID)
+}
+
+// maybeAutoCompleteTask 当任务图已结算（无 open/running 意图、引擎无在途
+// worker）时把非终态任务自动转为 done。用户发新消息会创建新意图并自动
+// 复活任务，因此自动完结不会阻塞后续交互。
+func (s *Server) maybeAutoCompleteTask(taskID string) {
+	defer func() { recover() }() // 后台协程：任何异常不影响主流程
+	t := s.m.ResolveTask(taskID)
+	if t == nil {
+		return
+	}
+	lifecycle := t.lifecycleSnapshot()
+	switch lifecycle.Status {
+	case "done", "timeout", "archived", "deleted":
+		return // 已终态
+	}
+	if lifecycle.Paused || lifecycle.Queued {
+		return // 暂停/排队中的任务由准入系统管理，不自动完结
+	}
+	// 引擎在途 worker 未收敛 → 等下轮回调再判
+	if s.engine.inflightCount(t.ID) > 0 {
+		return
+	}
+	// 意图结算检查：open/running 意图未清零 → 任务未完结
+	intents, err := t.Store.ListByKind(db.KindIntent, 100000)
+	if err != nil {
+		return
+	}
+	for _, in := range intents {
+		if in.State == "open" || in.State == "running" {
+			return
+		}
+	}
+	// 图已结算 → 落终态 done（guarded：不覆盖已有终态）
+	if won, err := s.m.SetTaskStatusGuarded(t.ID, "done"); err != nil {
+		log.Printf("[autodone] task %s 落终态失败: %v", taskID, err)
+	} else if won {
+		log.Printf("[autodone] task %s 意图已全部结算，自动转 done", taskID)
+	}
 }
 
 // taskChatStatus reports the authoritative state of the task's main-agent turn.
