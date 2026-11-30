@@ -19,6 +19,7 @@ package server
 
 import (
 	"crypto/rand"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
@@ -31,6 +32,12 @@ import (
 	"sync"
 	"time"
 )
+
+// deviceWorkerScript 是 Device Worker 的完整 Python 源码（go:embed 内嵌），
+// 通过 /api/mobile/worker/download 分发给宿主机——用户无需从仓库单独取文件。
+//
+//go:embed device_worker.py
+var deviceWorkerScript string
 
 // mobileBridgeTokenSetting：设置页配置的 Worker 认证令牌（零硬编码）。
 const mobileBridgeTokenSetting = "mobile_bridge_token"
@@ -247,6 +254,19 @@ func (s *Server) mobileQueueStatusHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, mc)
+}
+
+// GET /api/mobile/worker/download?token=xx —— 分发 device_worker.py 脚本
+// （token 认证，与 poll/result 同源）。响应头带文件名方便浏览器直接保存。
+func (s *Server) mobileWorkerDownloadHTTP(w http.ResponseWriter, r *http.Request) {
+	token := s.mobileBridgeToken()
+	if token == "" || strings.TrimSpace(r.URL.Query().Get("token")) != token {
+		writeErr(w, 401, "token 不匹配")
+		return
+	}
+	w.Header().Set("Content-Type", "text/x-python; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="device_worker.py"`)
+	_, _ = io.WriteString(w, deviceWorkerScript)
 }
 
 // GET /api/mobile/queue/poll —— Device Worker 认领待执行命令（token 认证，

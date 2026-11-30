@@ -17,8 +17,10 @@ HTTP 短请求，无连接可断，NAT/防火墙/设备 OS 进程管理不再影
 
 import argparse
 import base64
+import glob
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -29,11 +31,50 @@ POLL_INTERVAL = 3  # 秒
 RESULT_MAX = 16 * 1024 * 1024  # 16MB（截屏/拉取文件的 b64 上限）
 
 
+def detect_adb(explicit=None):
+    """adb 自动探测：--adb 显式指定 → PATH → 常见安装位置。
+    找到返回可执行路径；全部失败返回 None（调用方报错退出）。"""
+    candidates = []
+    if explicit:
+        candidates.append(explicit)
+    candidates.append("adb")  # PATH
+    # Windows 常见位置（Android SDK / Android Studio / 独立 platform-tools / 模拟器自带）
+    if os.name == "nt":
+        home = os.environ.get("LOCALAPPDATA", "")
+        sdk = os.environ.get("ANDROID_HOME", "") or os.environ.get("ANDROID_SDK_ROOT", "")
+        for base in [sdk, home + r"\Android\Sdk", r"C:\Android", r"C:\platform-tools"]:
+            if base:
+                candidates.append(os.path.join(base, "platform-tools", "adb.exe"))
+                candidates.append(os.path.join(base, "adb.exe"))
+        # 雷电/MuMu/夜神自带 adb
+        for pat in [r"D:\*\Leidian*\adb.exe", r"C:\Program Files\*\Nox*\adb.exe",
+                    r"D:\*\MuMu*\adb.exe", r"C:\Program Files\BlueStacks*\adb.exe"]:
+            candidates.extend(glob.glob(pat))
+    else:
+        for p in ["/usr/bin/adb", "/usr/local/bin/adb", "/opt/android-sdk/platform-tools/adb",
+                  os.path.expanduser("~/Android/Sdk/platform-tools/adb")]:
+            candidates.append(p)
+    seen = set()
+    for cand in candidates:
+        if not cand or cand in seen:
+            continue
+        seen.add(cand)
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+        if cand == "adb" and shutil.which("adb"):
+            return shutil.which("adb")
+    return None
+
+
 class DeviceWorker:
-    def __init__(self, console, token, adb="adb", device_filter=None):
+    def __init__(self, console, token, adb=None, device_filter=None):
         self.console = console.rstrip("/")
         self.token = token
-        self.adb = adb
+        self.adb = detect_adb(adb)
+        if not self.adb:
+            print("[dw] 错误：找不到 adb。请安装 Android platform-tools 或用 --adb 指定路径。", file=sys.stderr)
+            sys.exit(2)
+        print(f"[dw] adb = {self.adb}")
         self.device_filter = device_filter  # 只处理指定 serial（None=全部）
         self.session = requests.Session()
         self.session.headers["Content-Type"] = "application/json"
@@ -183,7 +224,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="BeeKeePer Device Worker")
     p.add_argument("--console", required=True, help="BeeKeePer 控制台 URL")
     p.add_argument("--token", required=True, help="配对 token")
-    p.add_argument("--adb", default="adb", help="adb 可执行文件路径")
+    p.add_argument("--adb", default=None, help="adb 路径（可选——默认自动探测 PATH 与常见安装位置）")
     p.add_argument("--device", default=None, help="只处理指定 adb serial（多设备）")
     a = p.parse_args()
     DeviceWorker(a.console, a.token, a.adb, a.device).run()

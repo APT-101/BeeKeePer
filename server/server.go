@@ -1156,6 +1156,8 @@ func (s *Server) Handler() http.Handler {
 	// 设备端命令队列 poll/result（设备/Worker 无 JWT，token 查询串认证）。
 	root.HandleFunc("/api/mobile/queue/poll", s.mobileQueuePollHTTP)
 	root.HandleFunc("/api/mobile/queue/result", s.mobileQueueResultHTTP)
+	// Device Worker 脚本分发（token 认证——GUI 下载按钮直接用此链接）。
+	root.HandleFunc("/api/mobile/worker/download", s.mobileWorkerDownloadHTTP)
 	// M0: aggregating counters only — no task data — so it can stay public
 	// (matches the docs: /metrics scraped by Prometheus, no auth required).
 	root.Handle("/metrics", s.metricsHandler())
