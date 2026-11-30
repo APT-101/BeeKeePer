@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	actool "github.com/Autumn-27/norma/tool"
 )
@@ -19,12 +20,16 @@ type mobileFrame = map[string]any
 
 func (t *ToolSet) mobileTools() []actool.CoreTool {
 	return []actool.CoreTool{
+		t.mobileUiDumpTool(),
 		t.mobileExecTool(),
 		t.mobilePackagesTool(),
 		t.mobileLogcatTool(),
 		t.mobileScreencapTool(),
 		t.mobilePullTool(),
 		t.mobilePushTool(),
+		t.mobileTapTool(),
+		t.mobileSwipeTool(),
+		t.mobileTextTool(),
 	}
 }
 
@@ -207,6 +212,117 @@ func (t *ToolSet) mobilePushTool() actool.CoreTool {
 				return actool.Errorf(err.Error()), nil
 			}
 			res["summary"] = "文件已推送: " + a.DestPath
+			return jsonResult(res)
+		},
+	)
+}
+func (t *ToolSet) mobileUiDumpTool() actool.CoreTool {
+	return writeTool(
+		"mobile_ui_dump",
+		"获取反连设备当前界面的 UI 元素清单（text/resource_id/bounds/中心坐标/是否可点击）。"+
+			"这是模拟用户交互的「眼睛」：先 dump 看到界面有什么、可点哪里，再用 mobile_exec 执行 input tap/swipe/text 交互，"+
+			"每步后重新 dump 确认界面变化。bounds 的 center 坐标可直接用于 input tap。",
+		obj(map[string]any{}),
+		func(_ context.Context, _ json.RawMessage) (actool.Result, error) {
+			if t.mobileFn == nil {
+				return actool.Errorf("mobile_ui_dump 未启用：无在线设备"), nil
+			}
+			res, err := t.mobileFn(t.taskID, map[string]any{"t": "ui_dump"})
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			return jsonResult(res)
+		},
+	)
+}
+
+func (t *ToolSet) mobileTapTool() actool.CoreTool {
+	return writeTool(
+		"mobile_tap",
+		"模拟用户点击设备屏幕坐标（来自 mobile_ui_dump 返回的 center）。点击后建议重新 ui_dump 确认界面变化。",
+		obj(map[string]any{
+			"x": intp("横坐标"),
+			"y": intp("纵坐标"),
+		}, "x", "y"),
+		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+			if t.mobileFn == nil {
+				return actool.Errorf("mobile_tap 未启用：无在线设备"), nil
+			}
+			var a struct {
+				X float64 `json:"x"`
+				Y float64 `json:"y"`
+			}
+			if err := json.Unmarshal(in, &a); err != nil || a.X <= 0 && a.Y <= 0 {
+				return actool.Errorf("x/y 不能为空"), nil
+			}
+			res, err := t.mobileFn(t.taskID, map[string]any{
+				"t": "exec", "cmd": fmt.Sprintf("input tap %d %d", int(a.X), int(a.Y)), "asRoot": true, "timeoutMs": 15000,
+			})
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			return jsonResult(res)
+		},
+	)
+}
+
+func (t *ToolSet) mobileSwipeTool() actool.CoreTool {
+	return writeTool(
+		"mobile_swipe",
+		"模拟用户滑动（如翻页、下拉刷新、侧边栏展开）。",
+		obj(map[string]any{
+			"x1": intp("起点横坐标"), "y1": intp("起点纵坐标"),
+			"x2": intp("终点横坐标"), "y2": intp("终点纵坐标"),
+			"durationMs": intp("滑动时长毫秒（默认 300）"),
+		}, "x1", "y1", "x2", "y2"),
+		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+			if t.mobileFn == nil {
+				return actool.Errorf("mobile_swipe 未启用：无在线设备"), nil
+			}
+			var a struct {
+				X1, Y1, X2, Y2, DurationMs float64
+			}
+			if err := json.Unmarshal(in, &a); err != nil || a.X1 == 0 && a.X2 == 0 {
+				return actool.Errorf("坐标不能为空"), nil
+			}
+			d := a.DurationMs
+			if d <= 0 {
+				d = 300
+			}
+			res, err := t.mobileFn(t.taskID, map[string]any{
+				"t": "exec", "cmd": fmt.Sprintf("input swipe %d %d %d %d %d", int(a.X1), int(a.Y1), int(a.X2), int(a.Y2), int(d)), "asRoot": true, "timeoutMs": 15000,
+			})
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			return jsonResult(res)
+		},
+	)
+}
+
+func (t *ToolSet) mobileTextTool() actool.CoreTool {
+	return writeTool(
+		"mobile_text",
+		"向当前焦点输入框注入文本（先 ui_dump 找到输入框坐标并 mobile_tap 聚焦）。",
+		obj(map[string]any{
+			"text": str("要输入的文本"),
+		}, "text"),
+		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+			if t.mobileFn == nil {
+				return actool.Errorf("mobile_text 未启用：无在线设备"), nil
+			}
+			var a struct {
+				Text string `json:"text"`
+			}
+			if err := json.Unmarshal(in, &a); err != nil || a.Text == "" {
+				return actool.Errorf("text 不能为空"), nil
+			}
+			res, err := t.mobileFn(t.taskID, map[string]any{
+				"t": "exec", "cmd": "input text '" + strings.ReplaceAll(a.Text, "'", `'\''`) + "'", "asRoot": true, "timeoutMs": 15000,
+			})
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
 			return jsonResult(res)
 		},
 	)
