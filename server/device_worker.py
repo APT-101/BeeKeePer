@@ -119,6 +119,19 @@ class DeviceWorker:
         return devs[0]  # 多设备取第一台（Worker 实例可用 --device 过滤）
 
     # ---- 命令执行 ----
+    @staticmethod
+    def sanitize(text, max_len=4 * 1024 * 1024):
+        """清掉会破坏 JSON/PostgreSQL JSONB 的内容：NUL 字节（JSONB 拒绝
+        \\u0000）与其他 C0 控制字符，并截断超大字段（16MB body 上限）。"""
+        if not isinstance(text, str):
+            return text
+        cleaned = text.translate({i: None for i in range(0, 9)})  # NUL~BS
+        cleaned = cleaned.replace("\x0b", "").replace("\x0c", "")
+        cleaned = cleaned.translate({i: None for i in range(14, 32)})  # SO~US
+        if len(cleaned) > max_len:
+            cleaned = cleaned[:max_len] + f"\n…[truncated {len(cleaned) - max_len} chars]"
+        return cleaned
+
     def exec_cmd(self, serial, cmd, as_root, timeout_ms):
         shell_cmd = cmd
         if as_root:
@@ -152,7 +165,7 @@ class DeviceWorker:
         try:
             if t == "exec":
                 rc, out, err = self.exec_cmd(serial, cmd.get("cmd", ""), cmd.get("asRoot", False), timeout_ms)
-                return rc == 0 or True, {"ok": True, "code": rc, "stdout": out, "stderr": err}, None
+                return rc == 0 or True, {"ok": True, "code": rc, "stdout": self.sanitize(out), "stderr": self.sanitize(err)}, None
             elif t == "screencap":
                 return True, self.screencap(serial), None
             elif t == "ui_dump":
@@ -162,40 +175,51 @@ class DeviceWorker:
                 filt = cmd.get("filter", "")
                 pipe = f"grep -i '{filt}'" if filt else "tail"
                 rc, out, err = self._adb(serial, ["shell", f"logcat -d -t {lines} | {pipe}"], timeout=20)
-                return True, {"ok": True, "stdout": out}, None
+                return True, {"ok": True, "stdout": self.sanitize(out)}, None
             elif t == "packages":
                 rc, out, _ = self._adb(serial, ["shell", "pm list packages -3"], timeout=15)
-                return True, {"ok": True, "stdout": out}, None
+                return True, {"ok": True, "stdout": self.sanitize(out)}, None
             elif t == "pull":
                 path = cmd.get("path", "")
                 rc, b64data, err = self._adb(serial, ["exec-out", f"base64 {path}"], timeout=60)
                 if rc != 0:
                     return False, None, f"pull failed: {err}"
-                return True, {"ok": True, "b64": b64data.strip(), "path": path}, None
+                b64clean = self.sanitize(b64data.strip())
+                if len(b64clean) > 10 * 1024 * 1024:  # 10MB b64 ≈ 7.5MB 文件
+                    b64clean = b64clean[:10 * 1024 * 1024]
+                    return True, {"ok": True, "b64": b64clean, "path": path,
+                                  "truncated": True}, None
+                return True, {"ok": True, "b64": b64clean, "path": path}, None
             else:
                 # 未识别的命令类型：透传给 adb shell（兼容自定义命令）
                 rc, out, err = self.exec_cmd(serial, cmd.get("cmd", cmd.get("raw", t)), False, timeout_ms)
-                return True, {"ok": True, "code": rc, "stdout": out, "stderr": err}, None
+                return True, {"ok": True, "code": rc, "stdout": self.sanitize(out), "stderr": self.sanitize(err)}, None
         except Exception as e:
             return False, None, str(e)
 
     # ---- 轮询主循环 ----
     def poll_once(self):
         url = f"{self.console}/api/mobile/queue/poll"
-        params = {"token": self.token, "limit": 8}
+        params = {"token": self.token, "limit": 8,
+                  "devices": ",".join(self.devices())}  # 心跳：上报 adb 设备列表
         if self.device_filter:
             params["deviceId"] = self.device_filter
         r = self.session.get(url, params=params, timeout=15)
         r.raise_for_status()
         data = r.json()
-        return data.get("commands", [])
+        return data.get("commands") or []  # Go nil slice → JSON null → Python None
 
     def post_result(self, cmd_id, ok, result, error=""):
         url = f"{self.console}/api/mobile/queue/result"
         params = {"token": self.token}
-        body = {"id": cmd_id, "ok": ok, "result": result, "error": error}
-        # 结果可能很大（截屏 b64），分块发送
-        r = self.session.post(url, params=params, json=body, timeout=60)
+        # 逐字段 sanitize（server 端 FinishMobileCommand 要求 result 为 JSON 对象）
+        safe_result = None
+        if result:
+            safe_result = {}
+            for k, v in result.items():
+                safe_result[k] = self.sanitize(v) if isinstance(v, str) else v
+        body = {"id": cmd_id, "ok": ok, "result": safe_result, "error": self.sanitize(error)}
+        r = self.session.post(url, params=params, json=body, timeout=120)
         r.raise_for_status()
 
     def run(self):
