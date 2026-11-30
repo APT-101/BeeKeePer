@@ -39,18 +39,20 @@ class DeviceWorker:
         self.session.headers["Content-Type"] = "application/json"
 
     # ---- adb 基础 ----
-    def _adb(self, serial, args, timeout=30):
+    def _adb(self, serial, args, timeout=30, raw=False):
         cmd = [self.adb]
         if serial:
             cmd += ["-s", serial]
         cmd += args
         try:
             p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+            if raw:
+                return p.returncode, p.stdout, p.stderr.decode("utf-8", errors="replace")
             return p.returncode, p.stdout.decode("utf-8", errors="replace"), p.stderr.decode("utf-8", errors="replace")
         except subprocess.TimeoutExpired:
-            return -1, "", "timeout"
+            return -1, (b"" if raw else ""), "timeout"
         except FileNotFoundError:
-            return -1, "", f"adb not found: {self.adb}"
+            return -1, (b"" if raw else ""), f"adb not found: {self.adb}"
 
     def devices(self):
         rc, out, _ = self._adb(None, ["devices"], timeout=10)
@@ -83,9 +85,9 @@ class DeviceWorker:
         return self._adb(serial, ["shell", shell_cmd], timeout=max(timeout_ms / 1000, 10))
 
     def screencap(self, serial):
-        rc, png, err = self._adb(serial, ["exec-out", "screencap -p"], timeout=30)
-        if rc != 0 or not png:
-            return {"ok": False, "error": f"screencap failed: {err}"}
+        rc, png, err = self._adb(serial, ["exec-out", "screencap -p"], timeout=30, raw=True)
+        if rc != 0 or not png or len(png) < 100:
+            return {"ok": False, "error": f"screencap failed: {err} (got {len(png)} bytes)"}
         return {"ok": True, "b64": base64.b64encode(png).decode(), "bytes": len(png)}
 
     def ui_dump(self, serial):
