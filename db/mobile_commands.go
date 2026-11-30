@@ -133,7 +133,7 @@ WHERE id=$1`, id, status, raw, errMsg)
 
 // GetMobileCommand fetches one command+result by id (for the agent to poll).
 func (d *DB) GetMobileCommand(id int64) (*MobileCommand, error) {
-	row := d.QueryRow(`SELECT id, COALESCE(device_id,''), COALESCE(task_id,0), cmd, status, COALESCE(result,'{}'::jsonb), COALESCE(error,'') FROM mobile_commands WHERE id=$1`)
+	row := d.QueryRow(`SELECT id, COALESCE(device_id,''), COALESCE(task_id,0), cmd, status, COALESCE(result,'{}'::jsonb), COALESCE(error,'') FROM mobile_commands WHERE id=$1`, id)
 	var mc MobileCommand
 	var raw, resRaw []byte
 	if err := row.Scan(&mc.ID, &mc.DeviceID, &mc.TaskID, &raw, &mc.Status, &resRaw, &mc.Error); err != nil {
