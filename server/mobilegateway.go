@@ -20,12 +20,15 @@ package server
 import (
 	"crypto/rand"
 	_ "embed"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -348,6 +351,52 @@ func (s *Server) mobileQueueResultHTTP(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
 
+// stripMobileHeavyFields 把队列结果里的重载荷（b64 截图/拉取文件、ui_dump
+// 原始 XML）落盘到任务目录并从结果中移除——防止大载荷进入 LLM 上下文
+// （ACG_ROUTER_CAPACITY_EXCEEDED：截屏 b64 ~200KB/次，几轮即超限）。
+// agent 只拿到 file_path + 摘要，证据文件留在任务目录供 GUI 查看。
+func (s *Server) stripMobileHeavyFields(taskID int64, res map[string]any, kind string) map[string]any {
+	if res == nil {
+		return res
+	}
+	// ① b64（screencap 截图 / pull 拉取文件）→ 落盘
+	if b64, ok := res["b64"].(string); ok && b64 != "" {
+		if data, err := base64.StdEncoding.DecodeString(b64); err == nil && len(data) > 0 {
+			dir := filepath.Join(s.m.dir, "tasks", strconv.FormatInt(taskID, 10), "mobile")
+			_ = os.MkdirAll(dir, 0o755)
+			ext := ".bin"
+			if kind == "screencap" {
+				ext = ".png"
+			} else if p, _ := res["path"].(string); p != "" {
+				if e := filepath.Ext(p); e != "" {
+					ext = e
+				}
+			}
+			name := fmt.Sprintf("req-%d-%s%s", time.Now().UnixMilli(), kind, ext)
+			fp := filepath.Join(dir, name)
+			if err := os.WriteFile(fp, data, 0o644); err == nil {
+				res["file_path"] = fp
+				res["bytes"] = len(data)
+				res["summary"] = fmt.Sprintf("%s 已保存: %s (%d bytes)", kind, fp, len(data))
+			}
+		}
+		delete(res, "b64")
+	}
+	// ② ui_dump XML → 结构化元素（截断到 30 条防上下文膨胀）
+	if xmlText, ok := res["xml"].(string); ok && xmlText != "" {
+		if elements, count, err := parseUIDumpElements(xmlText); err == nil {
+			if len(elements) > 30 {
+				elements = elements[:30]
+			}
+			res["elementCount"] = count
+			res["elements"] = elements
+			res["summary"] = fmt.Sprintf("界面元素 %d 个（展示前 %d）", count, len(elements))
+		}
+		delete(res, "xml")
+	}
+	return res
+}
+
 // mobileQueueToolCall —— agent 工具层的队列执行入口。
 // 入队 → 周期轮询 mobile_commands 状态 → done/failed 后返回结果。
 // 无长连接可断：Worker 掉线后命令排队等待其恢复，不丢不重。
@@ -376,7 +425,11 @@ func (s *Server) mobileQueueToolCall(taskID int64, frame map[string]any) (map[st
 		switch mc.Status {
 		case "done":
 			if mc.Result != nil {
-				return mc.Result, nil
+				kind := ""
+				if tv, ok := frame["t"].(string); ok {
+					kind = tv
+				}
+				return s.stripMobileHeavyFields(taskID, mc.Result, kind), nil
 			}
 			return map[string]any{"ok": true, "id": id}, nil
 		case "failed":
