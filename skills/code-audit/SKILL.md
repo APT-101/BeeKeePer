@@ -1,0 +1,83 @@
+---
+name: code-audit
+description: 代码安全审计三层工作流——静态扫描线索确认、AI 深度审计（注入/越权/认证/敏感数据/逻辑漏洞）、动态验证（自部署或已部署服务）。对 git 仓库、上传压缩包、已部署服务均适用。
+---
+
+# 代码安全审计（三层工作流）
+
+针对一个代码项目（git 仓库 / 上传压缩包 / 已部署服务）的完整安全审计。三层递进：
+**工具静态扫描 → AI 深度审计 → 动态验证**。每层产出互补，不可互相替代。
+
+---
+
+## 输入规范
+
+| 输入形态 | 处理方式 |
+|---|---|
+| git URL | `code_clone`（须在任务 scope 白名单内，fail-closed） |
+| 上传压缩包（zip/tar.gz） | chat 附件已落任务目录 → 容器内解压到 `/tmp/repo_<taskID>`（`unzip -q` / `tar xzf`），然后 `code_meta` 探测 |
+| 已部署服务 URL | 直接作为动态验证目标（阶段三）；代码仍可 clone/上传做白盒对照 |
+| 混合（代码 + 已部署服务） | 最强形态：白盒读代码定位漏洞点 → 黑盒打已部署服务验证 |
+
+---
+
+## 阶段一：工具静态扫描（线索生产，不是结论）
+
+```
+code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_sast → code_scan_sca → code_scan_secret
+```
+
+- SAST 按语言路由：Go→gosec、Python→bandit、JS/TS/Java→semgrep。
+- **产出定性为「线索」**：SAST 的每条结果都可能是误报；SCA 的 CVE 需确认可达性（sink 是否被触发）；secret 需确认有效性。
+- **不要**在阶段一直接把扫描器输出登记为 finding。
+
+---
+
+## 阶段二：AI 深度审计（本 skill 的核心价值）
+
+两个动作，顺序执行：
+
+### 2a. 静态线索确认（杀误报）
+
+对阶段一的每条高危线索，按 **source → sink 追踪法**读代码确认：
+1. 定位 sink（危险函数调用点：`exec`/`query`/`eval`/`open`/反序列化入口…）
+2. 反向追踪 source（用户输入到达该参数的完整路径：HTTP 参数 → 路由 → 服务层 → sink）
+3. 检查路径上的防护（过滤/转义/参数化/类型转换）——有完整防护 = 误报，剔除
+4. 确认可达（路由已注册/函数被调用）→ 真漏洞 → `add_finding`（附 file:line + 数据流描述）
+
+### 2b. 技能审计（扫描器盲区）
+
+扫描器**看不见逻辑漏洞**。按 `techniques/` 目录的方法论逐项审计（每项独立读相关代码）：
+- `injection.md` —— SQL/命令/模板/表达式注入的追踪与变形
+- `access-control.md` —— IDOR/水平垂直越权/权限矩阵缺失（重点：每个带 id 参数的接口）
+- `auth-session.md` —— 认证绕过/JWT 缺陷/会话固定/密码重置逻辑
+- `sensitive-data.md` —— 硬编码/加密误用/敏感数据入日志/响应过度暴露
+- `file-ops.md` —— 路径穿越/任意文件读写删除
+- `ssrf-url.md` —— SSRF/URL 校验绕过（重定向/DNS rebinding）
+- `deserialization.md` —— 反序列化入口与 gadget 可达性
+- `logic-flaws.md` —— 业务逻辑（支付金额/竞态/负数/越步骤）
+
+审计纪律：**每个结论必须有 file:line 级证据**；不确定的标记「疑似」而非确证；
+`add_finding` 时 vulnclass 写明漏洞类别、summary 一句话可复现。
+
+---
+
+## 阶段三：动态验证
+
+| 场景 | 工具流 |
+|---|---|
+| **自行部署**（无外部服务） | `code_local_run`（沙箱内起 dev server）→ `code_probe` / Bash curl 打 localhost → playwright-cli 走浏览器交互（如容器内有） |
+| **已部署服务**（用户提供 URL） | Bash curl / WebFetch 直接打目标 → `playwright-cli` 做浏览器级验证（登录/XSS 触发/越权操作） |
+
+动态验证重点：
+1. **验证阶段二的每个确证漏洞**（注入 payload 打进去看行为）——把「代码层确信」升级为「运行时实锤」
+2. **扫描器与人工审计都没覆盖的黑盒面**：目录枚举、接口未授权访问、错误信息泄露
+3. 每次验证 `mobile`/`Bash` 截图或响应体落盘，finding 附证据路径
+
+---
+
+## 产出规范
+
+- 所有 finding 经 `add_finding`（severity 按实际影响；summary 一句话可复现；detail 含 file:line、数据流、验证输出）。
+- 误报不登记，但可在 fact 里汇总（「SAST N 条中确认 M 条，剔除 K 条误报原因：…」）。
+- 最终给用户一份审计总结：扫描器结果统计 → 确认的真漏洞清单（按 severity）→ 扫描器盲区的人工发现 → 动态验证证据。
