@@ -7,16 +7,61 @@
 | 轨道 | 输入 | 宿主 | 来源 |
 |---|---|---|---|
 | **静态检测** | APK / 砸壳后的 IPA dump | Kali 沙箱内工具链（jadx / apktool / mobsfscan） | BeeKeePer 沙箱模式 + MobSF 静态引擎 |
-| **动态测试** | 真机 / 模拟器在线 | 设备池（emulator / adb / bridge 三种 provider） | **采纳 Sentinel 的反连 Bridge 架构** |
+| **动态测试** | 真机 / 模拟器在线 | **Device Worker（宿主机 Python）+ adb**；远程真机走 Bridge（轮询版，规划中） | **HTTP 轮询命令队列**（v2，2026-12-01；替代 WS 反连） |
 
 划分原则：**纯静态检测不需要设备**（量大管饱，一次扫描全量覆盖）；**运行时行为只有动态才能发现**（运行时解密、真实服务端交互、加密的实际行为、反检测对抗）。
 
-## 为什么动态轨采用 Sentinel 的反连架构
+## 动态轨传输层 v2：Device Worker + HTTP 命令队列（2026-12-01，替代 WS 反连）
 
-1. **方向正确**：设备主动 wss 反连控制台（NAT 穿越，控制台可公网部署）——与 BeeKeePer"控制面在服务端、动作面在设备"的哲学一致；adb 桥接方向相反（控制面在主机），仅适合同网段。
-2. **iOS 没有第二条路**：非越狱/无 Bridge 的 iOS 无法做动态测试；iOS 模拟器不是 iOS（Simulator 跑的是 macOS 进程，App Store IPA 装不上）。
-3. **协议成熟度可直接搬**：hello/心跳/watchdog/分片 pull-push/TCP 隧道（设备内网端口透传到 MITM）/HTTPS 流式大文件上传（绕 iOS jetsam），外加 macOS 契约测试与 8P 真机验证清单。
-4. **安全设计完整**：强制 wss + 证书指纹 pin 配对（setup 页 probe 叶证书 SHA-256，token 不发给证书不匹配端点）+ 本地控制页只绑 127.0.0.1 + "daemon 只执行收到的命令，审批在控制台侧"——与 BeeKeePer 的 guard/审批 hook 架构天然对齐。
+### v1（WS 反连）为什么被替换
+
+v1 采纳 Sentinel 的 WS 反连（设备主动 wss 连控制台，DroidBridge APK 内 root shell 执行）。实战暴露的根本缺陷——**长连接在真实环境里保不住**：
+
+- 雷电模拟器的进程管理周期性冻结/杀掉前台服务 → **40 秒必掉**（电池优化白名单/守护进程双进程都扛不住模拟器自己的清理策略）；
+- WS 长连接经 NAT/代理被空闲超时切断；
+- 大文件传输塞满设备端 OkHttp 发送队列（4MB 水位）→ 背压超时 → 18.6MB APK 推送反复失败。
+
+### v2 架构：命令队列 + 设备执行节点
+
+```
+BeeKeePer 控制台（服务器）
+    │ HTTP（agent 入队 / 轮询结果）
+    │
+    ├─ 命令队列 mobile_commands 表（pending→executing→done/failed，原子认领防双发，
+    │  executing>120s 自动回收重派）
+    │
+    ├─ POST /api/mobile/queue           （agent 提交命令）
+    ├─ GET  /api/mobile/queue/cmd/{id}  （agent 轮询结果）
+    ├─ GET  /api/mobile/queue/poll      （Worker 认领，token 认证挂根 mux，附带设备心跳）
+    └─ POST /api/mobile/queue/result    （Worker 回传，含重载荷富化）
+              │
+    Device Worker（Python，跑在能 adb 到设备的宿主机上，pip install requests 即可）
+              │ adb（模拟器 localhost / USB / 网络 adb）
+        模拟器 / 真机
+```
+
+**轮询模式无长连接可断**——每次 poll/result 都是独立 HTTP 短请求：Worker 进程被杀后重启继续 poll；
+命令持久化在数据库，设备离线时排队等待；NAT/防火墙不再影响。实测：**880+ 命令、数小时连续运行、97.8% 成功率**。
+
+### Device Worker 设计
+
+- **单文件 Python**（`server/device_worker.py`，~250 行），控制台内嵌分发（`GET /api/mobile/worker/download?token=xx`）——设置页一键下载，无需从仓库取文件。
+- **adb 自动探测**：`--adb` 显式指定 → PATH → ANDROID_HOME → Windows 常见 SDK/模拟器位置（雷电/MuMu/夜神 glob）→ Linux 标准路径。
+- **心跳注册**：poll 请求附带 adb 设备列表（`devices=serials`），控制台记录最近心跳（30s 判定在线）——设置页展示 Worker 在线状态 + 设备列表；无设备时走 `hbOnly=1` 心跳-only 模式（区分「进程活着没设备」vs「进程死了」）。
+- **adb 自动探测覆盖 root**：rooted 设备/模拟器上 `su -c` 经 adb 一样可用（单引号 `'"'"'` 标准转义）——frida push、私有数据读取、Provider 越权测试全部覆盖。
+
+### 重载荷边界（防上下文爆炸）
+
+移动工具的产物（截屏 PNG ~200-500KB、ui_dump XML ~200KB、pull 文件）**在队列边界统一落盘**到
+`tasks/<id>/mobile/`，agent 只拿到 `file_path + bytes + 摘要`——LLM 对话上下文不进任何二进制/XML 大载荷。
+（BugBazaar 实测：无此边界时 9 分钟即触发 LLM 网关 `ACG_ROUTER_CAPACITY_EXCEEDED`；加边界后全轮跑通。）
+
+### DroidBridge APK 的去留
+
+WS 反连代码已删除（`197c324`，git 历史可考）。**远程真机场景**（设备部署在现场、无宿主机可跑 Worker）
+未来以「DroidBridge 轮询版」回归——复用同一套命令队列（GET poll / POST result），仅把设备端传输从
+WS 长连接改为 HTTP 轮询，即可获得与 Worker 同级的稳定性。
+
 
 ## 静态轨：MobSF 静态引擎（外挂服务，M1 已完成）
 
@@ -38,16 +83,22 @@
 
 ## 动态轨：设备池 + Sentinel 反连
 
-### 设备池：Bridge 反连为主力（2026-11-27 决策调整）
+### 设备接入矩阵（2026-12-01 更新）
 
-> **架构决策（用户定）**：部署环境多为虚拟机（无嵌套虚拟化，/dev/kvm 不可用），Android emulator/redroid 类模拟器路线**不现实，已移除**。动态轨设备接入以 **Sentinel 设备端 Bridge 反连**为主力——设备（Android 真机/越狱 iOS）主动 wss 反连控制台，NAT 穿越无需公网 IP，天然适配分布式真机。
+> **架构演进**：2026-11-27 决策以 Bridge 反连为主力；2026-12-01 实战验证后升级为
+> **Device Worker（HTTP 队列）为主力**——WS 反连在模拟器/远程网络环境反复掉线（40s 必掉），
+> 轮询模式彻底消除传输层不稳定。DroidBridge APK 保留代码（git 历史），未来改造为轮询版后
+> 服务「无宿主机的远程真机」场景。
 
-| provider | 形态 | 复位方式 | 覆盖场景 |
+| 接入方式 | 形态 | 覆盖场景 | 稳定性 |
 |---|---|---|---|
-| `bridge` | **Sentinel 式设备端 Bridge 反连**（DroidBridge：root Android 真机；SentinelBridge：越狱 iOS） | 设备复位钩子（装包/hook 残留清理） | **动态轨主力**：全部动态能力——frida hook、流量、反检测 App、厂商 ROM、TEE/硬件层、iOS |
-| `adb` | 真机（USB/网络 adb，同网段直连） | adb uninstall / 手动 | 本地真机调试的快捷通道（降级路径） |
+| **Device Worker + adb**（主力） | 宿主机 Python 进程，HTTP 轮询命令队列，adb 执行 | 模拟器（雷电/MuMu/AVD）、USB 真机、网络 adb 真机 | ✅ 实测数小时稳定（880+ 命令） |
+| Bridge 轮询版（规划） | DroidBridge APK 传输层改 HTTP 轮询 | 远程真机（部署在现场、无宿主机） | 规划中 |
+| Bridge WS 版（已删） | DroidBridge APK wss 反连 | —— | ❌ 40s 必掉，已移除 |
 
-统一接口：**占用锁**（任务独占设备，frida attach/tcpdump 都是独占的）+ **心跳健康** + **复位语义**——Bridge 反连的设备注册表复用同一抽象。
+统一接口保留：**占用锁**（任务独占设备）+ **心跳健康**（Worker poll 附带设备列表）+
+**复位语义**——队列模式复用同一抽象（任务级命令按 task_id 隔离）。
+
 
 ### iOS 的硬边界
 
@@ -65,7 +116,7 @@
 
 | Sentinel 组件 | BeeKeePer 落点 |
 |---|---|
-| ios-gateway.ts / 设备网关 | server 新增 **mobile gateway**（wss + token + 设备注册表），对齐 engine/task 编排 |
+| ios-gateway.ts / 设备网关 | server **命令队列传输层**（mobile_commands 表 + poll/result/submit 端点 + Worker 心跳注册），对齐 engine/task 编排 |
 | ios-frida-tool / decrypt-tool / capture-tool / http-log / bundle | 注册为 **LLM 工具**（tools_mobile.go），走现有 guard/审批链 |
 | TCP 隧道三件套 | 接入现有 **MITM 代理**（:8788）——设备流量经隧道进录制，与 Web 任务同一套 traffic 分析 |
 | DroidBridge/SentinelBridge 设备端 | 新增 `bridges/` 模块 fork 改造（协议层几乎不动） |
@@ -82,7 +133,12 @@
 ## 分期实施
 
 1. **M1（静态先行，✅ 已完成）**：外挂 MobSF 服务 REST 集成；移动静态任务（APK/IPA 上传 → 扫描 → finding/组件登记）；Android（OVAA/MASTG/ViPlexHandy）+ iOS（iBugBazaar）双平台验证。
-2. **M2（动态 Android，Bridge 主力）**：mobile gateway（wss/token/设备注册表/占用锁）+ DroidBridge 设备端 fork（协议不变）+ LLM 工具层（exec/pull/push/screencap/流量→MITM）。~~模拟器实例池~~（已移除：VM 部署环境无嵌套虚拟化，不现实）。
+2. **M2（动态 Android，✅ 已完成——v2 传输层）**：
+   - **传输层**：HTTP 轮询命令队列（mobile_commands 表 + poll/result/submit 端点）+ Device Worker（Python，adb 执行，脚本由控制台分发）；~~WS 反连~~（已移除：长连接在模拟器/远程环境反复掉线）+ ~~DroidBridge APK~~（已删，git 历史可考；轮询版待远程真机场景触发）。
+   - **LLM 工具层**：mobile_exec / mobile_ui_dump（uiautomator dump → server 解析元素清单）/ mobile_tap / mobile_swipe / mobile_text / mobile_screencap / mobile_pull / mobile_packages / mobile_logcat——全部经队列路由，重载荷落盘。
+   - **前端**：设置页 Device Worker 卡片（在线状态/设备列表/一键复制启动命令/脚本下载/token 管理）。
+   - **任务生命周期**：chat 回合结束自动完结（意图全结算 + 引擎空闲 → done，新消息自动复活）。
+   - **实战验证**：BugBazaar 1.2.1 全流程——真机/模拟器安装启动 → UI 遍历 → SQL 注入绕过认证（HIGH）→ ContentProvider 读/写越权（HIGH/MEDIUM）→ 导出组件（LOW×3）→ Razorpay 支付活动暴露（LOW）；880+ 命令 97.8% 成功率。
 3. **M3（动态 iOS）**：SentinelBridge fork（rootless 优先）+ 砸壳 dump 喂静态引擎 + iOS 工具层。
 4. **M4（串联）**：静态发现→动态验证意图的 planner 编排；设备复位钩子；多设备调度。
 
