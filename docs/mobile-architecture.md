@@ -139,7 +139,7 @@ WS 长连接改为 HTTP 轮询，即可获得与 Worker 同级的稳定性。
    - **前端**：设置页 Device Worker 卡片（在线状态/设备列表/一键复制启动命令/脚本下载/token 管理）。
    - **任务生命周期**：chat 回合结束自动完结（意图全结算 + 引擎空闲 → done，新消息自动复活）。
    - **实战验证**：BugBazaar 1.2.1 全流程——真机/模拟器安装启动 → UI 遍历 → SQL 注入绕过认证（HIGH）→ ContentProvider 读/写越权（HIGH/MEDIUM）→ 导出组件（LOW×3）→ Razorpay 支付活动暴露（LOW）；880+ 命令 97.8% 成功率。
-3. **M3（动态 iOS）**：SentinelBridge fork（rootless 优先）+ 砸壳 dump 喂静态引擎 + iOS 工具层。
+3. **M3（动态 iOS，⏸ 挂起——2026-12-01 决策）**：SentinelBridge fork + iOS 工具层，**待越狱真机到位后再启动开发**。挂起原因：当前无越狱/root iOS 设备可用。注意两点继承结论：① 传输层直接采用 HTTP 轮询命令队列（Android 实测结论——不重复 WS 反连的弯路）；② iOS 静态不依赖 M3（砸壳 dump 可由外部提供，MobSF 静态轨已独立验证——任务 314 iBugBazaar 17 findings 含 CRITICAL 硬编码凭据）。
 4. **M4（串联）**：静态发现→动态验证意图的 planner 编排；设备复位钩子；多设备调度。
 
 ## 与现有执行环境声明的关系
