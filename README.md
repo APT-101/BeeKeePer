@@ -4,7 +4,7 @@
 
 AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
-> **v1.0.3** · 本轮新增：**移动安全双轨全链路落地**——静态轨（外挂 MobSF 引擎：APK/IPA 上传→扫描→finding/组件登记，Android+iOS 双平台验证）+ 动态轨（**Device Worker + HTTP 命令队列**：设置页一键部署 Python 执行节点，经 adb 驱动模拟器/真机——UI 遍历、注入测试、Provider 越权、截屏取证，880+ 命令 97.8% 成功率实测）；配套任务自动完结与移动工具重载荷落盘。能力矩阵与架构详见下方「移动安全（Android / iOS）」章节。
+> **v1.0.4** · 本轮新增：**代码审计三层模型 + 多基准实证**——层一 工具静态扫描（SAST/SCA/Secret 按语言路由）；层二 AI 深度审计（code-audit skill：SAST 线索 source-sink 确认杀误报 + techniques 方法论扫盲区）；层三 动态验证（沙箱自部署 LAMP/Node 运行时 + 端到端实锤）。三基准实测：**OVAA 31 findings（官方清单 ~100% 覆盖）、Juice Shop 21 findings（3 CRITICAL，B2B RCE 运行时实锤、运行环境自建）、Pikachu 44 findings（6 CRITICAL，LAMP 自部署 + 注入/XSS/RCE 动态验证对照实验）**；配套幻觉审计防护（无源码=零 finding 硬规则）、三层完结闸门（缺层自动派补齐意图）、移动工具重载荷落盘、传输层 v2（Device Worker + HTTP 命令队列，DroidBridge WS 反连移除）。
 
 
 🌐 **在线 Demo**： [https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
