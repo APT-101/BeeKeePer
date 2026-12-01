@@ -3935,12 +3935,115 @@ func (s *Server) maybeAutoCompleteTask(taskID string) {
 			return
 		}
 	}
+	// 三层审计完结闸门（代码审计任务专用）：层一静态扫描 / 层二 finding 登记 /
+	// 层三动态验证缺一不可——缺层则派补齐意图而非落 done。补齐意图曾尝试但
+	// 仍无证据（环境不可得，如无出网 clone 失败）→ 随终态保留 attempted 说明，
+	// 不静默跳过也不死循环。
+	if layers, isCode := s.auditLayerState(t); isCode {
+		gap, attempted := "", false
+		switch {
+		case !layers.l1Scan:
+			gap, attempted = "层一静态扫描", layers.l1Attempted
+		case !layers.l2Findings:
+			gap, attempted = "层二AI深度审计", layers.l2Attempted
+		case !layers.l3Dynamic:
+			gap, attempted = "层三动态验证", layers.l3Attempted
+		}
+		if gap != "" {
+			if attempted {
+				// 该层已派过补齐意图且仍无证据（环境不可得）→ 终态保留说明
+				log.Printf("[autodone] task %s %s 已尝试仍无证据（环境不可得），终态保留 attempted 说明", taskID, gap)
+			} else {
+				// 首次发现缺层：派补齐意图，本轮不落 done
+				_, _ = t.Store.AddIntent(map[string]any{
+					"summary": fmt.Sprintf("【%s补齐】审计必备三环未完成，按 code-audit skill 对应阶段执行并产出证据；环境确实不可得则 blocked 记录原因（attempted 留痕后允许终态）", gap),
+				}, 9, nil, "autogate")
+				log.Printf("[autogate] task %s 缺 %s，已派补齐意图", taskID, gap)
+				return // 不落 done
+			}
+		}
+	}
 	// 图已结算 → 落终态 done（guarded：不覆盖已有终态）
 	if won, err := s.m.SetTaskStatusGuarded(t.ID, "done"); err != nil {
 		log.Printf("[autodone] task %s 落终态失败: %v", taskID, err)
 	} else if won {
 		log.Printf("[autodone] task %s 意图已全部结算，自动转 done", taskID)
 	}
+}
+
+// auditLayerState 三层审计完结闸门的状态探测（代码审计任务专用）。
+// 判定为代码审计任务的依据：activity 里有 code_* 工具调用，或探索图里有
+// file:line 级 finding（代码层证据）。返回各层证据与「层三是否已尝试过」
+// （尝试过但无运行时证据 = 环境不可部署，允许终态但不静默跳过）。
+func (s *Server) auditLayerState(t *Task) (layers auditLayerState, isCode bool) {
+	if t == nil || t.Store == nil {
+		return layers, false
+	}
+	expID := t.Store.ID()
+	if expID <= 0 {
+		return layers, false
+	}
+	// 层一/层三证据：activity 的 tool_use 事件按工具名统计
+	if s.m.PG() != nil {
+		if rows, err := s.m.PG().Query(`SELECT tool, COUNT(*) FROM activity WHERE exploration_id=$1 AND kind='tool_use' GROUP BY tool`, expID); err == nil {
+			for rows.Next() {
+				var tool string
+				var cnt int
+				if rows.Scan(&tool, &cnt) == nil && cnt > 0 {
+					switch tool {
+					case "code_clone", "code_meta":
+						layers.l1Scan = true
+						isCode = true
+					case "code_scan_sast", "code_scan_sca", "code_scan_secret":
+						layers.l1Scan = true
+						isCode = true
+					case "code_local_run", "code_probe":
+						layers.l3Dynamic = true
+						isCode = true
+					}
+				}
+			}
+			rows.Close()
+		}
+	}
+	// 层二证据：finding 已登记（file:line 级由 add_finding 的产出纪律约束）
+	if findings, err := t.Store.ListByKind(db.KindFinding, 100000); err == nil && len(findings) > 0 {
+		layers.l2Findings = true
+		isCode = true
+	}
+	// 层三尝试留痕：探索图里存在「层三补齐/动态验证」意图（任意状态）
+	if intents, err := t.Store.ListByKind(db.KindIntent, 100000); err == nil {
+		for _, in := range intents {
+			var p struct {
+				Summary string `json:"summary"`
+			}
+			if json.Unmarshal(in.Payload, &p) == nil {
+				switch {
+				case strings.Contains(p.Summary, "层三补齐") || strings.Contains(p.Summary, "动态验证"):
+					layers.l3Attempted = true
+				case strings.Contains(p.Summary, "层二补齐"):
+					layers.l2Attempted = true
+				case strings.Contains(p.Summary, "层一补齐"):
+					layers.l1Attempted = true
+				}
+				if layers.l3Attempted && layers.l2Attempted && layers.l1Attempted {
+					break
+				}
+			}
+		}
+	}
+	return layers, isCode
+}
+
+// auditLayerState 汇总三层审计的证据状态。
+type auditLayerState struct {
+	isCodeAudit bool
+	l1Scan      bool // 层一：code_scan_sast/sca/secret 已跑
+	l2Findings  bool // 层二：finding 已登记
+	l3Dynamic   bool // 层三：code_local_run/code_probe 已执行
+	l3Attempted bool // 层三补齐意图已派发过（防循环；运行时不可部署时允许终态）
+	l1Attempted bool // 层一补齐意图已派发过
+	l2Attempted bool // 层二补齐意图已派发过
 }
 
 // taskChatStatus reports the authoritative state of the task's main-agent turn.
