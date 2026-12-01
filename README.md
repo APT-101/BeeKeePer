@@ -4,7 +4,7 @@
 
 AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
-> **v1.0.2** · 本轮新增：**IoT 固件安全审计全链路落地**——固件上传（≤1GB）→ agent 自主解包登记 → 组件登记与状态机 → IDA 无头反编译（8112 函数伪 C 实测）→ 逐组件审计发现落库；配套 LLM 故障转移池与反编译崩溃自愈。能力矩阵与使用说明见下方「IoT 固件安全审计」章节。
+> **v1.0.3** · 本轮新增：**移动安全双轨全链路落地**——静态轨（外挂 MobSF 引擎：APK/IPA 上传→扫描→finding/组件登记，Android+iOS 双平台验证）+ 动态轨（**Device Worker + HTTP 命令队列**：设置页一键部署 Python 执行节点，经 adb 驱动模拟器/真机——UI 遍历、注入测试、Provider 越权、截屏取证，880+ 命令 97.8% 成功率实测）；配套任务自动完结与移动工具重载荷落盘。能力矩阵与架构详见下方「移动安全（Android / iOS）」章节。
 
 
 🌐 **在线 Demo**： [https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
@@ -379,15 +379,15 @@ BEEKEEPER 服务端（Linux 容器沙箱）
   │
 [执行通道：控制面在服务端，动作面在设备/主机]
   ├─ PC 程序       本机安装路径 → DSH 主机本机评估
-  ├─ 移动动态      设备池（emulator / adb / bridge 三种 provider）
-  │                Android：模拟器实例池（快照复位）+ DroidBridge 反连（Sentinel 架构）；真机 root 增强
-  │                iOS：越狱真机 + SentinelBridge（wss 反连 + 证书指纹 pin + 砸壳）——模拟器不可替代
+  ├─ 移动动态      **Device Worker（宿主机 Python）+ adb 经 HTTP 命令队列执行**
+  │                Android：模拟器（雷电/MuMu/AVD）与 USB/网络真机——UI 遍历、注入测试、Provider 越权、截屏取证（工具结果自动落盘防上下文膨胀）
+  │                iOS：越狱真机 + SentinelBridge（轮询版规划中）——模拟器不可替代
   │                静动接力：静态发现 → planner 动态验证意图；iOS 砸壳 dump → 静态引擎输入
   ├─ 固件动态      （需 ARM 主机，未排期）
   └─ iOS 静态      依赖砸壳 dump（由动态侧 SentinelBridge 产出）
 ```
 
-移动端架构详见 [docs/mobile-architecture.md](docs/mobile-architecture.md)（双轨设计、设备池三分 provider、静动接力、分期实施）。
+移动端架构详见 [docs/mobile-architecture.md](docs/mobile-architecture.md)（双轨设计、传输层 v2 命令队列、Device Worker、静动接力、分期实施）。
 
 ### 能力矩阵（首期 / 进阶）
 
@@ -396,9 +396,9 @@ BEEKEEPER 服务端（Linux 容器沙箱）
 | Web | ✅ 现有容器沙箱全链路 | — |
 | **PC 程序** | DSH 主机本机评估：进程/文件/注册表/服务/网络行为/畸形输入（只读红线） | — |
 | **Android 静态** | MobSF 静态引擎进 Kali 沙箱：jadx/apktool 反编译、manifest 分析、mobsfscan（SARIF→finding）、组件登记 | — |
-| **Android 动态** | 模拟器实例池（快照复位）+ DroidBridge 反连（Sentinel 架构）：exec/logcat/截屏/流量捕获→MITM/TCP 隧道 | 真机 root（frida hook、脱壳）、反检测对抗 |
+| **Android 动态** | ✅ **已落地**：Device Worker（宿主机 Python）+ adb 经 HTTP 命令队列——exec/ui_dump/tap/swipe/text/logcat/截屏落盘/Provider 越权测试；BugBazaar 实测 6 个动态 finding（含 SQL 注入绕过认证 HIGH） | 真机 root（frida hook、脱壳）、反检测对抗 |
 | **iOS 静态** | 依赖砸壳 dump（动态侧产出）→ MobSF 静态引擎 | — |
-| **iOS 动态** | 越狱真机 + SentinelBridge 反连（wss + 证书指纹 pin）：exec/砸壳/tcpdump/TCP 隧道/frida | rootful 形态、roothide |
+| **iOS 动态** | 越狱真机 + SentinelBridge（规划中）：exec/砸壳/tcpdump/frida——传输层沿用 Android 实测结论（HTTP 轮询命令队列，不用 WS 长连接） | rootful 形态、roothide |
 | **固件** | ✅ **已落地**：全链路审计（上传→解包登记→组件状态机→IDA 无头反编译→发现落库） | 需 ARM 主机动态运行 |
 | **代码审计** | git + SAST/SCA/Secret + code_verify 静态动态闭环 | — |
 | **AI 原生应用** | 集成 [Tencent AI-Infra-Guard](https://github.com/Tencent/AI-Infra-Guard)（外挂引擎）：Agent/Skills/MCP/Infra Scan + LLM Jailbreak Eval | — |
@@ -410,7 +410,7 @@ BEEKEEPER 服务端（Linux 容器沙箱）
 | **P0** | 代码审计：code_repo 资产 + container-code 沙箱 + code_scan_* 工具 + 静态动态闭环 |
 | **P1** | 资产模型扩展（mobile_app / binary / code_repo / ai_app）+ 任务类型分流 + 前端页面架构 |
 | **P2** | ✅ 二进制（firmware 静态）执行链——已落地并实测：IoT 固件全链路审计（见上文） |
-| **P3** | 移动端（Android 模拟器 + adb）执行通道 |
+| **P3** | ✅ **移动端执行通道已落地**：静态轨（MobSF 双平台）+ 动态轨（Device Worker + 命令队列，Android）——BugBazaar 全流程实测 17 漏洞 |
 | **P4** | AI 原生应用（AI-Infra-Guard 外挂集成） |
 | **P5** | 收束：各类型端到端真机验证 + 文档 |
 
