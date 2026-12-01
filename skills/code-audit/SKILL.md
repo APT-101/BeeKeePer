@@ -33,7 +33,15 @@ code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_
 
 ---
 
-## 阶段二：AI 深度审计（本 skill 的核心价值）
+'## 硬规则（红线）：无源码 = 零 finding
+
+`code_clone` 失败 / 源码不可得时：**全部审计意图 blocked 上报，finding 数量为 0**。
+**禁止**基于训练知识「推断」目标仓库的漏洞并登记 finding——那不是审计，是幻觉
+（Pikachu 基准实测踩坑：clone 被网络阻断后 worker 从记忆推断出 19 条"finding"，
+无一条有真实 file:line，全部作废）。正确动作：blocked 上报 + 向用户说明网络/权限
+问题，等源码可得后重跑。
+
+## 阶段二：AI 深度审计（本 skill 的核心价值）'
 
 两个动作，顺序执行：
 
