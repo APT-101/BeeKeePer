@@ -135,7 +135,9 @@ class DeviceWorker:
     def exec_cmd(self, serial, cmd, as_root, timeout_ms):
         shell_cmd = cmd
         if as_root:
-            shell_cmd = f"su -c '{shell_cmd}'"
+            # 单引号标准转义（'\''）：命令含引号（grep 'x' 等）不再碎裂
+            escaped = cmd.replace("'", "'\\''")
+            shell_cmd = f"su -c '{escaped}'"
         return self._adb(serial, ["shell", shell_cmd], timeout=max(timeout_ms / 1000, 10))
 
     def screencap(self, serial):
@@ -184,7 +186,7 @@ class DeviceWorker:
                 rc, b64data, err = self._adb(serial, ["exec-out", f"base64 {path}"], timeout=60)
                 if rc != 0:
                     return False, None, f"pull failed: {err}"
-                b64clean = self.sanitize(b64data.strip())
+                b64clean = b64data.strip()  # exec-out base64 输出是纯 ASCII，无需 sanitize（ sanitize 的 4MB 截断会损坏大文件）
                 if len(b64clean) > 10 * 1024 * 1024:  # 10MB b64 ≈ 7.5MB 文件
                     b64clean = b64clean[:10 * 1024 * 1024]
                     return True, {"ok": True, "b64": b64clean, "path": path,
@@ -198,12 +200,14 @@ class DeviceWorker:
             return False, None, str(e)
 
     # ---- 轮询主循环 ----
-    def poll_once(self):
+    def poll_once(self, heartbeat_only=False):
         url = f"{self.console}/api/mobile/queue/poll"
         params = {"token": self.token, "limit": 8,
                   "devices": ",".join(self.devices())}  # 心跳：上报 adb 设备列表
         if self.device_filter:
             params["deviceId"] = self.device_filter
+        if heartbeat_only:
+            params["hbOnly"] = "1"  # 无设备时只上报心跳，不认领命令
         r = self.session.get(url, params=params, timeout=15)
         r.raise_for_status()
         data = r.json()
@@ -212,12 +216,18 @@ class DeviceWorker:
     def post_result(self, cmd_id, ok, result, error=""):
         url = f"{self.console}/api/mobile/queue/result"
         params = {"token": self.token}
-        # 逐字段 sanitize（server 端 FinishMobileCommand 要求 result 为 JSON 对象）
+        # 逐字段 sanitize（server 端 FinishMobileCommand 要求 result 为 JSON 对象）。
+        # b64/xml 跳过 sanitize：它们是纯 ASCII（base64/XML 本身不含控制字符），
+        # 且体积大——默认 4MB 截断会把高分辨率截图/大文件产物弄成损坏数据。
+        skip = {"b64", "xml"}
         safe_result = None
         if result:
             safe_result = {}
             for k, v in result.items():
-                safe_result[k] = self.sanitize(v) if isinstance(v, str) else v
+                if k in skip:
+                    safe_result[k] = v
+                else:
+                    safe_result[k] = self.sanitize(v) if isinstance(v, str) else v
         body = {"id": cmd_id, "ok": ok, "result": safe_result, "error": self.sanitize(error)}
         r = self.session.post(url, params=params, json=body, timeout=120)
         r.raise_for_status()
@@ -228,6 +238,9 @@ class DeviceWorker:
             try:
                 devs = self.devices()
                 if not devs:
+                    # 无设备也要 poll（hbOnly 心跳）——GUI 显示「Worker 在线 · 0 台设备」
+                    # 而非「离线」，区分「进程活着但没设备」和「进程死了」。
+                    self.poll_once(heartbeat_only=True)
                     time.sleep(POLL_INTERVAL)
                     continue
                 cmds = self.poll_once()

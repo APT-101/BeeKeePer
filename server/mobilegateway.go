@@ -151,6 +151,9 @@ func enrichUIDumpResult(result map[string]any) map[string]any {
 		result["parse_error"] = err.Error()
 		return result
 	}
+	if len(elements) > 30 {
+		elements = elements[:30]
+	}
 	result["elementCount"] = count
 	result["summary"] = fmt.Sprintf("界面元素 %d 个（可点击优先展示）", count)
 	result["elements"] = elements
@@ -304,6 +307,12 @@ func (s *Server) mobileQueuePollHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	// 周期性回收超时命令（每次 poll 顺带触发，幂等）。
 	_, _ = pg.RequeueStaleMobileCommands(120)
+	// hbOnly=1：Worker 无设备时的心跳-only 模式——只上报状态不认领命令，
+	// 避免无设备时把队列命令领走又执行失败。
+	if r.URL.Query().Get("hbOnly") == "1" {
+		writeJSON(w, 200, map[string]any{"commands": []any{}, "count": 0})
+		return
+	}
 	cmds, err := pg.ClaimMobileCommands(deviceID, limit)
 	if err != nil {
 		writeErr(w, 500, err.Error())
