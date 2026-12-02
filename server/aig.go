@@ -10,7 +10,7 @@ package server
 //
 // 协议（实弹探测确认，2026-12-02）：
 //   POST /api/v1/app/taskapi/tasks
-//        body {"type":"ai_infra_scan","title":"...","content":{"urls":["..."]}}
+//        body {"type":"ai_infra_scan","title":"...","content":{"target":["..."]}}
 //        → {"data":{"session_id":"uuid"},"message":"...","status":0}
 //   GET  /api/v1/app/taskapi/status/{session_id} → 运行状态
 //   GET  /api/v1/app/taskapi/result/{session_id} → {"data":{total,results:[...]}}
@@ -126,7 +126,7 @@ const (
 
 // runAIGTask 执行一次 AIG 扫描全流程（通用四类型版本）：
 // taskType ∈ 上述枚举；content 按类型组装：
-//   ai_infra_scan / mcp_scan / model_redteam_report → {"urls": [...]}
+//   ai_infra_scan / mcp_scan / model_redteam_report → {"target": [...]}
 //   agent_scan → {"agent_id": "..."} 或 {"agent_config": "..."}
 // 建任务 → 轮询 status → 拉取 result → 返回结构化结果。
 func runAIGTask(baseURL string, taskType string, title string, content map[string]any, timeout time.Duration) (map[string]any, error) {
@@ -225,7 +225,7 @@ func (s *Server) aigTestHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // POST /api/tasks/{id}/aig/scan —— GUI/agent 触发 AIG 扫描（通用四类型）。
-// body: {"type":"ai_infra_scan","urls":["..."],"agent_id":"..."}——type 决定 content 结构。
+// body: {"type":"ai_infra_scan","target":["..."],"agent_id":"..."}——type 决定 content 结构。
 func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 	t := s.m.ResolveTask(r.PathValue("id"))
 	if t == nil {
@@ -239,7 +239,7 @@ func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		Type        string         `json:"type"`
-		URLs        []string       `json:"urls"`
+		URLs        []string       `json:"target"`
 		AgentID     string         `json:"agent_id"`
 		AgentConfig string         `json:"agent_config"`
 	}
@@ -258,7 +258,7 @@ func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, 400, "urls 不能为空")
 			return
 		}
-		content = map[string]any{"urls": req.URLs}
+		content = map[string]any{"target": req.URLs}
 	case AIGTypeAgentScan:
 		if req.AgentID == "" && req.AgentConfig == "" {
 			writeErr(w, 400, "agent_id 或 agent_config 必须提供其一")
