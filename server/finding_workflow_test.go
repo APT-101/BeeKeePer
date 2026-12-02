@@ -38,6 +38,7 @@ func workflowTool(t *testing.T, tools []actool.CoreTool, name string) actool.Cor
 }
 
 func TestFindingWorkflowAutoHintToPlannerAndSetting(t *testing.T) {
+	skipIfNoPG(t)
 	s, initial, request := trafficEvidenceServer(t)
 	pg := s.m.pg
 	ctx := context.Background()
@@ -196,6 +197,7 @@ func TestFindingWorkflowAutoHintToPlannerAndSetting(t *testing.T) {
 }
 
 func TestFindingWorkflowMigrationPreservesUserConfiguration(t *testing.T) {
+	skipIfNoPG(t)
 	s, _, _ := trafficEvidenceServer(t)
 	pg := s.m.pg
 	for _, key := range []string{"report_finding", "add_hint", "add_task_hint", "traffic_search", "traffic_get", "traffic_blob", "bind_finding_traffic", "get_finding_traffic"} {
@@ -263,6 +265,7 @@ func TestFindingWorkflowMigrationPreservesUserConfiguration(t *testing.T) {
 }
 
 func TestFindingWorkflowReporterBindsBeforeWritingReport(t *testing.T) {
+	skipIfNoPG(t)
 	s, f, request := trafficEvidenceServer(t)
 	pg := s.m.pg
 	ctx := context.Background()

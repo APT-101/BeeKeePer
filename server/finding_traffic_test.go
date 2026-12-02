@@ -20,7 +20,22 @@ import (
 	"github.com/Autumn-27/artex/traffic"
 )
 
+// skipIfNoPG 在无可用 PG 配置时优雅跳过（集成测试需要真实数据库）。
+// Windows 开发机/CI 无 ARTEX_PG_DSN 且无 config.json 时，这里把 9 个
+// 依赖 NewManager→PG 初始化的测试从 FAIL 降级为 SKIP。
+func skipIfNoPG(t *testing.T) {
+	t.Helper()
+	if os.Getenv("ARTEX_PG_DSN") != "" {
+		return
+	}
+	if _, err := os.Stat(filepath.Join("config.json")); err == nil {
+		return // config.json 存在，可能带 database 配置，交给后续流程
+	}
+	t.Skip("integration test requires PostgreSQL (set ARTEX_PG_DSN or provide config.json)")
+}
+
 func trafficEvidenceServer(t *testing.T) (*Server, *db.RecordedFinding, func(string, string, string) *httptest.ResponseRecorder) {
+	skipIfNoPG(t)
 	t.Helper()
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {

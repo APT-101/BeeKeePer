@@ -1540,7 +1540,9 @@ func skillRelPath(file string) (string, string) {
 	if clean == "." || filepath.IsAbs(clean) || strings.HasPrefix(clean, "..") {
 		return "", "invalid path"
 	}
-	return clean, ""
+	// Windows 一致性：skill 相对路径统一正斜杠（zip 条目/URL/前端树共用），
+	// 反斜杠在 Linux 部署时会成为文件名的一部分。
+	return filepath.ToSlash(clean), ""
 }
 
 // walkSkillFiles returns all files under root (relative to root), sorted,

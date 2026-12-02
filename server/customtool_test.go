@@ -84,9 +84,22 @@ func TestShellQuote(t *testing.T) {
 // stdin JSON and the mirrored env var, then print — verifying the whole script
 // param-passing path. Skips if no python3.
 func TestExecPython(t *testing.T) {
-	interp, err := exec.LookPath("python3")
-	if err != nil {
-		t.Skip("python3 unavailable")
+	// Windows 的 python3 可能是 Microsoft Store stub（LookPath 命中但不执行），
+	// 因此探测后必须 sanity-check 真正能跑代码。
+	interp := ""
+	for _, cand := range []string{"python3", "python"} {
+		p, err := exec.LookPath(cand)
+		if err != nil {
+			continue
+		}
+		out, err := exec.Command(p, "-c", "print('ok')").Output()
+		if err == nil && strings.Contains(string(out), "ok") {
+			interp = p
+			break
+		}
+	}
+	if interp == "" {
+		t.Skip("python unavailable (or broken python3 stub)")
 	}
 	code := `import json,sys,os
 a = json.load(sys.stdin)
