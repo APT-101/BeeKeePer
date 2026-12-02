@@ -495,6 +495,9 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if err := pg.EnsureLLMUsageTable(); err != nil {
 		log.Printf("[llmusage] create table: %v", err)
 	}
+	if err := pg.EnsureReportsTable(); err != nil {
+		return nil, fmt.Errorf("ensure reports table: %w", err)
+	}
 	if err := pg.EnsureMobileCommandsTable(); err != nil {
 		log.Printf("[mobilecmd] create table: %v", err)
 	}

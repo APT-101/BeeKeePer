@@ -1059,6 +1059,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/aig/config", s.aigConfigHTTP)      // AIG 接入配置（GET 读/POST 写）
 	mux.HandleFunc("POST /api/aig/test", s.aigTestHTTP)     // AIG 连通性测试
 	mux.HandleFunc("POST /api/tasks/{id}/aig/scan", s.aigScanHTTP) // AIG 基础设施扫描（GUI/agent 触发）
+	// A1：报告管理（生成/列表/详情/删除/导出）
+	mux.HandleFunc("POST /api/tasks/{id}/reports", s.reportGenerateHTTP) // 生成报告
+	mux.HandleFunc("GET /api/tasks/{id}/reports", s.reportsListHTTP)    // 报告列表
+	mux.HandleFunc("GET /api/reports/{id}", s.reportGetHTTP)            // 报告详情（含 markdown）
+	mux.HandleFunc("DELETE /api/reports/{id}", s.reportDeleteHTTP)      // 删除报告
+	mux.HandleFunc("GET /api/reports/{id}/export", s.reportExportHTTP)  // 导出下载
 	// M2 动态轨：Device Worker 命令队列 + 管理 API（WS 反连已移除——
 	// 传输层为 HTTP 轮询命令队列，见 mobilegateway.go 头注释）
 	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP) // Worker 认证 token 读写 + Worker 在线状态
