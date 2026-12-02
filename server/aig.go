@@ -35,7 +35,6 @@ import (
 
 const (
 	aigAPIURLSetting = "aig_api_url"
-	aigTaskType      = "ai_infra_scan"
 	aigTimeout       = 20 * time.Minute
 	aigPollInterval  = 10 * time.Second
 )
@@ -117,20 +116,28 @@ func previewAIG(b []byte, n int) string {
 	return s
 }
 
-// runAIGScan 执行一次 AI 基础设施扫描全流程：
-// 建任务（urls 列表）→ 轮询 status → 拉取 result → 返回结构化结果。
-// urls 是目标服务地址列表（如 https://xxx.com/ai-server）。
-func runAIGScan(baseURL string, urls []string, timeout time.Duration) (map[string]any, error) {
+// AIG 有效任务类型（实弹探测确认 2026-12-02）。
+const (
+	AIGTypeInfraScan       = "ai_infra_scan"        // AI 基础设施扫描（urls）
+	AIGTypeAgentScan       = "agent_scan"            // Agent 安全评估（agent_id/agent_config）
+	AIGTypeMCPScan         = "mcp_scan"              // AI 工具技能扫描（urls）
+	AIGTypeModelRedteam    = "model_redteam_report"  // 大模型安全体检（urls）
+)
+
+// runAIGTask 执行一次 AIG 扫描全流程（通用四类型版本）：
+// taskType ∈ 上述枚举；content 按类型组装：
+//   ai_infra_scan / mcp_scan / model_redteam_report → {"urls": [...]}
+//   agent_scan → {"agent_id": "..."} 或 {"agent_config": "..."}
+// 建任务 → 轮询 status → 拉取 result → 返回结构化结果。
+func runAIGTask(baseURL string, taskType string, title string, content map[string]any, timeout time.Duration) (map[string]any, error) {
 	// ① 建任务
 	var created struct {
 		SessionID string `json:"session_id"`
 	}
 	body := map[string]any{
-		"type":  aigTaskType,
-		"title": fmt.Sprintf("BeeKeePer scan %s", time.Now().Format("0102-150405")),
-		"content": map[string]any{
-			"urls": urls,
-		},
+		"type":   taskType,
+		"title":  title,
+		"content": content,
 	}
 	if err := aigPost(baseURL, "/api/v1/app/taskapi/tasks", body, &created, 30*time.Second); err != nil {
 		return nil, fmt.Errorf("建任务失败: %v", err)
@@ -217,8 +224,8 @@ func (s *Server) aigTestHTTP(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"ok": okConn, "reason": fmt.Sprintf("HTTP %d", resp.StatusCode)})
 }
 
-// POST /api/tasks/{id}/aig/scan —— GUI/agent 触发 AIG 基础设施扫描。
-// body: {"urls": ["https://xxx.com/ai-server", ...]}（目标服务地址列表）
+// POST /api/tasks/{id}/aig/scan —— GUI/agent 触发 AIG 扫描（通用四类型）。
+// body: {"type":"ai_infra_scan","urls":["..."],"agent_id":"..."}——type 决定 content 结构。
 func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 	t := s.m.ResolveTask(r.PathValue("id"))
 	if t == nil {
@@ -231,10 +238,41 @@ func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		URLs []string `json:"urls"`
+		Type        string         `json:"type"`
+		URLs        []string       `json:"urls"`
+		AgentID     string         `json:"agent_id"`
+		AgentConfig string         `json:"agent_config"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil || len(req.URLs) == 0 {
-		writeErr(w, 400, "urls 不能为空")
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
+	taskType := req.Type
+	if taskType == "" {
+		taskType = AIGTypeInfraScan
+	}
+	var content map[string]any
+	switch taskType {
+	case AIGTypeInfraScan, AIGTypeMCPScan, AIGTypeModelRedteam:
+		if len(req.URLs) == 0 {
+			writeErr(w, 400, "urls 不能为空")
+			return
+		}
+		content = map[string]any{"urls": req.URLs}
+	case AIGTypeAgentScan:
+		if req.AgentID == "" && req.AgentConfig == "" {
+			writeErr(w, 400, "agent_id 或 agent_config 必须提供其一")
+			return
+		}
+		content = map[string]any{}
+		if req.AgentID != "" {
+			content["agent_id"] = req.AgentID
+		}
+		if req.AgentConfig != "" {
+			content["agent_config"] = req.AgentConfig
+		}
+	default:
+		writeErr(w, 400, "不支持的 type: "+taskType)
 		return
 	}
 	timeout := 20 * time.Minute
@@ -243,12 +281,11 @@ func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 			timeout = time.Duration(n) * time.Minute
 		}
 	}
-	result, err := runAIGScan(baseURL, req.URLs, timeout)
+	title := fmt.Sprintf("BeeKeePer %s %s", taskType, time.Now().Format("0102-1504"))
+	result, err := runAIGTask(baseURL, taskType, title, content, timeout)
 	if err != nil {
 		writeErr(w, 502, err.Error())
 		return
 	}
-	// 报告落任务目录（证据留档）
-	_ = s.m.dir
 	writeJSON(w, 200, result)
 }

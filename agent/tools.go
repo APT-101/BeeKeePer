@@ -84,7 +84,7 @@ type ToolSet struct {
 	mobileFn func(taskID int64, frame mobileFrame) (map[string]any, error)
 	// aigScanFn 是 server 注入的 AI-Infra-Guard 扫描函数（nil = 未配置/未 wire），
 	// P4 AI 原生应用审计：目标服务 URL 列表 → 指纹 + 漏洞结果。
-	aigScanFn func(taskID int64, urls []string) (map[string]any, error)
+	aigScanFn func(taskID int64, taskType string, content map[string]any) (map[string]any, error)
 	ts              *db.ExplorationStore
 	worker          string
 	taskID          int64 // PG tasks.id; 0 when unknown (tests / orchestrator cross-task reads)
@@ -209,7 +209,7 @@ func (t *ToolSet) SetMobileFn(fn func(taskID int64, frame mobileFrame) (map[stri
 }
 
 // SetAigScanFn 注入 AI-Infra-Guard 扫描函数（server 的 runAIGScan）。nil = 未配置。
-func (t *ToolSet) SetAigScanFn(fn func(taskID int64, urls []string) (map[string]any, error)) {
+func (t *ToolSet) SetAigScanFn(fn func(taskID int64, taskType string, content map[string]any) (map[string]any, error)) {
 	t.aigScanFn = fn
 }
 

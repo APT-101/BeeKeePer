@@ -23,7 +23,7 @@ type MainAgent struct {
 	// 装配 ToolSet 时转发给 mobsf_scan 工具（chat 场景的静态引擎入口）。
 	mobsfScanFn  func(taskID int64, relPath string) (map[string]any, error)
 	// aigScanFn 是 server 注入的 AIG 基础设施扫描函数（nil = 未配置/未 wire）。
-	aigScanFn    func(taskID int64, urls []string) (map[string]any, error) // AIG 基础设施扫描（nil=未配置）
+	aigScanFn    func(taskID int64, taskType string, content map[string]any) (map[string]any, error) // AIG 基础设施扫描（nil=未配置）
 	// mobileFn 是 server 注入的设备命令通道（M2 动态轨，nil = 无设备/未接线）。
 	mobileFn     func(taskID int64, frame map[string]any) (map[string]any, error)
 	prov            llm.Provider
@@ -54,7 +54,7 @@ func (m *MainAgent) SetMobsfScan(fn func(taskID int64, relPath string) (map[stri
 }
 
 // SetAigScanFn 注入 AIG 基础设施扫描函数（server 的 runAIGScan）。
-func (m *MainAgent) SetAigScanFn(fn func(taskID int64, urls []string) (map[string]any, error)) {
+func (m *MainAgent) SetAigScanFn(fn func(taskID int64, taskType string, content map[string]any) (map[string]any, error)) {
 	m.aigScanFn = fn
 }
 

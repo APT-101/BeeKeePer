@@ -507,12 +507,13 @@ func (s *Server) buildPlannerWorker(pinID *int64, gProv llm.Provider, gCfg agent
 	}
 	{
 		// P4：AIG 基础设施扫描（AI-Infra-Guard 外挂引擎）。
-		aigFn := func(taskID int64, urls []string) (map[string]any, error) {
+		aigFn := func(taskID int64, taskType string, content map[string]any) (map[string]any, error) {
 			baseURL, ok := s.m.aigConfig()
 			if !ok {
 				return nil, fmt.Errorf("AIG API 地址未配置（系统设置→外挂引擎）")
 			}
-			return runAIGScan(baseURL, urls, 20*time.Minute)
+			title := fmt.Sprintf("BeeKeePer %s %s", taskType, time.Now().Format("0102-1504"))
+			return runAIGTask(baseURL, taskType, title, content, 20*time.Minute)
 		}
 		wk.SetAigScan(aigFn)
 	}
@@ -621,12 +622,13 @@ func (s *Server) applyLLM(cfg agent.Config) error {
 	})
 	// P4：AIG 基础设施扫描（AI-Infra-Guard 外挂引擎）。
 	{
-		aigFn := func(taskID int64, urls []string) (map[string]any, error) {
+		aigFn := func(taskID int64, taskType string, content map[string]any) (map[string]any, error) {
 			baseURL, ok := s.m.aigConfig()
 			if !ok {
 				return nil, fmt.Errorf("AIG API 地址未配置（系统设置→外挂引擎）")
 			}
-			return runAIGScan(baseURL, urls, 20*time.Minute)
+			title := fmt.Sprintf("BeeKeePer %s %s", taskType, time.Now().Format("0102-1504"))
+			return runAIGTask(baseURL, taskType, title, content, 20*time.Minute)
 		}
 		s.mainAgent.SetAigScanFn(aigFn)
 	}

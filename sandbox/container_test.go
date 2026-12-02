@@ -77,8 +77,8 @@ func TestContainerProviderNewHardensContainer(t *testing.T) {
 	if !c.ReadOnly {
 		t.Error("rootfs must be read-only")
 	}
-	if len(c.Tmpfs) != 1 || c.Tmpfs[0] != "/tmp" {
-		t.Errorf("tmpfs = %v, want [/tmp]", c.Tmpfs)
+	if len(c.Tmpfs) != 1 || c.Tmpfs[0] != "/tmp:exec,rw,nosuid" {
+		t.Errorf("tmpfs = %v, want [/tmp:exec,rw,nosuid]", c.Tmpfs)
 	}
 	joined := strings.Join(c.Binds, "|")
 	if !strings.Contains(joined, "/host/work/dir:/workspace:ro") {

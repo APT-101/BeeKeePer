@@ -32,9 +32,16 @@ func (t *ToolSet) aigScanTool() actool.CoreTool {
 				return actool.Errorf("aig_scan 未启用：AIG API 未配置或未接线"), nil
 			}
 			var a struct {
-				URLs []string `json:"urls"`
+				Type  string   `json:"type"`
+				URLs  []string `json:"urls"`
 			}
-			if err := json.Unmarshal(in, &a); err != nil || len(a.URLs) == 0 {
+			if err := json.Unmarshal(in, &a); err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			if a.Type == "" {
+				a.Type = "ai_infra_scan"
+			}
+			if len(a.URLs) == 0 && a.Type != "agent_scan" {
 				return actool.Errorf("urls 不能为空"), nil
 			}
 			for _, u := range a.URLs {
@@ -42,7 +49,8 @@ func (t *ToolSet) aigScanTool() actool.CoreTool {
 					return actool.Errorf("URL 必须以 http(s):// 开头: " + u), nil
 				}
 			}
-			res, err := t.aigScanFn(t.taskID, a.URLs)
+			content := map[string]any{"urls": a.URLs}
+			res, err := t.aigScanFn(t.taskID, a.Type, content)
 			if err != nil {
 				return actool.Errorf(err.Error()), nil
 			}
