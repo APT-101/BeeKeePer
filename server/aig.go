@@ -239,7 +239,7 @@ func (s *Server) aigScanHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		Type        string         `json:"type"`
-		URLs        []string       `json:"target"`
+		URLs        []string       `json:"urls"`
 		AgentID     string         `json:"agent_id"`
 		AgentConfig string         `json:"agent_config"`
 	}
