@@ -57,8 +57,8 @@ func gatherReportFindings(t *Task) ([]*reportFinding, error) {
 		if json.Unmarshal(n.Payload, &p) != nil {
 			continue
 		}
-		if p.AuditInvalid || p.AuditInferred {
-			continue // 无效/推断条目不进正式报告
+		if p.AuditInvalid || p.AuditInferred || p.AuditDuplicateOf != 0 {
+			continue // 无效/推断/重复条目不进正式报告
 		}
 		summary := p.Summary
 		if summary == "" {
