@@ -267,6 +267,16 @@ export function EnginesCard() {
               >
                 复制
               </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  window.open("/api/mobile/worker/download?token=" + (mobileCfg?.token ?? ""), "_blank");
+                }}
+                disabled={!mobileCfg?.token}
+              >
+                下载 device_worker.py
+              </Button>
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
