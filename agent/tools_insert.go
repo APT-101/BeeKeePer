@@ -626,6 +626,7 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// worker 只做单条意图的执行与写回）：list_facts / list_companies / list_worker_traces。
 	}
 	tools = append(tools, t.mobileTools()...)
+	tools = append(tools, t.aigTools()...)
 	return tools
 }
 
@@ -652,6 +653,7 @@ func (t *ToolSet) MainAgentTools() []actool.CoreTool {
 		t.listUntestedAssets(),
 	}
 	tools = append(tools, t.mobileTools()...)
+	tools = append(tools, t.aigTools()...)
 	return tools
 }
 

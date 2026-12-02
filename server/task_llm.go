@@ -587,6 +587,16 @@ func (s *Server) agentsForTask(t *Task) *taskAgentBundle {
 			return s.runMobsfScan(context.Background(), target, relPath)
 		})
 	}
+	{
+		// P4：AIG 基础设施扫描（AI-Infra-Guard 外挂引擎）。
+		wk.SetAigScan(func(taskID int64, urls []string) (map[string]any, error) {
+			baseURL, ok := s.m.aigConfig()
+			if !ok {
+				return nil, fmt.Errorf("AIG API 地址未配置（系统设置→外挂引擎）")
+			}
+			return runAIGScan(baseURL, urls, 20*time.Minute)
+		})
+	}
 	// M2 动态轨：mobile_* 工具的设备命令通道（复用 hub，任务占用自动登记）。
 	wk.SetMobileFn(func(taskID int64, frame map[string]any) (map[string]any, error) {
 		return s.mobileQueueToolCall(taskID, frame)
@@ -618,6 +628,16 @@ func (s *Server) agentsForTask(t *Task) *taskAgentBundle {
 				target = other
 			}
 			return s.runMobsfScan(context.Background(), target, relPath)
+		})
+	}
+	{
+		// P4：AIG 基础设施扫描（AI-Infra-Guard 外挂引擎）。
+		main.SetAigScanFn(func(taskID int64, urls []string) (map[string]any, error) {
+			baseURL, ok := s.m.aigConfig()
+			if !ok {
+				return nil, fmt.Errorf("AIG API 地址未配置（系统设置→外挂引擎）")
+			}
+			return runAIGScan(baseURL, urls, 20*time.Minute)
 		})
 	}
 	// M2 动态轨：mobile_* 工具的设备命令通道。

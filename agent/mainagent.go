@@ -22,6 +22,8 @@ type MainAgent struct {
 	// mobsfScanFn 是 server 注入的 MobSF 静态扫描函数（nil = 未配置/未 wire），
 	// 装配 ToolSet 时转发给 mobsf_scan 工具（chat 场景的静态引擎入口）。
 	mobsfScanFn  func(taskID int64, relPath string) (map[string]any, error)
+	// aigScanFn 是 server 注入的 AIG 基础设施扫描函数（nil = 未配置/未 wire）。
+	aigScanFn    func(taskID int64, urls []string) (map[string]any, error) // AIG 基础设施扫描（nil=未配置）
 	// mobileFn 是 server 注入的设备命令通道（M2 动态轨，nil = 无设备/未接线）。
 	mobileFn     func(taskID int64, frame map[string]any) (map[string]any, error)
 	prov            llm.Provider
@@ -49,6 +51,11 @@ func (m *MainAgent) SetNoaEnabled(fn func() bool) { m.noaEnabledFn = fn }
 // MobSF 未配置/未 wire，mobsf_scan 工具报"未启用"。
 func (m *MainAgent) SetMobsfScan(fn func(taskID int64, relPath string) (map[string]any, error)) {
 	m.mobsfScanFn = fn
+}
+
+// SetAigScanFn 注入 AIG 基础设施扫描函数（server 的 runAIGScan）。
+func (m *MainAgent) SetAigScanFn(fn func(taskID int64, urls []string) (map[string]any, error)) {
+	m.aigScanFn = fn
 }
 
 // SetMobileFn 注入 DroidBridge 设备命令通道（server 的 mobileToolCall）。
@@ -139,7 +146,8 @@ func (m *MainAgent) Chat(ctx context.Context, taskID int64, mainSeg int, as *db.
 	tsx.SetNotifyGoal(notifyGoal) // set_goals 新增目标 → 给 planner 记一条「人新增了目标：…」触发
 	tsx.SetNotifyHint(notifyHint) // add_hint 新增提示 → 给 planner 记一条「人新增了 N 条战略提示：…」触发
 	tsx.SetMobsfScan(m.mobsfScanFn)
-	tsx.SetMobileFn(m.mobileFn) // MobSF 静态扫描（nil = 未配置，工具报"未启用"）
+	tsx.SetMobileFn(m.mobileFn) // MobSF 静态扫描
+	tsx.SetAigScanFn(m.aigScanFn)
 	tsx.steerWork = m.steerWork   // enable steer_work tool (nil = unavailable)
 	// 领域工具 + 基础默认工具集（Read/Write/Edit/MultiEdit/LS/Glob/Grep/Bash）
 	// 资产覆盖度功能关闭时剔除 add_task_scope/list_untested_assets（不入 prompt）。

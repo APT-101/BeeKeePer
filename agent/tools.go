@@ -82,6 +82,9 @@ type ToolSet struct {
 	// mobileFn 是 server 注入的设备命令通道（M2 动态轨）：帧投递到反连的
 	// DroidBridge 设备并返回 result/data 聚合帧；nil = 无在线设备或未接线。
 	mobileFn func(taskID int64, frame mobileFrame) (map[string]any, error)
+	// aigScanFn 是 server 注入的 AI-Infra-Guard 扫描函数（nil = 未配置/未 wire），
+	// P4 AI 原生应用审计：目标服务 URL 列表 → 指纹 + 漏洞结果。
+	aigScanFn func(taskID int64, urls []string) (map[string]any, error)
 	ts              *db.ExplorationStore
 	worker          string
 	taskID          int64 // PG tasks.id; 0 when unknown (tests / orchestrator cross-task reads)
@@ -203,6 +206,11 @@ func (t *ToolSet) SetMobsfScan(fn func(taskID int64, relPath string) (map[string
 // nil = 无在线设备或未接线，mobile_* 工具报"未启用"。
 func (t *ToolSet) SetMobileFn(fn func(taskID int64, frame mobileFrame) (map[string]any, error)) {
 	t.mobileFn = fn
+}
+
+// SetAigScanFn 注入 AI-Infra-Guard 扫描函数（server 的 runAIGScan）。nil = 未配置。
+func (t *ToolSet) SetAigScanFn(fn func(taskID int64, urls []string) (map[string]any, error)) {
+	t.aigScanFn = fn
 }
 
 // SetTaskID sets the PG task id on this ToolSet so that report_finding can

@@ -505,6 +505,17 @@ func (s *Server) buildPlannerWorker(pinID *int64, gProv llm.Provider, gCfg agent
 		}
 		wk.SetMobsfScan(scanFn)
 	}
+	{
+		// P4：AIG 基础设施扫描（AI-Infra-Guard 外挂引擎）。
+		aigFn := func(taskID int64, urls []string) (map[string]any, error) {
+			baseURL, ok := s.m.aigConfig()
+			if !ok {
+				return nil, fmt.Errorf("AIG API 地址未配置（系统设置→外挂引擎）")
+			}
+			return runAIGScan(baseURL, urls, 20*time.Minute)
+		}
+		wk.SetAigScan(aigFn)
+	}
 	wk.SetRunTimeout(time.Duration(s.agentRunSeconds("worker")) * time.Second)
 	wk.SetProxy(s.m.ProxyAddr(), s.m.ProxyCACert())
 	wk.SetWebSearch(s.webSearchFor("worker"))
@@ -603,10 +614,21 @@ func (s *Server) applyLLM(cfg agent.Config) error {
 			return s.runMobsfScan(context.Background(), t, relPath)
 		}
 		s.mainAgent.SetMobsfScan(scanFn)
+	}
 	// M2 动态轨：mobile_* 工具的设备命令通道（命令队列模式——Worker 经 adb 执行）。
 	s.mainAgent.SetMobileFn(func(taskID int64, frame map[string]any) (map[string]any, error) {
 		return s.mobileQueueToolCall(taskID, frame)
 	})
+	// P4：AIG 基础设施扫描（AI-Infra-Guard 外挂引擎）。
+	{
+		aigFn := func(taskID int64, urls []string) (map[string]any, error) {
+			baseURL, ok := s.m.aigConfig()
+			if !ok {
+				return nil, fmt.Errorf("AIG API 地址未配置（系统设置→外挂引擎）")
+			}
+			return runAIGScan(baseURL, urls, 20*time.Minute)
+		}
+		s.mainAgent.SetAigScanFn(aigFn)
 	}
 	s.mainAgent.SetFindingRecorder(s.evidenceStore())
 	s.mainAgent.SetProxy(s.m.ProxyAddr(), s.m.ProxyCACert()) // WebFetch through the recording proxy
@@ -1031,6 +1053,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/mobsf/config", s.mobsfConfigHTTP) // MobSF 静态引擎接入配置（GET 读/POST 写）
 	mux.HandleFunc("POST /api/mobsf/test", s.mobsfTestHTTP) // MobSF 连通性测试（设置页"测试连接"）
 	mux.HandleFunc("POST /api/tasks/{id}/mobsf/scan", s.mobsfScanHTTP) // MobSF 静态扫描（GUI/调试用；agent 走 mobsf_scan 工具）
+	// P4：AI-Infra-Guard 外挂引擎（AI 原生应用审计）——照 MobSF 模式
+	mux.HandleFunc("/api/aig/config", s.aigConfigHTTP)      // AIG 接入配置（GET 读/POST 写）
+	mux.HandleFunc("POST /api/aig/test", s.aigTestHTTP)     // AIG 连通性测试
+	mux.HandleFunc("POST /api/tasks/{id}/aig/scan", s.aigScanHTTP) // AIG 基础设施扫描（GUI/agent 触发）
 	// M2 动态轨：Device Worker 命令队列 + 管理 API（WS 反连已移除——
 	// 传输层为 HTTP 轮询命令队列，见 mobilegateway.go 头注释）
 	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP) // Worker 认证 token 读写 + Worker 在线状态
