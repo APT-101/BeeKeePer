@@ -92,7 +92,7 @@ func (t *ToolSet) aigScanTool() actool.CoreTool {
 			if taskType == "" {
 				taskType = autoDetectAIGType(a.URLs)
 			}
-			content := map[string]any{"urls": a.URLs}
+			content := map[string]any{"target": a.URLs}
 			res, err := t.aigScanFn(t.taskID, taskType, content)
 			if err != nil {
 				return actool.Errorf(err.Error()), nil
