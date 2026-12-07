@@ -627,6 +627,7 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 	}
 	tools = append(tools, t.mobileTools()...)
 	tools = append(tools, t.aigTools()...)
+	tools = append(tools, t.updateFindingTool())
 	return tools
 }
 
@@ -654,6 +655,7 @@ func (t *ToolSet) MainAgentTools() []actool.CoreTool {
 	}
 	tools = append(tools, t.mobileTools()...)
 	tools = append(tools, t.aigTools()...)
+	tools = append(tools, t.updateFindingTool())
 	return tools
 }
 

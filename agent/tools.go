@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -1395,6 +1396,18 @@ func (t *ToolSet) goalMet() actool.CoreTool {
 
 // --- worker write tools ---
 
+
+// findingDedupKey 从 summary/name 提取 CVE 编号作为去重主键；无 CVE 时返回空。
+// 去重策略（325 教训）：同一目标的多轮扫描会重复登记同 CVE，Record 前查重
+// 可消除；非 CVE 发现（如代码审计的 file:line 级漏洞）天然唯一，不做签名去重。
+func findingCVEKey(text string) string {
+	m := regexp.MustCompile(`(?i)CVE-\d{4}-\d{4,7}`).FindString(text)
+	if m != "" {
+		return strings.ToUpper(m)
+	}
+	return ""
+}
+
 func (t *ToolSet) addFinding() actool.CoreTool {
 	return writeTool("report_finding", "记录确认的漏洞，用 evidence 提供命令输出、日志等可验证证据。任务上下文传当前 intent_id。返回的 finding_id 是独立漏洞记录 ID，finding_node_id 是探索节点 ID（第一行保留该节点编号）。", obj(map[string]any{
 		"vulnclass": str("漏洞类别"), "name": str("漏洞名称"), "severity": str("critical|high|medium|low"), "summary": str("发现摘要"),
@@ -1431,6 +1444,19 @@ func (t *ToolSet) addFinding() actool.CoreTool {
 		refs, err := t.findingRefsFromHint(pid(a.EvidenceHintID), a.TrafficRefs)
 		if err != nil {
 			return actool.Errorf(err.Error()), nil
+		}
+		// 去重检查（325 教训）：CVE 编号相同 → 不重复登记，返回既有条目
+		if t.ts != nil {
+			cveKey := findingCVEKey(a.Summary + " " + a.Name)
+			if cveKey != "" {
+				if existingID, found, err := t.ts.FindFindingBySignature(cveKey, ""); err == nil && found {
+					return jsonResult(map[string]any{
+						"duplicate":           true,
+						"existing_finding_id": existingID,
+						"note":                "已存在相同 CVE 发现（自动去重，未重复登记）。补充证据请用 update_finding 的 append_detail。",
+					})
+				}
+			}
 		}
 		input := db.RecordFindingInput{TaskID: t.taskID, ExplorationID: t.ts.ID(), IntentID: pid(a.IntentID), VulnClass: a.VulnClass, Name: a.Name, Severity: a.Severity, Summary: a.Summary, Evidence: a.Evidence, Worker: t.worker, AssetIDs: pidList(a.AssetIDs)}
 		var recorded *db.RecordedFinding
