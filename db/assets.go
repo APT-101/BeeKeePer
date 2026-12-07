@@ -39,6 +39,12 @@ type Asset struct {
 	Category       string `json:"category,omitempty"`
 	AppDescription string `json:"app_description,omitempty"`
 	AppICP         string `json:"app_icp,omitempty"`
+	// mobile_app fields（移动轨：MobSF 扫描自动登记 + agent insert_assets 显式登记）
+	Platform    string `json:"platform,omitempty"`     // android | ios
+	VersionName string `json:"version_name,omitempty"` // 语义版本（来自 manifest/Info.plist）
+	VersionCode string `json:"version_code,omitempty"` // 构建号
+	SHA256      string `json:"sha256,omitempty"`       // 安装包指纹（去重键之一）
+	FileRef     string `json:"file_ref,omitempty"`     // 任务目录内安装包相对路径
 	// service fields
 	URL           string           `json:"url,omitempty"`
 	ServiceType   string           `json:"service_type,omitempty"`
@@ -1605,4 +1611,86 @@ func scanAssets(rows *sql.Rows) ([]*Asset, error) {
 		out = append(out, a)
 	}
 	return out, rows.Err()
+}
+
+// UpsertMobileAppReq is the input for UpsertMobileApp（mobile_app 资产）。
+type UpsertMobileAppReq struct {
+	Name        string // 应用名（bundle_id 为空时的去重键）
+	BundleID    string // android 包名 / iOS bundle identifier
+	Platform    string // android | ios
+	VersionName string // 语义版本（manifest versionName / Info.plist CFBundleShortVersionString）
+	VersionCode string // 构建号
+	SHA256      string // 安装包内容指纹
+	Category    string
+	Description string
+	TaskID      int64
+}
+
+// UpsertMobileApp idempotently inserts or merges a mobile_app asset.
+// MobSF 扫描完成自动调用 + agent insert_assets(type=mobile_app) 共用。
+// extra 聚合 platform/version/sha256/file_ref（assets 表不新增列）。
+func (s *AssetStore) UpsertMobileApp(req UpsertMobileAppReq) (int64, error) {
+	if req.Name == "" && req.BundleID == "" {
+		return 0, fmt.Errorf("mobile_app 需要 bundle_id 或 app_name")
+	}
+	if s.tx == nil {
+		return s.withCompanyScopeMutation(func(scoped *AssetStore) (int64, error) {
+			return scoped.UpsertMobileApp(req)
+		})
+	}
+	name := req.Name
+	if name == "" {
+		name = req.BundleID
+	}
+	extra := map[string]any{"kind": "mobile_app"}
+	if req.Platform != "" {
+		extra["platform"] = req.Platform
+	}
+	if req.VersionName != "" {
+		extra["version_name"] = req.VersionName
+	}
+	if req.VersionCode != "" {
+		extra["version_code"] = req.VersionCode
+	}
+	if req.SHA256 != "" {
+		extra["sha256"] = req.SHA256
+	}
+	extraJSON, err := json.Marshal(extra)
+	if err != nil {
+		return 0, err
+	}
+
+	var taskIDs string
+	if req.TaskID > 0 {
+		taskIDs = fmt.Sprintf("{%d}", req.TaskID)
+	} else {
+		taskIDs = "{}"
+	}
+
+	var bundleVal any
+	if req.BundleID != "" {
+		bundleVal = req.BundleID
+	}
+
+	var id int64
+	if req.BundleID != "" {
+		err = s.tx.QueryRow(`
+INSERT INTO assets(type, bundle_id, app_name, category, app_description, extra, company_id, company_source, task_ids)
+VALUES ('mobile_app', $1, $2, NULLIF($3,''), NULLIF($4,''), $5::jsonb, NULL, 'scope', $6::bigint[])
+ON CONFLICT (bundle_id) WHERE type = 'mobile_app' AND bundle_id IS NOT NULL DO UPDATE SET
+    app_name        = COALESCE(EXCLUDED.app_name, assets.app_name),
+    extra           = assets.extra || EXCLUDED.extra,
+    task_ids        = (SELECT ARRAY(SELECT DISTINCT unnest(assets.task_ids || EXCLUDED.task_ids))),
+    last_seen       = now()
+RETURNING id`, bundleVal, name, req.Category, req.Description, extraJSON, taskIDs).Scan(&id)
+	} else {
+		err = s.tx.QueryRow(`
+INSERT INTO assets(type, bundle_id, app_name, category, app_description, extra, company_id, company_source, task_ids)
+VALUES ('mobile_app', NULL, $1, NULLIF($2,''), NULLIF($3,''), $4::jsonb, NULL, 'scope', $5::bigint[])
+ON CONFLICT (app_name) WHERE type = 'mobile_app' AND bundle_id IS NULL DO UPDATE SET
+    extra    = assets.extra || EXCLUDED.extra,
+    last_seen = now()
+RETURNING id`, name, req.Category, req.Description, extraJSON, taskIDs).Scan(&id)
+	}
+	return id, err
 }

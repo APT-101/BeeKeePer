@@ -45,13 +45,17 @@ type assetInputItem struct {
 	BoundDomains []string         `json:"bound_domains"`
 	OpenPorts    []db.PortService `json:"open_ports"`
 
-	// ---- app ----
+	// ---- app / mobile_app ----
 	AppName     string `json:"app_name"`
 	BundleID    string `json:"bundle_id"`
 	Category    string `json:"category"`
 	Description string `json:"description"`
 	AppICP      string `json:"app_icp"`
 	CompanyID   *int64 `json:"company_id"` // explicit company link (app only; others auto-attribute via scope)
+	Platform    string `json:"platform"`  // mobile_app: android|ios
+	VersionName string `json:"version_name"`
+	VersionCode string `json:"version_code"`
+	SHA256      string `json:"sha256"`
 
 	// ---- service (http) ----
 	URL           string           `json:"url"`
@@ -124,7 +128,11 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 					},
 					// app
 					"app_name":    str("应用名称（app 类型必填）"),
-					"bundle_id":   str("Bundle ID（app 类型可选）"),
+					"bundle_id":   str("Bundle ID（app/mobile_app：android 包名或 iOS bundle identifier）"),
+"platform": map[string]any{"type": "string", "enum": []string{"android", "ios"}, "description": "mobile_app 必填：android 或 ios"},
+"version_name": str("mobile_app 可选：语义版本（manifest versionName）"),
+"version_code": str("mobile_app 可选：构建号"),
+"sha256": str("mobile_app 可选：安装包内容指纹"),
 					"category":    str("应用分类（可选）"),
 					"description": str("应用描述（可选）"),
 					"app_icp":     str("应用 ICP 备案（可选）"),
@@ -234,6 +242,19 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 						Description: item.Description,
 						ICP:         item.AppICP,
 						CompanyID:   item.CompanyID,
+						TaskID:      taskID,
+					})
+
+				case "mobile_app":
+					id, err = t.as.UpsertMobileApp(db.UpsertMobileAppReq{
+						Name:        item.AppName,
+						BundleID:    item.BundleID,
+						Platform:    item.Platform,
+						VersionName: item.VersionName,
+						VersionCode: item.VersionCode,
+						SHA256:      item.SHA256,
+						Category:    item.Category,
+						Description: item.Description,
 						TaskID:      taskID,
 					})
 

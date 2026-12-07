@@ -18,12 +18,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/Autumn-27/artex/db"
 )
 
 const (
@@ -230,6 +233,10 @@ func (s *Server) runMobsfScan(ctx context.Context, t *Task, relPath string) (map
 		_ = os.WriteFile(outPath, blob, 0o644)
 	}
 
+	// ③.5 A3：扫描成功 → 自动登记 mobile_app 资产（移动轨 ↔ 资产图闭环）。
+	// 失败不影响扫描结果返回（旁路增强，agent 可 insert_assets 手动补登记）。
+	s.registerMobileAppAsset(t, relPath, report, hash)
+
 	// ④ 结构化摘要：sections 清单 + 关键计数，agent 据此决定登记哪些 finding/组件
 	return map[string]any{
 		"hash":        hash,
@@ -327,4 +334,44 @@ func (s *Server) mobsfScanHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, res)
+}
+
+
+// registerMobileAppAsset 从 MobSF 报告 app_info 提取包名/版本登记 mobile_app 资产。
+// platform 由安装包扩展名判定（.apk→android，.ipa→ios）。失败仅记日志（旁路增强）。
+func (s *Server) registerMobileAppAsset(t *Task, relPath string, report map[string]any, hash string) {
+	defer func() { _ = recover() }() // 任何异常不影响扫描主流程
+	app, ok := report["app_info"].(map[string]any)
+	if !ok {
+		return
+	}
+	pkg, _ := app["package_name"].(string)
+	appName, _ := app["app_name"].(string)
+	versionName, _ := app["version_name"].(string)
+	versionCode, _ := app["version_code"].(string)
+	if pkg == "" && appName == "" {
+		return
+	}
+	platform := "android"
+	if strings.HasSuffix(strings.ToLower(relPath), ".ipa") {
+		platform = "ios"
+	}
+	store := s.m.Assets()
+	if store == nil {
+		return
+	}
+	id, err := store.UpsertMobileApp(db.UpsertMobileAppReq{
+		Name:        appName,
+		BundleID:    pkg,
+		Platform:    platform,
+		VersionName: versionName,
+		VersionCode: versionCode,
+		SHA256:      hash,
+		TaskID:      tID64(t.ID),
+	})
+	if err != nil {
+		log.Printf("[mobsf] mobile_app 资产登记失败 task %s: %v", t.ID, err)
+		return
+	}
+	log.Printf("[mobsf] mobile_app 资产已登记 id=%d pkg=%s platform=%s task=%s", id, pkg, platform, t.ID)
 }
