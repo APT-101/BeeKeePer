@@ -34,6 +34,7 @@ func (s *Server) codeAuditTools() []actool.CoreTool {
 	return []actool.CoreTool{
 		s.codeClone(),
 		s.codeMeta(),
+		s.codeInventory(),
 		s.codeScanSAST(),
 		s.codeScanSCA(),
 		s.codeScanSecret(),
@@ -45,7 +46,7 @@ func (s *Server) codeAuditTools() []actool.CoreTool {
 // codeAuditToolKeys is the default worker binding list (host tools are bindable
 // per agent via tools table; this is the code default, preserved on seed).
 var codeAuditToolKeys = []string{
-	"code_clone", "code_meta", "code_scan_sast", "code_scan_sca",
+	"code_clone", "code_meta", "code_inventory", "code_scan_sast", "code_scan_sca",
 	"code_scan_secret", "code_local_run", "code_probe",
 }
 

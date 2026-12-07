@@ -89,3 +89,19 @@ code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_
 - 所有 finding 经 `add_finding`（severity 按实际影响；summary 一句话可复现；detail 含 file:line、数据流、验证输出）。
 - 误报不登记，但可在 fact 里汇总（「SAST N 条中确认 M 条，剔除 K 条误报原因：…」）。
 - 最终给用户一份审计总结：扫描器结果统计 → 确认的真漏洞清单（按 severity）→ 扫描器盲区的人工发现 → 动态验证证据。
+
+## 切片并行编排（大仓库 ≥5 万行 · B1）
+
+单 agent 读不完大仓库——按入口点切片并行：
+
+1. **清单生成**：`code_inventory` 枚举全部路由/端点 + 危险 sink 统计（零 LLM 成本，直接分片依据）。
+2. **切片规则**：~8 条路由/切片（实测校准：Juice Shop ~10 路由全跑 40min 单 agent 上下文逼近上限）。
+   每个切片要素：路由清单 + 涉及的 handler 文件路径 + 该路由命中的 SAST 线索。
+3. **切片派发**：`add_task_intent`（或 insert_intent）为每个切片创建独立审计意图，
+   意图摘要格式：`[切片 k/N] 路由审计：METHOD path → handler 文件（含 SAST 线索 N 条）`。
+   worker 认领后**只读切片内文件**（局部数据流：一个切片内的 source→sink 全在上下文里）。
+4. **合并校准**：全部切片 intent done 后，由收尾 intent 跨切片去重
+   （同 file:line / 同 CVE 编号合并，用 update_finding 的 mark_duplicate）+ severity 校准 + 覆盖度核对
+   （清单里的路由哪些审过/漏了）。
+5. **跨切片数据流兜底**：路由 A 的输出被路由 B 消费（二阶注入）在切片内看不到——
+   清单生成时把共享状态（DB 表/全局缓存/消息队列）标注出来写入相关切片线索包；合并阶段复查。
