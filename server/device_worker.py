@@ -9,10 +9,17 @@ Device Worker —— BeeKeePer 移动动态轨的设备执行节点。
 HTTP 短请求，无连接可断，NAT/防火墙/设备 OS 进程管理不再影响。
 
 用法：
+  # 模式一：PC 中介（跑在有 adb 的电脑上，驱动模拟器/USB 真机）
   pip install requests
   python device_worker.py --console http://192.168.8.192:8787 --token <配对token> [--adb adb路径]
 
+  # 模式二：B2 设备端直连（跑在 Android 设备的 Termux 里，远程真机无 PC 场景）
+  curl -O <console>/api/mobile/worker/download
+  pip install requests
+  python device_worker.py --console http://<console>:8787 --token <配对token> --local
+
  adb 连接的设备自动发现（adb devices）；命令里的 deviceId 匹配 serial。
+ --local 模式：serial 取 getprop ro.serialno，命令直接 sh/su 执行（root 需设备已 root）。
 """
 
 import argparse
@@ -67,20 +74,63 @@ def detect_adb(explicit=None):
 
 
 class DeviceWorker:
-    def __init__(self, console, token, adb=None, device_filter=None):
+    def __init__(self, console, token, adb=None, device_filter=None, local_mode=False):
         self.console = console.rstrip("/")
         self.token = token
-        self.adb = detect_adb(adb)
-        if not self.adb:
-            print("[dw] 错误：找不到 adb。请安装 Android platform-tools 或用 --adb 指定路径。", file=sys.stderr)
-            sys.exit(2)
-        print(f"[dw] adb = {self.adb}")
+        self.local_mode = local_mode  # B2：设备端直连（Termux 内运行，无 adb 层）
         self.device_filter = device_filter  # 只处理指定 serial（None=全部）
         self.session = requests.Session()
         self.session.headers["Content-Type"] = "application/json"
+        if local_mode:
+            # 设备端直连：serial 取自本机系统属性；命令直接 sh -c 执行
+            rc, out, _ = self._local_run("getprop ro.serialno 2>/dev/null || getprop ro.boot.serialno 2>/dev/null || echo local-device", 10)
+            self.local_serial = out.strip() or "local-device"
+            self.local_model = ""
+            rc2, mout, _ = self._local_run("getprop ro.product.model 2>/dev/null", 10)
+            self.local_model = (mout or "").strip()
+            print(f"[dw] local mode: serial={self.local_serial} model={self.local_model}")
+        else:
+            self.adb = detect_adb(adb)
+            if not self.adb:
+                print("[dw] 错误：找不到 adb。请安装 Android platform-tools 或用 --adb 指定路径。", file=sys.stderr)
+                sys.exit(2)
+            print(f"[dw] adb = {self.adb}")
 
-    # ---- adb 基础 ----
+    # ---- 执行抽象：adb 模式包一层 adb shell；local 模式直接 sh -c ----
+    def _run(self, shell_cmd, timeout=30, raw=False):
+        """执行一条 shell 命令字符串，返回 (rc, stdout_bytes_or_str, stderr_str)。"""
+        try:
+            if self.local_mode:
+                argv = ["su", "-c", shell_cmd] if self._is_root_cmd(shell_cmd) else ["sh", "-c", shell_cmd]
+                p = subprocess.run(argv, capture_output=True, timeout=timeout)
+            else:
+                cmd = [self.adb, "shell", shell_cmd]
+                if self.device_filter:
+                    cmd = [self.adb, "-s", self.device_filter] + cmd[1:]
+                p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+            if raw:
+                return p.returncode, p.stdout, p.stderr.decode("utf-8", errors="replace")
+            return p.returncode, p.stdout.decode("utf-8", errors="replace"), p.stderr.decode("utf-8", errors="replace")
+        except subprocess.TimeoutExpired:
+            return -1, (b"" if raw else ""), "timeout"
+        except FileNotFoundError as e:
+            return -1, (b"" if raw else ""), f"executor not found: {e}"
+
+    @staticmethod
+    def _is_root_cmd(shell_cmd):
+        """local 模式的 root 判定：显式 su 前缀。其余命令用普通 shell。"""
+        return shell_cmd.startswith("su -c") or shell_cmd.startswith("su  -c")
+
+    # ---- 兼容旧接口：_adb 保留（内部走 _run 语义差异由调用方管理）----
     def _adb(self, serial, args, timeout=30, raw=False):
+        """adb 语义入口：args[0] 是 'shell'/'exec-out' 等。local 模式下：
+        shell/exec-out 后面的命令直接本地执行（exec-out 用于二进制输出）。"""
+        if self.local_mode:
+            if args and args[0] == "exec-out":
+                # exec-out <cmd>：本地跑，stdout 原样二进制返回
+                return self._run(" ".join(args[1:]), timeout=timeout, raw=True)
+            if args and args[0] == "shell":
+                return self._run(" ".join(args[1:]), timeout=timeout, raw=raw)
         cmd = [self.adb]
         if serial:
             cmd += ["-s", serial]
@@ -96,6 +146,8 @@ class DeviceWorker:
             return -1, (b"" if raw else ""), f"adb not found: {self.adb}"
 
     def devices(self):
+        if self.local_mode:
+            return [self.local_serial]
         rc, out, _ = self._adb(None, ["devices"], timeout=10)
         devs = []
         for line in out.splitlines()[1:]:
@@ -263,5 +315,8 @@ if __name__ == "__main__":
     p.add_argument("--token", required=True, help="配对 token")
     p.add_argument("--adb", default=None, help="adb 路径（可选——默认自动探测 PATH 与常见安装位置）")
     p.add_argument("--device", default=None, help="只处理指定 adb serial（多设备）")
+    p.add_argument("--local", action="store_true",
+                   help="B2 设备端直连：在 Android 设备（Termux）本机运行，命令直接 sh/su 执行，"
+                        "无需 adb 与 PC 中介。serial 取 getprop ro.serialno。")
     a = p.parse_args()
-    DeviceWorker(a.console, a.token, a.adb, a.device).run()
+    DeviceWorker(a.console, a.token, a.adb, a.device, local_mode=a.local).run()
