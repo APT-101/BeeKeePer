@@ -57,7 +57,6 @@ RUN apt-get update \
     || true \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
-'
 # —— Java/Kotlin 批：层三动态验证（MCP/Android 样本构建运行）——
 # openjdk-17（kali 源）+ Gradle 8（腾讯镜像直下，绕 services.gradle.org 出海）。
 # Kotlin/Java 项目构建期还需 maven 依赖（repo.maven.org 等）——由任务
