@@ -4,6 +4,7 @@
 
 AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
+> **v1.0.5** · 本轮新增：**编排与交付物体系成型**——**B1 清单驱动切片并行编排**（code_inventory 零成本枚举六框架路由 → ~8 路由/切片资源前缀分组 → N 切片 intent 并行 → 合并校准，31 切片实战验证 BeeKeePer 自审计）；**B2 Device Worker --local 设备端直连**（Termux 内运行远程真机，无 PC 中介）；**AI-Infra-Guard 外挂四类型全覆盖**（基础设施/Agent/MCP 技能/大模型体检 + URL 特征自适应匹配，Ollama 实测 12 CVE）；**报告管理模块**（findings → 结构化报告 → md 导出，废条目三重过滤）；**agent findings 自治**（report_finding CVE 自动去重 + update_finding 标记/追加/修正）；**mobile_app 资产类型**（MobSF 扫描自动登记，移动轨 ↔ 资产图闭环）；**三层完结闸门**（缺层自动派补齐意图）+ **幻觉审计防护**（无源码=零 finding）+ **全量测试清零**（11 失败用例修复）。
 > **v1.0.4** · 本轮新增：**代码审计三层模型 + 多基准实证**——层一 工具静态扫描（SAST/SCA/Secret 按语言路由）；层二 AI 深度审计（code-audit skill：SAST 线索 source-sink 确认杀误报 + techniques 方法论扫盲区）；层三 动态验证（沙箱自部署 LAMP/Node 运行时 + 端到端实锤）。三基准实测：**OVAA 31 findings（官方清单 ~100% 覆盖）、Juice Shop 21 findings（3 CRITICAL，B2B RCE 运行时实锤、运行环境自建）、Pikachu 44 findings（6 CRITICAL，LAMP 自部署 + 注入/XSS/RCE 动态验证对照实验）**；配套幻觉审计防护（无源码=零 finding 硬规则）、三层完结闸门（缺层自动派补齐意图）、移动工具重载荷落盘、传输层 v2（Device Worker + HTTP 命令队列，DroidBridge WS 反连移除）。
 
 
