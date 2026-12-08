@@ -44,6 +44,20 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`, key
 	return err
 }
 
+
+// SetSettingIfAbsent 原子地"仅在键未设置时写入"——并发首次初始化
+// （authInit 密码设置竞态，5718）的唯一安全写法。返回是否实际写入。
+func (d *DB) SetSettingIfAbsent(key, value string) (bool, error) {
+	res, err := d.Exec(`
+INSERT INTO settings(key, value) VALUES ($1, $2)
+ON CONFLICT (key) DO NOTHING`, key, value)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
 // GetString returns the stored value or def when the key is unset/unreadable.
 func (d *DB) GetString(key, def string) string {
 	v, ok, err := d.GetSetting(key)

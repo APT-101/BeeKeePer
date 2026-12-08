@@ -130,11 +130,6 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	if pg == nil {
 		return
 	}
-	existing, _, _ := pg.GetSetting(authPassKey)
-	if existing != "" {
-		writeErr(w, 403, "密码已设置")
-		return
-	}
 	var req struct {
 		Password string `json:"password"`
 	}
@@ -147,8 +142,14 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, "密码加密失败")
 		return
 	}
-	if err := pg.SetSetting(authPassKey, string(hash)); err != nil {
+	// 原子首次写入（5718：Get→Set 竞态会让并发 init 互相覆盖密码）。
+	written, err := pg.SetSettingIfAbsent(authPassKey, string(hash))
+	if err != nil {
 		writeErr(w, 500, "保存失败: "+err.Error())
+		return
+	}
+	if !written {
+		writeErr(w, 403, "密码已设置")
 		return
 	}
 	tok, err := signJWT(s.jwtKey)
