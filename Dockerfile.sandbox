@@ -63,12 +63,16 @@ RUN apt-get update \
 # egress 白名单按需放行（与 code_clone 同机制）。
 RUN apt-get update && apt-get install -y --no-install-recommends \
       openjdk-17-jdk-headless unzip \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/* \
-    && curl -fsSL -o /tmp/gradle.zip https://mirrors.cloud.tencent.com/gradle/gradle-8.7-bin.zip \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
+
+# Gradle 下载单独容错（镜像源不可达时不阻断 openjdk 层——否则末尾
+# || true 会掩盖 apt 失败，产出无 JVM 的"成功"层，层缓存固化缺陷）
+RUN curl -fsSL -o /tmp/gradle.zip https://mirrors.cloud.tencent.com/gradle/gradle-8.7-bin.zip \
     && unzip -q /tmp/gradle.zip -d /opt/ \
     && ln -sf /opt/gradle-8.7/bin/gradle /usr/local/bin/gradle \
     && rm /tmp/gradle.zip \
-    && gradle --version 2>/dev/null | grep -q Gradle || true
+    && gradle --version 2>/dev/null | grep -q Gradle \
+    || echo "[build] gradle download skipped (mirror unreachable)"
 
 # ropper：kali 无独立 apt 包且 pip 构建常缺环境，缺了不阻断（radare2/gdb 已覆盖二进制分析）
 RUN pip3 install --no-cache-dir --break-system-packages ropper 2>/dev/null || true
