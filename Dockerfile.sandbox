@@ -57,7 +57,21 @@ RUN apt-get update \
     || true \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
-# ropper：kali 无独立 apt 包且 pip 构建常缺环境，缺了不阻断（radare2/gdb 已覆盖二进制分析）
+'
+# —— Java/Kotlin 批：层三动态验证（MCP/Android 样本构建运行）——
+# openjdk-17（kali 源）+ Gradle 8（腾讯镜像直下，绕 services.gradle.org 出海）。
+# Kotlin/Java 项目构建期还需 maven 依赖（repo.maven.org 等）——由任务
+# egress 白名单按需放行（与 code_clone 同机制）。
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      openjdk-17-jdk-headless unzip \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/* \
+    && curl -fsSL -o /tmp/gradle.zip https://mirrors.cloud.tencent.com/gradle/gradle-8.7-bin.zip \
+    && unzip -q /tmp/gradle.zip -d /opt/ \
+    && ln -sf /opt/gradle-8.7/bin/gradle /usr/local/bin/gradle \
+    && rm /tmp/gradle.zip \
+    && gradle --version 2>/dev/null | grep -q Gradle || true
+
+'# ropper：kali 无独立 apt 包且 pip 构建常缺环境，缺了不阻断（radare2/gdb 已覆盖二进制分析）
 RUN pip3 install --no-cache-dir --break-system-packages ropper 2>/dev/null || true
 
 # nmap 等二进制自带 file capabilities（cap_net_raw/cap_net_admin+eip）——平台沙箱
