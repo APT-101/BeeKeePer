@@ -70,7 +70,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm /tmp/gradle.zip \
     && gradle --version 2>/dev/null | grep -q Gradle || true
 
-'# ropper：kali 无独立 apt 包且 pip 构建常缺环境，缺了不阻断（radare2/gdb 已覆盖二进制分析）
+# ropper：kali 无独立 apt 包且 pip 构建常缺环境，缺了不阻断（radare2/gdb 已覆盖二进制分析）
 RUN pip3 install --no-cache-dir --break-system-packages ropper 2>/dev/null || true
 
 # nmap 等二进制自带 file capabilities（cap_net_raw/cap_net_admin+eip）——平台沙箱
