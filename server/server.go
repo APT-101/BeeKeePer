@@ -1192,6 +1192,8 @@ func (s *Server) Handler() http.Handler {
 	root.HandleFunc("/api/mobile/queue/result", s.mobileQueueResultHTTP)
 	// Device Worker 脚本分发（token 认证——GUI 下载按钮直接用此链接）。
 	root.HandleFunc("/api/mobile/worker/download", s.mobileWorkerDownloadHTTP)
+	// Windows 动态轨文件分发（token 认证，Worker 下载目标程序到 VM 本地）
+	root.HandleFunc("/api/mobile/file", s.mobileFileHTTP)
 	// M0: aggregating counters only — no task data — so it can stay public
 	// (matches the docs: /metrics scraped by Prometheus, no auth required).
 	root.Handle("/metrics", s.metricsHandler())

@@ -272,6 +272,9 @@ class DeviceWorker:
                 return True, {"ok": True, "stdout": self.sanitize(self.win_eventlog(int(cmd.get("lines", 50))))}, None
             elif t == "win_screencap":
                 return True, self.win_screencap(), None
+            elif t == "win_fetch":
+                # 从控制台下载文件到 Windows 本地（path=数据目录相对路径，dest=本地目标路径）
+                return True, self.win_fetch(cmd.get("path", ""), cmd.get("dest", ""), int(cmd.get("timeoutMs", 600000)) / 1000), None
             else:
                 # 未识别的命令类型：透传给 adb shell（兼容自定义命令）
                 rc, out, err = self.exec_cmd(serial, cmd.get("cmd", cmd.get("raw", t)), False, timeout_ms)
@@ -350,6 +353,19 @@ $net = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
             f"Get-WinEvent -LogName Application -MaxEvents {lines} -ErrorAction SilentlyContinue | "
             "Select-Object TimeCreated, Id, LevelDisplayName, Message | ConvertTo-Json -Compress", timeout=30)
         return out
+
+    def win_fetch(self, path, dest, timeout=600):
+        """从控制台下载目标文件到 Windows 本地（Invoke-WebRequest，支持大文件）。"""
+        if not path or not dest:
+            return {"ok": False, "error": "path 与 dest 必填"}
+        url = f"{self.console}/api/mobile/file?token={self.token}&path={path}"
+        rc, out, err = self._run_ps(
+            f"Invoke-WebRequest -Uri '{url}' -OutFile '{dest}' -UseBasicParsing; "
+            f"(Get-Item '{dest}').Length", timeout=timeout)
+        if rc != 0:
+            return {"ok": False, "error": self.sanitize(err)[:200]}
+        size = out.strip()
+        return {"ok": True, "dest": dest, "bytes": size, "source_path": path}
 
     def win_screencap(self):
         rc, out, err = self._run_ps(

@@ -197,6 +197,27 @@ func (t *ToolSet) winScreencapTool() actool.CoreTool {
 	)
 }
 
+func (t *ToolSet) winFetchTool() actool.CoreTool {
+	return writeTool("win_fetch", "把服务器上的目标文件分发到 Windows 主机本地（层三动态验证前置：目标程序先到位才能安装运行）。"+winDevHint(),
+		obj(map[string]any{
+			"device_id": str("Windows 主机名"),
+			"path":      str("服务器数据目录相对路径（如 tasks/329/uploads/CabinetTool.exe）"),
+			"dest":      str("Windows 本地目标路径（如 C:\\audit\\CabinetTool.exe）"),
+		}, "device_id", "path", "dest"),
+		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+			var a struct {
+				DeviceID string `json:"device_id"`
+				Path     string `json:"path"`
+				Dest     string `json:"dest"`
+			}
+			if err := json.Unmarshal(in, &a); err != nil || a.DeviceID == "" || a.Path == "" || a.Dest == "" {
+				return actool.Errorf("device_id/path/dest 必填"), nil
+			}
+			return t.winCommand(a.DeviceID, "win_fetch", map[string]any{"path": a.Path, "dest": a.Dest, "timeoutMs": 600000})
+		},
+	)
+}
+
 func winDevHint() string {
 	return "deviceId 为 Windows Device Worker 上线时注册的主机名（win- 前缀）。"
 }
@@ -205,6 +226,7 @@ func winDevHint() string {
 func (t *ToolSet) winTools() []actool.CoreTool {
 	return []actool.CoreTool{
 		t.winExecTool(),
+		t.winFetchTool(),
 		t.winBaselineTool(),
 		t.winInstallTool(),
 		t.winNetstatTool(),
