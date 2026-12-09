@@ -3049,6 +3049,7 @@ function CreateTaskSheet({
   const [description, setDescription] = React.useState("");
   const [goal, setGoal] = React.useState("");
   const [selectedTemplateID, setSelectedTemplateID] = React.useState<number | null>(null);
+const [assetHint, setAssetHint] = React.useState("");
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [companies, setCompanies] = React.useState<Company[]>([]);
   const [sourceTaskIDs, setSourceTaskIDs] = React.useState<string[]>([]);
@@ -3180,9 +3181,18 @@ function CreateTaskSheet({
                 setDescription(template.description);
                 setGoal(template.goal);
                 setUploadCount(0);
+                // 模板联动分类（工作区预设：分类自动带出，可改）
+                if (template.category_id) setCategoryID(template.category_id);
+                setAssetHint(template.asset_hint ?? "");
               }}
               portalContainer={sheetContentRef}
             />
+            {assetHint && (
+              <p className="rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                <b>资产输入：</b>
+                {assetHint}
+              </p>
+            )}
             <div className="grid gap-2">
               <Label htmlFor="name">名称（可选）</Label>
               <Input

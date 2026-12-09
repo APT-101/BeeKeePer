@@ -53,6 +53,9 @@ export interface TaskTemplate {
   name: string;
   description: string;
   goal: string;
+  category_id?: number;      // 模板绑定的任务分类（选模板自动带出）
+  tools_preset?: string[];   // 建议工具集
+  asset_hint?: string;       // 资产输入形态引导
   created_at: string;
   updated_at: string;
 }

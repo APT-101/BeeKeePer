@@ -495,6 +495,12 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if err := pg.EnsureLLMUsageTable(); err != nil {
 		log.Printf("[llmusage] create table: %v", err)
 	}
+	if err := pg.EnsureTaskTemplateColumns(); err != nil {
+		return nil, fmt.Errorf("ensure task template columns: %w", err)
+	}
+	if err := pg.EnsureStandardTaskTemplates(); err != nil {
+		return nil, fmt.Errorf("ensure standard task templates: %w", err)
+	}
 	if err := pg.EnsureReportsTable(); err != nil {
 		return nil, fmt.Errorf("ensure reports table: %w", err)
 	}
