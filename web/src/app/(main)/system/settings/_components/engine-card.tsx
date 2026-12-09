@@ -82,6 +82,55 @@ export function EnginesCard() {
       .catch((e) => setMobsfProbe({ busy: false, ok: false, reason: (e as Error).message }));
   };
 
+  // ---- AI-Infra-Guard（AI 原生应用安全审计 · 无 Key 仅 API 地址）----
+  const [aigUrl, setAigUrl] = React.useState("");
+  const [aigConfigured, setAigConfigured] = React.useState(false);
+  const [aigLoaded, setAigLoaded] = React.useState(false);
+  const [savingAig, setSavingAig] = React.useState(false);
+  const [aigProbe, setAigProbe] = React.useState<ProbeState>({ busy: false, ok: null, reason: "" });
+
+  const loadAig = React.useCallback(() => {
+    api
+      .aigConfig()
+      .then((c) => {
+        setAigUrl(c.api_url);
+        setAigConfigured(c.configured);
+        setAigLoaded(true);
+      })
+      .catch(() => setAigLoaded(true));
+  }, []);
+
+  React.useEffect(() => {
+    loadAig();
+  }, [loadAig]);
+
+  const saveAig = () => {
+    const url = aigUrl.trim();
+    if (url && !/^https?:\/\//.test(url)) {
+      toast.error("API 地址必须以 http:// 或 https:// 开头");
+      return;
+    }
+    setSavingAig(true);
+    api
+      .saveAigConfig(url)
+      .then((c) => {
+        setAigUrl(c.api_url);
+        setAigConfigured(c.configured);
+        setAigProbe({ busy: false, ok: null, reason: "" });
+        toast.success("已保存 AI-Infra-Guard 接入配置");
+      })
+      .catch((e) => toast.error("保存失败：" + (e as Error).message))
+      .finally(() => setSavingAig(false));
+  };
+
+  const testAig = () => {
+    setAigProbe({ busy: true, ok: null, reason: "探测中…" });
+    api
+      .testAig()
+      .then((r) => setAigProbe({ busy: false, ok: r.ok, reason: r.reason }))
+      .catch((e) => setAigProbe({ busy: false, ok: false, reason: (e as Error).message }));
+  };
+
   const probeDot = (p: ProbeState) =>
     p.ok === true ? (
       <span className="text-emerald-500">● 已连通</span>
@@ -324,16 +373,50 @@ export function EnginesCard() {
           )}
         </div>
 
-        {/* ---- AI-Infra-Guard（预留）---- */}
-        {/* ---- AI-Infra-Guard（预留）---- */}
-        <div className="border-t pt-4">
+        {/* ---- AI-Infra-Guard（AI 原生应用安全审计）---- */}
+        <div className="border-t pt-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-semibold">AI-Infra-Guard（AI 基础设施审计）</Label>
-            <span className="text-muted-foreground text-xs">规划中</span>
+            <Label className="text-sm font-semibold">AI-Infra-Guard（AI 原生应用安全审计）</Label>
+            <span
+              className={`text-xs ${aigConfigured ? "text-emerald-500" : "text-muted-foreground"}`}
+            >
+              {aigConfigured ? `已配置（${aigUrl}）` : "未配置"}
+            </span>
           </div>
-          <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
-            接入形态与 MobSF 相同（API 地址 + Key + 测试连接），能力面为 AI
-            基础设施（Agent/Skills/MCP）的扫描与评估。待后端集成上线后开放配置。
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="aig-url" className="text-muted-foreground text-sm font-normal">
+              API 地址
+            </Label>
+            <Input
+              id="aig-url"
+              value={aigUrl}
+              placeholder="http://host:8088（Tencent AI-Infra-Guard 默认 8080/8088）"
+              disabled={!aigLoaded || savingAig}
+              onChange={(e) => setAigUrl(e.target.value)}
+              className="font-mono text-xs"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <Button size="sm" onClick={saveAig} disabled={!aigLoaded || savingAig}>
+                保存
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={testAig}
+                disabled={!aigLoaded || aigProbe.busy}
+              >
+                {aigProbe.busy ? "测试中…" : "测试连接"}
+              </Button>
+            </div>
+            <p className="text-muted-foreground text-xs">{probeDot(aigProbe)}</p>
+          </div>
+          <p className="text-muted-foreground text-xs leading-relaxed">
+            AI-Infra-Guard 由你自行部署（Tencent 开源，REST API 无鉴权，仅内网使用）。
+            接入后，任务里的 AI 原生目标可交给它：AI 基础设施实例（Ollama/ComfyUI 等）做
+            指纹与 CVE 匹配（<b>aig_scan</b> 工具自适应选择 ai_infra_scan/agent_scan/mcp_scan/
+            model_redteam_report 四类型），MCP/Skills 代码包由平台三层审计覆盖（见 code-audit 技能）。
           </p>
         </div>
       </CardContent>

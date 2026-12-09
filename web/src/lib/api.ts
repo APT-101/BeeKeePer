@@ -1198,6 +1198,11 @@ export const api = {
       api_key,
     }),
   testMobsf: () => post<{ ok: boolean; reason: string }>(`/mobsf/test`),
+  // ---- AI-Infra-Guard（外挂引擎·AI 原生应用安全审计）----
+  aigConfig: () => get<{ api_url: string; configured: boolean }>(`/aig/config`),
+  saveAigConfig: (api_url: string) =>
+    post<{ api_url: string; configured: boolean }>(`/aig/config`, { api_url }),
+  testAig: () => post<{ ok: boolean; reason: string }>(`/aig/test`),
   // ---- M2 动态轨：DroidBridge 设备反连网关 ----
   getMobileConfig: () =>
     get<{
