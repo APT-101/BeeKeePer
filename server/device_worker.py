@@ -385,9 +385,13 @@ $net = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
     def poll_once(self, heartbeat_only=False):
         url = f"{self.console}/api/mobile/queue/poll"
         params = {"token": self.token, "limit": 8,
-                  "devices": ",".join(self.devices())}  # 心跳：上报 adb 设备列表
+                  "devices": ",".join(self.devices())}  # 心跳：上报设备列表
         if self.device_filter:
             params["deviceId"] = self.device_filter
+        elif self.local_mode:
+            # Windows local 模式：deviceId 必须与命令的 device_id 一致才能认领
+            # （服务端 ClaimMobileCommands 按 deviceId 精确匹配 OR 空值）
+            params["deviceId"] = self.local_serial
         if heartbeat_only:
             params["hbOnly"] = "1"  # 无设备时只上报心跳，不认领命令
         r = self.session.get(url, params=params, timeout=15)
