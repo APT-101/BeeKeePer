@@ -1203,6 +1203,18 @@ export const api = {
   saveAigConfig: (api_url: string) =>
     post<{ api_url: string; configured: boolean }>(`/aig/config`, { api_url }),
   testAig: () => post<{ ok: boolean; reason: string }>(`/aig/test`),
+  // ---- A1 报告管理（findings → 结构化报告 → 导出）----
+  reportsList: (task: string) =>
+    get<{ id: number; report_type: string; title: string; created_at: string; content?: { total?: number }[] | unknown }[]>(
+      `/tasks/${task}/reports`
+    ),
+  reportGenerate: (task: string, report_type?: string) =>
+    post<{ id: number; title: string; findings: number; meta: unknown }>(`/tasks/${task}/reports`, {
+      report_type,
+    }),
+  reportGet: (id: number) => get<{ id: number; title: string; markdown: string }>(`/reports/${id}`),
+  reportDelete: (id: number) => del<{ ok: boolean }>(`/reports/${id}`),
+  reportExportUrl: (id: number) => `/api/reports/${id}/export`,
   // ---- M2 动态轨：DroidBridge 设备反连网关 ----
   getMobileConfig: () =>
     get<{
