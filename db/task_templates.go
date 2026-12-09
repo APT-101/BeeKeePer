@@ -347,7 +347,7 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 	for _, st := range standards {
 		// 分类确保存在
 		var catID int64
-		err := d.QueryRow(`INSERT INTO task_categories(name) VALUES ($1)
+		err := d.QueryRow(`INSERT INTO task_categories(name, nkey) VALUES ($1, lower($1))
 			ON CONFLICT (nkey) DO UPDATE SET updated_at = now() RETURNING id`, st.Category).Scan(&catID)
 		if err != nil {
 			// nkey 冲突回退查询
