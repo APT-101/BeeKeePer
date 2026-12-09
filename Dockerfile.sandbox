@@ -58,11 +58,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
 # —— Java/Kotlin 批：层三动态验证（MCP/Android 样本构建运行）——
-# openjdk-17（kali 源）+ Gradle 8（腾讯镜像直下，绕 services.gradle.org 出海）。
+# default-jdk（kali rolling 元包，随发行版默认 JDK）+ Gradle 8（腾讯镜像直下，绕 services.gradle.org 出海）。
 # Kotlin/Java 项目构建期还需 maven 依赖（repo.maven.org 等）——由任务
 # egress 白名单按需放行（与 code_clone 同机制）。
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      openjdk-17-jdk-headless unzip \
+      default-jdk-headless unzip \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
 # Gradle 下载单独容错（镜像源不可达时不阻断 openjdk 层——否则末尾
