@@ -337,6 +337,13 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 			AssetHint:   "固件镜像文件上传（bin/zip/img 等）",
 		},
 		{
+			Name: "Windows 应用安全评估", Category: "Windows 应用安全",
+			Description: "对 Windows PC 应用（exe/msi/.NET）执行静态安全评估：PE 分析、签名验证、安装包解包、能力识别与漏洞挖掘。",
+			Goal:        "对目标 Windows 应用执行安全评估：解包安装包（MSI/NSIS/InnoSetup）→ PE 静态分析（导入表危险 API/节区异常/签名状态/capa 能力识别）→ floss 字符串提取（硬编码凭据/C2）→ .NET 反编译（如适用）→ 按 windows-app 技术面漏洞类排查（DLL 侧加载/更新劫持/弱加密/反序列化）→ report_finding 登记。",
+			ToolsPreset: []string{"code_clone", "code_meta", "code_scan_sast", "code_scan_secret"},
+			AssetHint:   "Windows 应用文件上传（exe/msi/zip；Linux 沙箱静态分析，动态验证走 Windows Worker）",
+		},
+		{
 			Name: "AI 原生应用安全检测", Category: "AI 原生应用安全",
 			Description: "对 AI 原生应用（Agent/Skill/MCP/LLM 服务）执行安全检测。",
 			Goal:        "对目标 AI 原生应用执行安全检测：运行实例走 aig_scan（基础设施 CVE/Agent 评估/MCP 运行时）自适应匹配；代码包（MCP Server/Skills）走三层审计（工具描述投毒/rug pull/命令注入/数据外传/跨工具阴影五模式）→ report_finding 登记。",

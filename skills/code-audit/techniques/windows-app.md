@@ -1,0 +1,59 @@
+# Windows PC 应用安全评估技术面
+
+适用目标：Windows 桌面应用（.exe/.dll/.msi/.sys）、.NET 程序集、Electron/安装包分发
+的 Windows 软件。沙箱为 Linux——静态工具全可用（pefile/capa/floss/yara/msitools/
+innoextract/7z/upx）；动态行为验证需 Windows 环境（Device Worker Windows 版，见
+platform 路线 Phase 2）。
+
+## 一、安装包/容器解包（先拆后审）
+
+| 包类型 | 解包方式 | 关注点 |
+|---|---|---|
+| MSI | `msiextract target.msi -C out/` | 安装脚本、嵌入的可执行、注册表写入项 |
+| NSIS | `7z x target.exe -oout/`（NSIS 安装器）| 安装脚本（.nsi）、释放的 PE |
+| InnoSetup | `innoextract target.exe` | 安装脚本、释放文件清单 |
+| UPX 壳 | `upx -d target.exe`（先探测 `strings \| grep UPX`）| 脱壳后再进 PE 分析 |
+| Electron 应用 | 解包 `app.asar`（`npx asar extract`）| 主进程 JS（Node 集成开关、协议处理）|
+| 便携 zip | 直接解包 | 侧加载 DLL 同目录投放检测 |
+
+## 二、PE 静态分析清单（python-pefile / peframe）
+
+1. **头与节区**：编译时间戳（判断构建新旧）、节区异常（可写+可执行节、非标准节名）、
+   入口点位置（入口在最后节=加壳嫌疑）
+2. **导入表**：危险 API 组合——
+   `VirtualAlloc+VirtualProtect+CreateRemoteThread`（注入三件套）、
+   `WinExec/ShellExecute/system`（命令执行）、`InternetOpen*+HttpSendRequest`（外传）、
+   `RegSetValue+CurrentVersion\Run`（持久化）、`AdjustTokenPrivileges`（提权）
+3. **导出表**：DLL 的异常导出（代理导出/转发）
+4. **签名**：Authenticode 状态（无签名/自签名 = 供应链风险项）
+5. **资源段**：嵌入的 PE/脚本/配置（ResourceHacker 语义——pefile 提取后 yara 扫）
+6. **capa 能力识别**：`capa target.exe`（MITRE ATT&CK 能力映射——持久化/防御规避/
+   凭据访问能力直接出报告）
+7. **floss 字符串**：去混淆字符串提取（stack strings/编码字符串）→ C2/URL/凭据筛查
+
+## 三、.NET 程序集
+
+1. `ilspycmd target.exe -p -o decompiled/` 全量反编译 C#（沙箱装 dotnet + ilspycmd
+   时可用；否则用字符串/元数据层分析）
+2. 关注：`Process.Start`/`DllImport`（原生调用）、反序列化
+   （`BinaryFormatter/JsonConvert` + TypeNameHandling.All）、
+   `CSharpCodeProvider`（运行时编译执行）、硬编码密钥/连接串
+
+## 四、常见 Windows 漏洞类（发现模式）
+
+| 类别 | 静态检测模式 | 危害 |
+|---|---|---|
+| DLL 侧加载 | 应用目录/PATH 写入后加载的 DLL 名（静态枚举导入） | 提权/代码执行 |
+| 服务路径引号缺失 | 安装脚本/配置中 `C:\Program Files\...\service.exe` 未加引号 | 本地提权 |
+| 更新劫持 | 更新 URL 为 HTTP、无签名校验调用 | 中间人→RCE |
+| 硬编码凭据 | floss/字符串提取出的 password/api_key/连接串 | 凭据泄露 |
+| 弱加密 | MD5/DES/ECB 模式 API 导入 | 数据保护失效 |
+| 不安全反序列化 | .NET BinaryFormatter / 原生自定义格式 | RCE |
+| 自动化提权行为 | capa 映射到 T1068/T1548 的能力 | 提权 |
+
+## 五、发现登记规范
+
+- vulnclass 标 `windows_pe`（PE 结构/签名/加壳）、`windows_dotnet`（.NET）、
+  `windows_installer`（安装包）、`windows_behavior`（行为能力，capa 映射）
+- 每条发现 file:line 或 PE 偏移（section/资源路径）证据
+- 层三动态验证：Windows 环境执行确认（Phase 2 Device Worker；沙箱内仅静态层）

@@ -74,6 +74,16 @@ RUN curl -fsSL -o /tmp/gradle.zip https://mirrors.cloud.tencent.com/gradle/gradl
     && gradle --version 2>/dev/null | grep -q Gradle \
     || echo "[build] gradle download skipped (mirror unreachable)"
 
+# —— Windows 应用分析批：PE/签名/.NET 反编译/安装包解包（Windows 应用安全评估静态轨）——
+# pefile: PE 结构解析；oletools: OLE/Office 宏；flare-capa: 能力识别（FLARE 套件）；
+# floss: 字符串去混淆提取；yara: 规则扫描；upx-ucl: UPX 脱壳前置；msitools: MSI 解包；
+# innoextract: InnoSetup 解包；p7zip-full 已装（NSIS/通用解包）。
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      upx-ucl msitools innoextract yara \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/* \
+    && pip3 install --no-cache-dir --break-system-packages pefile oletools flare-capa floss \
+    || echo "[build] windows tools batch partially skipped"
+
 # ropper：kali 无独立 apt 包且 pip 构建常缺环境，缺了不阻断（radare2/gdb 已覆盖二进制分析）
 RUN pip3 install --no-cache-dir --break-system-packages ropper 2>/dev/null || true
 
