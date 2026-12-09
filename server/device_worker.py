@@ -82,13 +82,20 @@ class DeviceWorker:
         self.session = requests.Session()
         self.session.headers["Content-Type"] = "application/json"
         if local_mode:
-            # 设备端直连：serial 取自本机系统属性；命令直接 sh -c 执行
-            rc, out, _ = self._local_run("getprop ro.serialno 2>/dev/null || getprop ro.boot.serialno 2>/dev/null || echo local-device", 10)
-            self.local_serial = out.strip() or "local-device"
-            self.local_model = ""
-            rc2, mout, _ = self._local_run("getprop ro.product.model 2>/dev/null", 10)
-            self.local_model = (mout or "").strip()
-            print(f"[dw] local mode: serial={self.local_serial} model={self.local_model}")
+            # 设备端直连：Android(Termux) 用 getprop；Windows 用主机名 + PowerShell
+            import platform as _pf
+            self.platform_name = _pf.system()  # Windows / Linux / Darwin
+            if self.platform_name == "Windows":
+                self.local_serial = "win-" + _pf.node().lower()
+                self.local_model = _pf.node() + " (" + _pf.release() + ")"
+                print(f"[dw] local WINDOWS mode: serial={self.local_serial}")
+            else:
+                rc, out, _ = self._local_run("getprop ro.serialno 2>/dev/null || getprop ro.boot.serialno 2>/dev/null || echo local-device", 10)
+                self.local_serial = out.strip() or "local-device"
+                self.local_model = ""
+                rc2, mout, _ = self._local_run("getprop ro.product.model 2>/dev/null", 10)
+                self.local_model = (mout or "").strip()
+                print(f"[dw] local mode: serial={self.local_serial} model={self.local_model}")
         else:
             self.adb = detect_adb(adb)
             if not self.adb:
@@ -131,6 +138,7 @@ class DeviceWorker:
                 return self._run(" ".join(args[1:]), timeout=timeout, raw=True)
             if args and args[0] == "shell":
                 return self._run(" ".join(args[1:]), timeout=timeout, raw=raw)
+            # Windows win_* 命令直接透传（由 dispatch 的 win 分支经 _run_ps 执行）
         cmd = [self.adb]
         if serial:
             cmd += ["-s", serial]
@@ -244,6 +252,26 @@ class DeviceWorker:
                     return True, {"ok": True, "b64": b64clean, "path": path,
                                   "truncated": True}, None
                 return True, {"ok": True, "b64": b64clean, "path": path}, None
+            elif t == "win_exec":
+                rc, out, err = self._run_ps(cmd.get("cmd", ""), timeout=max(timeout_ms / 1000, 10))
+                return True, {"ok": True, "code": rc, "stdout": self.sanitize(out), "stderr": self.sanitize(err)}, None
+            elif t == "win_baseline":
+                return True, self.win_baseline(), None
+            elif t == "win_install":
+                return self.win_install(cmd.get("path", ""), cmd.get("silentArgs", ""), timeout_ms)
+            elif t == "win_netstat":
+                return True, {"ok": True, "stdout": self.sanitize(self.win_netstat())}, None
+            elif t == "win_process":
+                return True, {"ok": True, "stdout": self.sanitize(self.win_process())}, None
+            elif t == "win_registry":
+                key = cmd.get("key", "Run")
+                return True, {"ok": True, "stdout": self.sanitize(self.win_registry(key))}, None
+            elif t == "win_sigcheck":
+                return True, {"ok": True, "stdout": self.sanitize(self.win_sigcheck(cmd.get("path", "")))}, None
+            elif t == "win_eventlog":
+                return True, {"ok": True, "stdout": self.sanitize(self.win_eventlog(int(cmd.get("lines", 50))))}, None
+            elif t == "win_screencap":
+                return True, self.win_screencap(), None
             else:
                 # 未识别的命令类型：透传给 adb shell（兼容自定义命令）
                 rc, out, err = self.exec_cmd(serial, cmd.get("cmd", cmd.get("raw", t)), False, timeout_ms)
@@ -252,6 +280,92 @@ class DeviceWorker:
             return False, None, str(e)
 
     # ---- 轮询主循环 ----
+
+    # ---- Windows 动态分析（Phase 2 · win_* 命令族）----
+    def _run_ps(self, ps_cmd, timeout=60):
+        """PowerShell 执行：Windows local 模式的原语。"""
+        rc, out, err = self._run(ps_cmd, timeout=timeout)
+        return rc, out, err
+
+    def win_baseline(self):
+        """安装前/后基线快照：程序清单+服务+Run键+监听端口（差分用同结构）。"""
+        ps = r"""
+$prog = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+  'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+  Select-Object DisplayName, DisplayVersion, Publisher | ConvertTo-Json -Compress
+$svc = Get-Service | Select-Object Name, Status, StartType | ConvertTo-Json -Compress
+$run = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue |
+  Select-Object * -ExcludeProperty PS* | ConvertTo-Json -Compress
+$task = schtasks /query /fo csv 2>$null | ConvertTo-Json -Compress
+$net = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+  Select-Object LocalAddress, LocalPort, OwningProcess | ConvertTo-Json -Compress
+@{ programs = $prog; services = $svc; run_keys = $run; scheduled_tasks = $task; listening = $net } | ConvertTo-Json -Depth 3 -Compress
+"""
+        rc, out, err = self._run_ps(ps, timeout=90)
+        return {"ok": rc == 0, "baseline": self.sanitize(out), "stderr": self.sanitize(err)}
+
+    def win_install(self, path, silent_args, timeout_ms):
+        """静默安装目标应用（按扩展名选静默参数）+ 安装期截屏。"""
+        ext = path.rsplit(".", 1)[-1].lower() if "." in path else ""
+        silent = {"msi": "/qn /norestart", "msix": "/qn", "exe": "/S", "ps1": ""}.get(ext, "/S")
+        if silent_args:
+            silent = silent_args
+        rc, out, err = self._run_ps(f"Start-Process -FilePath '{path}' -ArgumentList '{silent}' -Wait -PassThru | Select-Object ExitCode | ConvertTo-Json -Compress", timeout=max(timeout_ms / 1000, 120))
+        shot = self.win_screencap()
+        return True, {"ok": rc == 0, "code": rc, "stdout": self.sanitize(out),
+                      "stderr": self.sanitize(err), "installer_type": ext,
+                      "screenshot_b64": shot.get("b64", "")}, None
+
+    def win_netstat(self):
+        rc, out, err = self._run_ps(
+            "Get-NetTCPConnection -ErrorAction SilentlyContinue | "
+            "Select-Object State, LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess | "
+            "ConvertTo-Json -Compress", timeout=30)
+        return out
+
+    def win_process(self):
+        rc, out, err = self._run_ps(
+            "Get-Process | Where-Object {$_.Path} | "
+            "Select-Object Id, ProcessName, Path, StartTime | ConvertTo-Json -Compress", timeout=30)
+        return out
+
+    def win_registry(self, key="Run"):
+        paths = {"Run": "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                 "RunOnce": "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+                 "Services": "HKLM:\\SYSTEM\\CurrentControlSet\\Services"}
+        p = paths.get(key, paths["Run"])
+        rc, out, err = self._run_ps(
+            f"Get-ItemProperty '{p}' -ErrorAction SilentlyContinue | "
+            "Select-Object * -ExcludeProperty PS* | ConvertTo-Json -Compress", timeout=30)
+        return out
+
+    def win_sigcheck(self, path):
+        rc, out, err = self._run_ps(
+            f"Get-AuthenticodeSignature '{path}' | "
+            "Select-Object Status, StatusMessage, SignerCertificate | ConvertTo-Json -Compress", timeout=30)
+        return out
+
+    def win_eventlog(self, lines=50):
+        rc, out, err = self._run_ps(
+            f"Get-WinEvent -LogName Application -MaxEvents {lines} -ErrorAction SilentlyContinue | "
+            "Select-Object TimeCreated, Id, LevelDisplayName, Message | ConvertTo-Json -Compress", timeout=30)
+        return out
+
+    def win_screencap(self):
+        rc, out, err = self._run_ps(
+            "Add-Type -AssemblyName System.Windows.Forms,System.Drawing;"
+            "$b = New-Object System.Drawing.Bitmap([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width,"
+            "[System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height);"
+            "$g = [System.Drawing.Graphics]::FromImage($b);"
+            "$g.CopyFromScreen(0,0,0,0,$b.Size);"
+            "$ms = New-Object System.IO.MemoryStream;"
+            "$b.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png);"
+            "[Convert]::ToBase64String($ms.ToArray())", timeout=30, raw=False)
+        if rc != 0 or not out or len(out) < 100:
+            return {"ok": False, "error": f"win screencap failed: {self.sanitize(err)[:120]}"}
+        b64 = out.strip()
+        return {"ok": True, "b64": b64, "bytes": len(b64) * 3 // 4}
+
     def poll_once(self, heartbeat_only=False):
         url = f"{self.console}/api/mobile/queue/poll"
         params = {"token": self.token, "limit": 8,

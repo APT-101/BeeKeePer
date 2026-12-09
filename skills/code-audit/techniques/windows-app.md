@@ -57,3 +57,27 @@ platform 路线 Phase 2）。
   `windows_installer`（安装包）、`windows_behavior`（行为能力，capa 映射）
 - 每条发现 file:line 或 PE 偏移（section/资源路径）证据
 - 层三动态验证：Windows 环境执行确认（Phase 2 Device Worker；沙箱内仅静态层）
+
+## 六、层三动态验证流程（Windows Device Worker · VM 隔离环境）
+
+前置：专用 Windows VM 装好 Python 与 Device Worker（`--local` 模式，
+deviceId 自动注册为主机名）。以下命令序列由 agent 经 win_* 工具族编排：
+
+```
+① win_baseline       安装前基线（程序/服务/Run键/计划任务/监听端口）
+② win_sigcheck       目标安装包签名验证（无签名/自签名 = 供应链风险项）
+③ win_install        静默安装（msiexec /qn | /S | /VERYSILENT）+ 安装期截屏
+④ win_baseline       安装后基线（与①差分 = 安装行为报告）
+⑤ win_registry Run   持久化键检查（新增 Run/RunOnce 项）
+⑥ win_netstat        外联连接快照（C2/数据回传端点）
+⑦ win_exec           启动安装后的目标应用
+⑧ win_process        运行期进程监控（目标进程+子进程+路径）
+⑨ win_netstat        运行期网络（与⑥差分 = 应用外联行为）
+⑩ win_eventlog       应用事件日志（错误/安全事件）
+```
+
+每步证据 update_finding append_detail 补充到对应静态发现；差分结果
+（新增文件/服务/持久化）作为独立 finding 登记（vulnclass=windows_behavior）。
+
+VM 隔离纪律：未知应用仅在专用测试 VM 安装运行；每轮测试后快照回滚；
+worker 以管理员运行（静默安装需要 UAC 提权）。
