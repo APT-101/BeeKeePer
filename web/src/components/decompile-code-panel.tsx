@@ -16,6 +16,7 @@ import { api } from "@/lib/api";
 import type { DecompileCode, DecompileJob, DecompileJobDetail, DecompileStatus } from "@/lib/types";
 
 import { HighlightedCode } from "@/components/highlighted-code";
+import { t } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<DecompileStatus, string> = {
   pending: "排队中",
@@ -234,11 +235,11 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
               <Button
                 variant="ghost"
                 size="sm"
-                title="复制这段代码"
+                title={t("复制这段代码")}
                 onClick={() => {
                   void navigator.clipboard?.writeText(code.code).then(
-                    () => toast.success("已复制"),
-                    () => toast.error("复制失败"),
+                    () => toast.success(t("已复制")),
+                    () => toast.error(t("复制失败")),
                   );
                 }}
               >
@@ -247,7 +248,7 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
               <Button
                 variant="ghost"
                 size="sm"
-                title="下载为 .c 文件"
+                title={t("下载为 .c 文件")}
                 onClick={() => {
                   const blob = new Blob([code.code], { type: "text/plain;charset=utf-8" });
                   const url = URL.createObjectURL(blob);
@@ -368,14 +369,14 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
               </pre>
             </>
           )}
-          {loadingCode && <p className="text-muted-foreground p-2 text-sm">读取中…</p>}
+          {loadingCode && <p className="text-muted-foreground p-2 text-sm">{t("读取中…")}</p>}
           {job?.status === "completed" && !code && !loadingCode && (
             <p className="text-muted-foreground p-2 text-sm">
               这里显示 IDA 导出的伪 C 代码，头部注释里的 callers / callees 可点击跳转。
             </p>
           )}
           {code && (
-            <div onDoubleClick={() => void onCodeDoubleClick()} title="双击函数名跳转到该函数">
+            <div onDoubleClick={() => void onCodeDoubleClick()} title={t("双击函数名跳转到该函数")}>
               <HighlightedCode
                 code={code.code}
                 name={`${code.name}.c`}

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 /* ============ 数据（v1.0.1 扩展规划：静态展示，后续接后端） ============ */
 
@@ -182,7 +183,7 @@ export default function OverviewPage() {
     <div className="flex flex-col gap-5">
       {/* 标题 */}
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">扩展能力总览</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{t("扩展能力总览")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           v1.0.1 起规划的多资产类型扩展：二进制（Windows 程序 + IoT 固件）· 移动端（MobSF 静态 + adb 动态）·
           代码审计 · AI 原生应用。核心引擎保持零回归，新增执行节点与外挂引擎。
@@ -195,16 +196,16 @@ export default function OverviewPage() {
           <CardTitle className="flex items-center gap-2">
             <DatabaseIcon data-icon="inline-start" className="size-4" /> 资产能力矩阵
           </CardTitle>
-          <CardDescription>首期可达能力与进入里程碑。动态执行标注真实边界，防过度承诺。</CardDescription>
+          <CardDescription>{t("首期可达能力与进入里程碑。动态执行标注真实边界，防过度承诺。")}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-40">资产类型</TableHead>
-                <TableHead className="w-20">路线</TableHead>
-                <TableHead>首期能力</TableHead>
-                <TableHead>动态执行</TableHead>
+                <TableHead className="w-40">{t("资产类型")}</TableHead>
+                <TableHead className="w-20">{t("路线")}</TableHead>
+                <TableHead>{t("首期能力")}</TableHead>
+                <TableHead>{t("动态执行")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -236,7 +237,7 @@ export default function OverviewPage() {
           <CardTitle className="flex items-center gap-2">
             <NetworkIcon data-icon="inline-start" className="size-4" /> 执行节点状态
           </CardTitle>
-          <CardDescription>容器沙箱在服务端；MCP 节点与引擎接入后显示实时状态（当前为规划占位）。</CardDescription>
+          <CardDescription>{t("容器沙箱在服务端；MCP 节点与引擎接入后显示实时状态（当前为规划占位）。")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           {NODE_STATUSES.map((n) => (
@@ -273,14 +274,14 @@ export default function OverviewPage() {
           <CardTitle className="flex items-center gap-2">
             <MemoryStickIcon data-icon="inline-start" className="size-4" /> 外挂引擎接入
           </CardTitle>
-          <CardDescription>独立服务通过工具封装接入，检测结果统一收敛为 finding（vulnclass 扩展）。</CardDescription>
+          <CardDescription>{t("独立服务通过工具封装接入，检测结果统一收敛为 finding（vulnclass 扩展）。")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-start gap-3 rounded-lg border p-3">
             <MicroscopeIcon className="mt-0.5 size-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">MobSF 移动安全框架</span>
+                <span className="text-sm font-medium">{t("MobSF 移动安全框架")}</span>
                 <Badge variant="secondary" className="text-[10px]">
                   静态
                 </Badge>
@@ -313,7 +314,7 @@ export default function OverviewPage() {
           <CardTitle className="flex items-center gap-2">
             <WrenchIcon data-icon="inline-start" className="size-4" /> 里程碑
           </CardTitle>
-          <CardDescription>按依赖顺序推进；红线贯穿全程：禁止删除数据 · fail-closed · 凭证保险库审计。</CardDescription>
+          <CardDescription>{t("按依赖顺序推进；红线贯穿全程：禁止删除数据 · fail-closed · 凭证保险库审计。")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">

@@ -44,6 +44,7 @@ import type {
   TrafficHost,
   TrafficResp,
 } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const T = (iso: string) => iso; // readability helper for timestamps
 
