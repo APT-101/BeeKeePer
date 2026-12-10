@@ -23,6 +23,7 @@ import {
   Terminal,
   Wrench,
 } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 export type NavBadge = "new" | "soon";
 
@@ -67,19 +68,19 @@ export const sidebarItems: NavGroup[] = [
     id: 1,
     label: "功能",
     items: [
-      { id: "overview", title: "扩展能力总览", url: "/function/overview", icon: LayoutTemplate, badge: "new" },
-      { id: "dashboard", title: "仪表盘", url: "/dashboard", icon: LayoutDashboard },
-      { id: "chat", title: "对话", url: "/chat", icon: MessageSquare },
-      { id: "tasks", title: "任务", url: "/function/tasks", icon: Target },
-      { id: "findings", title: "发现", url: "/function/findings", icon: Bug },
-      { id: "traffic", title: "流量", url: "/function/traffic", icon: Activity },
-      { id: "commands", title: "工具执行", url: "/function/commands", icon: Terminal },
-      { id: "llm-records", title: "LLM 录制", url: "/function/llm-records", icon: Radio },
-      { id: "assets", title: "资产", url: "/function/assets", icon: Network },
-      { id: "components", title: "固件组件", url: "/function/components", icon: Package, badge: "new" },
-      { id: "decompile", title: "固件反编译", url: "/function/decompile", icon: Binary, badge: "new" },
-      { id: "sync", title: "资产同步", url: "/function/sync", icon: FolderSync },
-      { id: "workspace", title: "工作空间", url: "/function/workspace", icon: FolderOpen },
+      { id: "overview", title: t("扩展能力总览"), url: "/function/overview", icon: LayoutTemplate, badge: "new" },
+      { id: "dashboard", title: t("仪表盘"), url: "/dashboard", icon: LayoutDashboard },
+      { id: "chat", title: t("对话"), url: "/chat", icon: MessageSquare },
+      { id: "tasks", title: t("任务"), url: "/function/tasks", icon: Target },
+      { id: "findings", title: t("发现"), url: "/function/findings", icon: Bug },
+      { id: "traffic", title: t("流量"), url: "/function/traffic", icon: Activity },
+      { id: "commands", title: t("工具执行"), url: "/function/commands", icon: Terminal },
+      { id: "llm-records", title: t("LLM 录制"), url: "/function/llm-records", icon: Radio },
+      { id: "assets", title: t("资产"), url: "/function/assets", icon: Network },
+      { id: "components", title: t("固件组件"), url: "/function/components", icon: Package, badge: "new" },
+      { id: "decompile", title: t("固件反编译"), url: "/function/decompile", icon: Binary, badge: "new" },
+      { id: "sync", title: t("资产同步"), url: "/function/sync", icon: FolderSync },
+      { id: "workspace", title: t("工作空间"), url: "/function/workspace", icon: FolderOpen },
     ],
   },
   {
@@ -90,11 +91,11 @@ export const sidebarItems: NavGroup[] = [
       { id: "agents", title: "Agent", url: "/system/agents", icon: Bot },
       { id: "mcp", title: "MCP", url: "/system/mcp", icon: Plug },
       { id: "skills", title: "Skill", url: "/system/skills", icon: Sparkles },
-      { id: "tools", title: "工具", url: "/system/tools", icon: Wrench },
-      { id: "intercept", title: "拦截规则", url: "/system/intercept", icon: ShieldAlert },
-      { id: "approvals", title: "审批记录", url: "/system/intercept/approvals", icon: ClipboardList },
-      { id: "logs", title: "日志", url: "/system/logs", icon: ScrollText },
-      { id: "settings", title: "系统配置", url: "/system/settings", icon: Settings2 },
+      { id: "tools", title: t("工具"), url: "/system/tools", icon: Wrench },
+      { id: "intercept", title: t("拦截规则"), url: "/system/intercept", icon: ShieldAlert },
+      { id: "approvals", title: t("审批记录"), url: "/system/intercept/approvals", icon: ClipboardList },
+      { id: "logs", title: t("日志"), url: "/system/logs", icon: ScrollText },
+      { id: "settings", title: t("系统配置"), url: "/system/settings", icon: Settings2 },
     ],
   },
 ];

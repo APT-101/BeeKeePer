@@ -36,11 +36,13 @@ func (s *Server) webuiHandler() http.Handler {
 		// 3) <p>.html
 		// 4) SPA 兜底 → index.html（交给客户端路由）
 		for _, cand := range []string{p, p + "/index.html", p + ".html"} {
-			if serveFileIfExists(w, r, root, cand) {
+			w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	if serveFileIfExists(w, r, root, cand) {
 				return
 			}
 		}
-		http.ServeFileFS(w, r, root, "index.html")
+		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	http.ServeFileFS(w, r, root, "index.html")
 	})
 }
 

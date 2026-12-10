@@ -25,7 +25,10 @@ export function t(s: string): string {
 export function switchLang(): void {
   const next: Lang = currentLang === "zh" ? "en" : "zh";
   window.localStorage.setItem("bk-lang", next);
-  window.location.reload();
+  // 带时间戳导航穿透 HTTP 缓存（reload 可能命中缓存的旧 HTML）
+  const u = new URL(window.location.href);
+  u.searchParams.set("_lang", String(Date.now()));
+  window.location.replace(u.toString());
 }
 
 const EN_DICT: Record<string, string> = {
