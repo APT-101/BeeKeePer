@@ -259,4 +259,9 @@ const EN_DICT: Record<string, string> = {
   "删除选中": "Delete selected",
   "搜索任务…": "Search tasks…",
   "确认识别": "Confirm identification",
+
+  "总览": "Overview",
+  "评估任务": "Assessment",
+  "目标资产": "Targets & Assets",
+  "会话执行": "Sessions & Execution",
 };
