@@ -23,6 +23,7 @@ HTTP 短请求，无连接可断，NAT/防火墙/设备 OS 进程管理不再影
 """
 
 import argparse
+import hashlib
 import base64
 import glob
 import json
