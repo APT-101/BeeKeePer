@@ -4026,15 +4026,32 @@ func (s *Server) auditLayerState(t *Task) (layers auditLayerState, isCode bool) 
 				var tool string
 				var cnt int
 				if rows.Scan(&tool, &cnt) == nil && cnt > 0 {
+					// 六域证据口径（B 系列：层闸门对全部评估轨道生效）
 					switch tool {
-					case "code_clone", "code_meta":
+					// 代码审计轨：L1 静态
+					case "code_clone", "code_meta",
+						"code_scan_sast", "code_scan_sca", "code_scan_secret":
 						layers.l1Scan = true
 						isCode = true
-					case "code_scan_sast", "code_scan_sca", "code_scan_secret":
-						layers.l1Scan = true
-						isCode = true
+					// 代码审计轨：L3 动态验证
 					case "code_local_run", "code_probe":
 						layers.l3Dynamic = true
+						isCode = true
+					// 移动轨：L1 MobSF 静态 / L3 真机动态
+					case "mobsf_scan":
+						layers.l1Scan = true
+						isCode = true
+					case "mobile_exec", "mobile_ui_dump", "mobile_tap", "mobile_screencap":
+						layers.l3Dynamic = true
+						isCode = true
+					// Windows 轨：L3 动态验证（分发/基线/安装/监控）
+					case "win_fetch", "win_install", "win_baseline",
+						"win_process", "win_netstat", "win_sigcheck":
+						layers.l3Dynamic = true
+						isCode = true
+					// AI 原生轨：AIG 基础设施扫描计入 L1
+					case "aig_scan":
+						layers.l1Scan = true
 						isCode = true
 					}
 				}
