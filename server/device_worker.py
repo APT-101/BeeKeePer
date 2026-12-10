@@ -319,9 +319,17 @@ $net = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
         return {"ok": rc == 0, "baseline": self.sanitize(out), "stderr": self.sanitize(err)}
 
     def win_install(self, path, silent_args, timeout_ms):
-        """静默安装目标应用（按扩展名选静默参数）+ 安装期截屏。"""
+        """静默安装目标应用（按扩展名+安装器类型选静默参数）+ 安装期截屏。"""
         ext = path.rsplit(".", 1)[-1].lower() if "." in path else ""
         silent = {"msi": "/qn /norestart", "msix": "/qn", "exe": "/S", "ps1": ""}.get(ext, "/S")
+        # .exe 安装器类型嗅探：InnoSetup 静默参数是 /VERYSILENT（/S 是 NSIS 专用）
+        if ext == "exe" and not silent_args:
+            try:
+                head = open(path, "rb").read(4096).decode("latin-1", errors="ignore")
+                if "Inno Setup" in head or "InnoSetup" in head:
+                    silent = "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES"
+            except OSError:
+                pass
         if silent_args:
             silent = silent_args
         rc, out, err = self._run_ps(f"Start-Process -FilePath '{path}' -ArgumentList '{silent}' -Wait -PassThru | Select-Object ExitCode | ConvertTo-Json -Compress", timeout=max(timeout_ms / 1000, 120))
