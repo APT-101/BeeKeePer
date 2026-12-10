@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { copyText } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 type ReportMeta = {
   id: number;
@@ -75,7 +74,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
     api
       .reportDelete(id)
       .then(() => {
-        toast.success(t("报告已删除"));
+        toast.success("报告已删除");
         if (previewId === id) setPreviewId(null);
         loadList();
       })
@@ -128,11 +127,11 @@ export function ReportTab({ taskId }: { taskId: string }) {
                       size="sm"
                       variant="ghost"
                       onClick={() => window.open(api.reportExportUrl(r.id), "_blank")}
-                      title={t("导出 Markdown")}
+                      title="导出 Markdown"
                     >
                       <DownloadIcon className="size-4" /> 导出
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => remove(r.id)} title={t("删除")}>
+                    <Button size="sm" variant="ghost" onClick={() => remove(r.id)} title="删除">
                       <TrashIcon className="size-4 text-red-500" />
                     </Button>
                   </div>
@@ -143,7 +142,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
             {previewId != null && (
               <div className="rounded-md border bg-muted/20 p-4">
                 {previewLoading ? (
-                  <div className="py-8 text-center text-muted-foreground">{t("预览加载中…")}</div>
+                  <div className="py-8 text-center text-muted-foreground">预览加载中…</div>
                 ) : (
                   <div className="max-h-[55vh] overflow-auto">
                     <Markdown text={previewMd} />
@@ -155,8 +154,8 @@ export function ReportTab({ taskId }: { taskId: string }) {
                     variant="outline"
                     onClick={async () => {
                       const ok = await copyText(previewMd);
-                      if (ok) toast.success(t("已复制 Markdown"));
-                      else toast.error(t("复制失败"));
+                      if (ok) toast.success("已复制 Markdown");
+                      else toast.error("复制失败");
                     }}
                   >
                     复制 Markdown

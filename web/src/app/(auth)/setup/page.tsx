@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
-import { t } from "@/lib/i18n";
 
 export default function SetupPage() {
   const router = useRouter();
@@ -76,30 +75,30 @@ export default function SetupPage() {
       <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
         <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
           <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{t("初始化密码")}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">{t("首次使用 BeeKeePer，请为账户设置一个登录密码（至少 8 位）")}</p>
+            <h2 className="text-2xl font-medium tracking-tight">初始化密码</h2>
+            <p className="mx-auto max-w-xl text-muted-foreground">首次使用 BeeKeePer，请为账户设置一个登录密码（至少 8 位）</p>
           </div>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="password">{t("新密码")}</Label>
+              <Label htmlFor="password">新密码</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("至少 8 位")}
+                placeholder="至少 8 位"
                 autoFocus
                 autoComplete="new-password"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="confirm">{t("确认密码")}</Label>
+              <Label htmlFor="confirm">确认密码</Label>
               <Input
                 id="confirm"
                 type="password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                placeholder={t("再次输入密码")}
+                placeholder="再次输入密码"
                 autoComplete="new-password"
               />
             </div>

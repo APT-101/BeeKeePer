@@ -37,7 +37,6 @@ import type {
   TaskNode,
   TaskScopeRow,
 } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 // 紧凑格式化 token 数（12345 → 12.3k，2000000 → 2M）。
 function fmtTokens(n: number): string {
@@ -439,11 +438,11 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <div className="text-xs font-medium text-muted-foreground">{t("描述")}</div>
+            <div className="text-xs font-medium text-muted-foreground">描述</div>
             <p className="text-sm whitespace-pre-wrap break-words">{task?.description?.trim() || "—"}</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <div className="text-xs font-medium text-muted-foreground">{t("目标")}</div>
+            <div className="text-xs font-medium text-muted-foreground">目标</div>
             <p className="text-sm whitespace-pre-wrap break-words">{task?.goal?.trim() || "—"}</p>
           </div>
         </CardContent>
@@ -464,7 +463,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <Input
               className="h-7 min-w-56 flex-1 text-sm"
-              placeholder={t("新增目标，如『拿到管理员账号的越权访问』")}
+              placeholder="新增目标，如『拿到管理员账号的越权访问』"
               value={goalText}
               onChange={(e) => setGoalText(e.target.value)}
               onKeyDown={(e) => {
@@ -474,7 +473,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             />
             <Input
               className="h-7 w-32 text-sm"
-              placeholder={t("漏洞类(可选)")}
+              placeholder="漏洞类(可选)"
               value={goalVuln}
               onChange={(e) => setGoalVuln(e.target.value)}
               onKeyDown={(e) => {
@@ -506,7 +505,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                     />
                     <Input
                       className="h-7 w-32 text-sm"
-                      placeholder={t("漏洞类(可选)")}
+                      placeholder="漏洞类(可选)"
                       value={editVuln}
                       onChange={(e) => setEditVuln(e.target.value)}
                       onKeyDown={(e) => {
@@ -566,7 +565,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               )}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">{t("暂无目标，添加后规划者会据此派发探索意图并判定达成。")}</p>
+            <p className="text-muted-foreground text-sm">暂无目标，添加后规划者会据此派发探索意图并判定达成。</p>
           )}
         </CardContent>
       </Card>
@@ -590,12 +589,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               value={conKind}
               onChange={(e) => setConKind(e.target.value as TaskConstraint["kind"])}
             >
-              <NativeSelectOption value="deny">{t("禁止")}</NativeSelectOption>
-              <NativeSelectOption value="allow">{t("允许")}</NativeSelectOption>
+              <NativeSelectOption value="deny">禁止</NativeSelectOption>
+              <NativeSelectOption value="allow">允许</NativeSelectOption>
             </NativeSelect>
             <Input
               className="h-7 min-w-56 flex-1 text-sm"
-              placeholder={t("一条操作约束，如『仅测当前端口，不扫其他端口』")}
+              placeholder="一条操作约束，如『仅测当前端口，不扫其他端口』"
               value={conText}
               onChange={(e) => setConText(e.target.value)}
               onKeyDown={(e) => {
@@ -624,8 +623,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                       value={editConKind}
                       onChange={(e) => setEditConKind(e.target.value as TaskConstraint["kind"])}
                     >
-                      <NativeSelectOption value="deny">{t("禁止")}</NativeSelectOption>
-                      <NativeSelectOption value="allow">{t("允许")}</NativeSelectOption>
+                      <NativeSelectOption value="deny">禁止</NativeSelectOption>
+                      <NativeSelectOption value="allow">允许</NativeSelectOption>
                     </NativeSelect>
                     <Input
                       className="h-7 min-w-56 flex-1 text-sm"
@@ -703,7 +702,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <TargetIcon className="size-4 text-emerald-500" /> 资产测试覆盖度
-              <span className="text-muted-foreground text-xs font-normal">{t("（粗估，仅供参考）")}</span>
+              <span className="text-muted-foreground text-xs font-normal">（粗估，仅供参考）</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -747,19 +746,19 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               {/* 合计总览 */}
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">{t("输入")} </span>
+                  <span className="text-muted-foreground">输入 </span>
                   <span className="font-semibold">{fmtTokens(tokenTotals.input)}</span>
                 </span>
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">{t("输出")} </span>
+                  <span className="text-muted-foreground">输出 </span>
                   <span className="font-semibold">{fmtTokens(tokenTotals.output)}</span>
                 </span>
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">{t("缓存读")} </span>
+                  <span className="text-muted-foreground">缓存读 </span>
                   <span className="font-semibold">{fmtTokens(tokenTotals.cacheRead)}</span>
                 </span>
                 <span className="tabular-nums">
-                  <span className="text-muted-foreground">{t("缓存命中率")} </span>
+                  <span className="text-muted-foreground">缓存命中率 </span>
                   <span className="font-semibold text-emerald-500">
                     {cacheHitRate(tokenTotals.cacheRead, tokenTotals.input)}
                   </span>
@@ -770,12 +769,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-muted-foreground border-b text-left text-xs">
-                      <th className="py-1.5 pr-3 font-medium">{t("模型")}</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">{t("调用")}</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">{t("输入")}</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">{t("输出")}</th>
-                      <th className="py-1.5 pr-3 text-right font-medium">{t("缓存读")}</th>
-                      <th className="py-1.5 text-right font-medium">{t("命中率")}</th>
+                      <th className="py-1.5 pr-3 font-medium">模型</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">调用</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">输入</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">输出</th>
+                      <th className="py-1.5 pr-3 text-right font-medium">缓存读</th>
+                      <th className="py-1.5 text-right font-medium">命中率</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -798,7 +797,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               </div>
             </>
           ) : (
-            <p className="text-muted-foreground text-sm">{t("暂无 LLM 用量（任务尚未产生调用，或记录仍在写入）。")}</p>
+            <p className="text-muted-foreground text-sm">暂无 LLM 用量（任务尚未产生调用，或记录仍在写入）。</p>
           )}
         </CardContent>
       </Card>
@@ -820,13 +819,13 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               value={scopeKind}
               onChange={(e) => setScopeKind(e.target.value as TaskScopeRow["kind"])}
             >
-              <NativeSelectOption value="root_domain">{t("根域名")}</NativeSelectOption>
-              <NativeSelectOption value="subdomain">{t("子域名")}</NativeSelectOption>
+              <NativeSelectOption value="root_domain">根域名</NativeSelectOption>
+              <NativeSelectOption value="subdomain">子域名</NativeSelectOption>
               <NativeSelectOption value="ip">IP</NativeSelectOption>
-              <NativeSelectOption value="cidr">{t("网段")}</NativeSelectOption>
+              <NativeSelectOption value="cidr">网段</NativeSelectOption>
               <NativeSelectOption value="icp">ICP</NativeSelectOption>
-              <NativeSelectOption value="keyword">{t("关键词")}</NativeSelectOption>
-              <NativeSelectOption value="company">{t("公司")}</NativeSelectOption>
+              <NativeSelectOption value="keyword">关键词</NativeSelectOption>
+              <NativeSelectOption value="company">公司</NativeSelectOption>
             </NativeSelect>
             <Input
               className="h-7 w-56 text-sm"
@@ -878,13 +877,13 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                       <Trash2Icon className="size-3.5 text-red-500" />
                     </Button>
                   ) : (
-                    <span className="text-muted-foreground shrink-0 text-xs">{t("继承")}</span>
+                    <span className="text-muted-foreground shrink-0 text-xs">继承</span>
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">{t("暂无测试范围，添加后可作为资产覆盖度的分母。")}</p>
+            <p className="text-muted-foreground text-sm">暂无测试范围，添加后可作为资产覆盖度的分母。</p>
           )}
         </CardContent>
       </Card>
@@ -897,7 +896,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <div className="text-xs text-muted-foreground">{t("引擎态")}</div>
+            <div className="text-xs text-muted-foreground">引擎态</div>
             <StatusBadge
               domain="engine"
               value={stats?.engine_mode ?? task?.engine_mode ?? "idle"}
@@ -906,11 +905,11 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             />
           </div>
           <div>
-            <div className="text-xs text-muted-foreground">{t("运行中 Worker")}</div>
+            <div className="text-xs text-muted-foreground">运行中 Worker</div>
             <div className="mt-1 text-lg font-semibold tabular-nums">{running.length}</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground">{t("最近活动")}</div>
+            <div className="text-xs text-muted-foreground">最近活动</div>
             <div className="mt-1 inline-flex items-center gap-1 text-sm">
               <ClockIcon className="size-3.5" />
               {task?.last_activity ? new Date(task.last_activity).toLocaleTimeString("zh-CN") : "—"}
@@ -924,7 +923,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </div>
           {task?.completed_unix && task.completed_unix > 0 ? (
             <div>
-              <div className="text-xs text-muted-foreground">{t("完成时间")}</div>
+              <div className="text-xs text-muted-foreground">完成时间</div>
               <div className="mt-1 inline-flex items-center gap-1 text-sm">
                 <ClockIcon className="size-3.5" />
                 {new Date(task.completed_unix * 1000).toLocaleString("zh-CN")}
@@ -949,7 +948,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <span className="min-w-0 flex-1 truncate">{i.payload}</span>
               </div>
             ))}
-            {running.length === 0 && <p className="text-sm text-muted-foreground">{t("暂无进行中意图")}</p>}
+            {running.length === 0 && <p className="text-sm text-muted-foreground">暂无进行中意图</p>}
           </CardContent>
         </Card>
 
@@ -962,19 +961,19 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <CardContent className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <div className="text-2xl font-semibold tabular-nums text-red-600">{taskFindings.length}</div>
-              <div className="text-xs text-muted-foreground">{t("确认漏洞")}</div>
+              <div className="text-xs text-muted-foreground">确认漏洞</div>
             </div>
             <div>
               <div className="text-2xl font-semibold tabular-nums text-blue-600">{running.length}</div>
-              <div className="text-xs text-muted-foreground">{t("执行中")}</div>
+              <div className="text-xs text-muted-foreground">执行中</div>
             </div>
             <div>
               <div className="text-2xl font-semibold tabular-nums">{open.length}</div>
-              <div className="text-xs text-muted-foreground">{t("frontier 待领")}</div>
+              <div className="text-xs text-muted-foreground">frontier 待领</div>
             </div>
             <div>
               <div className="text-2xl font-semibold tabular-nums text-red-600">{blocked.length}</div>
-              <div className="text-xs text-muted-foreground">{t("被拦意图")}</div>
+              <div className="text-xs text-muted-foreground">被拦意图</div>
             </div>
           </CardContent>
         </Card>
@@ -992,7 +991,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <span className="min-w-0 flex-1 truncate">{f.summary}</span>
               </div>
             ))}
-            {taskFindings.length === 0 && <p className="text-sm text-muted-foreground">{t("暂无发现")}</p>}
+            {taskFindings.length === 0 && <p className="text-sm text-muted-foreground">暂无发现</p>}
           </CardContent>
         </Card>
       </div>
@@ -1039,9 +1038,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <StatCard label={t("待领意图")} value={open.length} icon={ShieldCheckIcon} sub="frontier 开放" />
-        <StatCard label={t("确认发现")} value={taskFindings.length} icon={BugIcon} sub="本任务" />
-        <StatCard label={t("意图总数")} value={intents.length} icon={AlertTriangleIcon} sub="本任务全部意图" />
+        <StatCard label="待领意图" value={open.length} icon={ShieldCheckIcon} sub="frontier 开放" />
+        <StatCard label="确认发现" value={taskFindings.length} icon={BugIcon} sub="本任务" />
+        <StatCard label="意图总数" value={intents.length} icon={AlertTriangleIcon} sub="本任务全部意图" />
       </div>
     </div>
   );

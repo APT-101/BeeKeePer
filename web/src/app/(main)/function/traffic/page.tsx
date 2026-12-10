@@ -41,7 +41,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { api } from "@/lib/api";
 import type { TrafficDetail, TrafficExchange, TrafficHost, TrafficResp } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 function fmtTime(ts: string) {
   return new Date(ts).toLocaleString("zh-CN", {
@@ -238,8 +237,8 @@ export default function TrafficPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("流量")}</h1>
-          <p className="text-muted-foreground text-sm">{t("全局录制代理 · 所有 HTTP 往来")}</p>
+          <h1 className="text-xl font-semibold tracking-tight">流量</h1>
+          <p className="text-muted-foreground text-sm">全局录制代理 · 所有 HTTP 往来</p>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <span
@@ -275,7 +274,7 @@ export default function TrafficPage() {
             collisionPadding={16}
           >
             <div className="flex items-center justify-between border-b px-3 py-2">
-              <span className="text-xs font-medium text-muted-foreground">{t("按目标批量删除")}</span>
+              <span className="text-xs font-medium text-muted-foreground">按目标批量删除</span>
               <div className="flex items-center gap-1">
                 {hosts.length > 0 && (
                   <Tooltip>
@@ -310,7 +309,7 @@ export default function TrafficPage() {
             </div>
             <div className="max-h-64 overflow-y-auto">
               {hosts.length === 0 ? (
-                <div className="px-3 py-6 text-center text-xs text-muted-foreground">{t("暂无流量记录")}</div>
+                <div className="px-3 py-6 text-center text-xs text-muted-foreground">暂无流量记录</div>
               ) : (
                 sortedHosts.map((h, index) => (
                   <label
@@ -366,7 +365,7 @@ export default function TrafficPage() {
         <div className="relative max-w-sm flex-1">
           <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder={t("搜索全部（URL / 方法 / 类型 / 状态码…）")}
+            placeholder="搜索全部（URL / 方法 / 类型 / 状态码…）"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="h-8 pl-8"
@@ -374,10 +373,10 @@ export default function TrafficPage() {
         </div>
         <Select value={method} onValueChange={setMethod}>
           <SelectTrigger size="sm" className="w-32">
-            <SelectValue placeholder={t("方法")} />
+            <SelectValue placeholder="方法" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t("全部方法")}</SelectItem>
+            <SelectItem value="all">全部方法</SelectItem>
             {METHODS.map((m) => (
               <SelectItem key={m} value={m}>
                 {m}
@@ -446,7 +445,7 @@ export default function TrafficPage() {
                 <TableRow>
                   <TableHead className="w-10">
                     <Checkbox
-                      aria-label={t("选择本页流量")}
+                      aria-label="选择本页流量"
                       checked={exchanges.length > 0 && exchanges.every((e) => selectedFlows.has(e.id))}
                       onCheckedChange={(checked) =>
                         setSelectedFlows((previous) => {
@@ -460,13 +459,13 @@ export default function TrafficPage() {
                       }
                     />
                   </TableHead>
-                  <TableHead className="w-36">{t("时间")}</TableHead>
+                  <TableHead className="w-36">时间</TableHead>
                   <TableHead className="w-44">host</TableHead>
-                  <TableHead className="w-20">{t("方法")}</TableHead>
+                  <TableHead className="w-20">方法</TableHead>
                   <TableHead>URL</TableHead>
-                  <TableHead className="w-20">{t("状态码")}</TableHead>
+                  <TableHead className="w-20">状态码</TableHead>
                   <TableHead className="w-36">content-type</TableHead>
-                  <TableHead className="w-24 text-right">{t("响应长度")}</TableHead>
+                  <TableHead className="w-24 text-right">响应长度</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -545,8 +544,8 @@ export default function TrafficPage() {
               </SheetHeader>
               <Tabs defaultValue="request" className="min-h-0 flex-1 gap-0">
                 <TabsList className="mx-5 mt-4 grid w-auto grid-cols-2">
-                  <TabsTrigger value="request">{t("请求 Request")}</TabsTrigger>
-                  <TabsTrigger value="response">{t("响应 Response")}</TabsTrigger>
+                  <TabsTrigger value="request">请求 Request</TabsTrigger>
+                  <TabsTrigger value="response">响应 Response</TabsTrigger>
                 </TabsList>
                 <TabsContent value="request" className="min-h-0 overflow-auto">
                   {detailLoading ? (
@@ -606,7 +605,7 @@ export default function TrafficPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>{t("取消")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();

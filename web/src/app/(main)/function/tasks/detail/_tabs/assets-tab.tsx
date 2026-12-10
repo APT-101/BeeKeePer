@@ -44,7 +44,6 @@ import { parseCompanyScopeText } from "@/lib/company-scope";
 import { taskAssetSourceLabel } from "@/lib/task-assets";
 import type { Asset, NewAssetType } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 const PAGE_SIZES = [25, 50, 100, 200];
 
@@ -248,7 +247,7 @@ function AssetCard({
                 size="icon-sm"
                 disabled={page <= 0}
                 onClick={() => onPage(Math.max(0, page - 1))}
-                aria-label={t("上一页")}
+                aria-label="上一页"
               >
                 <ChevronLeftIcon />
               </Button>
@@ -260,7 +259,7 @@ function AssetCard({
                 size="icon-sm"
                 disabled={page + 1 >= pageCount}
                 onClick={() => onPage(Math.min(pageCount - 1, page + 1))}
-                aria-label={t("下一页")}
+                aria-label="下一页"
               >
                 <ChevronRightIcon />
               </Button>
@@ -312,7 +311,7 @@ function AddTaskAssetsSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-xl">
         <SheetHeader>
-          <SheetTitle>{t("新增测试资产")}</SheetTitle>
+          <SheetTitle>新增测试资产</SheetTitle>
           <SheetDescription>
             直接填写测试范围。域名和 IP 会创建或复用全局资产；CIDR、ICP 和关键词作为 Agent 范围上下文。
           </SheetDescription>
@@ -323,8 +322,8 @@ function AddTaskAssetsSheet({
             value={scopeText}
             onValueChange={setScopeText}
             parsed={parsedScope}
-            label={t("测试资产与范围")}
-            description={t("每行一条，自动识别域名、IP、CIDR、ICP 备案和关键词。")}
+            label="测试资产与范围"
+            description="每行一条，自动识别域名、IP、CIDR、ICP 备案和关键词。"
           />
         </div>
         <SheetFooter>
@@ -459,7 +458,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
       size="icon-sm"
       onClick={() => setRemoveTarget(asset)}
       aria-label={`将资产 ${assetLabel(asset)} 移出任务`}
-      title={t("移出任务")}
+      title="移出任务"
     >
       <Trash2Icon />
     </Button>
@@ -482,7 +481,7 @@ export function AssetsTab({ taskId }: { taskId: string }) {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-medium text-sm">{t("测试资产")}</h2>
+          <h2 className="font-medium text-sm">测试资产</h2>
           <p className="text-muted-foreground text-xs">当前任务共关联 {totalAll} 项资产</p>
         </div>
         <Button size="sm" onClick={() => setAddOpen(true)}>
@@ -685,14 +684,14 @@ export function AssetsTab({ taskId }: { taskId: string }) {
       <AlertDialog open={Boolean(removeTarget)} onOpenChange={(open) => !open && !removing && setRemoveTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("移出当前任务？")}</AlertDialogTitle>
+            <AlertDialogTitle>移出当前任务？</AlertDialogTitle>
             <AlertDialogDescription className="[overflow-wrap:anywhere]">
               {removeTarget ? `将“${assetLabel(removeTarget)}”从当前任务的测试资产中移出。` : ""}
               全局资产、关联流量和历史黑板锚点会继续保留。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={removing}>{t("取消")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={removing}>取消</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={removing}

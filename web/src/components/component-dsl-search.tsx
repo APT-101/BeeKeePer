@@ -5,7 +5,6 @@ import * as React from "react";
 import { SearchIcon } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
-import { t } from "@/lib/i18n";
 
 // 组件 DSL 的字段表：与 db/component_dsl.go 的 known*Fields 一一对应。
 // 用途只是补全/帮助，不承担校验——真校验在后端，写错字段后端会报错。
@@ -67,7 +66,7 @@ export function ComponentDslSearch({
       {open && (
         <div className="bg-popover absolute top-full left-0 z-30 mt-2 w-full rounded-md border p-3 text-xs shadow-lg">
           <p className="text-muted-foreground mb-2">
-            语法：<code>{t("field=值")}</code> {t("模糊 /")} <code>{t("field==值")}</code> {t("精确 /")} <code>{t("field!=值")}</code> 排除；
+            语法：<code>field=值</code> 模糊 / <code>field==值</code> 精确 / <code>field!=值</code> 排除；
             数字支持 <code>&gt; &gt;= &lt; &lt;=</code>；裸词全文模糊；AND 优先于 OR，可加括号。
           </p>
           <div className="grid gap-1">

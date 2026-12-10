@@ -26,7 +26,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { api } from "@/lib/api";
 import type { InterceptApprovalRow, InterceptAudit, InterceptDetail, InterceptReviewInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 function fmtTime(value?: string) {
   if (!value) return "—";
@@ -125,9 +124,9 @@ function CodeBlock({ label, text, truncated = false }: { label: string; text: st
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(t("已复制"));
+      toast.success("已复制");
     } catch {
-      toast.error(t("复制失败，请手动选择内容复制"));
+      toast.error("复制失败，请手动选择内容复制");
     }
   }
   return (
@@ -143,7 +142,7 @@ function CodeBlock({ label, text, truncated = false }: { label: string; text: st
       <pre className="max-h-80 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/60 p-3 font-mono text-xs leading-6 [overflow-wrap:anywhere]">
         {text || "未记录"}
       </pre>
-      {truncated ? <p className="text-muted-foreground text-xs">{t("内容已截断，以上为保存的片段。")}</p> : null}
+      {truncated ? <p className="text-muted-foreground text-xs">内容已截断，以上为保存的片段。</p> : null}
     </section>
   );
 }
@@ -168,16 +167,16 @@ const executionLabels: Record<InterceptAudit["execution_status"], string> = {
 
 function ModelReviewContext({ input }: { input: InterceptReviewInput }) {
   return (
-    <section className="flex min-w-0 flex-col gap-4" aria-label={t("模型审查上下文")}>
+    <section className="flex min-w-0 flex-col gap-4" aria-label="模型审查上下文">
       <div className="flex flex-col gap-2">
-        <h3 className="font-medium text-sm">{t("模型审查上下文")}</h3>
+        <h3 className="font-medium text-sm">模型审查上下文</h3>
         <p className="text-muted-foreground text-xs">
           以下为本次实际发送给审查模型的输入快照。背景仅用于理解当前动作，裁决依据为审查策略。
           {input.version < 4 ? "此记录使用旧版输入，保留当时实际发送的内容。" : null}
         </p>
       </div>
       <CodeBlock
-        label={t("当前待审查调用")}
+        label="当前待审查调用"
         text={JSON.stringify({ tool_name: input.tool_name, arguments: input.arguments }, null, 2)}
       />
       {input.version >= 2 ? (
@@ -195,46 +194,46 @@ function ModelReviewContext({ input }: { input: InterceptReviewInput }) {
             </p>
           </div>
         ) : (
-          <p className="text-muted-foreground text-xs">{t("本次审查未附带背景消息。")}</p>
+          <p className="text-muted-foreground text-xs">本次审查未附带背景消息。</p>
         )
       ) : (
         <>
           {input.turn_input ? (
-            <CodeBlock label={t("当前轮输入（旧版）")} text={input.turn_input} truncated={input.background_truncated} />
+            <CodeBlock label="当前轮输入（旧版）" text={input.turn_input} truncated={input.background_truncated} />
           ) : null}
           {input.task ? (
             <>
-              <CodeBlock label={t("任务描述（旧版）")} text={input.task.description} truncated={input.task.truncated} />
-              <CodeBlock label={t("任务目标（旧版）")} text={input.task.goal} truncated={input.task.truncated} />
-              <CodeBlock label={t("任务操作约束（旧版）")} text={JSON.stringify(input.task.constraints, null, 2)} />
+              <CodeBlock label="任务描述（旧版）" text={input.task.description} truncated={input.task.truncated} />
+              <CodeBlock label="任务目标（旧版）" text={input.task.goal} truncated={input.task.truncated} />
+              <CodeBlock label="任务操作约束（旧版）" text={JSON.stringify(input.task.constraints, null, 2)} />
             </>
           ) : null}
           {input.worker_intent ? (
-            <CodeBlock label={t("Worker 意图（旧版）")} text={input.worker_intent} truncated={input.background_truncated} />
+            <CodeBlock label="Worker 意图（旧版）" text={input.worker_intent} truncated={input.background_truncated} />
           ) : null}
         </>
       )}
-      {input.working_directory ? <CodeBlock label={t("工作目录")} text={input.working_directory} /> : null}
+      {input.working_directory ? <CodeBlock label="工作目录" text={input.working_directory} /> : null}
       {input.version >= 3 ? (
-        <p className="text-muted-foreground text-xs">{t("本次审查未发送历史调用或执行结果。")}</p>
+        <p className="text-muted-foreground text-xs">本次审查未发送历史调用或执行结果。</p>
       ) : (
         <div className="flex min-w-0 flex-col gap-3">
-          <h4 className="font-medium text-muted-foreground text-xs">{t("当时提供给模型的历史调用（旧版）")}</h4>
+          <h4 className="font-medium text-muted-foreground text-xs">当时提供给模型的历史调用（旧版）</h4>
           {input.history?.length ? (
             input.history.map((entry) => (
               <div key={entry.tool_use_id} className="flex min-w-0 flex-col gap-2 rounded-lg border p-3">
                 <p className="break-words font-medium text-xs">
                   {entry.tool} · {entry.status === "succeeded" ? "成功" : "失败（可能有部分副作用）"}
                 </p>
-                <CodeBlock label={t("历史调用参数")} text={entry.arguments_preview} truncated={entry.truncated} />
-                <CodeBlock label={t("历史执行结果")} text={entry.result} truncated={entry.truncated} />
+                <CodeBlock label="历史调用参数" text={entry.arguments_preview} truncated={entry.truncated} />
+                <CodeBlock label="历史执行结果" text={entry.result} truncated={entry.truncated} />
               </div>
             ))
           ) : (
-            <p className="text-muted-foreground text-xs">{t("本次未提供可配对的历史工具执行记录。")}</p>
+            <p className="text-muted-foreground text-xs">本次未提供可配对的历史工具执行记录。</p>
           )}
           {input.history_truncated ? (
-            <p className="text-muted-foreground text-xs">{t("历史为有限窗口，部分内容已截断。")}</p>
+            <p className="text-muted-foreground text-xs">历史为有限窗口，部分内容已截断。</p>
           ) : null}
         </div>
       )}
@@ -247,7 +246,7 @@ function ModelReviewContext({ input }: { input: InterceptReviewInput }) {
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-3">
-          <CodeBlock label={t("模型审查输入")} text={JSON.stringify(input, null, 2)} />
+          <CodeBlock label="模型审查输入" text={JSON.stringify(input, null, 2)} />
         </CollapsibleContent>
       </Collapsible>
     </section>
@@ -345,7 +344,7 @@ export function ApprovalDetail({
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-2">
-                <CodeBlock label={t("命令内容")} text={command} />
+                <CodeBlock label="命令内容" text={command} />
               </CollapsibleContent>
             </Collapsible>
           ) : null}
@@ -367,23 +366,23 @@ export function ApprovalDetail({
           {audit?.decision_reason ? <p className="text-sm">{audit.decision_reason}</p> : null}
           {audit?.effective_action ? <p className="text-sm">最终动作：{actionLabels[audit.effective_action]}</p> : null}
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
-            <dt className="text-muted-foreground">{t("来源")}</dt>
+            <dt className="text-muted-foreground">来源</dt>
             <dd className="break-words">
               <ApprovalOrigin row={current} detail />
             </dd>
-            <dt className="text-muted-foreground">{t("申请时间")}</dt>
+            <dt className="text-muted-foreground">申请时间</dt>
             <dd>{fmtTime(row.created_at)}</dd>
-            <dt className="text-muted-foreground">{t("决定时间")}</dt>
+            <dt className="text-muted-foreground">决定时间</dt>
             <dd>{fmtTime(current.decided_at)}</dd>
             {audit?.rule_name ? (
               <>
-                <dt className="text-muted-foreground">{t("规则快照")}</dt>
+                <dt className="text-muted-foreground">规则快照</dt>
                 <dd>{audit.rule_name}</dd>
               </>
             ) : null}
             {audit?.profile_id ? (
               <>
-                <dt className="text-muted-foreground">{t("审批模型配置")}</dt>
+                <dt className="text-muted-foreground">审批模型配置</dt>
                 <dd>#{audit.profile_id}</dd>
               </>
             ) : null}
@@ -406,7 +405,7 @@ export function ApprovalDetail({
       {!detail && !error ? <Skeleton className="h-8 w-60" /> : null}
       {detail && !audit ? (
         <Alert>
-          <AlertDescription>{t("此记录未保存审批详情快照，无法还原当时的上下文、模型初判和执行输出。")}</AlertDescription>
+          <AlertDescription>此记录未保存审批详情快照，无法还原当时的上下文、模型初判和执行输出。</AlertDescription>
         </Alert>
       ) : null}
       {audit ? (
@@ -444,18 +443,18 @@ export function ApprovalDetail({
                     <div className="flex min-w-0 flex-col gap-3">
                       {audit.user_message ? (
                         <CodeBlock
-                          label={t("会话当前轮输入（审计片段）")}
+                          label="会话当前轮输入（审计片段）"
                           text={audit.user_message}
                           truncated={audit.user_truncated}
                         />
                       ) : null}
                       <section className="flex min-w-0 flex-col gap-3">
-                        <h3 className="font-medium text-muted-foreground text-xs">{t("可见会话上下文")}</h3>
+                        <h3 className="font-medium text-muted-foreground text-xs">可见会话上下文</h3>
                         <p className="text-muted-foreground text-xs">
                           保存于 {fmtTime(audit.captured_at)} 的会话记录片段。模型实际使用的内容以“模型审查输入”为准。
                         </p>
                         {audit.context_truncated ? (
-                          <p className="text-muted-foreground text-xs">{t("仅保存最近的上下文，部分内容已截断。")}</p>
+                          <p className="text-muted-foreground text-xs">仅保存最近的上下文，部分内容已截断。</p>
                         ) : null}
                         {audit.context?.length ? (
                           audit.context.map((entry, index) => (
@@ -467,7 +466,7 @@ export function ApprovalDetail({
                             />
                           ))
                         ) : (
-                          <p className="text-muted-foreground text-sm">{t("未记录可关联的上下文")}</p>
+                          <p className="text-muted-foreground text-sm">未记录可关联的上下文</p>
                         )}
                       </section>
                     </div>
@@ -479,7 +478,7 @@ export function ApprovalDetail({
                 text={audit.initial_reason.replace(/^\[模型\]\s*/, "")}
               />
               <CodeBlock
-                label={t("执行输出")}
+                label="执行输出"
                 text={audit.output ?? (audit.execution_status === "not_executed" ? "工具未执行。" : "尚无执行输出")}
                 truncated={audit.output_truncated}
               />
@@ -554,16 +553,16 @@ function ApprovalTable({
       <TableHeader>
         <TableRow>
           <TableHead className="w-10">
-            <span className="sr-only">{t("展开详情")}</span>
+            <span className="sr-only">展开详情</span>
           </TableHead>
           <TableHead className="hidden w-14 sm:table-cell">#</TableHead>
-          <TableHead className="w-28">{t("工具")}</TableHead>
-          <TableHead className="hidden md:table-cell">{t("来源")}</TableHead>
-          <TableHead className="hidden lg:table-cell">{t("匹配规则")}</TableHead>
-          <TableHead className="hidden xl:table-cell">{t("参数")}</TableHead>
-          <TableHead className="w-24">{t("状态")}</TableHead>
-          <TableHead className="hidden w-36 lg:table-cell">{t("申请时间")}</TableHead>
-          <TableHead className="hidden w-36 xl:table-cell">{t("决定时间")}</TableHead>
+          <TableHead className="w-28">工具</TableHead>
+          <TableHead className="hidden md:table-cell">来源</TableHead>
+          <TableHead className="hidden lg:table-cell">匹配规则</TableHead>
+          <TableHead className="hidden xl:table-cell">参数</TableHead>
+          <TableHead className="w-24">状态</TableHead>
+          <TableHead className="hidden w-36 lg:table-cell">申请时间</TableHead>
+          <TableHead className="hidden w-36 xl:table-cell">决定时间</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -735,7 +734,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
           刷新
         </Button>
       </div>
-      <p className="text-muted-foreground text-sm">{t("展开记录查看工具请求和审批裁决，以及当时的上下文与执行结果。")}</p>
+      <p className="text-muted-foreground text-sm">展开记录查看工具请求和审批裁决，以及当时的上下文与执行结果。</p>
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>记录加载失败：{error}。请点击刷新重试。</AlertDescription>
@@ -745,9 +744,9 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
         <section className="overflow-hidden rounded-xl border">
           <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3 font-medium text-sm">
             <ShieldAlertIcon className="size-4" />
-            待处理（{pending.length}）<span className="text-muted-foreground text-xs">{t("展开后允许或拒绝")}</span>
+            待处理（{pending.length}）<span className="text-muted-foreground text-xs">展开后允许或拒绝</span>
           </div>
-          <ApprovalTable rows={pending} busy={deciding} decide={decide} revision={revision} label={t("待处理审批")} />
+          <ApprovalTable rows={pending} busy={deciding} decide={decide} revision={revision} label="待处理审批" />
         </section>
       ) : null}
       <section className="overflow-hidden rounded-xl border">
@@ -765,13 +764,13 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
               <EmptyMedia variant="icon">
                 <ClipboardListIcon />
               </EmptyMedia>
-              <EmptyTitle>{t("暂无审批记录")}</EmptyTitle>
-              <EmptyDescription>{t("规则或模型作出审批决定后，记录将显示在这里。")}</EmptyDescription>
+              <EmptyTitle>暂无审批记录</EmptyTitle>
+              <EmptyDescription>规则或模型作出审批决定后，记录将显示在这里。</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : null}
         {rows.length ? (
-          <ApprovalTable rows={rows} busy={deciding} decide={decide} revision={revision} label={t("审批记录列表")} />
+          <ApprovalTable rows={rows} busy={deciding} decide={decide} revision={revision} label="审批记录列表" />
         ) : null}
         {!loading && !error ? (
           <TablePagination

@@ -16,7 +16,6 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import type { Finding, FindingsPage } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 const PAGE_SIZE = 20;
 
@@ -85,7 +84,7 @@ export function RetestsTab({ taskId }: { taskId: string }) {
         <Card className="min-w-0">
           <CardHeader>
             <CardTitle>选择漏洞{data ? ` · ${data.total}` : ""}</CardTitle>
-            <CardDescription>{t("查看本任务漏洞的复测记录，或发起新的复测。")}</CardDescription>
+            <CardDescription>查看本任务漏洞的复测记录，或发起新的复测。</CardDescription>
           </CardHeader>
           <CardContent className="flex max-h-[32rem] flex-col overflow-y-auto">
             {!loaded && !error ? <Skeleton className="h-24 w-full" /> : null}
@@ -110,8 +109,8 @@ export function RetestsTab({ taskId }: { taskId: string }) {
             {loaded && findings.length === 0 ? (
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle>{t("暂无可复测漏洞")}</EmptyTitle>
-                  <EmptyDescription>{t("本任务发现漏洞后，可在这里手动发起复测。")}</EmptyDescription>
+                  <EmptyTitle>暂无可复测漏洞</EmptyTitle>
+                  <EmptyDescription>本任务发现漏洞后，可在这里手动发起复测。</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : null}
@@ -121,7 +120,7 @@ export function RetestsTab({ taskId }: { taskId: string }) {
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label={t("上一页漏洞")}
+                aria-label="上一页漏洞"
                 disabled={page === 1}
                 onClick={() => setPage(page - 1)}
               >
@@ -133,7 +132,7 @@ export function RetestsTab({ taskId }: { taskId: string }) {
               <Button
                 variant="outline"
                 size="icon-sm"
-                aria-label={t("下一页漏洞")}
+                aria-label="下一页漏洞"
                 disabled={page * PAGE_SIZE >= data.total}
                 onClick={() => setPage(page + 1)}
               >

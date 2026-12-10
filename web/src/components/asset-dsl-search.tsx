@@ -6,7 +6,6 @@ import { SearchIcon } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 // ── DSL autocomplete ──────────────────────────────────────────────────────────
 // Shared by the global asset view (/function/assets) and the per-task 测试资产
@@ -342,7 +341,7 @@ export function AssetDslSearch({
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={inputRef}
-          placeholder={t("DSL 搜索：domain=example AND status_code>=400")}
+          placeholder="DSL 搜索：domain=example AND status_code>=400"
           value={query}
           onChange={handleChange}
           onKeyDown={handleKeyDown}

@@ -284,7 +284,7 @@ export interface TaskAssetScopeMutation {
 }
 
 // ---- Asset coverage graph (per task) ----
-// 力导向「资产覆盖图」的一个节点。key 唯一：资产="a:<id>{t("\"、公司=\"c:")}<id>"、
+// 力导向「资产覆盖图」的一个节点。key 唯一：资产="a:<id>"、公司="c:<id>"、
 // 无资产行的根域名="r:<domain>"。in_scope=false 的是仅用于连线的灰色上下文节点。
 export interface CoverageGraphNode {
   key: string;
@@ -563,7 +563,7 @@ export interface FindingQuery {
 // ---- Findings by asset (资产视图) ----
 export type FindingAssetKind = "company" | "root_domain" | "subdomain" | "ip" | "service" | "app" | "endpoint" | "none";
 
-// FindingAssetNode 是资产树的一个节点。key 形如 a:<id>{t("(资产)、c:")}<id>(企业)、
+// FindingAssetNode 是资产树的一个节点。key 形如 a:<id>(资产)、c:<id>(企业)、
 // r:<domain>(库里没有资产行的根域名)、__none__(未关联资产)。
 export interface FindingAssetNode {
   key: string;

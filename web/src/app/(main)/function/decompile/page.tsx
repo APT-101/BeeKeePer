@@ -12,7 +12,6 @@ import { api } from "@/lib/api";
 import type { Component, DecompileFunc, DecompileJob, DecompileStatus } from "@/lib/types";
 
 import { DecompileCodePanel, type DecompileCodePanelHandle } from "@/components/decompile-code-panel";
-import { t } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<DecompileStatus, string> = {
   pending: "排队中",
@@ -181,7 +180,7 @@ export default function DecompilePage() {
     if (!job) return;
     try {
       await api.decompileCancel(job.id);
-      toast.success(t("已请求取消"));
+      toast.success("已请求取消");
       await loadJobs();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "取消失败");
@@ -192,7 +191,7 @@ export default function DecompilePage() {
     if (!job) return;
     try {
       await api.decompileRetry(job.id);
-      toast.success(t("已重新排队（已导出的函数会跳过，续跑）"));
+      toast.success("已重新排队（已导出的函数会跳过，续跑）");
       await loadJobs();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "重试失败");
@@ -204,7 +203,7 @@ export default function DecompilePage() {
     if (!window.confirm(`删除导出记录并清理产物目录？\n${job.export_dir}`)) return;
     try {
       await api.decompileDelete(job.id);
-      toast.success(t("已删除"));
+      toast.success("已删除");
       setJobId(null);
       await loadJobs();
     } catch (e) {
@@ -284,7 +283,7 @@ export default function DecompilePage() {
     <div className="flex h-[calc(100vh-4rem)] min-h-0 flex-col gap-3 p-4">
       <header className="flex flex-wrap items-center gap-2">
         <BinaryIcon className="text-muted-foreground size-5" />
-        <h1 className="text-lg font-semibold">{t("反编译")}</h1>
+        <h1 className="text-lg font-semibold">反编译</h1>
         <span className="text-muted-foreground text-xs">
           IDA 无头导出，产物落任务目录；只供人工查阅，不进 Agent 工具集
         </span>
@@ -362,7 +361,7 @@ export default function DecompilePage() {
                 );
               })}
             {taskScope && comps.length === 0 && (
-              <p className="text-muted-foreground p-3 text-sm">{t("本任务还没有登记可导出的二进制组件。")}</p>
+              <p className="text-muted-foreground p-3 text-sm">本任务还没有登记可导出的二进制组件。</p>
             )}
             {!taskScope && jobs.length === 0 && (
               <p className="text-muted-foreground p-3 text-sm">
@@ -431,7 +430,7 @@ export default function DecompilePage() {
             aria-orientation="vertical"
             onMouseDown={startDrag(1)}
             className="hover:bg-sky-500/40 cursor-col-resize rounded bg-transparent"
-            title={t("拖动调整栏宽")}
+            title="拖动调整栏宽"
           />
         )}
 
@@ -445,7 +444,7 @@ export default function DecompilePage() {
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={t("名字或地址")}
+                placeholder="名字或地址"
                 className="h-7 pl-7 text-xs"
                 disabled={!job || job.status !== "completed"}
               />
@@ -456,7 +455,7 @@ export default function DecompilePage() {
             onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
             className="min-h-0 flex-1 overflow-y-auto"
           >
-            {!job && <p className="text-muted-foreground p-3 text-sm">{t("左侧选一个导出任务。")}</p>}
+            {!job && <p className="text-muted-foreground p-3 text-sm">左侧选一个导出任务。</p>}
             {job && job.status !== "completed" && (
               <p className="text-muted-foreground p-3 text-sm">
                 {job.status === "running"
@@ -469,7 +468,7 @@ export default function DecompilePage() {
               </p>
             )}
             {job?.status === "completed" && funcs.length === 0 && !loadingFuncs && (
-              <p className="text-muted-foreground p-3 text-sm">{t("没有匹配的函数。")}</p>
+              <p className="text-muted-foreground p-3 text-sm">没有匹配的函数。</p>
             )}
             {funcs.length > 0 && (
               <div style={{ height: funcs.length * FUNC_ROW, position: "relative" }}>
@@ -502,7 +501,7 @@ export default function DecompilePage() {
             aria-orientation="vertical"
             onMouseDown={startDrag(2)}
             className="hover:bg-sky-500/40 cursor-col-resize rounded bg-transparent"
-            title={t("拖动调整栏宽")}
+            title="拖动调整栏宽"
           />
         )}
 

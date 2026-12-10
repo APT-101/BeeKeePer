@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import type { Component, DecompileFunc, DecompileJob, DecompileStatus } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<DecompileStatus, string> = {
   pending: "排队中",
@@ -167,7 +166,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
     if (!job) return;
     try {
       await api.decompileCancel(job.id);
-      toast.success(t("已请求取消"));
+      toast.success("已请求取消");
       await load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "取消失败");
@@ -178,7 +177,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
     if (!job) return;
     try {
       await api.decompileRetry(job.id);
-      toast.success(t("已重新排队（已导出的函数会跳过，续跑）"));
+      toast.success("已重新排队（已导出的函数会跳过，续跑）");
       await load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "重试失败");
@@ -190,7 +189,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
     if (!window.confirm(`删除导出记录并清理产物目录？\n${job.export_dir}`)) return;
     try {
       await api.decompileDelete(job.id);
-      toast.success(t("已删除"));
+      toast.success("已删除");
       setJobId(null);
       await load();
     } catch (e) {
@@ -302,7 +301,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
             aria-orientation="vertical"
             onMouseDown={startDrag(1)}
             className="hover:bg-sky-500/40 cursor-col-resize rounded bg-transparent"
-            title={t("拖动调整栏宽")}
+            title="拖动调整栏宽"
           />
         )}
 
@@ -352,7 +351,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
             aria-orientation="vertical"
             onMouseDown={startDrag(2)}
             className="hover:bg-sky-500/40 cursor-col-resize rounded bg-transparent"
-            title={t("拖动调整栏宽")}
+            title="拖动调整栏宽"
           />
         )}
 

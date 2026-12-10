@@ -19,7 +19,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import type { FindingRetest } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 interface FindingRetestDialogProps {
   findingId: string;
@@ -65,7 +64,7 @@ export function FindingRetestDialog({ findingId, findingName, onClose, onStarted
         </DialogHeader>
         <FieldGroup>
           <Field data-disabled={submitting}>
-            <FieldLabel htmlFor={notesId}>{t("补充说明（可选）")}</FieldLabel>
+            <FieldLabel htmlFor={notesId}>补充说明（可选）</FieldLabel>
             <Textarea
               id={notesId}
               value={notes}
@@ -73,9 +72,9 @@ export function FindingRetestDialog({ findingId, findingName, onClose, onStarted
               rows={4}
               disabled={submitting}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder={t("例如：使用原测试账号验证原接口；修复版本为 v2。")}
+              placeholder="例如：使用原测试账号验证原接口；修复版本为 v2。"
             />
-            <FieldDescription>{t("可补充修复版本、测试条件或本次限制。")}</FieldDescription>
+            <FieldDescription>可补充修复版本、测试条件或本次限制。</FieldDescription>
           </Field>
         </FieldGroup>
         <DialogFooter>

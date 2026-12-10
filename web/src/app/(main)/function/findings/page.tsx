@@ -64,7 +64,6 @@ import {
   SEVERITIES,
   UNASSIGNED_TASK,
 } from "./_components/findings-table";
-import { t } from "@/lib/i18n";
 
 const FINDING_LIST_PREFERENCE_KEY = "artex_finding_list_preferences";
 
@@ -291,7 +290,7 @@ export default function FindingsPage() {
         ids: [...selectedIds],
       });
       setExportOpen(false);
-      toast.success(t("已开始下载导出文件"));
+      toast.success("已开始下载导出文件");
     } catch (e) {
       toast.error(`导出失败：${(e as Error).message}`);
     } finally {
@@ -679,7 +678,7 @@ export default function FindingsPage() {
               : x,
           ),
         );
-        toast.success(t("已保存"));
+        toast.success("已保存");
         api
           .findingStats()
           .then(setStats)
@@ -712,7 +711,7 @@ export default function FindingsPage() {
         setFlat((cur) => ({ ...cur, total: Math.max(0, cur.total - 1) }));
         const rowKey = findingRowKey(f);
         setExpanded((cur) => (cur === rowKey ? null : cur));
-        toast.success(t("已删除漏洞"));
+        toast.success("已删除漏洞");
         api
           .findingStats()
           .then(setStats)
@@ -819,14 +818,14 @@ export default function FindingsPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("发现")}</h1>
-          <p className="text-muted-foreground text-sm">{t("跨任务漏洞汇总")}</p>
+          <h1 className="text-xl font-semibold tracking-tight">发现</h1>
+          <p className="text-muted-foreground text-sm">跨任务漏洞汇总</p>
         </div>
         <Tabs value={view} onValueChange={(v) => setView(v as FindingView)}>
           <TabsList>
-            <TabsTrigger value="flat">{t("全部发现")}</TabsTrigger>
-            <TabsTrigger value="grouped">{t("按任务分组")}</TabsTrigger>
-            <TabsTrigger value="asset">{t("按资产")}</TabsTrigger>
+            <TabsTrigger value="flat">全部发现</TabsTrigger>
+            <TabsTrigger value="grouped">按任务分组</TabsTrigger>
+            <TabsTrigger value="asset">按资产</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -854,8 +853,8 @@ export default function FindingsPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("检索漏洞内容")}
-              aria-label={t("检索漏洞内容")}
+              placeholder="检索漏洞内容"
+              aria-label="检索漏洞内容"
             />
             <InputGroupAddon>
               <SearchIcon aria-hidden="true" />
@@ -887,10 +886,10 @@ export default function FindingsPage() {
 
           <Select value={status} onValueChange={(v) => setStatus(v as "all" | FindingStatus)}>
             <SelectTrigger size="sm" className="w-32">
-              <SelectValue placeholder={t("状态")} />
+              <SelectValue placeholder="状态" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("全部状态")}</SelectItem>
+              <SelectItem value="all">全部状态</SelectItem>
               {FINDING_STATUSES.map((st) => (
                 <SelectItem key={st} value={st}>
                   {statusMeta("finding", st).label}
@@ -901,10 +900,10 @@ export default function FindingsPage() {
 
           <Select value={vulnclass} onValueChange={setVulnclass}>
             <SelectTrigger size="sm" className="w-40">
-              <SelectValue placeholder={t("漏洞类型")} />
+              <SelectValue placeholder="漏洞类型" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("全部类型")}</SelectItem>
+              <SelectItem value="all">全部类型</SelectItem>
               {stats.vulnclasses.map((vc) => (
                 <SelectItem key={vc} value={vc}>
                   {vc}
@@ -915,11 +914,11 @@ export default function FindingsPage() {
 
           <Select value={task} onValueChange={setTask}>
             <SelectTrigger size="sm" className="w-48">
-              <SelectValue placeholder={t("任务")} />
+              <SelectValue placeholder="任务" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t("全部任务")}</SelectItem>
-              <SelectItem value={UNASSIGNED_TASK}>{t("未关联 / 任务已删除")}</SelectItem>
+              <SelectItem value="all">全部任务</SelectItem>
+              <SelectItem value={UNASSIGNED_TASK}>未关联 / 任务已删除</SelectItem>
               {(stats.tasks ?? []).map((t) => {
                 const id = String(t.id);
                 const label = t.name || t.description || `任务 #${id}（已删除）`;
@@ -945,8 +944,8 @@ export default function FindingsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="severity">{t("按严重度")}</SelectItem>
-              <SelectItem value="time">{t("按时间")}</SelectItem>
+              <SelectItem value="severity">按严重度</SelectItem>
+              <SelectItem value="time">按时间</SelectItem>
             </SelectContent>
           </Select>
 
@@ -1111,7 +1110,7 @@ export default function FindingsPage() {
             })}
             {groups.length === 0 && (
               <Card>
-                <CardContent className="py-12 text-center text-sm text-muted-foreground">{t("没有匹配的发现。")}</CardContent>
+                <CardContent className="py-12 text-center text-sm text-muted-foreground">没有匹配的发现。</CardContent>
               </Card>
             )}
             <TablePagination
@@ -1160,7 +1159,7 @@ export default function FindingsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("深入利用漏洞")}</DialogTitle>
+            <DialogTitle>深入利用漏洞</DialogTitle>
             <DialogDescription className="break-words">
               将在原任务 #{deepenFinding?.task_id} 中创建优先级 10 的 Worker 意图，基于当前漏洞开展二次验证：
               {deepenFinding?.name || deepenFinding?.vulnclass || deepenFinding?.summary}
@@ -1168,17 +1167,17 @@ export default function FindingsPage() {
           </DialogHeader>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="finding-deepen-description">{t("利用描述")}</FieldLabel>
+              <FieldLabel htmlFor="finding-deepen-description">利用描述</FieldLabel>
               <Textarea
                 id="finding-deepen-description"
                 value={deepenDescription}
                 onChange={(event) => setDeepenDescription(event.target.value)}
                 maxLength={4000}
-                placeholder={t("描述需要验证的利用路径、边界条件、目标或期望证据")}
+                placeholder="描述需要验证的利用路径、边界条件、目标或期望证据"
                 disabled={deepening}
               />
               <FieldDescription className="flex justify-between gap-3">
-                <span>{t("新意图会继承该漏洞的资产锚点。")}</span>
+                <span>新意图会继承该漏洞的资产锚点。</span>
                 <span className="shrink-0 tabular-nums">{deepenDescription.length} / 4000</span>
               </FieldDescription>
             </Field>
@@ -1205,13 +1204,13 @@ export default function FindingsPage() {
       <Dialog open={exportOpen} onOpenChange={setExportOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("导出发现")}</DialogTitle>
-            <DialogDescription>{t("选择导出范围与格式,生成后浏览器会自动下载。")}</DialogDescription>
+            <DialogTitle>导出发现</DialogTitle>
+            <DialogDescription>选择导出范围与格式,生成后浏览器会自动下载。</DialogDescription>
           </DialogHeader>
 
           <div className="flex flex-col gap-5 py-1">
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("导出范围")}</span>
+              <span className="text-xs text-muted-foreground">导出范围</span>
               <RadioGroup value={exportScope} onValueChange={(v) => setExportScope(v as typeof exportScope)}>
                 <label htmlFor="export-scope-filtered" className="flex items-center gap-2 text-sm">
                   <RadioGroupItem id="export-scope-filtered" value="filtered" /> 导出当前筛选结果（共 {filteredTotal}{" "}
@@ -1231,7 +1230,7 @@ export default function FindingsPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("导出格式")}</span>
+              <span className="text-xs text-muted-foreground">导出格式</span>
               <RadioGroup value={exportFormat} onValueChange={(v) => setExportFormat(v as typeof exportFormat)}>
                 <label htmlFor="export-format-md-single" className="flex items-center gap-2 text-sm">
                   <RadioGroupItem id="export-format-md-single" value="md-single" /> Markdown 汇总报告（单个 .md 文件）

@@ -28,7 +28,6 @@ import {
 import { api } from "@/lib/api";
 import type { CoverageAssetRef, CoverageAssetRefs, CoverageGraphEdge, CoverageGraphNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 // 每个父节点下、同一类型的子节点默认展示的数量；超出折叠，"展示更多"每次再拉这么多。
 const FOLD_LIMIT = 20;
@@ -351,42 +350,42 @@ function AssetSheet({
             <ScrollArea className="min-h-0 flex-1">
               <div className="flex w-full min-w-0 flex-col gap-4 p-4">
                 <section>
-                  <h4 className="text-muted-foreground mb-1 text-xs font-medium">{t("属性")}</h4>
-                  <DetailRow label={t("类型")}>{meta.label}</DetailRow>
-                  <DetailRow label={t("测试状态")}>
+                  <h4 className="text-muted-foreground mb-1 text-xs font-medium">属性</h4>
+                  <DetailRow label="类型">{meta.label}</DetailRow>
+                  <DetailRow label="测试状态">
                     {node.in_scope ? (
                       node.tested ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">{t("已测试")}</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">已测试</span>
                       ) : (
-                        <span className="text-neutral-500">{t("未测试")}</span>
+                        <span className="text-neutral-500">未测试</span>
                       )
                     ) : (
-                      <span className="text-neutral-400">{t("范围外（连接节点）")}</span>
+                      <span className="text-neutral-400">范围外（连接节点）</span>
                     )}
                   </DetailRow>
-                  <DetailRow label={t("域名")}>{node.domain}</DetailRow>
-                  <DetailRow label={t("根域名")}>{node.root_domain}</DetailRow>
+                  <DetailRow label="域名">{node.domain}</DetailRow>
+                  <DetailRow label="根域名">{node.root_domain}</DetailRow>
                   <DetailRow label="IP">{node.ip}</DetailRow>
-                  <DetailRow label={t("端口")}>{node.port ? node.port : undefined}</DetailRow>
+                  <DetailRow label="端口">{node.port ? node.port : undefined}</DetailRow>
                   <DetailRow label="URL">
                     {node.url ? <span className="font-mono text-xs break-all">{node.url}</span> : undefined}
                   </DetailRow>
-                  <DetailRow label={t("标题")}>{node.page_title}</DetailRow>
-                  <DetailRow label={t("状态码")}>{node.status_code ? node.status_code : undefined}</DetailRow>
+                  <DetailRow label="标题">{node.page_title}</DetailRow>
+                  <DetailRow label="状态码">{node.status_code ? node.status_code : undefined}</DetailRow>
                   <DetailRow label="App">{node.app_name}</DetailRow>
-                  <DetailRow label={t("资产ID")}>
+                  <DetailRow label="资产ID">
                     {node.asset_id ? <span className="font-mono text-xs">{node.asset_id}</span> : undefined}
                   </DetailRow>
                 </section>
                 {refs && (refs.intents.length > 0 || refs.facts.length > 0 || refs.findings.length > 0) && (
                   <section className="flex flex-col gap-3 border-t pt-3">
-                    <RefList title={t("关联意图")} items={refs.intents} />
-                    <RefList title={t("关联事实")} items={refs.facts} />
-                    <RefList title={t("关联发现")} items={refs.findings} />
+                    <RefList title="关联意图" items={refs.intents} />
+                    <RefList title="关联事实" items={refs.facts} />
+                    <RefList title="关联发现" items={refs.findings} />
                   </section>
                 )}
                 <section className="border-t pt-3">
-                  <h4 className="text-muted-foreground mb-1.5 text-xs font-medium">{t("原始数据")}</h4>
+                  <h4 className="text-muted-foreground mb-1.5 text-xs font-medium">原始数据</h4>
                   <pre className="bg-muted/50 text-foreground max-w-full overflow-hidden rounded-md border p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
                     {raw}
                   </pre>
@@ -422,7 +421,7 @@ function FoldSheet({
               <SheetTitle className="text-base">
                 未展示的{meta.label}（{fold.hidden.length}）
               </SheetTitle>
-              <p className="text-muted-foreground text-xs">{t("已测优先展示。点「展示更多」把下一批拉进图里。")}</p>
+              <p className="text-muted-foreground text-xs">已测优先展示。点「展示更多」把下一批拉进图里。</p>
             </SheetHeader>
             <ScrollArea className="min-h-0 flex-1">
               <div className="flex flex-col gap-1 p-3">
@@ -662,7 +661,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
           ) : (
             <span className="text-muted-foreground">{loading ? "加载中…" : "暂无范围内资产（先锚定任务范围）"}</span>
           )}
-          <Button variant="ghost" size="icon" className="size-6" onClick={fetchGraph} title={t("刷新")}>
+          <Button variant="ghost" size="icon" className="size-6" onClick={fetchGraph} title="刷新">
             <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
           </Button>
         </div>

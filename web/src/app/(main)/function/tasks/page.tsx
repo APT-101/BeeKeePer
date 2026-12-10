@@ -133,7 +133,6 @@ import type {
   TaskStatus,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 // fmtBytes renders a human file size for the upload manifest.
 function fmtBytes(n: number): string {
@@ -707,7 +706,7 @@ export default function TasksPage() {
     async (action: "pause" | "resume", ids: string[]) => {
       if (ids.length === 0 || batchControlling) return;
       if (ids.length > 100) {
-        toast.error(t("一次最多控制 100 个任务"));
+        toast.error("一次最多控制 100 个任务");
         return;
       }
       setBatchControlling(action);
@@ -746,7 +745,7 @@ export default function TasksPage() {
       const ids = [...selectedIds];
       if (ids.length === 0 || movingCategory) return;
       if (ids.length > 100) {
-        toast.error(t("一次最多修改 100 个任务的分类"));
+        toast.error("一次最多修改 100 个任务的分类");
         return;
       }
       setMovingCategory(true);
@@ -779,8 +778,8 @@ export default function TasksPage() {
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
       <TabsList className="mx-4 lg:mx-6">
-        <TabsTrigger value="current">{t("当前任务")}</TabsTrigger>
-        <TabsTrigger value="archived">{t("已归档")}</TabsTrigger>
+        <TabsTrigger value="current">当前任务</TabsTrigger>
+        <TabsTrigger value="archived">已归档</TabsTrigger>
       </TabsList>
       <TabsContent value="current">
         <Card>
@@ -789,7 +788,7 @@ export default function TasksPage() {
               <div className="relative w-full sm:max-w-xs">
                 <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
                 <Input
-                  placeholder={t("搜索描述 / 目标 / ID")}
+                  placeholder="搜索描述 / 目标 / ID"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="pl-8"
@@ -798,7 +797,7 @@ export default function TasksPage() {
                   <button
                     type="button"
                     onClick={() => setQuery("")}
-                    aria-label={t("清除搜索")}
+                    aria-label="清除搜索"
                     className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2"
                   >
                     <XIcon className="size-4" />
@@ -807,11 +806,11 @@ export default function TasksPage() {
               </div>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as TaskStatus | "all")}>
                 <SelectTrigger className="w-36">
-                  <SelectValue placeholder={t("状态")} />
+                  <SelectValue placeholder="状态" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="all">{t("全部状态")}</SelectItem>
+                    <SelectItem value="all">全部状态</SelectItem>
                     {STATUS_OPTIONS.map((s) => (
                       <SelectItem key={s.value} value={s.value}>
                         {s.label}
@@ -822,12 +821,12 @@ export default function TasksPage() {
               </Select>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder={t("任务分类")} />
+                  <SelectValue placeholder="任务分类" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="all">{t("全部分类")}</SelectItem>
-                    <SelectItem value={UNCATEGORIZED_VALUE}>{t("未分类")}</SelectItem>
+                    <SelectItem value="all">全部分类</SelectItem>
+                    <SelectItem value={UNCATEGORIZED_VALUE}>未分类</SelectItem>
                     {categories.map((category) => (
                       <SelectItem key={category.id} value={String(category.id)}>
                         {category.name}
@@ -927,7 +926,7 @@ export default function TasksPage() {
                       <Checkbox
                         checked={headerChecked}
                         onCheckedChange={(checked) => toggleSelectedPage(checked === true)}
-                        aria-label={t("选择本页全部任务")}
+                        aria-label="选择本页全部任务"
                       />
                     </TableHead>
                     <SortableTaskHead
@@ -938,21 +937,21 @@ export default function TasksPage() {
                       className="font-mono"
                       onSort={sortTasksBy}
                     />
-                    <TableHead>{t("名称")}</TableHead>
-                    <TableHead>{t("描述")}</TableHead>
-                    <TableHead>{t("目标")}</TableHead>
+                    <TableHead>名称</TableHead>
+                    <TableHead>描述</TableHead>
+                    <TableHead>目标</TableHead>
                     <SortableTaskHead
                       field="status"
-                      label={t("状态")}
+                      label="状态"
                       activeField={sortField}
                       direction={sortDirection}
                       onSort={sortTasksBy}
                     />
-                    <TableHead className="text-center">{t("目标进度")}</TableHead>
-                    <TableHead className="text-center">{t("运行中 Worker")}</TableHead>
+                    <TableHead className="text-center">目标进度</TableHead>
+                    <TableHead className="text-center">运行中 Worker</TableHead>
                     <SortableTaskHead
                       field="created"
-                      label={t("创建时间")}
+                      label="创建时间"
                       activeField={sortField}
                       direction={sortDirection}
                       align="right"
@@ -960,7 +959,7 @@ export default function TasksPage() {
                     />
                     <SortableTaskHead
                       field="duration"
-                      label={t("运行时长")}
+                      label="运行时长"
                       activeField={sortField}
                       direction={sortDirection}
                       align="right"
@@ -1101,13 +1100,13 @@ function ConcurrencySettingsDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="ml-auto" aria-label={t("任务并发设置")}>
+        <Button size="sm" variant="outline" className="ml-auto" aria-label="任务并发设置">
           <SlidersHorizontalIcon /> 并发设置
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("任务并发限制")}</DialogTitle>
+          <DialogTitle>任务并发限制</DialogTitle>
           <DialogDescription>
             限制同时运行的任务数量。达到上限后，新任务会按创建顺序排队并在空位出现时自动启动。
           </DialogDescription>
@@ -1115,14 +1114,14 @@ function ConcurrencySettingsDialog() {
         <div className="grid gap-5 py-2">
           <div className="flex items-center justify-between gap-4">
             <div className="grid gap-1">
-              <Label htmlFor="task-concurrency-enabled">{t("开启任务并发限制")}</Label>
-              <span className="text-muted-foreground text-xs">{t("默认关闭")}</span>
+              <Label htmlFor="task-concurrency-enabled">开启任务并发限制</Label>
+              <span className="text-muted-foreground text-xs">默认关闭</span>
             </div>
             <Switch id="task-concurrency-enabled" checked={enabled} onCheckedChange={setEnabled} disabled={loading} />
           </div>
           {enabled && (
             <div className="grid gap-2">
-              <Label htmlFor="task-concurrency-limit">{t("同时运行上限")}</Label>
+              <Label htmlFor="task-concurrency-limit">同时运行上限</Label>
               <Input
                 id="task-concurrency-limit"
                 type="number"
@@ -1137,7 +1136,7 @@ function ConcurrencySettingsDialog() {
         </div>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">{t("取消")}</Button>
+            <Button variant="outline">取消</Button>
           </DialogClose>
           <Button onClick={save} disabled={loading || saving}>
             {saving && <Loader2Icon className="animate-spin" />} 保存
@@ -1189,7 +1188,7 @@ const TaskRow = React.memo(function TaskRow({
         <div className="flex max-w-xs items-center gap-2">
           <TaskNameEditor task={task} onRename={onRename} />
           {task.active && <StarIcon className="size-4 shrink-0 fill-amber-400 text-amber-400" />}
-          {taskIsPinned(task) && <PinIcon className="text-primary size-4 shrink-0" aria-label={t("已置顶")} />}
+          {taskIsPinned(task) && <PinIcon className="text-primary size-4 shrink-0" aria-label="已置顶" />}
         </div>
       </TableCell>
       <TableCell className="text-muted-foreground max-w-xs">
@@ -1255,7 +1254,7 @@ const TaskRow = React.memo(function TaskRow({
       </TableCell>
       <TableCell className="sticky right-0 z-10 bg-card text-right shadow-[-1px_0_0_0_hsl(var(--border))] group-hover:bg-muted/50">
         <div className="flex items-center justify-end gap-0.5">
-          <Button size="icon" variant="ghost" asChild aria-label={t("查看任务详情")} title={t("查看任务详情")}>
+          <Button size="icon" variant="ghost" asChild aria-label="查看任务详情" title="查看任务详情">
             <Link href={`/function/tasks/detail?id=${encodeURIComponent(task.id)}`}>
               <EyeIcon />
             </Link>
@@ -1344,7 +1343,7 @@ function TaskNameEditor({ task, onRename }: { task: Task; onRename: (task: Task,
         className="min-w-0 truncate rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={task.name?.trim() ? task.name : task.description}
       >
-        {task.name?.trim() ? task.name : <span className="text-muted-foreground">{t("未命名")}</span>}
+        {task.name?.trim() ? task.name : <span className="text-muted-foreground">未命名</span>}
       </Link>
       <Button
         type="button"
@@ -1352,7 +1351,7 @@ function TaskNameEditor({ task, onRename }: { task: Task; onRename: (task: Task,
         size="icon-xs"
         className="shrink-0 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
         aria-label={`重命名任务 #${task.id}`}
-        title={t("重命名")}
+        title="重命名"
         onClick={() => {
           setName(task.name ?? "");
           setEditing(true);
@@ -1468,7 +1467,7 @@ function ArchiveConfirmDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{t("取消")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>取消</AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
             onClick={async (event) => {
@@ -1595,7 +1594,7 @@ function ArchiveDeleteDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>{t("取消")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>取消</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={pending}
@@ -1752,7 +1751,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
       if (archive.state === "archive_failed") await api.archiveTask(String(archive.task_id));
       if (archive.state === "restore_failed") await api.restoreTaskArchive(archive.id);
       if (archive.state === "delete_failed") await api.deleteTaskArchive(archive.id);
-      toast.success(t("已重新加入处理队列"));
+      toast.success("已重新加入处理队列");
       afterAction();
     } catch (error) {
       toast.error(`重试失败：${(error as Error).message}`);
@@ -1771,7 +1770,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                 setQuery(event.target.value);
                 setPage(1);
               }}
-              placeholder={t("搜索任务名称 / 描述 / ID")}
+              placeholder="搜索任务名称 / 描述 / ID"
               className="pl-8"
             />
           </div>
@@ -1783,21 +1782,21 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
             }}
           >
             <SelectTrigger className="w-36">
-              <SelectValue placeholder={t("处理状态")} />
+              <SelectValue placeholder="处理状态" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="all">{t("全部状态")}</SelectItem>
-                <SelectItem value="archive_queued">{t("等待归档")}</SelectItem>
-                <SelectItem value="archiving">{t("归档中")}</SelectItem>
-                <SelectItem value="ready">{t("可还原")}</SelectItem>
-                <SelectItem value="restore_queued">{t("等待还原")}</SelectItem>
-                <SelectItem value="restoring">{t("还原中")}</SelectItem>
-                <SelectItem value="delete_queued">{t("等待删除")}</SelectItem>
-                <SelectItem value="deleting">{t("删除中")}</SelectItem>
-                <SelectItem value="archive_failed">{t("归档失败")}</SelectItem>
-                <SelectItem value="restore_failed">{t("还原失败")}</SelectItem>
-                <SelectItem value="delete_failed">{t("删除失败")}</SelectItem>
+                <SelectItem value="all">全部状态</SelectItem>
+                <SelectItem value="archive_queued">等待归档</SelectItem>
+                <SelectItem value="archiving">归档中</SelectItem>
+                <SelectItem value="ready">可还原</SelectItem>
+                <SelectItem value="restore_queued">等待还原</SelectItem>
+                <SelectItem value="restoring">还原中</SelectItem>
+                <SelectItem value="delete_queued">等待删除</SelectItem>
+                <SelectItem value="deleting">删除中</SelectItem>
+                <SelectItem value="archive_failed">归档失败</SelectItem>
+                <SelectItem value="restore_failed">还原失败</SelectItem>
+                <SelectItem value="delete_failed">删除失败</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -1833,8 +1832,8 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
         ) : archives.length === 0 ? (
           <Empty className="mx-4 border border-dashed lg:mx-6">
             <EmptyHeader>
-              <EmptyTitle>{t("暂无任务归档")}</EmptyTitle>
-              <EmptyDescription>{t("暂停或终态任务可从当前任务列表归档。")}</EmptyDescription>
+              <EmptyTitle>暂无任务归档</EmptyTitle>
+              <EmptyDescription>暂停或终态任务可从当前任务列表归档。</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
@@ -1847,17 +1846,17 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                     onCheckedChange={(checked) =>
                       setSelected(checked === true ? new Set(selectable.map((archive) => archive.id)) : new Set())
                     }
-                    aria-label={t("选择当前页归档")}
+                    aria-label="选择当前页归档"
                   />
                 </TableHead>
-                <TableHead>{t("任务")}</TableHead>
-                <TableHead>{t("原状态")}</TableHead>
-                <TableHead>{t("分类")}</TableHead>
-                <TableHead>{t("归档时间")}</TableHead>
-                <TableHead>{t("压缩大小")}</TableHead>
-                <TableHead>{t("数据量")}</TableHead>
-                <TableHead className="min-w-44">{t("处理状态")}</TableHead>
-                <TableHead className="text-right">{t("操作")}</TableHead>
+                <TableHead>任务</TableHead>
+                <TableHead>原状态</TableHead>
+                <TableHead>分类</TableHead>
+                <TableHead>归档时间</TableHead>
+                <TableHead>压缩大小</TableHead>
+                <TableHead>数据量</TableHead>
+                <TableHead className="min-w-44">处理状态</TableHead>
+                <TableHead className="text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1933,8 +1932,8 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                             size="icon"
                             variant="ghost"
                             onClick={() => void retry(archive)}
-                            aria-label={t("重试归档操作")}
-                            title={t("重试")}
+                            aria-label="重试归档操作"
+                            title="重试"
                           >
                             <Undo2Icon />
                           </Button>
@@ -1944,8 +1943,8 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                             size="icon"
                             variant="ghost"
                             onClick={() => void restoreMany([archive])}
-                            aria-label={t("还原任务")}
-                            title={t("还原任务")}
+                            aria-label="还原任务"
+                            title="还原任务"
                           >
                             <Undo2Icon />
                           </Button>
@@ -1955,7 +1954,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
                             archives={[archive]}
                             onConfirm={() => deleteMany([archive])}
                             trigger={
-                              <Button size="icon" variant="ghost" aria-label={t("永久删除归档")} title={t("永久删除")}>
+                              <Button size="icon" variant="ghost" aria-label="永久删除归档" title="永久删除">
                                 <Trash2Icon />
                               </Button>
                             }
@@ -2038,7 +2037,7 @@ function DeleteOptionFields({
 
   return (
     <FieldSet disabled={disabled}>
-      <FieldLegend variant="label">{t("同时清理关联数据")}</FieldLegend>
+      <FieldLegend variant="label">同时清理关联数据</FieldLegend>
       <FieldGroup className="gap-3">
         <Field orientation="horizontal">
           <Checkbox
@@ -2047,8 +2046,8 @@ function DeleteOptionFields({
             onCheckedChange={(checked) => updateAllOptions(checked === true)}
           />
           <FieldContent>
-            <FieldLabel htmlFor={`delete-all-${idPrefix}`}>{t("全部删除")}</FieldLabel>
-            <FieldDescription>{t("选中下方全部关联数据，包括资产、流量、文件、漏洞和 LLM 请求/响应记录。")}</FieldDescription>
+            <FieldLabel htmlFor={`delete-all-${idPrefix}`}>全部删除</FieldLabel>
+            <FieldDescription>选中下方全部关联数据，包括资产、流量、文件、漏洞和 LLM 请求/响应记录。</FieldDescription>
           </FieldContent>
         </Field>
         <Field orientation="horizontal">
@@ -2058,8 +2057,8 @@ function DeleteOptionFields({
             onCheckedChange={(checked) => updateOption("delete_assets", checked === true)}
           />
           <FieldContent>
-            <FieldLabel htmlFor={`delete-assets-${idPrefix}`}>{t("关联资产")}</FieldLabel>
-            <FieldDescription>{t("删除仅属于该任务的资产；共享资产只解除当前任务关联。")}</FieldDescription>
+            <FieldLabel htmlFor={`delete-assets-${idPrefix}`}>关联资产</FieldLabel>
+            <FieldDescription>删除仅属于该任务的资产；共享资产只解除当前任务关联。</FieldDescription>
           </FieldContent>
         </Field>
         <Field orientation="horizontal">
@@ -2069,8 +2068,8 @@ function DeleteOptionFields({
             onCheckedChange={(checked) => updateOption("delete_traffic", checked === true)}
           />
           <FieldContent>
-            <FieldLabel htmlFor={`delete-traffic-${idPrefix}`}>{t("关联流量")}</FieldLabel>
-            <FieldDescription>{t("按关联资产的精确主机名删除；仍被其他任务引用的共享主机流量会保留。")}</FieldDescription>
+            <FieldLabel htmlFor={`delete-traffic-${idPrefix}`}>关联流量</FieldLabel>
+            <FieldDescription>按关联资产的精确主机名删除；仍被其他任务引用的共享主机流量会保留。</FieldDescription>
           </FieldContent>
         </Field>
         <Field orientation="horizontal">
@@ -2080,8 +2079,8 @@ function DeleteOptionFields({
             onCheckedChange={(checked) => updateOption("delete_files", checked === true)}
           />
           <FieldContent>
-            <FieldLabel htmlFor={`delete-files-${idPrefix}`}>{t("任务文件")}</FieldLabel>
-            <FieldDescription>{t("删除该任务工作目录中的上传文件、命令输出和其他产物。")}</FieldDescription>
+            <FieldLabel htmlFor={`delete-files-${idPrefix}`}>任务文件</FieldLabel>
+            <FieldDescription>删除该任务工作目录中的上传文件、命令输出和其他产物。</FieldDescription>
           </FieldContent>
         </Field>
         <Field orientation="horizontal">
@@ -2091,8 +2090,8 @@ function DeleteOptionFields({
             onCheckedChange={(checked) => updateOption("delete_findings", checked === true)}
           />
           <FieldContent>
-            <FieldLabel htmlFor={`delete-findings-${idPrefix}`}>{t("关联漏洞")}</FieldLabel>
-            <FieldDescription>{t("永久删除该任务产生的独立漏洞记录与漏洞报告。")}</FieldDescription>
+            <FieldLabel htmlFor={`delete-findings-${idPrefix}`}>关联漏洞</FieldLabel>
+            <FieldDescription>永久删除该任务产生的独立漏洞记录与漏洞报告。</FieldDescription>
           </FieldContent>
         </Field>
         <Field orientation="horizontal">
@@ -2102,8 +2101,8 @@ function DeleteOptionFields({
             onCheckedChange={(checked) => updateOption("delete_llm_records", checked === true)}
           />
           <FieldContent>
-            <FieldLabel htmlFor={`delete-llm-records-${idPrefix}`}>{t("LLM 请求/响应记录")}</FieldLabel>
-            <FieldDescription>{t("永久删除该任务录制的 LLM 请求、响应、Token 与错误详情。")}</FieldDescription>
+            <FieldLabel htmlFor={`delete-llm-records-${idPrefix}`}>LLM 请求/响应记录</FieldLabel>
+            <FieldDescription>永久删除该任务录制的 LLM 请求、响应、Token 与错误详情。</FieldDescription>
           </FieldContent>
         </Field>
       </FieldGroup>
@@ -2141,7 +2140,7 @@ function DeleteTaskDialog({
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button size="icon" variant="outline" aria-label={t("删除任务")}>
+        <Button size="icon" variant="outline" aria-label="删除任务">
           <Trash2Icon className="text-destructive" />
         </Button>
       </AlertDialogTrigger>
@@ -2165,7 +2164,7 @@ function DeleteTaskDialog({
         </AlertDialogHeader>
         <DeleteOptionFields idPrefix={task.id} options={options} onOptionsChange={setOptions} disabled={deleting} />
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>{t("取消")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={deleting}
@@ -2219,17 +2218,17 @@ function MoveTasksCategoryDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>修改所选 {count} 个任务的分类</DialogTitle>
-          <DialogDescription>{t("目标分类对所选任务统一生效；选「未分类」会把它们移出当前分类。")}</DialogDescription>
+          <DialogDescription>目标分类对所选任务统一生效；选「未分类」会把它们移出当前分类。</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="bulk-category">{t("目标分类")}</FieldLabel>
+          <FieldLabel htmlFor="bulk-category">目标分类</FieldLabel>
           <Select value={target} onValueChange={setTarget} disabled={moving}>
             <SelectTrigger id="bulk-category" className="w-full">
-              <SelectValue placeholder={t("选择分类")} />
+              <SelectValue placeholder="选择分类" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value={UNCATEGORIZED_VALUE}>{t("未分类")}</SelectItem>
+                <SelectItem value={UNCATEGORIZED_VALUE}>未分类</SelectItem>
                 {categories.map((category) => (
                   <SelectItem key={category.id} value={String(category.id)}>
                     {category.name}
@@ -2238,7 +2237,7 @@ function MoveTasksCategoryDialog({
               </SelectGroup>
             </SelectContent>
           </Select>
-          {categories.length === 0 && <FieldDescription>{t("还没有任何分类，先用「分类管理」创建一个。")}</FieldDescription>}
+          {categories.length === 0 && <FieldDescription>还没有任何分类，先用「分类管理」创建一个。</FieldDescription>}
         </Field>
         <DialogFooter>
           <DialogClose asChild>
@@ -2317,7 +2316,7 @@ function BulkDeleteTasksDialog({
         </div>
         <DeleteOptionFields idPrefix="bulk" options={options} onOptionsChange={setOptions} disabled={deleting} />
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>{t("取消")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={deleting}
@@ -2382,7 +2381,7 @@ function SourceTaskPicker({
         />
       </ComboboxChips>
       <ComboboxContent portalContainer={portalContainer}>
-        <ComboboxEmpty>{t("没有匹配的任务")}</ComboboxEmpty>
+        <ComboboxEmpty>没有匹配的任务</ComboboxEmpty>
         <ComboboxList>
           {(taskID) => {
             const task = tasksByID.get(taskID);
@@ -2523,7 +2522,7 @@ function CategoryPicker({
               创建分类「{trimmed}」
             </button>
           ) : (
-            <div className="px-2 py-2 text-sm text-muted-foreground">{t("输入名称以搜索或创建分类")}</div>
+            <div className="px-2 py-2 text-sm text-muted-foreground">输入名称以搜索或创建分类</div>
           ))}
       </ComboboxContent>
     </Combobox>
@@ -2583,10 +2582,10 @@ function CompanyPicker({
             <ComboboxChip key={companyID}>{companiesByID.get(companyID)?.name ?? `企业 #${companyID}`}</ComboboxChip>
           ))}
         </ComboboxValue>
-        <ComboboxChipsInput id="task-companies" placeholder={t("搜索企业名称或资产范围")} />
+        <ComboboxChipsInput id="task-companies" placeholder="搜索企业名称或资产范围" />
       </ComboboxChips>
       <ComboboxContent portalContainer={portalContainer}>
-        <ComboboxEmpty>{t("没有匹配的企业")}</ComboboxEmpty>
+        <ComboboxEmpty>没有匹配的企业</ComboboxEmpty>
         <ComboboxList>
           {(companyID) => {
             const company = companiesByID.get(companyID);
@@ -2671,7 +2670,7 @@ function DraggableCategoryTask({ task, disabled, moving }: { task: Task; disable
             {...listeners}
             {...attributes}
             aria-label={`拖动任务 #${task.id}`}
-            title={t("拖动任务")}
+            title="拖动任务"
           >
             <GripVerticalIcon />
           </Button>
@@ -2792,11 +2791,11 @@ function CategoryManagementSheet({
         const created = await api.createTaskCategory(name);
         setSelectedView(created.id);
         setDraftName(created.name);
-        toast.success(t("分类已创建"));
+        toast.success("分类已创建");
       } else {
         const updated = await api.renameTaskCategory(selectedView, name);
         setDraftName(updated.name);
-        toast.success(t("分类已更新"));
+        toast.success("分类已更新");
       }
       onChanged();
     } catch (error) {
@@ -2815,7 +2814,7 @@ function CategoryManagementSheet({
       const next = categories.find((category) => category.id !== deletedID);
       if (next) selectCategory(next);
       else selectUncategorized();
-      toast.success(t("分类已删除，关联任务已移入未分类"));
+      toast.success("分类已删除，关联任务已移入未分类");
       setDeleteOpen(false);
       onChanged();
     } catch (error) {
@@ -2830,7 +2829,7 @@ function CategoryManagementSheet({
     const category =
       destination === "uncategorized" ? null : (categories.find((item) => item.id === Number(destination)) ?? null);
     if (destination !== "uncategorized" && !category) {
-      toast.error(t("目标分类不存在，请刷新后重试"));
+      toast.error("目标分类不存在，请刷新后重试");
       return;
     }
     if (task.category_id === category?.id || (task.category_id == null && category == null)) return;
@@ -2877,8 +2876,8 @@ function CategoryManagementSheet({
         </SheetTrigger>
         <SheetContent className="grid h-full w-full! max-w-none! grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:w-[48rem]! sm:max-w-[48rem]!">
           <SheetHeader className="border-b px-6 py-5">
-            <SheetTitle>{t("任务分类管理")}</SheetTitle>
-            <SheetDescription>{t("分类用于任务筛选与归档；修改不会影响任务执行，删除后任务会移入未分类。")}</SheetDescription>
+            <SheetTitle>任务分类管理</SheetTitle>
+            <SheetDescription>分类用于任务筛选与归档；修改不会影响任务执行，删除后任务会移入未分类。</SheetDescription>
           </SheetHeader>
           <DndContext
             sensors={sensors}
@@ -2920,12 +2919,12 @@ function CategoryManagementSheet({
                 <FieldGroup className="p-6">
                   {selectedView !== "uncategorized" && (
                     <Field>
-                      <FieldLabel htmlFor="task-category-name">{t("分类名称")}</FieldLabel>
+                      <FieldLabel htmlFor="task-category-name">分类名称</FieldLabel>
                       <Input
                         id="task-category-name"
                         value={draftName}
                         onChange={(event) => setDraftName(event.target.value)}
-                        placeholder={t("例如：外网评估")}
+                        placeholder="例如：外网评估"
                         maxLength={80}
                         onKeyDown={(event) => {
                           if (event.key === "Enter") void saveCategory();
@@ -2954,7 +2953,7 @@ function CategoryManagementSheet({
                         <Empty className="min-h-36 border">
                           <EmptyHeader>
                             <EmptyTitle>{selectedCategory ? "该分类暂无任务" : "暂无未分类任务"}</EmptyTitle>
-                            <EmptyDescription>{t("此处将在任务归入后显示内容。")}</EmptyDescription>
+                            <EmptyDescription>此处将在任务归入后显示内容。</EmptyDescription>
                           </EmptyHeader>
                         </Empty>
                       ) : (
@@ -3014,7 +3013,7 @@ function CategoryManagementSheet({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>{t("取消")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={deleting}
@@ -3104,7 +3103,7 @@ const [assetHint, setAssetHint] = React.useState("");
 
   async function createTask() {
     if (!description.trim() || !goal.trim()) {
-      toast.error(t("请填写描述与目标"));
+      toast.error("请填写描述与目标");
       return;
     }
     if (sourceTaskIDs.length > MAX_SOURCE_TASKS) {
@@ -3128,7 +3127,7 @@ const [assetHint, setAssetHint] = React.useState("");
         planHeartbeatSeconds: heartbeatSec,
         coverageEnabled,
       });
-      toast.success(t("任务已创建"));
+      toast.success("任务已创建");
       setName("");
       setCategoryID(undefined);
       setDescription("");
@@ -3167,8 +3166,8 @@ const [assetHint, setAssetHint] = React.useState("");
         className="w-full! max-w-none! gap-0 p-0 sm:w-[45vw]! sm:max-w-[45vw]!"
       >
         <SheetHeader className="border-b p-6">
-          <SheetTitle>{t("新建任务")}</SheetTitle>
-          <SheetDescription>{t("填写测试对象与目标，高级参数可按需展开。")}</SheetDescription>
+          <SheetTitle>新建任务</SheetTitle>
+          <SheetDescription>填写测试对象与目标，高级参数可按需展开。</SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto p-6">
@@ -3190,21 +3189,21 @@ const [assetHint, setAssetHint] = React.useState("");
             />
             {assetHint && (
               <p className="rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                <b>{t("资产输入：")}</b>
+                <b>资产输入：</b>
                 {assetHint}
               </p>
             )}
             <div className="grid gap-2">
-              <Label htmlFor="name">{t("名称（可选）")}</Label>
+              <Label htmlFor="name">名称（可选）</Label>
               <Input
                 id="name"
-                placeholder={t("给任务起个便于识别的名字，例如：Acme 官网渗透")}
+                placeholder="给任务起个便于识别的名字，例如：Acme 官网渗透"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
             <Field>
-              <FieldLabel htmlFor="task-category">{t("任务分类")}</FieldLabel>
+              <FieldLabel htmlFor="task-category">任务分类</FieldLabel>
               <CategoryPicker
                 categories={categories}
                 value={categoryID}
@@ -3212,14 +3211,14 @@ const [assetHint, setAssetHint] = React.useState("");
                 onCategoryCreated={onCategoriesChanged}
                 portalContainer={sheetContentRef}
               />
-              <FieldDescription>{t("可选，单个分类；用于任务列表筛选和归档，不影响 Agent 执行。")}</FieldDescription>
+              <FieldDescription>可选，单个分类；用于任务列表筛选和归档，不影响 Agent 执行。</FieldDescription>
             </Field>
             <div className="grid gap-2">
-              <Label htmlFor="description">{t("描述")}</Label>
+              <Label htmlFor="description">描述</Label>
               <Textarea
                 id="description"
                 className="min-h-32"
-                placeholder={t("测试对象与背景，例如：测试 example.com 这个站点")}
+                placeholder="测试对象与背景，例如：测试 example.com 这个站点"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -3250,17 +3249,17 @@ const [assetHint, setAssetHint] = React.useState("");
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="goal">{t("目标")}</Label>
+              <Label htmlFor="goal">目标</Label>
               <Textarea
                 id="goal"
                 className="min-h-32"
-                placeholder={t("要达成什么，例如：拿下后台管理权限、获取服务器权限")}
+                placeholder="要达成什么，例如：拿下后台管理权限、获取服务器权限"
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
               />
             </div>
             <Field>
-              <FieldLabel htmlFor="source-tasks">{t("关联任务")}</FieldLabel>
+              <FieldLabel htmlFor="source-tasks">关联任务</FieldLabel>
               <SourceTaskPicker
                 tasks={tasks}
                 value={sourceTaskIDs}
@@ -3273,7 +3272,7 @@ const [assetHint, setAssetHint] = React.useState("");
               </FieldDescription>
             </Field>
             <Field>
-              <FieldLabel htmlFor="task-companies">{t("关联企业资产范围")}</FieldLabel>
+              <FieldLabel htmlFor="task-companies">关联企业资产范围</FieldLabel>
               <CompanyPicker
                 companies={companies}
                 value={companyIDs}
@@ -3286,7 +3285,7 @@ const [assetHint, setAssetHint] = React.useState("");
               </FieldDescription>
             </Field>
             <Field>
-              <FieldLabel htmlFor="llm-profiles">{t("LLM 配置链")}</FieldLabel>
+              <FieldLabel htmlFor="llm-profiles">LLM 配置链</FieldLabel>
               <TaskLLMProfileChain
                 profiles={profiles}
                 value={llmProfileIDs}
@@ -3294,7 +3293,7 @@ const [assetHint, setAssetHint] = React.useState("");
                 inputId="llm-profiles"
                 portalContainer={sheetContentRef}
               />
-              <FieldDescription>{t("按列表顺序故障转移；第一项为当前配置，仅在明确额度不足时切换下一项。")}</FieldDescription>
+              <FieldDescription>按列表顺序故障转移；第一项为当前配置，仅在明确额度不足时切换下一项。</FieldDescription>
             </Field>
 
             {/* 高级参数默认折叠:超时/心跳/首个意图,展开才占空间,常用路径保持清爽。 */}
@@ -3302,17 +3301,17 @@ const [assetHint, setAssetHint] = React.useState("");
               <CollapsibleTrigger className="group flex w-full items-center gap-2 border-t pt-4 text-sm font-medium">
                 <ChevronRightIcon className="text-muted-foreground size-4 transition-transform group-data-[state=open]:rotate-90" />
                 高级设置
-                <span className="text-muted-foreground ml-auto text-xs font-normal">{t("超时 · 心跳 · 首个意图")}</span>
+                <span className="text-muted-foreground ml-auto text-xs font-normal">超时 · 心跳 · 首个意图</span>
               </CollapsibleTrigger>
               <CollapsibleContent className="grid gap-5 pt-5">
                 <div className="grid gap-2">
-                  <Label htmlFor="timeout-min">{t("任务超时（分钟，可选）")}</Label>
+                  <Label htmlFor="timeout-min">任务超时（分钟，可选）</Label>
                   <Input
                     id="timeout-min"
                     type="number"
                     min={0}
                     className="w-40"
-                    placeholder={t("留空 = 不限时")}
+                    placeholder="留空 = 不限时"
                     value={timeoutMin}
                     onChange={(e) => setTimeoutMin(e.target.value)}
                   />
@@ -3321,13 +3320,13 @@ const [assetHint, setAssetHint] = React.useState("");
                   </p>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="heartbeat-min">{t("planner 心跳（分钟）")}</Label>
+                  <Label htmlFor="heartbeat-min">planner 心跳（分钟）</Label>
                   <Input
                     id="heartbeat-min"
                     type="number"
                     min={10}
                     className="w-40"
-                    placeholder={t("默认 10")}
+                    placeholder="默认 10"
                     value={heartbeatMin}
                     onChange={(e) => setHeartbeatMin(e.target.value)}
                   />
@@ -3371,7 +3370,7 @@ const [assetHint, setAssetHint] = React.useState("");
 
         <SheetFooter className="flex-row justify-end gap-2 border-t p-4">
           <SheetClose asChild>
-            <Button variant="outline">{t("取消")}</Button>
+            <Button variant="outline">取消</Button>
           </SheetClose>
           <Button onClick={createTask} disabled={creating || uploading}>
             {creating && <Spinner data-icon="inline-start" />}

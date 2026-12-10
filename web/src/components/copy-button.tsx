@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cn, copyText } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 type CopyButtonProps = {
   // 要复制的文本;为空则按钮禁用。
@@ -48,7 +47,7 @@ export function CopyButton({
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1500);
     } else {
-      toast.error(t("复制失败，请手动选择文本复制"));
+      toast.error("复制失败，请手动选择文本复制");
     }
   }
 

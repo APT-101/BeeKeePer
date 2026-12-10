@@ -39,7 +39,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { statusMeta } from "@/lib/status";
 import type { ActiveFindingRetest, Finding, FindingStatus, Severity } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 
@@ -154,13 +153,13 @@ export function FindingsTable({
             />
           </TableHead>
           <TableHead className="w-8" />
-          <TableHead className="w-20">{t("严重度")}</TableHead>
-          <TableHead>{t("漏洞名称")}</TableHead>
-          <TableHead className="w-44">{t("资产")}</TableHead>
-          <TableHead className="w-28">{t("状态")}</TableHead>
-          <TableHead className="w-32">{t("所属任务")}</TableHead>
-          <TableHead className="w-24">{t("时间")}</TableHead>
-          <TableHead className="w-48">{t("操作")}</TableHead>
+          <TableHead className="w-20">严重度</TableHead>
+          <TableHead>漏洞名称</TableHead>
+          <TableHead className="w-44">资产</TableHead>
+          <TableHead className="w-28">状态</TableHead>
+          <TableHead className="w-32">所属任务</TableHead>
+          <TableHead className="w-24">时间</TableHead>
+          <TableHead className="w-48">操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -187,7 +186,7 @@ export function FindingsTable({
                     <Checkbox
                       checked={selectedIds.has(f.finding_id)}
                       onCheckedChange={(c) => onToggleSelected(f.finding_id as string, c === true)}
-                      aria-label={t("选择该漏洞")}
+                      aria-label="选择该漏洞"
                     />
                   )}
                 </TableCell>
@@ -206,7 +205,7 @@ export function FindingsTable({
                         href={`/function/findings/detail?id=${f.finding_id}`}
                         onClick={(e) => e.stopPropagation()}
                         className="truncate font-medium hover:text-primary hover:underline"
-                        title={t("查看发现详情")}
+                        title="查看发现详情"
                       >
                         {f.name || f.vulnclass || "未分类"}
                       </Link>
@@ -275,14 +274,14 @@ export function FindingsTable({
                   <div className="flex items-center gap-1">
                     {retest ? (
                       <Button asChild size="sm" variant="ghost">
-                        <Link href={`/chat?c=${retest.conversation_id}`} title={t("查看正在进行的复测会话")}>
+                        <Link href={`/chat?c=${retest.conversation_id}`} title="查看正在进行的复测会话">
                           <Spinner data-icon="inline-start" />
                           复测中
                         </Link>
                       </Button>
                     ) : null}
                     {!retest && f.finding_id && !f.inherited ? (
-                      <Button size="sm" variant="ghost" onClick={() => onRetest(f)} title={t("在独立会话中复测该漏洞")}>
+                      <Button size="sm" variant="ghost" onClick={() => onRetest(f)} title="在独立会话中复测该漏洞">
                         <RotateCcwIcon data-icon="inline-start" />
                         复测
                       </Button>
@@ -300,14 +299,14 @@ export function FindingsTable({
                             size="icon"
                             variant="ghost"
                             className="size-7 text-muted-foreground hover:text-destructive"
-                            aria-label={t("删除漏洞")}
+                            aria-label="删除漏洞"
                           >
                             <Trash2Icon className="size-4" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>{t("确认删除该漏洞？")}</AlertDialogTitle>
+                            <AlertDialogTitle>确认删除该漏洞？</AlertDialogTitle>
                             <AlertDialogDescription className="break-words">
                               「
                               <span className="break-all">
@@ -317,8 +316,8 @@ export function FindingsTable({
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onDelete(f)}>{t("删除")}</AlertDialogAction>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDelete(f)}>删除</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
@@ -336,23 +335,23 @@ export function FindingsTable({
                       {f.finding_id && edit && (
                         <div className="flex flex-wrap items-end gap-3 rounded-md border bg-background px-3 py-2.5">
                           <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
-                            <Label className="text-xs text-muted-foreground">{t("漏洞名称")}</Label>
+                            <Label className="text-xs text-muted-foreground">漏洞名称</Label>
                             <Input
                               value={edit.name}
                               onChange={(e) => onEditChange((s) => (s ? { ...s, name: e.target.value } : s))}
-                              placeholder={t("可读标题，留空回退类别")}
+                              placeholder="可读标题，留空回退类别"
                             />
                           </div>
                           <div className="flex min-w-[10rem] flex-col gap-1">
-                            <Label className="text-xs text-muted-foreground">{t("类别")}</Label>
+                            <Label className="text-xs text-muted-foreground">类别</Label>
                             <Input
                               value={edit.vulnclass}
                               onChange={(e) => onEditChange((s) => (s ? { ...s, vulnclass: e.target.value } : s))}
-                              placeholder={t("如 SQL Injection")}
+                              placeholder="如 SQL Injection"
                             />
                           </div>
                           <div className="flex flex-col gap-1">
-                            <Label className="text-xs text-muted-foreground">{t("严重等级")}</Label>
+                            <Label className="text-xs text-muted-foreground">严重等级</Label>
                             <Select
                               value={edit.severity}
                               onValueChange={(v) => onEditChange((s) => (s ? { ...s, severity: v as Severity } : s))}
@@ -419,11 +418,11 @@ export function FindingsTable({
                           {(() => {
                             const rep = reports[rowKey];
                             if (!rep || rep.status === "loading")
-                              return <p className="text-xs text-muted-foreground">{t("加载中…")}</p>;
+                              return <p className="text-xs text-muted-foreground">加载中…</p>;
                             if (rep.status === "error")
-                              return <p className="text-xs text-muted-foreground">{t("报告加载失败。")}</p>;
+                              return <p className="text-xs text-muted-foreground">报告加载失败。</p>;
                             if (!rep.text.trim())
-                              return <p className="text-xs text-muted-foreground">{t("暂无详细报告。")}</p>;
+                              return <p className="text-xs text-muted-foreground">暂无详细报告。</p>;
                             return (
                               // break-words 会继承到段落/列表,pre 另加
                               // whitespace-pre-wrap 让代码块也换行——否则长代码行/长 URL

@@ -7,7 +7,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type { ExplorationTodoRow } from "@/lib/types";
-import { t as ti } from "@/lib/i18n";
 
 // TodoPopover shows the task's planner todo snapshot (db-backed, so it reflects
 // system auto-satisfy + fact bindings — §8.10/§8.11) or, for chat conversations
@@ -101,7 +100,7 @@ export function TodoPopover({
         </p>
         {err && <p className="text-destructive px-1 text-xs">{err}</p>}
         {todos && todos.length === 0 && !loading && (
-          <p className="text-muted-foreground px-1 text-xs">{ti("（空）")}</p>
+          <p className="text-muted-foreground px-1 text-xs">（空）</p>
         )}
         <ul className="space-y-0.5">
           {(todos ?? []).map((t, i) => (
@@ -116,14 +115,14 @@ export function TodoPopover({
               <span className="min-w-0 flex-1 break-words">{t.content}</span>
               {t.fact_id != null && t.fact_id > 0 && (
                 <span
-                  title={ti("由 fact 节点满足（satisfied_by_fact_id）")}
+                  title="由 fact 节点满足（satisfied_by_fact_id）"
                   className="shrink-0 rounded bg-primary/10 px-1 text-[10px] text-primary"
                 >
                   fact #{t.fact_id}
                 </span>
               )}
               {t.depends && t.depends.length > 0 && (
-                <span title={ti("依赖的前置步骤")} className="shrink-0 text-[10px] text-muted-foreground">
+                <span title="依赖的前置步骤" className="shrink-0 text-[10px] text-muted-foreground">
                   依赖 {t.depends.map((d) => `#${d}`).join(",")}
                 </span>
               )}

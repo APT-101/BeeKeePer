@@ -16,7 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
-import { t } from "@/lib/i18n";
 
 export function ChangePasswordDialog({
   open,
@@ -42,18 +41,18 @@ export function ChangePasswordDialog({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!oldPassword || !newPassword) {
-      toast.error(t("请填写当前密码和新密码"));
+      toast.error("请填写当前密码和新密码");
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error(t("两次输入的新密码不一致"));
+      toast.error("两次输入的新密码不一致");
       return;
     }
     setSaving(true);
     api
       .changePassword(oldPassword, newPassword)
       .then(() => {
-        toast.success(t("密码已修改"));
+        toast.success("密码已修改");
         onOpenChange(false);
       })
       .catch((err) => toast.error(`修改失败：${(err as Error).message}`))
@@ -65,14 +64,14 @@ export function ChangePasswordDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>{t("修改密码")}</DialogTitle>
+            <DialogTitle>修改密码</DialogTitle>
             <DialogDescription>
               用户名固定为 <b>admin</b>。需先输入当前密码验证；修改后已签发的登录 token 仍有效直至过期。
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 py-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cp-old">{t("当前密码")}</Label>
+              <Label htmlFor="cp-old">当前密码</Label>
               <Input
                 id="cp-old"
                 type="password"
@@ -83,7 +82,7 @@ export function ChangePasswordDialog({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cp-new">{t("新密码")}</Label>
+              <Label htmlFor="cp-new">新密码</Label>
               <Input
                 id="cp-new"
                 type="password"
@@ -94,7 +93,7 @@ export function ChangePasswordDialog({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cp-confirm">{t("确认新密码")}</Label>
+              <Label htmlFor="cp-confirm">确认新密码</Label>
               <Input
                 id="cp-confirm"
                 type="password"

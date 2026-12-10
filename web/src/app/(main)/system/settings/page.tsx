@@ -17,7 +17,6 @@ import type { Settings } from "@/lib/types";
 
 import { UpdateCard } from "./_components/update-card";
 import { EnginesCard } from "./_components/engine-card";
-import { t } from "@/lib/i18n";
 
 export default function SystemSettingsPage() {
   const [trafficCapture, setTrafficCapture] = React.useState(false);
@@ -83,15 +82,15 @@ export default function SystemSettingsPage() {
     const maxComps = Number(decompMaxComps);
     const quota = Number(decompQuota);
     if (!Number.isInteger(timeout) || timeout < 60 || timeout > 86400) {
-      toast.error(t("超时必须是 60–86400 之间的整数（秒）"));
+      toast.error("超时必须是 60–86400 之间的整数（秒）");
       return;
     }
     if (!Number.isInteger(maxComps) || maxComps < 1 || maxComps > 32) {
-      toast.error(t("单次勾选上限必须是 1–32 之间的整数"));
+      toast.error("单次勾选上限必须是 1–32 之间的整数");
       return;
     }
     if (!Number.isInteger(quota) || quota < 1 || quota > 102400) {
-      toast.error(t("产物配额必须是 1–102400 之间的整数（MB）"));
+      toast.error("产物配额必须是 1–102400 之间的整数（MB）");
       return;
     }
     setSavingDecompile(true);
@@ -105,7 +104,7 @@ export default function SystemSettingsPage() {
       })
       .then((s2) => {
         apply(s2);
-        toast.success(t("已保存反编译配置"));
+        toast.success("已保存反编译配置");
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSavingDecompile(false));
@@ -114,7 +113,7 @@ export default function SystemSettingsPage() {
   const saveWorkers = () => {
     const n = Number(workers);
     if (!Number.isInteger(n) || n <= 0) {
-      toast.error(t("并发数必须是大于 0 的整数"));
+      toast.error("并发数必须是大于 0 的整数");
       return;
     }
     setSavingWorkers(true);
@@ -122,7 +121,7 @@ export default function SystemSettingsPage() {
       .setSettings({ workers: n })
       .then((s) => {
         apply(s);
-        toast.success(t("已保存并发工作 agent 数（对之后启动的任务生效）"));
+        toast.success("已保存并发工作 agent 数（对之后启动的任务生效）");
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSavingWorkers(false));
@@ -134,7 +133,7 @@ export default function SystemSettingsPage() {
       .setSettings({ python_interpreter: pyInterp.trim() })
       .then((s) => {
         apply(s);
-        toast.success(t("已保存 Python 解释器配置"));
+        toast.success("已保存 Python 解释器配置");
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSaving(false));
@@ -219,7 +218,7 @@ export default function SystemSettingsPage() {
       .setSettings(patch)
       .then((s) => {
         apply(s);
-        toast.success(t("已保存网络搜索配置"));
+        toast.success("已保存网络搜索配置");
       })
       .catch((e) => {
         toast.error("保存失败：" + (e as Error).message);
@@ -238,7 +237,7 @@ export default function SystemSettingsPage() {
       .then((s) => {
         apply(s);
         setBraveKeyInput("");
-        toast.success(t("已保存 Brave API Key"));
+        toast.success("已保存 Brave API Key");
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSavingKey(false));
@@ -251,7 +250,7 @@ export default function SystemSettingsPage() {
       .then((s) => {
         apply(s);
         setTavilyKeyInput("");
-        toast.success(t("已保存 Tavily API Key"));
+        toast.success("已保存 Tavily API Key");
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSavingTavilyKey(false));
@@ -306,8 +305,8 @@ export default function SystemSettingsPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{t("系统配置")}</h1>
-        <p className="text-muted-foreground text-sm">{t("全局运行时开关")}</p>
+        <h1 className="text-xl font-semibold tracking-tight">系统配置</h1>
+        <p className="text-muted-foreground text-sm">全局运行时开关</p>
       </div>
 
       {/* 多列而非 grid：网络搜索卡片比其余高数倍，且高度随所选后端变化（brave/tavily
@@ -329,7 +328,7 @@ export default function SystemSettingsPage() {
               工具与代理配置（提示词含代理说明）。
               <br />
               关闭（默认）时不记录任何流量：Agent
-              <b>{t("不会")}</b>{t("拿到代理配置与流量工具，提示词也")}<b>{t("不含")}</b>代理相关内容。切换后会即时重建 Agent 生效。
+              <b>不会</b>拿到代理配置与流量工具，提示词也<b>不含</b>代理相关内容。切换后会即时重建 Agent 生效。
             </CardDescription>
           </CardHeader>
           <CardContent className="flex items-center justify-between gap-4">
@@ -352,7 +351,7 @@ export default function SystemSettingsPage() {
             </CardTitle>
             <CardDescription id="agent-traffic-binding-description">
               默认关闭。开启后，漏洞入库时触发的报告 Agent 会核对已有 HTTP 请求/响应，关联对应流量后再编写报告。
-              <b>{t("查阅数据包及额外的工具调用会增加 Token 消耗。")}</b>
+              <b>查阅数据包及额外的工具调用会增加 Token 消耗。</b>
               <br />
               TCP、未抓包或没有匹配流量时仍可正常上报。此开关不影响流量捕获、人工绑定及已保存证据的查看。 对下一轮 Agent
               生效；关闭后会立即拒绝新的自动绑定。
@@ -378,13 +377,13 @@ export default function SystemSettingsPage() {
               全局代理
             </CardTitle>
             <CardDescription>
-              所有 Agent 的<b>{t("目标流量")}</b>{t("经此代理出网（隐藏源 IP / 走跳板）。支持")} <b>http / https / socks5</b>，可带{" "}
+              所有 Agent 的<b>目标流量</b>经此代理出网（隐藏源 IP / 走跳板）。支持 <b>http / https / socks5</b>，可带{" "}
               <code>user:pass</code> 认证。留空=直连。
               <br />
-              开启<b>{t("流量捕获")}</b>{t("时，它作为记录代理的")}<b>{t("上游")}</b>（流量仍全量落库，再经此代理出网）；关闭捕获时，直接注入
+              开启<b>流量捕获</b>时，它作为记录代理的<b>上游</b>（流量仍全量落库，再经此代理出网）；关闭捕获时，直接注入
               Agent 的 bash / WebFetch 出网。与网络搜索代理、LLM 代理相互独立。
               <br />
-              <b>{t("提示")}</b>{t("：socks5 在")}<b>{t("关闭捕获")}</b>{t("时依赖各命令行工具对")} <code>ALL_PROXY</code> 的支持（curl
+              <b>提示</b>：socks5 在<b>关闭捕获</b>时依赖各命令行工具对 <code>ALL_PROXY</code> 的支持（curl
               可用，部分工具可能忽略）； 若主要用 socks5，建议开启流量捕获——此路径由 MITM
               亲自拨号，工具无感知、稳定生效。
             </CardDescription>
@@ -397,7 +396,7 @@ export default function SystemSettingsPage() {
               <Input
                 id="global-proxy"
                 autoComplete="off"
-                placeholder={t("socks5://user:pass@host:1080 或 http://host:port（留空=直连）")}
+                placeholder="socks5://user:pass@host:1080 或 http://host:port（留空=直连）"
                 value={globalProxyInput}
                 disabled={!loaded || savingGlobalProxy}
                 onChange={(e) => setGlobalProxyInput(e.target.value)}
@@ -418,12 +417,12 @@ export default function SystemSettingsPage() {
               网络搜索
             </CardTitle>
             <CardDescription>
-              这是网络搜索的<b>{t("总开关 + 来源配置")}</b>{t("。开启后，才能在")}<b>{t("每个 Agent 的配置")}</b>里单独选择是否启用
-              <b>web_search</b>{t("（仅返回标题/链接/摘要，不抓取正文；抓取由 WebFetch 负责）。网络搜索")}<b>{t("不走")}</b>
+              这是网络搜索的<b>总开关 + 来源配置</b>。开启后，才能在<b>每个 Agent 的配置</b>里单独选择是否启用
+              <b>web_search</b>（仅返回标题/链接/摘要，不抓取正文；抓取由 WebFetch 负责）。网络搜索<b>不走</b>
               记录代理，独立于流量捕获。
               <br />
-              来源可选 <b>DuckDuckGo（ddgs）</b>{t("（无需 Key）、")}<b>{t("Brave（免费版）")}</b>（需填写 Brave API Key）、{" "}
-              <b>Tavily</b>{t("（需填写 Tavily API Key）或")} <b>DeepSeek</b>（复用当前 LLM 配置）。总开关关闭时，各
+              来源可选 <b>DuckDuckGo（ddgs）</b>（无需 Key）、<b>Brave（免费版）</b>（需填写 Brave API Key）、{" "}
+              <b>Tavily</b>（需填写 Tavily API Key）或 <b>DeepSeek</b>（复用当前 LLM 配置）。总开关关闭时，各
               Agent 的网络搜索开关不可用。
             </CardDescription>
           </CardHeader>
@@ -445,7 +444,7 @@ export default function SystemSettingsPage() {
 
             {webSearch && (
               <div className="flex items-center justify-between gap-4">
-                <Label className="text-sm font-normal text-muted-foreground">{t("搜索来源")}</Label>
+                <Label className="text-sm font-normal text-muted-foreground">搜索来源</Label>
                 <Select
                   value={backend}
                   disabled={!loaded || saving}
@@ -455,13 +454,13 @@ export default function SystemSettingsPage() {
                   }}
                 >
                   <SelectTrigger className="w-48 shrink-0">
-                    <SelectValue placeholder={t("选择来源")} />
+                    <SelectValue placeholder="选择来源" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ddgs">{t("DuckDuckGo（ddgs · 免费无 Key）")}</SelectItem>
-                    <SelectItem value="brave-free">{t("Brave（免费版 · 需 Key）")}</SelectItem>
-                    <SelectItem value="tavily">{t("Tavily（需 Key）")}</SelectItem>
-                    <SelectItem value="deepseek">{t("DeepSeek（官方）")}</SelectItem>
+                    <SelectItem value="ddgs">DuckDuckGo（ddgs · 免费无 Key）</SelectItem>
+                    <SelectItem value="brave-free">Brave（免费版 · 需 Key）</SelectItem>
+                    <SelectItem value="tavily">Tavily（需 Key）</SelectItem>
+                    <SelectItem value="deepseek">DeepSeek（官方）</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -469,15 +468,15 @@ export default function SystemSettingsPage() {
 
             {webSearch && backend === "deepseek" && (
               <div className="border-border/60 bg-muted/30 flex flex-col gap-2 rounded-md border p-3">
-                <p className="text-sm font-medium">{t("DeepSeek 官方联网搜索")}</p>
+                <p className="text-sm font-medium">DeepSeek 官方联网搜索</p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  该来源直接复用<b>{t("当前激活的 LLM 配置")}</b>。因此它
-                  <b>{t("仅支持 DeepSeek 官方模型")}</b>{t("，且该配置")}<b>{t("必须使用 anthropic 协议")}</b>
+                  该来源直接复用<b>当前激活的 LLM 配置</b>。因此它
+                  <b>仅支持 DeepSeek 官方模型</b>，且该配置<b>必须使用 anthropic 协议</b>
                   ——DeepSeek 的 OpenAI 协议端点不支持服务端搜索。切换 LLM 配置后此来源可能失效。
                 </p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  与其它来源不同，搜索由 <b>{t("DeepSeek 服务端执行")}</b>：每次搜索会额外消耗一次模型调用（产生 Token
-                  费用），搜索请求<b>{t("不经过上面的出口代理")}</b>{t("，也")}<b>{t("不计入流量留痕")}</b>{t("；返回结果")}<b>{t("只有标题和链接")}</b>
+                  与其它来源不同，搜索由 <b>DeepSeek 服务端执行</b>：每次搜索会额外消耗一次模型调用（产生 Token
+                  费用），搜索请求<b>不经过上面的出口代理</b>，也<b>不计入流量留痕</b>；返回结果<b>只有标题和链接</b>
                   （无摘要），需要正文时由 WebFetch 抓取。
                 </p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
@@ -490,7 +489,7 @@ export default function SystemSettingsPage() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="brave-key" className="text-sm font-normal text-muted-foreground">
                   Brave Search API Key
-                  {braveKeySet && <span className="ml-2 text-xs text-emerald-500">{t("已配置")}</span>}
+                  {braveKeySet && <span className="ml-2 text-xs text-emerald-500">已配置</span>}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -525,7 +524,7 @@ export default function SystemSettingsPage() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="tavily-key" className="text-sm font-normal text-muted-foreground">
                   Tavily Search API Key
-                  {tavilyKeySet && <span className="ml-2 text-xs text-emerald-500">{t("已配置")}</span>}
+                  {tavilyKeySet && <span className="ml-2 text-xs text-emerald-500">已配置</span>}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -550,7 +549,7 @@ export default function SystemSettingsPage() {
                     已选择 Tavily 但尚未配置 Key —— 在保存 Key 之前，搜索工具不会启用。
                   </p>
                 )}
-                <p className="text-muted-foreground text-xs">{t("前往 https://tavily.com 注册并获取 API Key。")}</p>
+                <p className="text-muted-foreground text-xs">前往 https://tavily.com 注册并获取 API Key。</p>
               </div>
             )}
 
@@ -563,7 +562,7 @@ export default function SystemSettingsPage() {
                   <Input
                     id="ws-proxy"
                     autoComplete="off"
-                    placeholder={t("http://host:port 或 socks5://host:port（留空=直连）")}
+                    placeholder="http://host:port 或 socks5://host:port（留空=直连）"
                     value={proxyInput}
                     disabled={!loaded || savingProxy}
                     onChange={(e) => setProxyInput(e.target.value)}
@@ -611,7 +610,7 @@ export default function SystemSettingsPage() {
             <div className="flex items-center gap-2">
               <Input
                 className="font-mono text-sm"
-                placeholder={t("/usr/bin/python3（留空=自动检测）")}
+                placeholder="/usr/bin/python3（留空=自动检测）"
                 value={pyInterp}
                 disabled={!loaded || saving}
                 onChange={(e) => setPyInterp(e.target.value)}
@@ -633,7 +632,7 @@ export default function SystemSettingsPage() {
             </CardTitle>
             <CardDescription>
               每个任务并发运行的工作 agent 数量（默认 3）。数值越大并发探测越多、消耗也越高。修改后
-              <b>{t("对之后启动的任务生效")}</b>，正在运行的任务不受影响。
+              <b>对之后启动的任务生效</b>，正在运行的任务不受影响。
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -662,7 +661,7 @@ export default function SystemSettingsPage() {
             <CardDescription>
               对话页与任务详情的主 Agent 会话输入框共用此设置，选择后立即生效、无需保存。
               <br />
-              该偏好<b>{t("只存在本浏览器")}</b>，不随账号同步，换浏览器或清理站点数据后需重新设置。
+              该偏好<b>只存在本浏览器</b>，不随账号同步，换浏览器或清理站点数据后需重新设置。
             </CardDescription>
           </CardHeader>
           <CardContent className="flex items-center justify-between gap-4">
@@ -694,10 +693,10 @@ export default function SystemSettingsPage() {
               操作约束注入
             </CardTitle>
             <CardDescription>
-              开启后，把每个任务的<b>{t("操作约束")}</b>（在任务总览「操作约束」里维护的 allow/deny 条目）拼进对应 Agent
+              开启后，把每个任务的<b>操作约束</b>（在任务总览「操作约束」里维护的 allow/deny 条目）拼进对应 Agent
               的系统提示，用来框定探索边界（如「仅测当前端口」「禁止爆破」）。
               <br />
-              可分别控制注入到 <b>{t("规划者（planner）")}</b>{t("与")} <b>{t("执行者（worker）")}</b>
+              可分别控制注入到 <b>规划者（planner）</b>与 <b>执行者（worker）</b>
               ；默认都开。切换即时生效（下一轮读取），无需重建 Agent。关闭后该 Agent 不再看到约束。
             </CardDescription>
           </CardHeader>
@@ -733,10 +732,10 @@ export default function SystemSettingsPage() {
               反编译（IDA 无头导出）
             </CardTitle>
             <CardDescription>
-              在任务详情的<b>{t("固件反编译")}</b>页勾选组件即可导出每个函数的伪 C 代码，产物落在
+              在任务详情的<b>固件反编译</b>页勾选组件即可导出每个函数的伪 C 代码，产物落在
               <code className="mx-1">data/tasks/&lt;id&gt;/decompile/&lt;sha8&gt;/</code>
               下，只供人工查阅（不进 Agent 工具集）。这里配置 idat 的位置与限额：
-              安装目录留空时依次回退到环境变量 <code>ARTEX_IDA_DIR</code> {t("和")} <code>PATH</code> 里的
+              安装目录留空时依次回退到环境变量 <code>ARTEX_IDA_DIR</code> 和 <code>PATH</code> 里的
               <code className="mx-1">idat</code>。
             </CardDescription>
           </CardHeader>
@@ -744,7 +743,7 @@ export default function SystemSettingsPage() {
             <div className="text-xs">
               {decompStatus?.ok ? (
                 <span className="text-emerald-500">
-                  已检测到：<code>{decompStatus.idat}</code> {t("· 插件")} <code>{decompStatus.plugin}</code>
+                  已检测到：<code>{decompStatus.idat}</code> · 插件 <code>{decompStatus.plugin}</code>
                 </span>
               ) : (
                 <span className="text-red-500">
@@ -772,7 +771,7 @@ export default function SystemSettingsPage() {
                   id="decomp-plugin"
                   value={decompPlugin}
                   onChange={(e) => setDecompPlugin(e.target.value)}
-                  placeholder={t("留空 = <IDA>/plugins/INP.py")}
+                  placeholder="留空 = <IDA>/plugins/INP.py"
                   className="font-mono text-xs"
                 />
               </div>
@@ -835,8 +834,8 @@ export default function SystemSettingsPage() {
             <CardDescription>
               尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。
               <br />
-              <b>{t("noa 上下文压缩")}</b>：由模型主动压缩长对话历史（norma v0.4.0）。开启后平台接入的四类 Agent（
-              <b>{t("规划者 / 执行者 / 主 Agent / 对话")}</b>）改用 noa 接管上下文，取代内置压缩，
+              <b>noa 上下文压缩</b>：由模型主动压缩长对话历史（norma v0.4.0）。开启后平台接入的四类 Agent（
+              <b>规划者 / 执行者 / 主 Agent / 对话</b>）改用 noa 接管上下文，取代内置压缩，
               压缩原文会归档到任务工作目录下便于回溯。切换即时生效（对之后启动的运行生效），无需重建 Agent；
               关闭后立即恢复内置压缩。
             </CardDescription>

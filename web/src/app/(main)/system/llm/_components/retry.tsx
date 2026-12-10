@@ -19,7 +19,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import type { LLMRetryOverride, LLMRetryPolicy, LLMRetryRule } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 export const ZERO_RULE: LLMRetryRule = { attempts: 0, interval_ms: 0 };
 export const ZERO_OVERRIDE: LLMRetryOverride = {
@@ -189,11 +188,11 @@ export function RetryRuleFields({
         </div>
         {/* 哪些错误会走到这层，具体到状态码——填了旋钮却看不到效果，多半是错误压根不落在这层。 */}
         <p className="text-muted-foreground text-xs">
-          <span className="font-medium text-foreground">{t("触发")}</span>：{meta.trigger}
+          <span className="font-medium text-foreground">触发</span>：{meta.trigger}
         </p>
         {!compact && meta.skips && (
           <p className="text-muted-foreground text-xs">
-            <span className="font-medium text-foreground">{t("不走这层")}</span>：{meta.skips}
+            <span className="font-medium text-foreground">不走这层</span>：{meta.skips}
           </p>
         )}
         {!compact && <p className="text-muted-foreground text-xs">{meta.desc}</p>}
@@ -219,7 +218,7 @@ export function RetryRuleFields({
             id={`${idPrefix}-${layer}-ms`}
             min={0}
             value={value.interval_ms}
-            placeholder={t("默认退避")}
+            placeholder="默认退避"
             onChange={(n) => onChange({ ...value, interval_ms: n })}
           />
           <span className="text-muted-foreground text-xs">{human ? `固定 ${human}` : meta.defInterval}</span>
@@ -241,7 +240,7 @@ export function ProfileRetryFields({
   return (
     <div className="grid gap-3 rounded-lg border p-3">
       <div className="grid gap-0.5">
-        <Label className="text-sm">{t("重试覆盖")}</Label>
+        <Label className="text-sm">重试覆盖</Label>
         <p className="text-muted-foreground text-xs">
           只对这个配置生效，覆盖「重试与退避」里的全局默认。每格留空 = 跟随全局；次数填 -1 = 关掉这层重试；
           间隔填了就用固定间隔取代指数退避。熔断与意图重跑是进程级的，只能在全局那页调。
@@ -291,7 +290,7 @@ export function RetryPolicyPanel() {
       // 后端会把越界值夹回区间并回传，直接用回传值刷新，所见即所存。
       const saved = await api.saveLLMRetryPolicy(policy);
       setPolicy({ ...ZERO_POLICY, ...saved });
-      toast.success(t("已保存，即时生效（正在跑的这一轮调用仍用旧参数）"));
+      toast.success("已保存，即时生效（正在跑的这一轮调用仍用旧参数）");
     } catch (e) {
       toast.error(`保存失败：${(e as Error).message}`);
     } finally {
@@ -313,9 +312,9 @@ export function RetryPolicyPanel() {
     <div className="grid gap-4">
       <div className="rounded-lg border bg-muted/30 p-3 text-muted-foreground text-xs leading-relaxed">
         一次模型调用的失败会依次经过五层重试，由内到外：
-        <span className="text-foreground"> {t("建连 → 空响应 → 同 provider 安全窗口 → 轮询熔断 → 意图重跑")}</span>
+        <span className="text-foreground"> 建连 → 空响应 → 同 provider 安全窗口 → 轮询熔断 → 意图重跑</span>
         。内层用尽才轮到外层，所以次数是
-        <span className="text-foreground">{t("相乘")}</span>
+        <span className="text-foreground">相乘</span>
         的——把每层都拉满，一次抖动能烧掉几十次请求。
         全部留空即当前默认值，与没有这页时的行为完全一致。前三层可以在每个模型配置里单独覆盖。
       </div>

@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/combobox";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { LLMProfile } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 interface TaskLLMProfileChainProps {
   profiles: LLMProfile[];
@@ -33,10 +32,10 @@ interface TaskLLMProfileChainProps {
 }
 
 function ProfileRoleBadge({ index, currentIndex }: { index: number; currentIndex: number }) {
-  if (index === currentIndex) return <Badge variant="default">{t("当前")}</Badge>;
+  if (index === currentIndex) return <Badge variant="default">当前</Badge>;
   if (index < currentIndex) {
     return (
-      <Badge variant="outline" title={t("当前游标之前的配置不会被自动故障转移选中")}>
+      <Badge variant="outline" title="当前游标之前的配置不会被自动故障转移选中">
         已跳过
       </Badge>
     );
@@ -114,7 +113,7 @@ export function TaskLLMProfileChain({
           />
         </ComboboxChips>
         <ComboboxContent portalContainer={portalContainer}>
-          <ComboboxEmpty>{t("没有匹配的 LLM 配置")}</ComboboxEmpty>
+          <ComboboxEmpty>没有匹配的 LLM 配置</ComboboxEmpty>
           <ComboboxList>
             {(id) => {
               const profile = profilesByID.get(id);
@@ -137,7 +136,7 @@ export function TaskLLMProfileChain({
       </Combobox>
 
       {value.length === 0 ? (
-        <p className="text-muted-foreground text-xs">{t("未指定配置时，任务跟随 Agent 或全局激活配置。")}</p>
+        <p className="text-muted-foreground text-xs">未指定配置时，任务跟随 Agent 或全局激活配置。</p>
       ) : (
         <div className="flex flex-col divide-y rounded-lg border">
           {value.map((id, index) => {
@@ -160,7 +159,7 @@ export function TaskLLMProfileChain({
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={t("上移配置")}
+                    aria-label="上移配置"
                     onClick={() => move(index, -1)}
                     disabled={disabled ? true : index === 0}
                   >
@@ -170,7 +169,7 @@ export function TaskLLMProfileChain({
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={t("下移配置")}
+                    aria-label="下移配置"
                     onClick={() => move(index, 1)}
                     disabled={disabled ? true : index === value.length - 1}
                   >
@@ -180,7 +179,7 @@ export function TaskLLMProfileChain({
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={t("移除配置")}
+                    aria-label="移除配置"
                     onClick={() => remove(id)}
                     disabled={disabled}
                   >
@@ -195,7 +194,7 @@ export function TaskLLMProfileChain({
 
       {onActiveProfileChange && value.length > 0 && (
         <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          <span className="font-medium text-sm">{t("当前配置")}</span>
+          <span className="font-medium text-sm">当前配置</span>
           <Select
             value={activeProfileId && value.includes(activeProfileId) ? activeProfileId : value[0]}
             onValueChange={onActiveProfileChange}

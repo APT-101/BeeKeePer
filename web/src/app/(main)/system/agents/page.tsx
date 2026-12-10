@@ -40,7 +40,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { AgentEditor } from "@/components/agent-editor";
 import { api } from "@/lib/api";
 import type { Agent } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 // AgentGridCard is one clickable tile opening the agent's editor drawer. Custom
 // (non-builtin) agents get a delete button.
@@ -112,8 +111,8 @@ function AgentGridCard({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
-              <AlertDialogAction onClick={del}>{t("删除")}</AlertDialogAction>
+              <AlertDialogCancel>取消</AlertDialogCancel>
+              <AlertDialogAction onClick={del}>删除</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -158,7 +157,7 @@ function CreateAgentDialog({ onCreated }: { onCreated: (key: string) => void }) 
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("新建自定义 Agent")}</DialogTitle>
+          <DialogTitle>新建自定义 Agent</DialogTitle>
           <DialogDescription>
             创建一个会话型助手。key 用于内部标识，创建后不可更改；名称与描述用于识别。
           </DialogDescription>
@@ -168,29 +167,29 @@ function CreateAgentDialog({ onCreated }: { onCreated: (key: string) => void }) 
             <Label htmlFor="agent-key">Key</Label>
             <Input
               id="agent-key"
-              placeholder={t("如 research_helper")}
+              placeholder="如 research_helper"
               value={key}
               onChange={(e) => setKey(e.target.value)}
               className="font-mono"
             />
             {key.length > 0 && !keyOk && (
-              <span className="text-destructive text-xs">{t("小写字母开头，仅含小写字母/数字/下划线")}</span>
+              <span className="text-destructive text-xs">小写字母开头，仅含小写字母/数字/下划线</span>
             )}
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="agent-name">{t("名称")}</Label>
+            <Label htmlFor="agent-name">名称</Label>
             <Input
               id="agent-name"
-              placeholder={t("如 研究助手")}
+              placeholder="如 研究助手"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="agent-desc">{t("描述")}</Label>
+            <Label htmlFor="agent-desc">描述</Label>
             <Textarea
               id="agent-desc"
-              placeholder={t("一句话说明这个 Agent 是干什么的")}
+              placeholder="一句话说明这个 Agent 是干什么的"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -239,12 +238,12 @@ export default function AgentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("Agent 清单")}</CardTitle>
+          <CardTitle>Agent 清单</CardTitle>
           <CardDescription>共 {agents.length} 个</CardDescription>
         </CardHeader>
         <CardContent>
           {agents.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">{t("（暂无 Agent）")}</p>
+            <p className="text-muted-foreground py-6 text-center text-sm">（暂无 Agent）</p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {agents.map((a) => (

@@ -22,7 +22,6 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import type { MCPServer, MCPTool, Agent } from "@/lib/types";
-import { t } from "@/lib/i18n";
 
 type Transport = "stdio" | "http" | "sse";
 type FormState = {
@@ -137,15 +136,15 @@ export default function MCPPage() {
 
   async function saveForm() {
     if (!form.name.trim()) {
-      toast.error(t("请填写名称"));
+      toast.error("请填写名称");
       return;
     }
     if (form.transport === "stdio" && !form.command.trim()) {
-      toast.error(t("请填写命令"));
+      toast.error("请填写命令");
       return;
     }
     if (form.transport !== "stdio" && !form.url.trim()) {
-      toast.error(t("请填写远程 URL"));
+      toast.error("请填写远程 URL");
       return;
     }
     setSaving(true);
@@ -233,7 +232,7 @@ export default function MCPPage() {
     return (
       <div className="grid gap-4 py-4">
         <div className="grid gap-2">
-          <Label>{t("传输方式")}</Label>
+          <Label>传输方式</Label>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -259,7 +258,7 @@ export default function MCPPage() {
           </div>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="m-name">{t("名称")}</Label>
+          <Label htmlFor="m-name">名称</Label>
           <Input
             id="m-name"
             placeholder="filesystem"
@@ -270,7 +269,7 @@ export default function MCPPage() {
         {form.transport === "stdio" ? (
           <>
             <div className="grid gap-2">
-              <Label htmlFor="m-cmd">{t("命令")}</Label>
+              <Label htmlFor="m-cmd">命令</Label>
               <Input
                 id="m-cmd"
                 className="font-mono"
@@ -280,7 +279,7 @@ export default function MCPPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="m-args">{t("参数（空格分隔）")}</Label>
+              <Label htmlFor="m-args">参数（空格分隔）</Label>
               <Input
                 id="m-args"
                 className="font-mono"
@@ -292,7 +291,7 @@ export default function MCPPage() {
           </>
         ) : (
           <div className="grid gap-2">
-            <Label htmlFor="m-url">{t("远程 URL")}</Label>
+            <Label htmlFor="m-url">远程 URL</Label>
             <Input
               id="m-url"
               className="font-mono"
@@ -339,9 +338,9 @@ export default function MCPPage() {
           </Button>
         </div>
         {toolsLoading ? (
-          <p className="text-muted-foreground text-sm">{t("加载中…")}</p>
+          <p className="text-muted-foreground text-sm">加载中…</p>
         ) : tools.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("尚未发现工具，点击刷新重新获取。")}</p>
+          <p className="text-muted-foreground text-sm">尚未发现工具，点击刷新重新获取。</p>
         ) : (
           <div className="flex flex-col divide-y">
             {tools.map((t) => (
@@ -364,7 +363,7 @@ export default function MCPPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">MCP</h1>
-        <p className="text-muted-foreground text-sm">{t("外部 MCP 工具服务器 · 按 Agent 授权可见")}</p>
+        <p className="text-muted-foreground text-sm">外部 MCP 工具服务器 · 按 Agent 授权可见</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -374,7 +373,7 @@ export default function MCPPage() {
           className="text-foreground/70 border-foreground/70 hover:bg-muted/60 hover:shadow-sm flex min-h-[116px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed transition"
         >
           <PlusIcon className="size-6" />
-          <span className="text-sm">{t("添加 MCP")}</span>
+          <span className="text-sm">添加 MCP</span>
         </button>
 
         {servers.map((s) => (
@@ -394,12 +393,12 @@ export default function MCPPage() {
                   <Switch
                     checked={s.enabled}
                     onCheckedChange={() => toggleEnabled(s)}
-                    aria-label={t("启用")}
+                    aria-label="启用"
                   />
                   <Button
                     size="icon"
                     variant="outline"
-                    aria-label={t("删除")}
+                    aria-label="删除"
                     onClick={() => removeServer(s)}
                   >
                     <Trash2Icon className="text-destructive" />
@@ -412,7 +411,7 @@ export default function MCPPage() {
                 {s.tools && s.tools.length > 0 ? `${s.tools.length} 个工具` : "尚未发现工具"}
               </p>
               <div className="grid gap-2" onClick={(e) => e.stopPropagation()}>
-                <span className="text-muted-foreground text-xs">{t("可见性（按 Agent 授权）")}</span>
+                <span className="text-muted-foreground text-xs">可见性（按 Agent 授权）</span>
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                   {agents.map((a) => (
                     <label key={a.key} className="flex items-center gap-2 text-sm">
@@ -449,7 +448,7 @@ export default function MCPPage() {
               className="flex min-h-0 flex-1 flex-col px-4"
             >
               <TabsList>
-                <TabsTrigger value="config">{t("配置")}</TabsTrigger>
+                <TabsTrigger value="config">配置</TabsTrigger>
                 <TabsTrigger value="tools">
                   工具列表{tools.length ? `（${tools.length}）` : ""}
                 </TabsTrigger>
