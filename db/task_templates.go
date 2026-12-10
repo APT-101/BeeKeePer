@@ -318,9 +318,9 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 		{
 			Name: "代码审计", Category: "代码审计",
 			Description: "对代码仓库执行三层安全审计：静态扫描 → AI 深度审计 → 动态验证。",
-			Goal:        "对目标代码仓库执行三层安全审计：\n【层一 静态】code_clone 拉取仓库 → code_meta + code_inventory 枚举入口点 → code_scan_sast/sca/secret 静态扫描 → 依赖供应链风险（已知 CVE + 投毒包排查）\n【层二 深度】AI 审计（source-sink 确认 + 技术面覆盖：注入/认证/会话/越权/加密强度/反序列化/错误处理信息泄露/日志敏感信息/并发竞态）→ 商业授权与业务逻辑审计（license 校验逻辑/功能门禁/绕过路径分析——如适用）\n【层三 动态】可运行则 code_local_run/code_probe 实证；不可运行则如实记录边界\n【登记】report_finding（file:line 级证据，vulnclass 标注）",
+			Goal:        "对目标代码仓库执行三层安全审计：\n【层一 静态】code_clone 拉取仓库 → code_meta + code_inventory 枚举入口点 → code_scan_sast/sca/secret 静态扫描 → 依赖供应链风险（已知 CVE + 投毒包排查）\n【层二 深度】AI 审计（source-sink 确认 + 技术面覆盖：注入/认证/会话/越权/加密强度/反序列化/错误处理信息泄露/日志敏感信息/并发竞态）→ 商业授权与业务逻辑审计（license 校验逻辑/功能门禁/绕过路径分析——如适用）\n【层三 动态】可运行则 code_local_run/code_probe 实证；不可运行则如实记录边界\n【真实环境验证（如提供运行中的应用地址）】静态发现逐条在真实环境复现确认：Web 类发现构造 PoC 请求实测、API/服务类发现直接调用验证、配置类发现对照运行环境实际配置——结果 update_finding 更新（confirmed/refuted + 实测证据）\n【登记】report_finding（file:line 级证据，vulnclass 标注）",
 			ToolsPreset: []string{"code_clone", "code_meta", "code_inventory", "code_scan_sast", "code_scan_sca", "code_scan_secret", "code_local_run", "code_probe"},
-			AssetHint:   "代码仓库 git 地址或源码压缩包（zip 上传）",
+			AssetHint:   "代码仓库 git 地址或源码压缩包（zip 上传）；如有运行中的应用地址一并提供（用于 findings 真实环境验证）",
 		},
 		{
 			Name: "移动 App 安全检测", Category: "移动 App 安全",
@@ -332,9 +332,9 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 		{
 			Name: "固件安全审计", Category: "固件安全",
 			Description: "对固件镜像执行解包、组件识别与漏洞分析。",
-			Goal:        "对目标固件镜像执行安全审计：\n【解包】binwalk/sasquatch 解包 → 文件系统提取\n【分析】组件与依赖识别（已知 CVE 匹配）→ 硬编码凭据（/etc/shadow/配置文件）→ 服务与端口枚举（内嵌 Web 管理界面/调试接口 Telnet/UART）→ 文件系统权限（SUID/世界可写）→ 启动流程完整性 → 默认账户 → 商业授权机制（如适用，含绕过路径分析）\n【验证】可模拟运行则动态验证（qemu 用户态模拟）；否则静态边界如实记录\n【登记】report_finding（vulnclass=firmware_*）",
+			Goal:        "对目标固件镜像执行安全审计：\n【解包】binwalk/sasquatch 解包 → 文件系统提取\n【分析】组件与依赖识别（已知 CVE 匹配）→ 硬编码凭据（/etc/shadow/配置文件）→ 服务与端口枚举（内嵌 Web 管理界面/调试接口 Telnet/UART）→ 文件系统权限（SUID/世界可写）→ 启动流程完整性 → 默认账户 → 商业授权机制（如适用，含绕过路径分析）\n【验证】可模拟运行则动态验证（qemu 用户态模拟）；否则静态边界如实记录\n【真实设备验证（如提供已运行设备 IP）】对真实设备实测：服务与端口枚举（nmap 实测 vs 静态分析服务清单对照）、内嵌 Web 管理界面（默认凭据/未授权访问/已知 CVE 利用尝试）、调试接口网络暴露面（Telnet/UART over 网络）、硬编码凭据实测（静态发现的凭据在真实设备登录验证）——结果 update_finding 更新（confirmed/refuted + 实测证据）\n【登记】report_finding（vulnclass=firmware_*）",
 			ToolsPreset: []string{},
-			AssetHint:   "固件镜像文件上传（bin/zip/img 等）",
+			AssetHint:   "固件镜像文件上传（bin/zip/img 等）；如有已运行设备 IP 一并提供（用于真机验证 findings）",
 		},
 		{
 			Name: "Windows 应用安全评估", Category: "Windows 应用安全",
