@@ -3051,6 +3051,7 @@ function CreateTaskSheet({
   const [goal, setGoal] = React.useState("");
   const [selectedTemplateID, setSelectedTemplateID] = React.useState<number | null>(null);
 const [assetHint, setAssetHint] = React.useState("");
+  const [assetTarget, setAssetTarget] = React.useState("");
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [companies, setCompanies] = React.useState<Company[]>([]);
   const [sourceTaskIDs, setSourceTaskIDs] = React.useState<string[]>([]);
@@ -3115,10 +3116,11 @@ const [assetHint, setAssetHint] = React.useState("");
     try {
       const timeoutSec = Math.max(0, Math.floor(Number(timeoutMin) || 0)) * 60;
       const heartbeatSec = Math.max(10, Math.floor(Number(heartbeatMin) || 10)) * 60; // 下限 10min，与后端归一一致
+      const targetLine = assetTarget.trim() ? `\n\n【目标资产对象】${assetTarget.trim()}` : "";
       await api.createTask({
         name: name.trim(),
         categoryId: categoryID,
-        description: description.trim(),
+        description: description.trim() + targetLine,
         goal: goal.trim(),
         llmProfileIds: llmProfileIDs.map(Number),
         sourceTaskIds: sourceTaskIDs,
@@ -3133,6 +3135,8 @@ const [assetHint, setAssetHint] = React.useState("");
       setCategoryID(undefined);
       setDescription("");
       setGoal("");
+      setAssetTarget("");
+      setAssetHint("");
       setSelectedTemplateID(null);
       setSourceTaskIDs([]);
       setCompanyIDs([]);
@@ -3185,6 +3189,7 @@ const [assetHint, setAssetHint] = React.useState("");
                 // 模板联动分类（工作区预设：分类自动带出，可改）
                 if (template.category_id) setCategoryID(template.category_id);
                 setAssetHint(template.asset_hint ?? "");
+                setAssetTarget("");
               }}
               portalContainer={sheetContentRef}
             />
@@ -3193,6 +3198,19 @@ const [assetHint, setAssetHint] = React.useState("");
                 <b>{t("资产输入：")}</b>
                 {assetHint}
               </p>
+            )}
+            {assetHint && (
+              <div className="grid gap-2">
+                <Label htmlFor="asset-target">
+                  {t("目标资产对象")} <span className="text-muted-foreground">({t("创建后由 Agent 登记为资产")})</span>
+                </Label>
+                <Input
+                  id="asset-target"
+                  placeholder={assetHint}
+                  value={assetTarget}
+                  onChange={(e) => setAssetTarget(e.target.value)}
+                />
+              </div>
             )}
             <div className="grid gap-2">
               <Label htmlFor="name">{t("名称（可选）")}</Label>
