@@ -18,10 +18,11 @@
 package server
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"crypto/rand"
 	_ "embed"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -62,25 +63,34 @@ func (s *Server) mobileBridgeToken() string {
 // 后心跳停止，30s 内自动判定离线；恢复后下一个 poll 自动刷新。
 
 type workerRegistry struct {
-	mu       sync.Mutex
-	lastSeen time.Time
-	devices  []string // adb serials
+	mu        sync.Mutex
+	lastSeen  time.Time
+	devices   []string // adb serials
+	scriptSha string   // Worker 上报的脚本内容哈希（版本握手）
 }
 
 var mobWorkers = &workerRegistry{}
 
-func (w *workerRegistry) heartbeat(devices []string) {
+// embeddedScriptSHA：内嵌 device_worker.py 的内容哈希——与 Worker 上报比对判定是否需要更新。
+var embeddedScriptSHA = func() string {
+	h := sha256.Sum256([]byte(deviceWorkerScript))
+	return hex.EncodeToString(h[:])[:16]
+}()
+
+func (w *workerRegistry) heartbeat(devices []string, scriptSha string) {
 	w.mu.Lock()
 	w.lastSeen = time.Now()
 	w.devices = devices
+	w.scriptSha = scriptSha
 	w.mu.Unlock()
 }
 
-func (w *workerRegistry) snapshot() (online bool, devices []string, lastSeen time.Time) {
+func (w *workerRegistry) snapshot() (online bool, devices []string, lastSeen time.Time, scriptSha string, needsUpdate bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	online = !w.lastSeen.IsZero() && time.Since(w.lastSeen) < 30*time.Second
-	return online, append([]string(nil), w.devices...), w.lastSeen
+	needsUpdate = scriptSha != "" && scriptSha != embeddedScriptSHA
+	return online, append([]string(nil), w.devices...), w.lastSeen, w.scriptSha, needsUpdate
 }
 
 // ---- UI dump 解析（Worker 回传原始 XML → 结构化元素清单）----
@@ -196,7 +206,7 @@ func (s *Server) mobileConfigHTTP(w http.ResponseWriter, r *http.Request) {
 	if tok != "" && len(tok) > 6 {
 		masked = tok[:3] + "…" + tok[len(tok)-3:]
 	}
-	online, devices, lastSeen := mobWorkers.snapshot()
+	online, devices, lastSeen, workerSha, workerNeedsUpdate := mobWorkers.snapshot()
 	lastSeenStr := ""
 	if !lastSeen.IsZero() {
 		lastSeenStr = lastSeen.Format("15:04:05")
@@ -207,6 +217,8 @@ func (s *Server) mobileConfigHTTP(w http.ResponseWriter, r *http.Request) {
 		"token_masked":  masked,
 		"worker_online": online,
 		"worker_devices": devices,
+		"worker_script_sha": workerSha,
+		"worker_needs_update": workerNeedsUpdate,
 		"worker_last_seen": lastSeenStr,
 	})
 }
@@ -298,8 +310,9 @@ func (s *Server) mobileQueuePollHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	mobWorkers.heartbeat(hbDevices)
+	scriptSha := strings.TrimSpace(r.URL.Query().Get("script_sha"))
 
+	mobWorkers.heartbeat(hbDevices, scriptSha)
 	deviceID := strings.TrimSpace(r.URL.Query().Get("deviceId"))
 	limit := 8
 	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 && v <= 32 {

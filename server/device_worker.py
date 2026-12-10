@@ -81,6 +81,11 @@ class DeviceWorker:
         self.device_filter = device_filter  # 只处理指定 serial（None=全部）
         self.session = requests.Session()
         self.session.headers["Content-Type"] = "application/json"
+        try:
+            SCRIPT_SHA = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()[:16]
+        except Exception:
+            SCRIPT_SHA = ""
+        self.script_sha = SCRIPT_SHA
         if local_mode:
             # 设备端直连：Android(Termux) 用 getprop；Windows 用主机名 + PowerShell
             import platform as _pf
@@ -405,6 +410,7 @@ $net = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
         url = f"{self.console}/api/mobile/queue/poll"
         params = {"token": self.token, "limit": 8,
                   "devices": ",".join(self.devices())}  # 心跳：上报设备列表
+        params["script_sha"] = getattr(self, "script_sha", "")  # 版本握手：脚本哈希
         if self.device_filter:
             params["deviceId"] = self.device_filter
         elif self.local_mode:

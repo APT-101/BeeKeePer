@@ -153,6 +153,8 @@ export function EnginesCard() {
     worker_online: boolean;
     worker_devices: string[];
     worker_last_seen: string;
+    worker_needs_update?: boolean;
+    worker_script_sha?: string;
   } | null>(null);
   const [mobileLoaded, setMobileLoaded] = React.useState(false);
   const [rotating, setRotating] = React.useState(false);
@@ -281,13 +283,15 @@ export function EnginesCard() {
             <Label className="text-sm font-semibold">{t("Device Worker（移动动态分析 · 设备执行节点）")}</Label>
             <span
               className={`text-xs ${
-                mobileCfg?.worker_online
-                  ? "text-emerald-500"
-                  : "text-muted-foreground"
+                !mobileCfg?.worker_online
+                  ? "text-muted-foreground"
+                  : mobileCfg?.worker_needs_update
+                    ? "text-amber-500"
+                    : "text-emerald-500"
               }`}
             >
               {mobileCfg?.worker_online
-                ? `● 在线 · ${mobileCfg.worker_devices?.length ?? 0} 台设备` + (mobileCfg.worker_last_seen ? ` · 最近心跳 ${mobileCfg.worker_last_seen}` : "")
+                ? `● 在线 · ${mobileCfg.worker_devices?.length ?? 0} 台设备` + (mobileCfg.worker_last_seen ? ` · 最近心跳 ${mobileCfg.worker_last_seen}` : "") + (mobileCfg.worker_needs_update ? ` · ⚠️ ${t("Worker 脚本需更新（重新下载并重启）")}` : "")
                 : "● 离线（Worker 未连接）"}
             </span>
           </div>
