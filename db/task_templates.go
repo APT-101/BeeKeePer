@@ -287,6 +287,7 @@ func (d *DB) EnsureTaskTemplateColumns() error {
 		`ALTER TABLE task_templates ADD COLUMN IF NOT EXISTS category_id BIGINT`,
 		`ALTER TABLE task_templates ADD COLUMN IF NOT EXISTS tools_preset JSONB`,
 		`ALTER TABLE task_templates ADD COLUMN IF NOT EXISTS asset_hint TEXT DEFAULT ''`,
+		`ALTER TABLE task_templates ADD COLUMN IF NOT EXISTS seed_ver INTEGER DEFAULT 0`,
 	} {
 		if _, err := d.Exec(col); err != nil {
 			return err
@@ -364,11 +365,12 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 		}
 		presetJSON, _ := json.Marshal(st.ToolsPreset)
 		hint := st.AssetHint
-		_, _ = d.Exec(`INSERT INTO task_templates(name, nkey, description, goal, category_id, tools_preset, asset_hint)
-			VALUES ($1, lower($2), $3, $4, $5, $6::jsonb, $7)
+		_, _ = d.Exec(`INSERT INTO task_templates(name, nkey, description, goal, category_id, tools_preset, asset_hint, seed_ver)
+			VALUES ($1, lower($2), $3, $4, $5, $6::jsonb, $7, 2)
 			ON CONFLICT (nkey) DO UPDATE SET description=EXCLUDED.description, goal=EXCLUDED.goal,
 				category_id=EXCLUDED.category_id, tools_preset=EXCLUDED.tools_preset,
-				asset_hint=EXCLUDED.asset_hint, updated_at=now()`,
+				asset_hint=EXCLUDED.asset_hint, seed_ver=2, updated_at=now()
+			WHERE task_templates.seed_ver < 2`,
 			st.Name, st.Name, st.Description, st.Goal, catID, presetJSON, hint)
 	}
 	return nil

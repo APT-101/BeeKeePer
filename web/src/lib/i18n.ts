@@ -10,6 +10,12 @@ if (typeof window !== "undefined") {
   const saved = window.localStorage.getItem("bk-lang");
   if (saved === "en" || saved === "zh") currentLang = saved;
 }
+if (typeof window !== "undefined" && window.location.search.includes("_lang=")) {
+  // 清理 switchLang 的缓存穿透参数（避免后续导航携带）
+  const u = new URL(window.location.href);
+  u.searchParams.delete("_lang");
+  window.history.replaceState(null, "", u.toString());
+}
 
 export function getLang(): Lang {
   return currentLang;
