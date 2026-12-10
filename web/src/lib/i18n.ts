@@ -221,7 +221,8 @@ const EN_DICT: Record<string, string> = {
   "English": "English",
   "切换语言": "Switch language",
   // ---- 导航标签（sidebar-items）----
-  "扩展能力总览": "Extension Overview",
+    "功能": "Functions",
+"扩展能力总览": "Extension Overview",
   "仪表盘": "Dashboard",
   "对话": "Chat",
   "工具执行": "Tool Execution",
