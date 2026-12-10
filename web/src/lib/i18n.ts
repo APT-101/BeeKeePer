@@ -185,7 +185,7 @@ const EN_DICT: Record<string, string> = {
   "更新失败：": "Update failed: ",
   "操作失败：": "Operation failed: ",
   "上传失败：": "Upload failed: ",
-  "已上传：": "Uploaded: "
+  "已上传：": "Uploaded: ",
   "创建失败：": "Create failed: ",
   "恢复失败：": "Restore failed: ",
   "发送失败：": "Send failed: ",

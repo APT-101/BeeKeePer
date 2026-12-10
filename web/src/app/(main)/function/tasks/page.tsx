@@ -3052,29 +3052,6 @@ function CreateTaskSheet({
   const [selectedTemplateID, setSelectedTemplateID] = React.useState<number | null>(null);
 const [assetHint, setAssetHint] = React.useState("");
   const [assetTarget, setAssetTarget] = React.useState("");
-  const assetFileInputRef = React.useRef<HTMLInputElement>(null);
-  const [assetUploading, setAssetUploading] = React.useState(false);
-  async function pickAssetFile(files: FileList | null) {
-    if (!files || files.length === 0) return;
-    if (!draftIdRef.current) {
-      draftIdRef.current =
-        globalThis.crypto?.randomUUID?.() ?? `d${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
-    }
-    setAssetUploading(true);
-    try {
-      const r = await api.chatUpload("staging", draftIdRef.current, Array.from(files));
-      const p = r.attachments?.[0]?.path;
-      if (p) {
-        setAssetTarget(p);
-        toast.success(t("已上传：") + p);
-      }
-    } catch (e) {
-      toast.error(t("上传失败：") + (e as Error).message);
-    } finally {
-      setAssetUploading(false);
-      if (assetFileInputRef.current) assetFileInputRef.current.value = "";
-    }
-  }
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [companies, setCompanies] = React.useState<Company[]>([]);
   const [sourceTaskIDs, setSourceTaskIDs] = React.useState<string[]>([]);
@@ -3227,31 +3204,12 @@ const [assetHint, setAssetHint] = React.useState("");
                 <Label htmlFor="asset-target">
                   {t("目标资产对象")} <span className="text-muted-foreground">({t("创建后由 Agent 登记为资产")})</span>
                 </Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="asset-target"
-                    placeholder={assetHint}
-                    value={assetTarget}
-                    onChange={(e) => setAssetTarget(e.target.value)}
-                    className="flex-1"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    disabled={assetUploading}
-                    onClick={() => assetFileInputRef.current?.click()}
-                    title={t("上传文件")}
-                  >
-                    <PaperclipIcon />
-                  </Button>
-                  <input
-                    ref={assetFileInputRef}
-                    type="file"
-                    className="hidden"
-                    onChange={(e) => pickAssetFile(e.target.files)}
-                  />
-                </div>
+                <Input
+                  id="asset-target"
+                  placeholder={assetHint}
+                  value={assetTarget}
+                  onChange={(e) => setAssetTarget(e.target.value)}
+                />
               </div>
             )}
             <div className="grid gap-2">
