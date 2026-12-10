@@ -366,7 +366,9 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 		hint := st.AssetHint
 		_, _ = d.Exec(`INSERT INTO task_templates(name, nkey, description, goal, category_id, tools_preset, asset_hint)
 			VALUES ($1, lower($2), $3, $4, $5, $6::jsonb, $7)
-			ON CONFLICT (nkey) DO NOTHING`,
+			ON CONFLICT (nkey) DO UPDATE SET description=EXCLUDED.description, goal=EXCLUDED.goal,
+				category_id=EXCLUDED.category_id, tools_preset=EXCLUDED.tools_preset,
+				asset_hint=EXCLUDED.asset_hint, updated_at=now()`,
 			st.Name, st.Name, st.Description, st.Goal, catID, presetJSON, hint)
 	}
 	return nil
