@@ -4,6 +4,7 @@
 
 AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
+> **v1.0.6** · 本轮新增：**Windows 应用安全评估域 + 全局体验升级**——**Windows 双轨评估**（静态：沙箱 PE 分析批 pefile/capa/floss/yara/msitools/innoextract + windows-app 技术面七步清单/七类漏洞模式；动态：**Windows Device Worker（VM）+ win_* 命令族 10 个**——文件分发/基线快照/Authenticode 签名/静默安装/差分/运行监控，deviceId 路由 + PowerShell 绝对路径 + InnoSetup 嗅探三连修复）；**商业授权绕过评估（业务漏洞）**（授权机制识别 → IL patch/状态伪造/网络劫持三层路径 → VM 实证——CabinetTool 实战 **2 字节 patch 解锁全功能**，12 findings 含 4 HIGH）；**系统中英文切换**（零风险直通方案：zh 恒等/en 查表回退，1042 处机械包装 + 顶栏切换器 + 160+ 词条）；**六标准模板工作区**（分阶段 goal + 完整漏洞类清单 + 目标资产对象输入 + 真实环境验证分支）；**侧边栏五组重分类**（总览/评估任务/目标资产/会话执行/系统）+ **层状态口径扩展**（三层闸门对六域全生效）
 > **v1.0.5** · 本轮新增：**编排与交付物体系成型**——**B1 清单驱动切片并行编排**（code_inventory 零成本枚举六框架路由 → ~8 路由/切片资源前缀分组 → N 切片 intent 并行 → 合并校准，31 切片实战验证 BeeKeePer 自审计）；**B2 Device Worker --local 设备端直连**（Termux 内运行远程真机，无 PC 中介）；**AI-Infra-Guard 外挂四类型全覆盖**（基础设施/Agent/MCP 技能/大模型体检 + URL 特征自适应匹配，Ollama 实测 12 CVE）；**报告管理模块**（findings → 结构化报告 → md 导出，废条目三重过滤）；**agent findings 自治**（report_finding CVE 自动去重 + update_finding 标记/追加/修正）；**mobile_app 资产类型**（MobSF 扫描自动登记，移动轨 ↔ 资产图闭环）；**三层完结闸门**（缺层自动派补齐意图）+ **幻觉审计防护**（无源码=零 finding）+ **全量测试清零**（11 失败用例修复）。
 > **v1.0.4** · 本轮新增：**代码审计三层模型 + 多基准实证**——层一 工具静态扫描（SAST/SCA/Secret 按语言路由）；层二 AI 深度审计（code-audit skill：SAST 线索 source-sink 确认杀误报 + techniques 方法论扫盲区）；层三 动态验证（沙箱自部署 LAMP/Node 运行时 + 端到端实锤）。三基准实测：**OVAA 31 findings（官方清单 ~100% 覆盖）、Juice Shop 21 findings（3 CRITICAL，B2B RCE 运行时实锤、运行环境自建）、Pikachu 44 findings（6 CRITICAL，LAMP 自部署 + 注入/XSS/RCE 动态验证对照实验）**；配套幻觉审计防护（无源码=零 finding 硬规则）、三层完结闸门（缺层自动派补齐意图）、移动工具重载荷落盘、传输层 v2（Device Worker + HTTP 命令队列，DroidBridge WS 反连移除）。
 
@@ -395,7 +396,7 @@ BEEKEEPER 服务端（Linux 容器沙箱）
 | 资产类型 | 首期能力 | 进阶（未排期） |
 |---|---|---|
 | Web | ✅ 现有容器沙箱全链路 | — |
-| **PC 程序** | DSH 主机本机评估：进程/文件/注册表/服务/网络行为/畸形输入（只读红线） | — |
+| **Windows 应用** | ✅ **已落地**：静态轨（沙箱 PE 分析批 pefile/capa/floss/yara/msitools/innoextract + windows-app 技术面七步清单/七类漏洞模式）+ 动态轨（Windows Device Worker VM + win_* 命令族：分发/基线/签名/静默安装/差分/运行监控）+ **商业授权绕过评估**（三层路径，CabinetTool 实证 2 字节 patch 解锁） | 固件动态（ARM 主机） |
 | **Android 静态** | MobSF 静态引擎进 Kali 沙箱：jadx/apktool 反编译、manifest 分析、mobsfscan（SARIF→finding）、组件登记 | — |
 | **Android 动态** | ✅ **已落地**：Device Worker（宿主机 Python）+ adb 经 HTTP 命令队列——exec/ui_dump/tap/swipe/text/logcat/截屏落盘/Provider 越权测试；BugBazaar 实测 6 个动态 finding（含 SQL 注入绕过认证 HIGH） | 真机 root（frida hook、脱壳）、反检测对抗 |
 | **iOS 静态** | 依赖砸壳 dump（动态侧产出）→ MobSF 静态引擎 | — |
@@ -414,6 +415,7 @@ BEEKEEPER 服务端（Linux 容器沙箱）
 | **P3** | ✅ **移动端执行通道已落地**：静态轨（MobSF 双平台）+ 动态轨（Device Worker + 命令队列，Android）——BugBazaar 全流程实测 17 漏洞 |
 | **P4** | AI 原生应用（AI-Infra-Guard 外挂集成） |
 | **P5** | 收束：各类型端到端真机验证 + 文档 |
+| **P6** | ✅ **Windows 应用评估域落地**（静态+动态双轨 + 商业授权绕过业务漏洞——CabinetTool 全链实证 12 findings）+ 中英文切换 + 六标准模板工作区 + 侧边栏五组重分类 |
 
 ### 红线（全程）
 
