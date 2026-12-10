@@ -81,3 +81,36 @@ deviceId 自动注册为主机名）。以下命令序列由 agent 经 win_* 工
 
 VM 隔离纪律：未知应用仅在专用测试 VM 安装运行；每轮测试后快照回滚；
 worker 以管理员运行（静默安装需要 UAC 提权）。
+
+## 七、商业授权绕过（业务漏洞）——Windows 应用必查维度
+
+Windows 商业软件普遍含授权/加密狗/订阅校验。授权逻辑缺陷属业务漏洞
+（unlock = 商业损失），与代码漏洞同权重评估。
+
+### 7.1 授权机制识别（反编译产物扫描）
+
+| 授权形态 | 识别特征（.NET 反编译/PE 字符串） |
+|---|---|
+| 硬件加密狗 | DogChecking/DogValid/DogInvalid、Sentinel/HASP/ROCKEY、USB vendor ID |
+| 在线激活 | LoginWebGetToken/Activate/HttpClient 授权端点、机器码指纹（CPU/磁盘序列号）|
+| 离线 license 文件 | .lic/.license/.dat + RSA/AES 校验、base64 大块数据 |
+| 注册表/配置授权态 | Trial/License/Expired 键值、日期比较逻辑 |
+| 订阅时限 | DateTime.Compare/Expired 常量、试用期计数 |
+
+### 7.2 绕过路径分析（三层）
+
+1. **补丁级**：定位校验方法返回值消费点——IL 层 patch（`DogValid` 返回
+   bool 的方法体改 `ldc.i4.1; ret`）、或跳转指令反转（brfalse→brtrue）。
+   记录精确 patch 点（方法名+IL 偏移）。
+2. **状态伪造级**：授权状态存注册表/配置/license 文件时——分析存储格式
+   与校验强度（明文比较可伪造；RSA 签名则评估私钥保护与算法强度）。
+3. **网络劫持级**：在线激活/校验走 HTTP 时——本地伪造授权响应
+   （hosts 劫持 + FakeServer 返回预期 JSON/签名；HTTPS 需评估是否校验
+   证书 pinning）。
+
+### 7.3 评估产出要求
+
+- 每条绕过路径：触发条件、patch/伪造的精确位置、解锁范围（全部功能/部分功能）
+- 实际绕过验证（VM 内执行）：伪造状态/patch 后启动应用，确认功能解锁
+- severity 定级：完全绕过=high、试用重置/部分功能=medium、仅信息泄露=low
+- vulnclass=windows_license_bypass
