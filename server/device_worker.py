@@ -108,7 +108,18 @@ class DeviceWorker:
         """执行一条 shell 命令字符串，返回 (rc, stdout_bytes_or_str, stderr_str)。"""
         try:
             if self.local_mode:
-                argv = ["su", "-c", shell_cmd] if self._is_root_cmd(shell_cmd) else ["sh", "-c", shell_cmd]
+                if self.platform_name == "Windows":
+                    # 绝对路径：PATH 缺失环境解析不到 powershell（WinError 2）
+                    ps = os.path.join(os.environ.get("SystemRoot", "C:\\Windows"),
+                                      "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+                    if os.path.exists(ps):
+                        argv = [ps, "-NoProfile", "-NonInteractive", "-Command", shell_cmd]
+                    else:
+                        argv = [os.environ.get("ComSpec", "cmd.exe"), "/c", shell_cmd]
+                elif self._is_root_cmd(shell_cmd):
+                    argv = ["su", "-c", shell_cmd]
+                else:
+                    argv = ["sh", "-c", shell_cmd]
                 p = subprocess.run(argv, capture_output=True, timeout=timeout)
             else:
                 cmd = [self.adb, "shell", shell_cmd]
