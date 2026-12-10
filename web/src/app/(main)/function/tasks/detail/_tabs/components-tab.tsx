@@ -26,6 +26,7 @@ import {
   componentTypeLabel,
 } from "@/lib/task-components";
 import type { Component, ComponentStatus, DecompileJob } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const PAGE_SIZE = 50;
 
@@ -232,7 +233,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
           ? `固件已存在：${res.name}（sha256 ${res.sha256.slice(0, 12)}…）`
           : `已上传 ${res.name} · sha256 ${res.sha256.slice(0, 12)}…`,
       );
-      toast.info("下一步：在对话里让 agent 解包该固件（解包后自动 register_extract 登记解包根）");
+      toast.info(t("下一步：在对话里让 agent 解包该固件（解包后自动 register_extract 登记解包根）"));
     } catch (err) {
       toast.error(`上传失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
@@ -326,7 +327,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
             size="sm"
             onClick={() => fwInputRef.current?.click()}
             disabled={uploadingFw}
-            title="上传固件到 tasks/<id>/firmware/，供 agent 解包与反编译使用（≤1GB）"
+            title={t("上传固件到 tasks/<id>/firmware/，供 agent 解包与反编译使用（≤1GB）")}
           >
             {uploadingFw ? <Loader2Icon className="size-4 animate-spin" /> : <UploadIcon className="size-4" />} 上传固件
           </Button>
@@ -358,7 +359,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
             <ComponentDslSearch
               value={dsl}
               onChange={setDsl}
-              placeholder="在本任务内查组件，如 component_name=lighttpd"
+              placeholder={t("在本任务内查组件，如 component_name=lighttpd")}
             />
           </div>
         </div>
@@ -377,7 +378,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Select value={batchStatus} onValueChange={(v) => setBatchStatus(v as ComponentStatus)}>
                 <SelectTrigger className="h-8 w-32">
-                  <SelectValue placeholder="改状态为…" />
+                  <SelectValue placeholder={t("改状态为…")} />
                 </SelectTrigger>
                 <SelectContent>
                   {COMPONENT_STATUSES.map((s) => (
@@ -395,7 +396,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                 size="sm"
                 disabled={decompBusy}
                 onClick={() => void exportDecompile(selected)}
-                title="对选中组件逐个导出反编译（IDA 无头，串行执行）"
+                title={t("对选中组件逐个导出反编译（IDA 无头，串行执行）")}
               >
                 <BinaryIcon className="size-4" /> 导出反编译（{selected.length}）
               </Button>
@@ -421,17 +422,17 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                       if (el) el.indeterminate = someChecked;
                     }}
                     type="checkbox"
-                    aria-label="全选本页"
+                    aria-label={t("全选本页")}
                     checked={allChecked}
                     onChange={toggleAll}
                     className="size-4 cursor-pointer align-middle accent-sky-500"
                   />
                 </TableHead>
-                <TableHead className="w-20">类型</TableHead>
-                <TableHead>组件名</TableHead>
-                <TableHead className="w-24">版本</TableHead>
-                <TableHead>二进制</TableHead>
-                <TableHead className="w-28">状态</TableHead>
+                <TableHead className="w-20">{t("类型")}</TableHead>
+                <TableHead>{t("组件名")}</TableHead>
+                <TableHead className="w-24">{t("版本")}</TableHead>
+                <TableHead>{t("二进制")}</TableHead>
+                <TableHead className="w-28">{t("状态")}</TableHead>
                 <TableHead className="w-16" />
               </TableRow>
             </TableHeader>
@@ -479,7 +480,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                         className={`w-full rounded border-none bg-transparent px-1 py-0.5 text-xs ${STATUS_STYLE[st]}`}
                         value={st}
                         onChange={(e) => void changeStatus(c, e.target.value as ComponentStatus)}
-                        aria-label="更新组件状态"
+                        aria-label={t("更新组件状态")}
                       >
                         {COMPONENT_STATUSES.map((s) => (
                           <option key={s} value={s} className="bg-background text-foreground">
@@ -495,7 +496,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                           variant="ghost"
                           size="icon"
                           className="text-muted-foreground size-7"
-                          title="从本任务移除（不删组件本身）"
+                          title={t("从本任务移除（不删组件本身）")}
                           onClick={() => void detach(c)}
                         >
                           <UnlinkIcon className="size-3.5" />

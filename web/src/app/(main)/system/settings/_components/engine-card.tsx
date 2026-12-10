@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { t } from "@/lib/i18n";
 
 type MobsfConfig = {
   api_url: string;
@@ -52,11 +53,11 @@ export function EnginesCard() {
     const url = mobsfUrl.trim();
     const key = mobsfKeyInput.trim();
     if (url && !/^https?:\/\//.test(url)) {
-      toast.error("API 地址必须以 http:// 或 https:// 开头");
+      toast.error(t("API 地址必须以 http:// 或 https:// 开头"));
       return;
     }
     if (!url && !key) {
-      toast.error("请填写 API 地址或 API Key");
+      toast.error(t("请填写 API 地址或 API Key"));
       return;
     }
     setSavingMobsf(true);
@@ -68,7 +69,7 @@ export function EnginesCard() {
         setMobsfConfigured(c.configured);
         setMobsfKeyInput("");
         setMobsfProbe({ busy: false, ok: null, reason: "" });
-        toast.success("已保存 MobSF 接入配置");
+        toast.success(t("已保存 MobSF 接入配置"));
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSavingMobsf(false));
@@ -107,7 +108,7 @@ export function EnginesCard() {
   const saveAig = () => {
     const url = aigUrl.trim();
     if (url && !/^https?:\/\//.test(url)) {
-      toast.error("API 地址必须以 http:// 或 https:// 开头");
+      toast.error(t("API 地址必须以 http:// 或 https:// 开头"));
       return;
     }
     setSavingAig(true);
@@ -117,7 +118,7 @@ export function EnginesCard() {
         setAigUrl(c.api_url);
         setAigConfigured(c.configured);
         setAigProbe({ busy: false, ok: null, reason: "" });
-        toast.success("已保存 AI-Infra-Guard 接入配置");
+        toast.success(t("已保存 AI-Infra-Guard 接入配置"));
       })
       .catch((e) => toast.error("保存失败：" + (e as Error).message))
       .finally(() => setSavingAig(false));
@@ -133,7 +134,7 @@ export function EnginesCard() {
 
   const probeDot = (p: ProbeState) =>
     p.ok === true ? (
-      <span className="text-emerald-500">● 已连通</span>
+      <span className="text-emerald-500">{t("● 已连通")}</span>
     ) : p.ok === false ? (
       <span className="text-red-500">● {p.reason}</span>
     ) : (
@@ -191,7 +192,7 @@ export function EnginesCard() {
               }
             : prev
         );
-        toast.success("认证 token 已更换——旧 token 立即失效，Device Worker 需重启");
+        toast.success(t("认证 token 已更换——旧 token 立即失效，Device Worker 需重启"));
       })
       .catch((e) => toast.error("更换失败：" + (e as Error).message))
       .finally(() => setRotating(false));
@@ -213,7 +214,7 @@ export function EnginesCard() {
         {/* ---- MobSF（移动静态分析）---- */}
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-semibold">MobSF（移动静态分析）</Label>
+            <Label className="text-sm font-semibold">{t("MobSF（移动静态分析）")}</Label>
             <span
               className={`text-xs ${mobsfConfigured ? "text-emerald-500" : "text-muted-foreground"}`}
             >
@@ -227,7 +228,7 @@ export function EnginesCard() {
             <Input
               id="mobsf-url"
               value={mobsfUrl}
-              placeholder="http://host:8000（docker mobsfsec/mobsf 默认 8000）"
+              placeholder={t("http://host:8000（docker mobsfsec/mobsf 默认 8000）")}
               disabled={!mobsfLoaded || savingMobsf}
               onChange={(e) => setMobsfUrl(e.target.value)}
               className="font-mono text-xs"
@@ -277,7 +278,7 @@ export function EnginesCard() {
         {/* ---- M2 动态轨：Device Worker（移动动态执行节点）---- */}
         <div className="border-t pt-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-semibold">Device Worker（移动动态分析 · 设备执行节点）</Label>
+            <Label className="text-sm font-semibold">{t("Device Worker（移动动态分析 · 设备执行节点）")}</Label>
             <span
               className={`text-xs ${
                 mobileCfg?.worker_online
@@ -291,7 +292,7 @@ export function EnginesCard() {
             </span>
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
-            在<b>能通过 adb 连接到目标设备</b>的机器上运行 Device Worker（Python 轻量进程），
+            在<b>{t("能通过 adb 连接到目标设备")}</b>的机器上运行 Device Worker（Python 轻量进程），
             它通过 HTTP 轮询本控制台的命令队列领取任务，经 adb 在模拟器/真机上执行，
             结果回传。无长连接可断——网络波动、设备重启不影响命令投递。
             任务里的 <b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b> 等工具
@@ -310,7 +311,7 @@ export function EnginesCard() {
                 variant="ghost"
                 onClick={() => {
                   navigator.clipboard.writeText(workerStartCmd);
-                  toast.success("启动命令已复制");
+                  toast.success(t("启动命令已复制"));
                 }}
                 disabled={!workerStartCmd}
               >
@@ -345,7 +346,7 @@ export function EnginesCard() {
                 variant="ghost"
                 onClick={() => {
                   navigator.clipboard.writeText(mobileCfg?.token ?? "");
-                  toast.success("token 已复制");
+                  toast.success(t("token 已复制"));
                 }}
                 disabled={!mobileCfg?.token}
               >
@@ -361,7 +362,7 @@ export function EnginesCard() {
           </div>
           {mobileCfg?.worker_online && (mobileCfg.worker_devices?.length ?? 0) > 0 && (
             <div className="rounded-md border p-2">
-              <div className="text-xs text-muted-foreground mb-1">Worker 可见的 adb 设备：</div>
+              <div className="text-xs text-muted-foreground mb-1">{t("Worker 可见的 adb 设备：")}</div>
               <div className="flex flex-wrap gap-1.5">
                 {mobileCfg!.worker_devices.map((d) => (
                   <span key={d} className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-xs">
@@ -376,7 +377,7 @@ export function EnginesCard() {
         {/* ---- AI-Infra-Guard（AI 原生应用安全审计）---- */}
         <div className="border-t pt-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-semibold">AI-Infra-Guard（AI 原生应用安全审计）</Label>
+            <Label className="text-sm font-semibold">{t("AI-Infra-Guard（AI 原生应用安全审计）")}</Label>
             <span
               className={`text-xs ${aigConfigured ? "text-emerald-500" : "text-muted-foreground"}`}
             >
@@ -390,7 +391,7 @@ export function EnginesCard() {
             <Input
               id="aig-url"
               value={aigUrl}
-              placeholder="http://host:8088（Tencent AI-Infra-Guard 默认 8080/8088）"
+              placeholder={t("http://host:8088（Tencent AI-Infra-Guard 默认 8080/8088）")}
               disabled={!aigLoaded || savingAig}
               onChange={(e) => setAigUrl(e.target.value)}
               className="font-mono text-xs"

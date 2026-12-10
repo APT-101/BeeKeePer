@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowUpCircleIcon } from "lucide-react";
 
 import { api } from "@/lib/api";
+import { t } from "@/lib/i18n";
 
 /**
  * 顶栏的"有新版本"提示：整页加载时查一次，有更新就在版本号旁边亮出来，
@@ -52,7 +53,7 @@ export function UpdateBadge() {
       </span>
       <ArrowUpCircleIcon className="size-3.5" />
       <span className="hidden sm:inline">新版本 {latest}</span>
-      <span className="sm:hidden">新版本</span>
+      <span className="sm:hidden">{t("新版本")}</span>
     </Link>
   );
 }

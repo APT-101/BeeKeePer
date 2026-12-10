@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import type { SSProject, SSTask } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 type SSStatus = {
   exists: boolean;
@@ -37,8 +38,8 @@ export default function AssetSyncPage() {
   return (
     <div className="p-4 md:p-6">
       <div className="mb-4">
-        <h1 className="font-semibold text-xl">资产同步</h1>
-        <p className="text-muted-foreground text-sm">从外部数据源同步资产入库</p>
+        <h1 className="font-semibold text-xl">{t("资产同步")}</h1>
+        <p className="text-muted-foreground text-sm">{t("从外部数据源同步资产入库")}</p>
       </div>
       <Tabs defaultValue="scopesentry">
         <TabsList>
@@ -110,7 +111,7 @@ function DataSourceCard({
     setBusy(true);
     try {
       await api.ssDatasource({});
-      toast.success("已创建 ScopeSentry 数据源，请填写地址与密钥");
+      toast.success(t("已创建 ScopeSentry 数据源，请填写地址与密钥"));
       onChanged();
     } catch (e) {
       toast.error(`创建失败：${(e as Error).message}`);
@@ -120,7 +121,7 @@ function DataSourceCard({
   };
 
   const save = async () => {
-    if (!url.trim()) return toast.error("请填写 MCP 地址");
+    if (!url.trim()) return toast.error(t("请填写 MCP 地址"));
     setBusy(true);
     try {
       const r = await api.ssDatasource({ url: url.trim(), api_key: apiKey.trim() });
@@ -163,15 +164,15 @@ function DataSourceCard({
               </p>
             )}
             {status.configured && !status.enabled && (
-              <p className="text-amber-600 text-sm dark:text-amber-500">数据源已配置但未启用，保存后将自动启用。</p>
+              <p className="text-amber-600 text-sm dark:text-amber-500">{t("数据源已配置但未启用，保存后将自动启用。")}</p>
             )}
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>MCP 地址</Label>
-                <Input placeholder="http://<主机>:8082/mcp" value={url} onChange={(e) => setUrl(e.target.value)} />
+                <Label>{t("MCP 地址")}</Label>
+                <Input placeholder={t("http://<主机>:8082/mcp")} value={url} onChange={(e) => setUrl(e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label>API Key（X-API-Key，留空保留原值）</Label>
+                <Label>{t("API Key（X-API-Key，留空保留原值）")}</Label>
                 <Input
                   type="password"
                   placeholder="ssk_..."
@@ -196,10 +197,10 @@ function DataSourceCard({
 }
 
 function StatusBadge({ status, loading }: { status: SSStatus | null; loading: boolean }) {
-  if (loading || !status) return <Badge variant="secondary">检测中…</Badge>;
-  if (!status.exists) return <Badge variant="destructive">未创建</Badge>;
-  if (!status.configured) return <Badge variant="outline">未配置</Badge>;
-  if (!status.enabled) return <Badge variant="outline">未启用</Badge>;
+  if (loading || !status) return <Badge variant="secondary">{t("检测中…")}</Badge>;
+  if (!status.exists) return <Badge variant="destructive">{t("未创建")}</Badge>;
+  if (!status.configured) return <Badge variant="outline">{t("未配置")}</Badge>;
+  if (!status.enabled) return <Badge variant="outline">{t("未启用")}</Badge>;
   if (status.reachable)
     return (
       <Badge className="bg-emerald-600 hover:bg-emerald-600">
@@ -267,7 +268,7 @@ function SyncWorkbench() {
 
   const runSync = async () => {
     if (selected.size === 0) return toast.error(`请至少选择一个${dimension === "project" ? "项目" : "任务"}`);
-    if (chosenTypes.length === 0) return toast.error("请至少选择一种资产类型");
+    if (chosenTypes.length === 0) return toast.error(t("请至少选择一种资产类型"));
     setSyncing(true);
     setResult(null);
     try {
@@ -337,7 +338,7 @@ function SyncWorkbench() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">选择数据同步</CardTitle>
+        <CardTitle className="text-base">{t("选择数据同步")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* 维度切换 */}
@@ -349,14 +350,14 @@ function SyncWorkbench() {
           }}
         >
           <TabsList>
-            <TabsTrigger value="project">项目维度</TabsTrigger>
-            <TabsTrigger value="task">任务维度</TabsTrigger>
+            <TabsTrigger value="project">{t("项目维度")}</TabsTrigger>
+            <TabsTrigger value="task">{t("任务维度")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
         {/* 资产类型 + 选项 */}
         <div className="flex flex-wrap items-center gap-4">
-          <span className="font-medium text-sm">同步资产：</span>
+          <span className="font-medium text-sm">{t("同步资产：")}</span>
           {ASSET_TYPES.map((t) => (
             <label key={t.key} htmlFor={`at-${t.key}`} className="flex items-center gap-1.5 text-sm">
               <Checkbox
@@ -413,13 +414,13 @@ function SyncWorkbench() {
                 <TableHead>{dimension === "project" ? "项目名" : "任务名"}</TableHead>
                 {dimension === "project" ? (
                   <>
-                    <TableHead>标签</TableHead>
-                    <TableHead className="text-right">资产数</TableHead>
+                    <TableHead>{t("标签")}</TableHead>
+                    <TableHead className="text-right">{t("资产数")}</TableHead>
                   </>
                 ) : (
                   <>
-                    <TableHead>状态</TableHead>
-                    <TableHead>时间</TableHead>
+                    <TableHead>{t("状态")}</TableHead>
+                    <TableHead>{t("时间")}</TableHead>
                   </>
                 )}
               </TableRow>

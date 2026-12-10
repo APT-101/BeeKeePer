@@ -32,6 +32,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
 import type { Component, ComponentStatus } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 const PAGE_SIZE = 50;
 
@@ -251,7 +252,7 @@ export default function ComponentsPage() {
 
   const submitAdd = async () => {
     if (!form.component_name.trim()) {
-      toast.error("组件名不能为空");
+      toast.error(t("组件名不能为空"));
       return;
     }
     setSaving(true);
@@ -327,7 +328,7 @@ export default function ComponentsPage() {
               onValueChange={(v) => setBatchStatus(v as ComponentStatus)}
             >
               <SelectTrigger className="h-8 w-32">
-                <SelectValue placeholder="改状态为…" />
+                <SelectValue placeholder={t("改状态为…")} />
               </SelectTrigger>
               <SelectContent>
                 {COMPONENT_STATUSES.map((s) => (
@@ -353,7 +354,7 @@ export default function ComponentsPage() {
 
       {typeSummary.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-xs">类型分布：</span>
+          <span className="text-muted-foreground text-xs">{t("类型分布：")}</span>
           {typeSummary.map(([k, n]) => (
             <Badge key={k} variant="secondary" className="font-mono text-xs">
               {k} {n}
@@ -372,10 +373,10 @@ export default function ComponentsPage() {
             }}
           >
             <SelectTrigger className="w-40">
-              <SelectValue placeholder="全部类型" />
+              <SelectValue placeholder={t("全部类型")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__all__">全部类型</SelectItem>
+              <SelectItem value="__all__">{t("全部类型")}</SelectItem>
               {TYPE_OPTIONS.map((t) => (
                 <SelectItem key={t} value={t}>
                   {t}
@@ -391,10 +392,10 @@ export default function ComponentsPage() {
             }}
           >
             <SelectTrigger className="w-32">
-              <SelectValue placeholder="全部状态" />
+              <SelectValue placeholder={t("全部状态")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__all__">全部状态</SelectItem>
+              <SelectItem value="__all__">{t("全部状态")}</SelectItem>
               {COMPONENT_STATUSES.map((st) => (
                 <SelectItem key={st} value={st}>
                   {COMPONENT_STATUS_LABELS[st]}
@@ -410,10 +411,10 @@ export default function ComponentsPage() {
             }}
           >
             <SelectTrigger className="w-[26rem] max-w-full">
-              <SelectValue placeholder="全部固件" />
+              <SelectValue placeholder={t("全部固件")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__all__">全部固件</SelectItem>
+              <SelectItem value="__all__">{t("全部固件")}</SelectItem>
               {/* 主列表 = 全部解包登记的固件（firmwareExtracts），组件计数只作角标——
                   只显示有组件的固件会让"刚解包还没登记组件"的固件永远搜不到 */}
               {Object.entries(firmwareName)
@@ -434,10 +435,10 @@ export default function ComponentsPage() {
             }}
           >
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="全部任务" />
+              <SelectValue placeholder={t("全部任务")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__all__">全部任务</SelectItem>
+              <SelectItem value="__all__">{t("全部任务")}</SelectItem>
               {Object.entries(taskNames)
                 .filter(([id]) => componentTaskIds.size === 0 || componentTaskIds.has(id))
                 .sort((a, b) => Number(b[0]) - Number(a[0]))
@@ -455,10 +456,10 @@ export default function ComponentsPage() {
                 setPage(1);
                 setDsl(v);
               }}
-              placeholder="DSL 查询，如 component_name=lighttpd、status==pending AND type==web"
+              placeholder={t("DSL 查询，如 component_name=lighttpd、status==pending AND type==web")}
             />
           </div>
-          <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums" aria-label="命中总数">
+          <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums" aria-label={t("命中总数")}>
             共 <b className="text-foreground">{total}</b> 条
           </span>
         </div>
@@ -479,7 +480,7 @@ export default function ComponentsPage() {
                     if (el) el.indeterminate = someChecked;
                   }}
                   type="checkbox"
-                  aria-label="全选本页"
+                  aria-label={t("全选本页")}
                   checked={allChecked}
                   onChange={toggleAll}
                   className="size-4 cursor-pointer align-middle accent-sky-500"
@@ -489,100 +490,100 @@ export default function ComponentsPage() {
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(0)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-36 text-left">
-                <span className="block truncate">任务</span>
+                <span className="block truncate">{t("任务")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(1)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-20 text-left">
-                <span className="block truncate">类型</span>
+                <span className="block truncate">{t("类型")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(2)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative text-left">
-                <span className="block truncate">组件名</span>
+                <span className="block truncate">{t("组件名")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(3)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-24 text-left">
-                <span className="block truncate">组件版本</span>
+                <span className="block truncate">{t("组件版本")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(4)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-32 text-left">
-                <span className="block truncate">二进制</span>
+                <span className="block truncate">{t("二进制")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(5)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-56 text-left">
-                <span className="block truncate">固件</span>
+                <span className="block truncate">{t("固件")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(6)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-24 text-left">
-                <span className="block truncate">固件版本</span>
+                <span className="block truncate">{t("固件版本")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(7)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-32 text-left">
-                <span className="block truncate">厂商</span>
+                <span className="block truncate">{t("厂商")}</span>
                 <div
                   role="separator"
                   aria-orientation="vertical"
                   onMouseDown={startColDrag(8)}
                   onClick={(e) => e.stopPropagation()}
-                  title="拖动调整列宽"
+                  title={t("拖动调整列宽")}
                   className="hover:bg-sky-500/60 absolute top-0 right-0 z-10 h-full w-1.5 cursor-col-resize"
                 />
               </TableHead>
               <TableHead className="relative w-24 text-left">
-                <span className="block truncate">状态</span>
+                <span className="block truncate">{t("状态")}</span>
 
               </TableHead>
             </TableRow>
@@ -716,8 +717,8 @@ export default function ComponentsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void removeSelected()}>删除</AlertDialogAction>
+            <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void removeSelected()}>{t("删除")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -725,7 +726,7 @@ export default function ComponentsPage() {
       <Sheet open={addOpen} onOpenChange={(open) => !open && setAddOpen(false)}>
         <SheetContent className="w-[520px] overflow-y-auto sm:max-w-[520px]">
           <SheetHeader>
-            <SheetTitle>新增组件</SheetTitle>
+            <SheetTitle>{t("新增组件")}</SheetTitle>
             <SheetDescription>
               手工登记一个固件里的可指认组件；同 (固件 sha256, 类型, 组件名, 版本) 会合并到同一行。
             </SheetDescription>
@@ -733,7 +734,7 @@ export default function ComponentsPage() {
           <div className="mt-4 flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">类型</span>
+                <span className="text-muted-foreground text-xs">{t("类型")}</span>
                 <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -748,7 +749,7 @@ export default function ComponentsPage() {
                 </Select>
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">组件名（必填）</span>
+                <span className="text-muted-foreground text-xs">{t("组件名（必填）")}</span>
                 <Input
                   value={form.component_name}
                   onChange={(e) => setForm({ ...form, component_name: e.target.value })}
@@ -758,35 +759,35 @@ export default function ComponentsPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">版本</span>
+                <span className="text-muted-foreground text-xs">{t("版本")}</span>
                 <Input value={form.version} onChange={(e) => setForm({ ...form, version: e.target.value })} placeholder="1.4.35" />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">厂商</span>
+                <span className="text-muted-foreground text-xs">{t("厂商")}</span>
                 <Input value={form.vendor} onChange={(e) => setForm({ ...form, vendor: e.target.value })} placeholder="Xiaomi" />
               </label>
             </div>
             <label className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">二进制路径</span>
+              <span className="text-muted-foreground text-xs">{t("二进制路径")}</span>
               <Input value={form.binary_path} onChange={(e) => setForm({ ...form, binary_path: e.target.value })} placeholder="/usr/sbin/lighttpd" />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">配置文件</span>
+              <span className="text-muted-foreground text-xs">{t("配置文件")}</span>
               <Input value={form.config_path} onChange={(e) => setForm({ ...form, config_path: e.target.value })} placeholder="/etc/lighttpd/lighttpd.conf" />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">启动脚本</span>
+                <span className="text-muted-foreground text-xs">{t("启动脚本")}</span>
                 <Input value={form.started_by} onChange={(e) => setForm({ ...form, started_by: e.target.value })} placeholder="/etc/init.d/lighttpd" />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">主监听端口</span>
+                <span className="text-muted-foreground text-xs">{t("主监听端口")}</span>
                 <Input value={form.port} onChange={(e) => setForm({ ...form, port: e.target.value })} placeholder="80" />
               </label>
             </div>
             <label className="flex flex-col gap-1">
-              <span className="text-muted-foreground text-xs">备注</span>
-              <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="busybox telnetd，默认无认证" />
+              <span className="text-muted-foreground text-xs">{t("备注")}</span>
+              <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t("busybox telnetd，默认无认证")} />
             </label>
             <div className="mt-2 flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setAddOpen(false)} disabled={saving}>
@@ -829,14 +830,14 @@ export default function ComponentsPage() {
               </div>
 
               <dl className="mt-5 grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 px-4 pb-2 text-sm">
-                <Field label="二进制" value={detail.binary_path} mono />
-                <Field label="配置" value={detail.config_path} mono />
-                <Field label="启动脚本" value={detail.started_by} mono />
-                <Field label="厂商" value={detail.vendor} />
-                <Field label="主端口" value={detail.port ? String(detail.port) : ""} mono />
-                <Field label="固件 sha256" value={detail.firmware_sha256} mono wrap />
+                <Field label={t("二进制")} value={detail.binary_path} mono />
+                <Field label={t("配置")} value={detail.config_path} mono />
+                <Field label={t("启动脚本")} value={detail.started_by} mono />
+                <Field label={t("厂商")} value={detail.vendor} />
+                <Field label={t("主端口")} value={detail.port ? String(detail.port) : ""} mono />
+                <Field label={t("固件 sha256")} value={detail.firmware_sha256} mono wrap />
                 <Field
-                  label="固件厂商"
+                  label={t("固件厂商")}
                   value={
                     detail.firmware_sha256
                       ? firmwareMeta[detail.firmware_sha256]?.vendor || "—（未填）"
@@ -844,17 +845,17 @@ export default function ComponentsPage() {
                   }
                 />
                 <Field
-                  label="固件版本"
+                  label={t("固件版本")}
                   value={
                     detail.firmware_sha256
                       ? firmwareMeta[detail.firmware_sha256]?.version || "—（未填）"
                       : ""
                   }
                 />
-                <Field label="依赖/特征" value={(detail.technologies ?? []).join(", ")} />
-                <Field label="关联任务" value={(detail.task_ids ?? []).join(", ")} mono />
-                <Field label="备注" value={detail.notes} wrap />
-                <Field label="最后更新" value={detail.updated_at || detail.last_seen} />
+                <Field label={t("依赖/特征")} value={(detail.technologies ?? []).join(", ")} />
+                <Field label={t("关联任务")} value={(detail.task_ids ?? []).join(", ")} mono />
+                <Field label={t("备注")} value={detail.notes} wrap />
+                <Field label={t("最后更新")} value={detail.updated_at || detail.last_seen} />
               </dl>
             </>
           )}
