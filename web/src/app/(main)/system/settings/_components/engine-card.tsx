@@ -280,7 +280,7 @@ export function EnginesCard() {
         {/* ---- M2 动态轨：Device Worker（移动动态执行节点）---- */}
         <div className="border-t pt-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-semibold">{t("Device Worker（移动动态分析 · 设备执行节点）")}</Label>
+            <Label className="text-sm font-semibold">{t("Device Worker（移动 / Windows 应用动态分析 · 设备执行节点）")}</Label>
             <span
               className={`text-xs ${
                 !mobileCfg?.worker_online
@@ -296,15 +296,15 @@ export function EnginesCard() {
             </span>
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
-            在<b>{t("能通过 adb 连接到目标设备")}</b>的机器上运行 Device Worker（Python 轻量进程），
-            它通过 HTTP 轮询本控制台的命令队列领取任务，经 adb 在模拟器/真机上执行，
-            结果回传。无长连接可断——网络波动、设备重启不影响命令投递。
-            任务里的 <b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b> 等工具
-            经由队列路由到 Worker 执行，发现自动落 finding。
+            在<b>能网络直达本控制台</b>的机器上运行 Device Worker（Python 轻量进程）——支持两种执行轨：
+            移动轨经 adb 在模拟器/真机执行（<b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b> 等工具）；
+            Windows 轨在 VM/主机本机执行 PowerShell（<b>win_fetch / win_baseline / win_install / win_netstat / win_sigcheck</b> 命令族——
+            文件分发 / 基线快照 / 静默安装 / 运行监控 / 授权组件分析）。
+            均经由 HTTP 轮询命令队列路由到 Worker 执行，结果回传自动落 finding；无长连接可断——网络波动、设备重启不影响命令投递。
           </p>
           <div className="flex flex-col gap-1.5">
             <Label className="text-muted-foreground text-sm font-normal">
-              Worker 启动命令（在有 adb 的机器上执行）
+              Worker 启动命令（在执行目标可达的机器上执行）
             </Label>
             <div className="flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-xs">

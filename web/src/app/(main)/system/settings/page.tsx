@@ -730,12 +730,12 @@ export default function SystemSettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BinaryIcon className="size-4" />
-              反编译（IDA 无头导出）
+              反编译导出（固件组件伪 C 代码 · IDA 无头模式）
             </CardTitle>
             <CardDescription>
               在任务详情的<b>{t("固件反编译")}</b>页勾选组件即可导出每个函数的伪 C 代码，产物落在
               <code className="mx-1">data/tasks/&lt;id&gt;/decompile/&lt;sha8&gt;/</code>
-              下，只供人工查阅（不进 Agent 工具集）。这里配置 idat 的位置与限额：
+              下——导出操作由 UI 触发（不占 Agent 工具集），产物文件可被 Agent 按路径 Read 引用（供后续分析上下文），也可人工查阅。这里配置 idat 的位置与限额：
               安装目录留空时依次回退到环境变量 <code>ARTEX_IDA_DIR</code> {t("和")} <code>PATH</code> 里的
               <code className="mx-1">idat</code>。
             </CardDescription>
