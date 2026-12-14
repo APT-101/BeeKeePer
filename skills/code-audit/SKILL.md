@@ -118,6 +118,24 @@ code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_
 4. **severity 必须挂钩影响**：可能性 × 影响，而非清单偏离——纵深防御缺口（A 层已防、B 层缺失）记 hardening note 不记漏洞
 5. 发现标记 state 字段（needs_validation/confirmed）——静态线索未动态验证前不是结论
 
+## 源码→运行时桥（Xalgorix security-audit-skill 借鉴 · 三环闭环）
+
+**黑盒侦察发现路由；白盒 sink 发现发现路由背后的危险代码。桥接两者是拿到高严重级类**
+**（RCE/SQLi/SSTI/反序列化）的关键——纯黑盒测试会漏掉。**
+
+三环工作流（代码审计/源码可用任务）：
+1. **第一环 `scan_source_sinks`**：对源码树做确定性危险 sink 扫描（per 语言 curated 模式，
+   零 LLM 成本，上限 40 条防淹没）→ 结构化清单（file:line + 漏洞类 + 命中行）。
+   注意：**sink ≠ 漏洞**——清单是线索不是结论。
+2. **第二环 桥接路由**：把 sink 所在文件与 code_inventory 的路由清单**交叉**——
+   "handlers.py:42 的 os.system，哪些路由的 handler 调用它？"——可达的 sink 路由
+   进入切片线索包（优先级高于随机路由）。
+3. **第三环 活目标探测**：对可达 sink 路由构造验证请求——
+   盲注类走 verify_timing（统计差分）、有回显类走直接请求对比、
+   越权类走 authz_matrix——实锤后 report_finding（source→sink 数据流作 evidence）。
+
+适用：源码可用（白盒/灰盒）任务。纯黑盒任务（无源码）跳过——依赖黑盒侦察的广度。
+
 ## 增量审计与基线（借鉴 Cloudflare baseline + 增量模式）
 
 **同仓库的重复审计**（复测/版本升级后重审）不做全量重扫——用基线只审变更单元：
