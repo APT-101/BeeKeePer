@@ -649,6 +649,7 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 	tools = append(tools, t.mobileTools()...)
 	tools = append(tools, t.aigTools()...)
 	tools = append(tools, t.updateFindingTool())
+	tools = append(tools, t.authzMatrixTool())
 	tools = append(tools, t.winTools()...)
 	return tools
 }

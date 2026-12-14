@@ -24,8 +24,19 @@
 4. **密码重置**：token 是否可预测（时间戳/用户 id）；重置接口是否验证 token 与用户的绑定（拿 A 的 token 重置 B）。
 5. **注册/敏感操作**：是否有验证码/限流；手机号/邮箱未验证即可占用。
 
+## authz_matrix 确定性差分工具（首选原语）
+
+越权审计的**首选原语**是 authz_matrix 工具（确定性差分，非 LLM 目测）：同一请求以每个身份（role_a 主凭据头 / role_b 第二账号 / anonymous 匿名）确定性回放，比较响应差分——低权身份得到与授权者同等成功的响应即为越权实锤。差分判定由响应确定性得出（状态码 + 长度比 0.85-1.18 + 哈希），LLM 只做编排（选目标、供凭据、解读登记）。
+
+使用流程：
+1. 对带对象 id 的资源接口调用 authz_matrix（url/method/role_a_headers[/role_b_headers]）。
+2. verdict 显示越权实锤 → report_finding（vulnclass=bola/broken-access-control，差分表作 evidence）。
+3. update_finding set_state=confirmed 理由='authz_matrix 确定性差分'——差分即实锤，无需层三再验。
+4. POST/PUT/PATCH 回放会真的执行动作（最多 3 次）——状态变更类接口慎用或用 GET 等价端点。
+
 ## 产出要求
 
 越权类 finding 必须给出：接口路径、缺失的校验代码位置（file:line）、
 利用步骤（"登录普通用户 → GET /api/orders/123 → 返回他人订单"）。
+authz_matrix 差分实锤的 finding 附差分表（三身份×状态码×判定）。
 有阶段三时附动态验证响应。
