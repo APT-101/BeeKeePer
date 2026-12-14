@@ -23,11 +23,13 @@ import (
 
 // reportFinding 是渲染用的单条发现视图。
 type reportFinding struct {
-	ID        int64  `json:"id"`
-	Severity  string `json:"severity"`
-	VulnClass string `json:"vulnclass,omitempty"`
-	Summary   string `json:"summary"`
-	Detail    string `json:"detail,omitempty"`
+	ID          int64  `json:"id"`
+	Severity    string `json:"severity"`
+	VulnClass   string `json:"vulnclass,omitempty"`
+	Summary     string `json:"summary"`
+	Detail      string `json:"detail,omitempty"`
+	State       string `json:"state,omitempty"`        // needs_validation / confirmed / rejected
+	StateReason string `json:"state_reason,omitempty"` // 状态变更依据
 }
 
 // reportSeverityOrder 排序权重（critical 最前）。
@@ -44,11 +46,13 @@ func gatherReportFindings(t *Task) ([]*reportFinding, error) {
 	out := make([]*reportFinding, 0, len(nodes))
 	for _, n := range nodes {
 		var p struct {
-			Severity  string `json:"severity"`
-			VulnClass string `json:"vulnclass"`
-			Summary   string `json:"summary"`
-			Name      string `json:"name"`
-			Detail    string `json:"detail"`
+			Severity    string `json:"severity"`
+			VulnClass   string `json:"vulnclass"`
+			Summary     string `json:"summary"`
+			Name        string `json:"name"`
+			Detail      string `json:"detail"`
+			State       string `json:"state"`
+			StateReason string `json:"state_reason"`
 			// 过滤标记（幻觉防护/去重产生的废条目不进报告）
 			AuditDuplicateOf int64  `json:"audit_duplicate_of"`
 			AuditInvalid     bool   `json:"audit_invalid"`
@@ -65,11 +69,13 @@ func gatherReportFindings(t *Task) ([]*reportFinding, error) {
 			summary = p.Name
 		}
 		out = append(out, &reportFinding{
-			ID:        n.ID,
-			Severity:  strings.ToLower(p.Severity),
-			VulnClass: p.VulnClass,
-			Summary:   summary,
-			Detail:    p.Detail,
+			ID:          n.ID,
+			Severity:    strings.ToLower(p.Severity),
+			VulnClass:   p.VulnClass,
+			Summary:     summary,
+			Detail:      p.Detail,
+			State:       p.State,
+			StateReason: p.StateReason,
 		})
 	}
 	// 严重度降序 + id 稳定排序
@@ -244,10 +250,79 @@ func (s *Server) reportExportHTTP(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "report not found")
 		return
 	}
+	if strings.EqualFold(strings.TrimSpace(r.URL.Query().Get("format")), "sarif") {
+		s.reportSARIF(w, rep)
+		return
+	}
 	w.Header().Set("Content-Disposition",
 		fmt.Sprintf("attachment; filename=\"report-%d.md\"", rep.ID))
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
 	w.Write([]byte(rep.Markdown)) //nolint:errcheck
+}
+
+// reportSARIF 生成 SARIF 2.1.0（IDE/SOC 行业标准格式——Cloudflare skill 借鉴）。
+func (s *Server) reportSARIF(w http.ResponseWriter, rep *db.Report) {
+	t, _ := s.m.Task(strconv.FormatInt(rep.TaskID, 10))
+	if t == nil {
+		writeErr(w, 404, "task not found")
+		return
+	}
+	findings, err := gatherReportFindings(t)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	lvl := map[string]string{
+		"critical": "error", "high": "error", "medium": "warning", "low": "note", "info": "note",
+	}
+	results := make([]map[string]any, 0, len(findings))
+	ruleSeen := map[string]bool{}
+	rules := make([]map[string]any, 0, 8)
+	for _, f := range findings {
+		ruleID := f.VulnClass
+		if ruleID == "" {
+			ruleID = "finding"
+		}
+		if !ruleSeen[ruleID] {
+			ruleSeen[ruleID] = true
+			rules = append(rules, map[string]any{"id": ruleID, "shortDescription": map[string]any{"text": ruleID}})
+		}
+		l, ok := lvl[f.Severity]
+		if !ok {
+			l = "note"
+		}
+		props := map[string]any{"severity": f.Severity}
+		if f.State != "" {
+			props["verification"] = f.State
+		}
+		if f.StateReason != "" {
+			props["verification_basis"] = f.StateReason
+		}
+		results = append(results, map[string]any{
+			"ruleId":     ruleID,
+			"level":      l,
+			"message":    map[string]any{"text": fmt.Sprintf("#%d [%s] %s", f.ID, strings.ToUpper(f.Severity), f.Summary)},
+			"properties": props,
+		})
+	}
+	sarif := map[string]any{
+		"$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+		"version": "2.1.0",
+		"runs": []map[string]any{{
+			"tool": map[string]any{"driver": map[string]any{
+				"name":           "BeeKeePer",
+				"informationUri": "https://github.com/Autumn-27/ARTEX",
+				"rules":          rules,
+			}},
+			"results": results,
+		}},
+	}
+	w.Header().Set("Content-Disposition",
+		fmt.Sprintf("attachment; filename=\"report-%d.sarif\"", rep.ID))
+	w.Header().Set("Content-Type", "application/json")
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(sarif) //nolint:errcheck
 }
 
 

@@ -20,8 +20,9 @@ func (t *ToolSet) updateFindingTool() actool.CoreTool {
 		"update_finding",
 		"更新已登记的漏洞发现（不提供删除）：action=mark_duplicate 标记本条为重复并指"+
 			"向保留条目；action=append_detail 在 evidence 末尾追加证据文本；action=set_severity 修"+
-			"正严重度；action=set_note 写入审计备注（audit_note 字段）。同一 CVE 的多轮扫描应把多余"+
-			"条目标记为重复而非反复登记。",
+			"正严重度；action=set_note 写入审计备注（audit_note 字段）；action=set_state 设置验证"+
+			"状态（needs_validation=静态线索待验证 / confirmed=动态验证确认 / rejected=已证伪）。"+
+			"同一 CVE 的多轮扫描应把多余条目标记为重复而非反复登记。",
 		obj(map[string]any{
 			"finding_id": map[string]any{
 				"type":        "integer",
@@ -29,7 +30,16 @@ func (t *ToolSet) updateFindingTool() actool.CoreTool {
 			},
 			"action": map[string]any{
 				"type": "string",
-				"enum": []string{"mark_duplicate", "append_detail", "set_severity", "set_note"},
+				"enum": []string{"mark_duplicate", "append_detail", "set_severity", "set_note", "set_state"},
+			},
+			"state": map[string]any{
+				"type": "string",
+				"enum": []string{"needs_validation", "confirmed", "rejected"},
+				"description": "action=set_state：验证状态（needs_validation=静态线索待动态验证；confirmed=动态验证/真实环境确认；rejected=已证伪）",
+			},
+			"state_reason": map[string]any{
+				"type":        "string",
+				"description": "action=set_state 时可选：状态变更依据（如'真实环境 PoC 复现'/'沙箱运行确认'）",
 			},
 			"duplicate_of": map[string]any{
 				"type":        "integer",
@@ -54,6 +64,8 @@ func (t *ToolSet) updateFindingTool() actool.CoreTool {
 				Detail      string `json:"detail"`
 				Severity    string `json:"severity"`
 				Note        string `json:"note"`
+				State       string `json:"state"`
+				StateReason string `json:"state_reason"`
 			}
 			if err := json.Unmarshal(in, &a); err != nil {
 				return actool.Errorf(err.Error()), nil
@@ -97,6 +109,15 @@ func (t *ToolSet) updateFindingTool() actool.CoreTool {
 					return actool.Errorf("set_note 需要 note 文本"), nil
 				}
 				merge = map[string]any{"audit_note": a.Note}
+			case "set_state":
+				valid := map[string]bool{"needs_validation": true, "confirmed": true, "rejected": true}
+				if !valid[a.State] {
+					return actool.Errorf("set_state 需要 state（needs_validation/confirmed/rejected）"), nil
+				}
+				merge = map[string]any{"state": a.State}
+				if a.StateReason != "" {
+					merge["state_reason"] = a.StateReason
+				}
 			default:
 				return actool.Errorf("未知 action: " + a.Action), nil
 			}

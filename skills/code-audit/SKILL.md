@@ -105,3 +105,16 @@ code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_
    （清单里的路由哪些审过/漏了）。
 5. **跨切片数据流兜底**：路由 A 的输出被路由 B 消费（二阶注入）在切片内看不到——
    清单生成时把共享状态（DB 表/全局缓存/消息队列）标注出来写入相关切片线索包；合并阶段复查。
+
+
+## 对抗性复核纪律（借鉴 Cloudflare security-audit-skill）
+
+**复核 agent ≠ 发现 agent**——审计中内嵌对抗复核步骤，不是事后可选动作：
+
+1. 切片产出 findings 后，派**独立复核 intent**（新 worker、无前情上下文）抽查发现：
+   - 每 10 条至少 1 条复核；severity=high/critical 的发现**全部复核**
+   - 复核者只读源码，专查：误报（source-sink 链不成立）/ severity 偏差 / primitive（需另一缺陷才有害）
+2. 复核者与发现者**角色隔离**：不给复核者发现者的推理过程，只给 finding 内容与文件位置——避免确认偏误
+3. 复核结论三态：confirmed（维持）/ needs_validation（降级待验证）/ rejected（证伪+理由）
+4. **severity 必须挂钩影响**：可能性 × 影响，而非清单偏离——纵深防御缺口（A 层已防、B 层缺失）记 hardening note 不记漏洞
+5. 发现标记 state 字段（needs_validation/confirmed）——静态线索未动态验证前不是结论

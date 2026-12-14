@@ -168,6 +168,14 @@ export function ReportTab({ taskId }: { taskId: string }) {
                   >
                     导出 .md
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => window.open(api.reportExportUrl(previewId) + "?format=sarif", "_blank")}
+                    title="SARIF 2.1.0（接入 IDE/SOC）"
+                  >
+                    导出 SARIF
+                  </Button>
                 </div>
               </div>
             )}
