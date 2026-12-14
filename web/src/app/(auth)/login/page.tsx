@@ -46,7 +46,7 @@ export default function LoginPage() {
       auth.setToken(token);
       window.location.replace("/function/tasks");
     } catch {
-      setError("用户名或密码错误");
+      setError(t("用户名或密码错误"));
     } finally {
       setLoading(false);
     }
@@ -100,7 +100,7 @@ export default function LoginPage() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading || !password}>
-              {loading ? "登录中..." : "登录"}
+              {loading ? t("登录中...") : t("登录")}
             </Button>
           </form>
         </div>

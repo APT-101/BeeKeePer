@@ -222,6 +222,14 @@ const EN_DICT: Record<string, string> = {
   "申请时间": "Requested at",
   "决定时间": "Decided at",
   "重试详情": "Retry details",
+  // ---- 登录页 ----
+  "登录": "Sign in",
+  "登录中...": "Signing in…",
+  "欢迎回来，请输入密码以继续使用 BeeKeePer": "Welcome back — enter your password to continue using BeeKeePer",
+  "用户名": "Username",
+  "密码": "Password",
+  "请输入密码": "Enter password",
+  "用户名或密码错误": "Incorrect username or password",
   // ---- 语言切换器 ----
   "语言": "Language",
   "中文": "中文",
