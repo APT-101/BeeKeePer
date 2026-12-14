@@ -528,6 +528,25 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 		input += composeWorkerManifest(overview, len(ds), covered, w.wantConstraints())
 	}
 
+	// Graph 上下文注入（G2 修正版）：沿边 1-hop 遍历——intent 的相邻 finding/fact
+	// 附入 worker 首轮上下文（防重复发现 + 提供同文件先验）。
+	if related := tsx.ts.ListConnected(intent.ID, 10); len(related) > 0 {
+		input += "\n\n【Graph 上下文（沿边 1-hop 相关节点）】\n"
+		for _, c := range related {
+			kind := c.Kind
+			switch kind {
+			case "finding":
+				kind = "发现"
+			case "fact":
+				kind = "事实"
+			case "intent":
+				kind = "意图"
+			}
+			input += fmt.Sprintf("- [%s/%s] #%d: %s\n", kind, c.Rel, c.ID, c.Summary)
+		}
+		input += "（以上为沿探索图边遍历的相邻节点——同文件的已有发现/相关事实，避免重复发现并提供先验。）"
+	}
+
 	// 实验功能:开启后由 noa 接管上下文压缩(归档集中在 <workDir>/noa/<SessionID> 下,持久)。
 	noaSession := WorkerSessionID(ts.ID(), intent.ID)
 	enableNoa(&opts, w.noaEnabledFn, w.workDir, noaSession, noaWarn(noaSession))
