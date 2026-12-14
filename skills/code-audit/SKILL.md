@@ -57,13 +57,10 @@ code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_
 
 扫描器**看不见逻辑漏洞**。按 `techniques/` 目录的方法论逐项审计（每项独立读相关代码）：
 - `injection.md` —— SQL/命令/模板/表达式注入的追踪与变形
-- `access-control.md` —— IDOR/水平垂直越权/权限矩阵缺失（重点：每个带 id 参数的接口）
-- `auth-session.md` —— 认证绕过/JWT 缺陷/会话固定/密码重置逻辑
-- `sensitive-data.md` —— 硬编码/加密误用/敏感数据入日志/响应过度暴露
-- `file-ops.md` —— 路径穿越/任意文件读写删除
-- `ssrf-url.md` —— SSRF/URL 校验绕过（重定向/DNS rebinding）
-- `deserialization.md` —— 反序列化入口与 gadget 可达性
-- `logic-flaws.md` —— 业务逻辑（支付金额/竞态/负数/越步骤）
+- `access-control-auth.md` —— 访问控制（IDOR/水平垂直越权/权限矩阵缺失）+ 认证绕过/JWT 缺陷/会话固定/密码重置逻辑
+- `data-logic-misc.md` —— 敏感数据（硬编码/加密误用/入日志）/ 文件操作（路径穿越/读写删除）/ SSRF 与 URL 校验绕过 / 反序列化 / 业务逻辑（支付金额/竞态/负数/越步骤）
+- `advanced-passes.md` —— 深挖四式：变体搜索/生命周期审计/入口点对照/历史镜头（基础切片完成后的加强轮，借鉴 Cloudflare security-audit-skill）
+- `windows-app.md` —— Windows 应用评估技术面（PE 分析/安装包解包/.NET 反编译/商业授权绕过）
 - `advanced-passes.md` —— 深挖四式：变体搜索/生命周期审计/入口点对照/历史镜头（基础切片完成后的加强轮，借鉴 Cloudflare security-audit-skill）
 - `windows-app.md` —— Windows 应用评估技术面（PE 分析/安装包解包/.NET 反编译/商业授权绕过）
 
