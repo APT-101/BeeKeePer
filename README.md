@@ -395,14 +395,14 @@ BEEKEEPER 服务端（Linux 容器沙箱）
 
 | 资产类型 | 首期能力 | 进阶（未排期） |
 |---|---|---|
-| Web | ✅ 现有容器沙箱全链路 | — |
+| **Web** | ✅ 容器沙箱全链路 + **确定性确认原语**（authz_matrix 越权差分 / verify_timing 盲注统计差分——LLM 只编排，判定由响应确定性得出） | — |
 | **Windows 应用** | ✅ **已落地**：静态轨（沙箱 PE 分析批 pefile/capa/floss/yara/msitools/innoextract + windows-app 技术面七步清单/七类漏洞模式）+ 动态轨（Windows Device Worker VM + win_* 命令族：分发/基线/签名/静默安装/差分/运行监控）+ **商业授权绕过评估**（三层路径，CabinetTool 实证 2 字节 patch 解锁） | 固件动态（ARM 主机） |
 | **Android 静态** | MobSF 静态引擎进 Kali 沙箱：jadx/apktool 反编译、manifest 分析、mobsfscan（SARIF→finding）、组件登记 | — |
 | **Android 动态** | ✅ **已落地**：Device Worker（宿主机 Python）+ adb 经 HTTP 命令队列——exec/ui_dump/tap/swipe/text/logcat/截屏落盘/Provider 越权测试；BugBazaar 实测 6 个动态 finding（含 SQL 注入绕过认证 HIGH） | 真机 root（frida hook、脱壳）、反检测对抗 |
 | **iOS 静态** | 依赖砸壳 dump（动态侧产出）→ MobSF 静态引擎 | — |
 | **iOS 动态** | 越狱真机 + SentinelBridge（规划中）：exec/砸壳/tcpdump/frida——传输层沿用 Android 实测结论（HTTP 轮询命令队列，不用 WS 长连接） | rootful 形态、roothide |
 | **固件** | ✅ **已落地**：全链路审计（上传→解包登记→组件状态机→IDA 无头反编译→发现落库） | 需 ARM 主机动态运行 |
-| **代码审计** | git + SAST/SCA/Secret + code_verify 静态动态闭环 | — |
+| **代码审计** | git + SAST/SCA/Secret + code_verify 静态动态闭环 + **scan_source_sinks 源码→运行时桥**（五语言 curated sink 扫描→路由桥接→活目标探测）+ 覆盖账本 + 三态裁决 + SARIF 导出 | — |
 | **AI 原生应用** | 集成 [Tencent AI-Infra-Guard](https://github.com/Tencent/AI-Infra-Guard)（外挂引擎）：Agent/Skills/MCP/Infra Scan + LLM Jailbreak Eval | — |
 
 ### 里程碑
@@ -416,6 +416,7 @@ BEEKEEPER 服务端（Linux 容器沙箱）
 | **P4** | AI 原生应用（AI-Infra-Guard 外挂集成） |
 | **P5** | 收束：各类型端到端真机验证 + 文档 |
 | **P6** | ✅ **Windows 应用评估域落地**（静态+动态双轨 + 商业授权绕过业务漏洞——CabinetTool 全链实证 12 findings）+ 中英文切换 + 六标准模板工作区 + 侧边栏五组重分类 |
+| **P7** | ✅ **确定性确认原语 + 方法论借鉴**（authz_matrix 越权差分 / verify_timing 盲注统计差分 / scan_source_sinks 源码→运行时桥——Xalgorix 与 Cloudflare security-audit-skill 借鉴）+ 覆盖账本 + SARIF 2.1.0 + 三态裁决 + Worker 版本握手 |
 
 ### 红线（全程）
 

@@ -4,6 +4,29 @@
 
 ## [Unreleased]
 
+### 新增
+- **确定性确认原语**（借鉴 Xalgorix security-audit-skill，LLM 只编排、判定由响应确定性得出）：
+  - `authz_matrix`——越权差分：同一条请求 × N 身份（主凭据/第二账号/匿名）确定性回放，响应差分即 IDOR/BOLA/BFLA/认证绕过实锤（单元 17 例 + E2E 3 场景 + 实网自测）
+  - `verify_timing`——盲注统计差分：baseline/probe 配对测量 × 3-5 对，中位数分离 + 配对支持双阈值（盲 SQLi/RCE/SSTI 实锤；实网自测中位数分离 999ms、3/3 配对复现）
+  - `scan_source_sinks`——源码→运行时桥第一环：五语言 curated 危险 sink 确定性扫描（file:line 结构化清单，自指扫描 74 文件验证）
+- **三态裁决**：finding state（needs_validation/confirmed/rejected）——创建默认 needs_validation，`update_finding set_state` 升降级（+state_reason），SARIF properties.verification 透传
+- **覆盖账本**：`GET /api/tasks/{id}/coverage-ledger`（B1 切片覆盖证明：切片/路由/状态聚合）+ 报告页签覆盖卡
+- **SARIF 2.1.0 导出**：报告导出 `?format=sarif` + 报告页签导出按钮（接入 IDE/SOC）
+- **Worker 版本握手**：脚本内容 SHA256 比对（worker 心跳上报 → 服务端 embeddedScriptSHA 比对 → needs_update 提示）
+
+### 方法论（skills/code-audit）
+- 对抗复核纪律（复核 agent ≠ 发现 agent，severity 挂钩影响）
+- 增量审计与基线（baseline.json → 只审变更单元 → 发现顺延规则）
+- 威胁模型草稿（THREAT-MODEL.md 生成——业主修正后强指导切片审计）
+- 深挖四式（techniques/advanced-passes.md：变体搜索/生命周期审计/入口点对照/历史镜头）
+- 源码→运行时桥三环工作流（sink 扫描→路由桥接→活目标探测）
+
+### 修复
+- Worker 版本握手 hashlib 未导入（SCRIPT_SHA 计算被 try/except 静默吞掉——script_sha 恒空）
+- SKILL.md 技术面清单幽灵引用对齐（8 引用中 5 个文件不存在——合并文件覆盖核实）
+
+## [Unreleased]
+
 ## [0.3.11] - 2026-09-15
 
 ### 操作审查
