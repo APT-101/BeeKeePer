@@ -60,6 +60,24 @@ export interface TaskTemplate {
   updated_at: string;
 }
 
+export interface CoverageSlice {
+  slice_no: number;
+  total_slices: number;
+  routes: number;
+  prefixes: string;
+  state: string;
+  intent_id: number;
+}
+
+export interface CoverageLedger {
+  slicing: boolean;
+  total_slices: number;
+  done_slices: number;
+  pending_slices: number;
+  routes_total: number;
+  slices: CoverageSlice[];
+}
+
 export interface DeleteTaskOptions {
   delete_assets: boolean;
   delete_traffic: boolean;

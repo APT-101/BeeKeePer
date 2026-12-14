@@ -1204,6 +1204,8 @@ export const api = {
     post<{ api_url: string; configured: boolean }>(`/aig/config`, { api_url }),
   testAig: () => post<{ ok: boolean; reason: string }>(`/aig/test`),
   // ---- A1 报告管理（findings → 结构化报告 → 导出）----
+  getCoverage: (task: string) =>
+    get<{ task_id: string; coverage: import("@/lib/types").CoverageLedger }>(`/tasks/${task}/coverage`),
   reportsList: (task: string) =>
     get<{ id: number; report_type: string; title: string; created_at: string; content?: { total?: number }[] | unknown }[]>(
       `/tasks/${task}/reports`

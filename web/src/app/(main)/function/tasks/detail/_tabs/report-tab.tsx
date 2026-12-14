@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { copyText } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -28,6 +28,13 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [previewMd, setPreviewMd] = React.useState("");
   const [previewLoading, setPreviewLoading] = React.useState(false);
 
+  const [coverage, setCoverage] = React.useState<import("@/lib/types").CoverageLedger | null>(null);
+  const loadCoverage = React.useCallback(() => {
+    api
+      .getCoverage(taskId)
+      .then((c) => setCoverage(c.coverage ?? null))
+      .catch(() => setCoverage(null));
+  }, [taskId]);
   const loadList = React.useCallback(() => {
     setLoading(true);
     api
@@ -43,7 +50,8 @@ export function ReportTab({ taskId }: { taskId: string }) {
 
   React.useEffect(() => {
     loadList();
-  }, [loadList]);
+    loadCoverage();
+  }, [loadList, loadCoverage]);
 
   // 选中报告变化 → 拉取 markdown 预览
   React.useEffect(() => {
@@ -83,6 +91,57 @@ export function ReportTab({ taskId }: { taskId: string }) {
   };
 
   return (
+    <div className="flex flex-col gap-4">
+      {coverage?.slicing && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <FileTextIcon className="size-4" /> 覆盖账本（B1 切片覆盖证明）
+            </CardTitle>
+            <CardDescription>
+              切片并行审计的覆盖证明：共 {coverage.total_slices} 片 / 已完成{" "}
+              {coverage.done_slices} 片 / 累计审计路由 {coverage.routes_total} 条——
+              与发现清单互补（覆盖证明了"查了什么"，发现证明了"查到什么"）。
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto rounded-md border">
+              <table className="w-full text-xs">
+                <thead className="bg-muted/50">
+                  <tr>
+                    <th className="px-3 py-1.5 text-left font-medium">切片</th>
+                    <th className="px-3 py-1.5 text-left font-medium">路由数</th>
+                    <th className="px-3 py-1.5 text-left font-medium">资源前缀</th>
+                    <th className="px-3 py-1.5 text-left font-medium">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {coverage.slices.map((s) => (
+                    <tr key={s.intent_id} className="border-t">
+                      <td className="px-3 py-1.5">
+                        S{s.slice_no}/{s.total_slices}
+                      </td>
+                      <td className="px-3 py-1.5">{s.routes}</td>
+                      <td className="px-3 py-1.5 font-mono">{s.prefixes}</td>
+                      <td className="px-3 py-1.5">
+                        <span
+                          className={
+                            s.state === "done"
+                              ? "text-emerald-500"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {s.state}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-sm">
@@ -183,5 +242,6 @@ export function ReportTab({ taskId }: { taskId: string }) {
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }
