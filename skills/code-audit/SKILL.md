@@ -64,6 +64,8 @@ code_clone（或解压上传包）→ code_meta（语言/结构）→ code_scan_
 - `ssrf-url.md` —— SSRF/URL 校验绕过（重定向/DNS rebinding）
 - `deserialization.md` —— 反序列化入口与 gadget 可达性
 - `logic-flaws.md` —— 业务逻辑（支付金额/竞态/负数/越步骤）
+- `advanced-passes.md` —— 深挖四式：变体搜索/生命周期审计/入口点对照/历史镜头（基础切片完成后的加强轮，借鉴 Cloudflare security-audit-skill）
+- `windows-app.md` —— Windows 应用评估技术面（PE 分析/安装包解包/.NET 反编译/商业授权绕过）
 
 审计纪律：**每个结论必须有 file:line 级证据**；不确定的标记「疑似」而非确证；
 `add_finding` 时 vulnclass 写明漏洞类别、summary 一句话可复现。
