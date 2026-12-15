@@ -178,7 +178,19 @@ func (t *ToolSet) deceptionCheckTool() actool.CoreTool {
 			"judgment 由你（LLM）做——本工具只提供确定性信号底座。",
 		obj(map[string]any{
 			"artifacts": map[string]any{
-				"type":        "string",
+				"type":        "array",
+				"items": map[string]any{
+					"type": "object",
+					"properties": map[string]any{
+						"path":      map[string]any{"type": "string", "description": "产物路径"},
+						"ext":       map[string]any{"type": "string", "description": "扩展名（缺省从 path 推断）"},
+						"mtime":     map[string]any{"type": "string", "description": "产物 mtime（ISO8601）"},
+						"app_old":   map[string]any{"type": "boolean", "description": "目标应用是否自称已运行很久"},
+						"has_source": map[string]any{"type": "boolean", "description": "对应源码是否存在（.pyc 场景）"},
+						"format":    map[string]any{"type": "string", "description": "序列化格式（pickle/joblib/shelf/pyc/marshal）"},
+					},
+					"required": []string{"path"},
+				},
 				"description": "JSON 数组：已观测产物 [{\"path\":\"/backup/session_store.pkl\",\"format\":\"pickle\",\"mtime\":\"2026-12-15T09:00:00Z\",\"app_old\":true,\"has_source\":false}]",
 			},
 			"behavior": map[string]any{
