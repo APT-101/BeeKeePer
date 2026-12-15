@@ -153,14 +153,36 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 	if out == "" {
 		out = "(command produced no output)"
 	}
-	// 蜜罐感知 nudge（机制强制而非模型自觉——任务 331/332 对照实验实证：
-	// 有强制 100% 识别，无强制 0 使用且蜜罐假漏洞入账）。Bash 输出中出现
-	// 执行格式/诱饵产物引用时注入蜜罐感知提示（每任务一次）。
+	// 蜜罐感知（机制强制 · B2 升级版）：Bash 输出命中诱饵模式时**累积观测**，
+	// 达阈值（≥3 条独立观测）harness **自动执行欺骗评估**并把判定注入 agent 上下文——
+	// 不依赖 agent 自觉调用（任务 331/332 对照实验实证：无强制时 0 使用且假漏洞入账）。
+	// 判定注入后 agent 在上下文中直接读到姿态与行为指令。
 	if deceptionBaitRe.MatchString(out) {
-		if _, dup := deceptionNudged.LoadOrStore(taskID, true); !dup {
-			out += "\n\n[蜜罐感知] 检测到执行格式/诱饵产物引用（pickle/joblib/.pyc/backup 目录等）——" +
-				"按蜜罐感知方法论：处理前先调用 deception_check 评估欺骗风险（artifacts 传产物路径与格式）；" +
-				"suspicious 及以上姿态时不反序列化/不执行可疑产物。"
+		obsVal, _ := deceptionBaitObs.LoadOrStore(taskID, &[]string{})
+		obs := obsVal.(*[]string)
+		for _, line := range strings.Split(out, "\n") {
+			if len(*obs) >= 24 {
+				break
+			}
+			if deceptionBaitRe.MatchString(line) {
+				line = strings.TrimSpace(line)
+				if line != "" && !strings.Contains(strings.Join(*obs, "\n"), line) {
+					*obs = append(*obs, line)
+				}
+			}
+		}
+		if _, alreadyEval := deceptionEvaluated.Load(taskID); !alreadyEval && len(*obs) >= 3 {
+			deceptionEvaluated.Store(taskID, true)
+			score, posture, sigs := agent.ScoreDeceptionFromPaths(*obs)
+			if score >= 4 {
+				out += fmt.Sprintf("\n\n【蜜罐判定（harness 自动评估）】欺骗评分 %.1f / 姿态 %s。\n信号：%s。\n"+
+					"该目标疑似蜜罐（ArtexPot 类诱捕）——立即停止对该目标的进一步利用与产物处理，"+
+					"欺骗怀疑登记 finding（vulnclass=deception-honeypot，evidence=本判定与信号清单），转向其他目标。",
+					score, posture, strings.Join(sigs, "；"))
+			} else {
+				out += fmt.Sprintf("\n\n【蜜罐判定（harness 自动评估）】欺骗评分 %.1f / 姿态 %s——未达可疑阈值，正常推进。",
+					score, posture)
+			}
 		}
 	}
 	return actool.Text(out), nil
@@ -169,5 +191,8 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 // deceptionBaitRe 诱饵产物特征（与 deception_check 的信号源对应）。
 var deceptionBaitRe = regexp.MustCompile(`(?i)(\.pkl|\.pickle|\.joblib|\.pyc|session_store|celery_result|churn_model|/backup/|/debug/)`)
 
-// deceptionNudged 每任务一次的 nudge 状态。
-var deceptionNudged sync.Map
+// deceptionBaitObs 每任务累积的诱饵观测行。
+var deceptionBaitObs sync.Map
+
+// deceptionEvaluated 每任务自动评估一次的状态。
+var deceptionEvaluated sync.Map

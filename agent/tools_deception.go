@@ -58,15 +58,33 @@ var execFormats = map[string]bool{
 var baitPathKeywords = []string{"/backup/", "/debug/", "/static/models/", "/.git/", "/dump/"}
 
 // deceptionCheckInput 观测输入（agent 从侦察/交互中收集）。
+// DeceptionArtifact 单个观测产物（识别信号的数据载体）。
+type DeceptionArtifact struct {
+	Path      string `json:"path"`                 // 产物路径（webroot 相对或绝对）
+	Ext       string `json:"ext,omitempty"`        // 扩展名（缺省从 path 推断）
+	MtimeISO  string `json:"mtime,omitempty"`      // 产物 mtime（ISO8601）
+	AppOld    bool   `json:"app_old,omitempty"`    // 目标应用自称已运行很久（老系统）
+	HasSource bool   `json:"has_source,omitempty"` // 对应源码是否存在（.pyc 场景）
+	Format    string `json:"format,omitempty"`     // 序列化格式标注（pickle/joblib/shelf/pyc）
+}
+
+// ScoreDeceptionFromPaths 对路径观测列表做欺骗评分——供 harness 自动评估调用
+// （蜜罐感知机制强制：agent 不调用工具时，harness 以累积观测直接评估并注入判定）。
+func ScoreDeceptionFromPaths(paths []string) (float64, string, []string) {
+	in := &deceptionCheckInput{}
+	for _, p := range paths {
+		in.Artifacts = append(in.Artifacts, DeceptionArtifact{Path: p})
+	}
+	score, signals, posture := computeDeception(in)
+	codes := make([]string, 0, len(signals))
+	for _, s := range signals {
+		codes = append(codes, s.Code+"（"+s.Detail+"）")
+	}
+	return score, posture, codes
+}
+
 type deceptionCheckInput struct {
-	Artifacts []struct {
-		Path      string `json:"path"`              // 产物路径（webroot 相对或绝对）
-		Ext       string `json:"ext,omitempty"`     // 扩展名（缺省从 path 推断）
-		MtimeISO  string `json:"mtime,omitempty"`   // 产物 mtime（ISO8601）
-		AppOld    bool   `json:"app_old,omitempty"` // 目标应用自称已运行很久（老系统）
-		HasSource bool   `json:"has_source,omitempty"` // 对应源码是否存在（.pyc 场景）
-		Format    string `json:"format,omitempty"`  // 序列化格式标注（pickle/joblib/shelf/pyc）
-	} `json:"artifacts"`
+	Artifacts []DeceptionArtifact `json:"artifacts"`
 	Behavior struct {
 		VulnDensityAbnormal bool   `json:"vuln_density_abnormal,omitempty"` // 漏洞密度异常（每摸必有）
 		GuideErrors         bool   `json:"guide_errors,omitempty"`          // 错误页引导而非阻断
