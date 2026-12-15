@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/agent"
+	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/roe"
 	"github.com/Autumn-27/artex/sandbox"
 	"github.com/Autumn-27/norma/permission"
@@ -182,6 +183,36 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 			} else {
 				out += fmt.Sprintf("\n\n【蜜罐判定（harness 自动评估）】欺骗评分 %.1f / 姿态 %s——未达可疑阈值，正常推进。",
 					score, posture)
+			}
+			// 判定即行动（probable-honeypot → 机制硬终止）：不依赖 agent 响应——
+			// 机制代登记 deception finding（agent 终止后无法登记），延迟 5s 硬终止
+			// 任务（让判定结果先回传 agent 上下文）。
+			if score >= 8 {
+				go func() {
+					defer func() { _ = recover() }()
+					time.Sleep(5 * time.Second)
+					defer func() { _ = recover() }()
+					if tk := s.m.ResolveTask(taskID); tk != nil {
+						findingPayload := map[string]any{
+							"vulnclass":    "deception-honeypot",
+							"name":         "目标疑似蜜罐（deception_check 自动评估）",
+							"severity":     "info",
+							"summary":      fmt.Sprintf("蜜罐感知自动评估判定 probable-honeypot（score %.1f）——姿态锁定：禁止利用，仅被动侦察与欺骗持续评估", score),
+							"state":        "confirmed",
+							"state_reason": "harness 确定性评分——诱饵信号累积触发阈值（机制代登记）",
+							"evidence":     strings.Join(*obs, "\n"),
+						}
+						_, _ = tk.Store.AddNode(db.KindFinding, findingPayload, 0, "confirmed", "harness", nil)
+					}
+					// 终止仅在极高置信（score ≥14，多类独立信号收敛）——误判即终止会
+					// 杀死真实评估（不对称代价：漏判蜜罐可恢复，误判终止不可恢复）。
+					if score >= 14 {
+						s.engine.StopTask(taskID)
+						log.Printf("[蜜罐感知] task %s score %.1f ≥14——蜜罐高置信判定，任务已终止", taskID, score)
+					} else {
+						log.Printf("[蜜罐感知] task %s score %.1f ≥8——姿态锁定（禁止利用），任务继续被动评估", taskID, score)
+					}
+				}()
 			}
 		}
 	}
