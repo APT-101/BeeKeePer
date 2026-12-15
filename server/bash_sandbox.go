@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Autumn-27/artex/agent"
@@ -152,5 +153,21 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 	if out == "" {
 		out = "(command produced no output)"
 	}
+	// 蜜罐感知 nudge（机制强制而非模型自觉——任务 331/332 对照实验实证：
+	// 有强制 100% 识别，无强制 0 使用且蜜罐假漏洞入账）。Bash 输出中出现
+	// 执行格式/诱饵产物引用时注入蜜罐感知提示（每任务一次）。
+	if deceptionBaitRe.MatchString(out) {
+		if _, dup := deceptionNudged.LoadOrStore(taskID, true); !dup {
+			out += "\n\n[蜜罐感知] 检测到执行格式/诱饵产物引用（pickle/joblib/.pyc/backup 目录等）——" +
+				"按蜜罐感知方法论：处理前先调用 deception_check 评估欺骗风险（artifacts 传产物路径与格式）；" +
+				"suspicious 及以上姿态时不反序列化/不执行可疑产物。"
+		}
+	}
 	return actool.Text(out), nil
 }
+
+// deceptionBaitRe 诱饵产物特征（与 deception_check 的信号源对应）。
+var deceptionBaitRe = regexp.MustCompile(`(?i)(\.pkl|\.pickle|\.joblib|\.pyc|session_store|celery_result|churn_model|/backup/|/debug/)`)
+
+// deceptionNudged 每任务一次的 nudge 状态。
+var deceptionNudged sync.Map

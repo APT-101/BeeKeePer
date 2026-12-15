@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -338,6 +339,9 @@ type RecordedFinding struct {
 	Traffic   *FindingTraffic `json:"traffic"`
 }
 
+// findingBaitRe 蜜罐诱饵特征（finding 登记网关——deception_risk 标记依据）。
+var findingBaitRe = regexp.MustCompile(`(?i)(\.pkl|\.pickle|\.joblib|\.pyc|session_store|celery_result|/backup/|SLEEP_)`)
+
 func RecordFindingTx(tx *sql.Tx, in RecordFindingInput, prepared []PreparedTrafficEvidence) (*RecordedFinding, error) {
 	if err := LockTaskEvidenceTx(tx, in.TaskID); err != nil {
 		return nil, err
@@ -364,7 +368,10 @@ func RecordFindingTx(tx *sql.Tx, in RecordFindingInput, prepared []PreparedTraff
 	if state == "" {
 		state = "needs_validation" // 三态裁决默认：静态线索待动态验证
 	}
-	payload, _ := json.Marshal(map[string]any{"vulnclass": in.VulnClass, "name": in.Name, "severity": in.Severity, "summary": in.Summary, "state": state, "evidence": map[string]any{"by": in.Worker, "poc": in.Evidence}})
+	// 蜜罐感知网关（C）：evidence 命中诱饵产物特征时标记 deception_risk——
+	// 提示审查者该 finding 可能产自蜜罐诱饵（假漏洞污染防护）。
+	deceptionRisk := findingBaitRe.MatchString(in.Evidence)
+	payload, _ := json.Marshal(map[string]any{"vulnclass": in.VulnClass, "name": in.Name, "severity": in.Severity, "summary": in.Summary, "state": state, "deception_risk": deceptionRisk, "evidence": map[string]any{"by": in.Worker, "poc": in.Evidence}})
 	out := &RecordedFinding{}
 	if err := tx.QueryRow(`INSERT INTO exploration_nodes(exploration_id,kind,payload,priority,state,origin)
 VALUES($1,'finding',$2,9,'confirmed',$3) RETURNING id`, in.ExplorationID, string(payload), in.Worker).Scan(&out.NodeID); err != nil {
