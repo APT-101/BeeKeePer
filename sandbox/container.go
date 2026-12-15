@@ -42,6 +42,7 @@ type ContainerConfig struct {
 	Binds    []string // host:container:mode, e.g. ["/host/work:/workspace:ro"]
 	Env      []string
 	Network  string   // "" | "host" (default bridge when empty)
+	AddHosts []string // "domain:IP" —— /etc/hosts 注入（egress 白名单域名的容器内解析）
 	Entry    []string // container main process (docker run IMAGE entry...)
 }
 
@@ -135,6 +136,9 @@ func (dockerCLI) Create(ctx context.Context, cfg ContainerConfig) (string, error
 	}
 	if cfg.Network != "" && cfg.Network != "egress" {
 		args = append(args, "--network", cfg.Network)
+	}
+	for _, h := range cfg.AddHosts {
+		args = append(args, "--add-host", h)
 	}
 	// entry 永远由平台决定：--entrypoint "" 清空基底镜像的 ENTRYPOINT（Kali
 	// 官方镜像自带 /bin/sh，不清空会变成 "/bin/sh sh -c …" 双 sh 而起不来），
@@ -246,6 +250,22 @@ func (p *ContainerProvider) New(ctx context.Context, taskID string, spec Spec) (
 	id := sanitizeContainerName("artex-sb-" + taskID)
 	// read-only rootfs 在 container 提供者下恒为 true（独占语义，防误关）：容器只
 	// 有 tmpfs /tmp 可写，宿主数据一律只读挂载。host/off 提供者仍直接读写宿主。
+	// 域名宿主解析 → 容器 /etc/hosts 注入：egress 白名单域名在宿主侧解析
+	// （宿主 per-link DNS 知道内网域名，容器 DNS 不一定）——容器内名字可解析，
+	// 与 L4 iptables 的 IP 白名单对齐（解析失败的域名无条目——不猜测）。
+	var addHosts []string
+	for _, r := range spec.Egress {
+		for _, d := range r.Domains {
+			if addrs, err := net.LookupIP(d); err == nil {
+				for _, a := range addrs {
+					if ip4 := a.To4(); ip4 != nil {
+						addHosts = append(addHosts, d+":"+ip4.String())
+						break
+					}
+				}
+			}
+		}
+	}
 	cfg := ContainerConfig{
 		ID:       id,
 		Image:    img,
@@ -253,6 +273,7 @@ func (p *ContainerProvider) New(ctx context.Context, taskID string, spec Spec) (
 		ReadOnly: true,
 		Env:      spec.EnvAllow,
 		Entry:    []string{"sleep", "infinity"},
+		AddHosts: addHosts,
 	}
 	// M1 L4 出口白名单（docs §3.3 网络级强制）：容器 netns 内 iptables 默认
 	// OUTPUT DROP，只放行回环/已建立连接/嵌入式 DNS(127.0.0.11) 与白名单目标
