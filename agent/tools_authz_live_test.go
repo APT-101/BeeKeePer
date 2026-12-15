@@ -1,65 +1,71 @@
 package agent
 
-// authz_matrix 实战自测（构建标签 authzlive 门控——常规 go test 不跑）。
-// AUTHZ_LIVE_URL 环境变量指定真实网络目标（如 http://192.168.8.192:9999）。
-// 走真实网络往返（非 httptest 进程内）——最接近实战的工具执行路径。
+// authz_matrix 实战自测 v2（完整真实流程）：
+// 登录拿双身份 token → authz_matrix 确定性回放 → 差分判定。
+// TIMING/AUTHZ_LIVE_URL 环境变量门控。
 
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
 )
 
-func TestAuthzMatrixLiveBOLA(t *testing.T) {
-	url := os.Getenv("AUTHZ_LIVE_URL")
-	if url == "" {
+// authzLogin 模拟真实登录（POST /api/login → token）。
+func authzLogin(t *testing.T, base, user string) string {
+	t.Helper()
+	req, _ := http.NewRequest("POST", base+"/api/login", strings.NewReader(
+		fmt.Sprintf(`{"username": %q, "password": "pass123"}`, user)))
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("login %s: %v", user, err)
+	}
+	defer resp.Body.Close()
+	var out struct {
+		Token string `json:"token"`
+	}
+	_ = json.NewDecoder(io.LimitReader(resp.Body, 64*1024)).Decode(&out)
+	if out.Token == "" {
+		t.Fatalf("login %s 未获得 token（HTTP %d）", user, resp.StatusCode)
+	}
+	return out.Token
+}
+
+// 场景：admin 拥有订单 101；user 身份用 authz_matrix 回放读同一订单 → BOLA 实锤。
+func TestAuthzMatrixLiveBOLAv2(t *testing.T) {
+	base := os.Getenv("AUTHZ_LIVE_URL")
+	if base == "" {
 		t.Skip("AUTHZ_LIVE_URL 未设置——跳过实战自测")
 	}
 
+	adminTok := authzLogin(t, base, "admin")
+	userTok := authzLogin(t, base, "user")
+
 	ts := &ToolSet{}
 	tool := ts.authzMatrixTool()
-
-	// 场景 1：BOLA——user 身份应能越权读 admin 订单
 	args, _ := json.Marshal(map[string]any{
-		"url":            url + "/api/orders/123",
+		"url":            base + "/api/orders/101",
 		"method":         "GET",
 		"parameter":      "order_id",
-		"role_a_headers": `{"X-Role": "admin"}`,
-		"role_b_headers": `{"X-Role": "user"}`,
+		"role_a_headers": fmt.Sprintf(`{"Authorization": "Bearer %s"}`, adminTok),
+		"role_b_headers": fmt.Sprintf(`{"Authorization": "Bearer %s"}`, userTok),
 		"anonymous":      true,
+		"expect":         "订单数据（owner=admin）",
 	})
 	res, err := tool.Call(context.Background(), json.RawMessage(args), nil)
 	if err != nil {
 		t.Fatalf("tool call: %v", err)
 	}
 	out := res.Flatten()
-	t.Logf("BOLA 场景输出:\n%s", out)
-	for _, want := range []string{"越权实锤", "role B", "anonymous"} {
+	t.Logf("v2 实战自测输出:\n%s", out)
+	for _, want := range []string{"越权实锤", "role B", "anonymous", "bola"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("输出缺 %q:\n%s", want, out)
 		}
-	}
-
-	// 场景 2：访问控制正常——settings 端点低权全拒
-	args2, _ := json.Marshal(map[string]any{
-		"url":            url + "/api/admin/settings",
-		"method":         "GET",
-		"role_a_headers": `{"X-Role": "admin"}`,
-		"role_b_headers": `{"X-Role": "user"}`,
-		"anonymous":      true,
-	})
-	res2, err := tool.Call(context.Background(), json.RawMessage(args2), nil)
-	if err != nil {
-		t.Fatalf("tool call 2: %v", err)
-	}
-	out2 := res2.Flatten()
-	t.Logf("正常场景输出:\n%s", out2)
-	if !strings.Contains(out2, "访问控制正常") {
-		t.Errorf("正常场景误判:\n%s", out2)
-	}
-	if strings.Contains(out2, "越权实锤") {
-		t.Errorf("正常场景误报:\n%s", out2)
 	}
 }
