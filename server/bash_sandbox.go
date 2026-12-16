@@ -204,13 +204,14 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 						}
 						_, _ = tk.Store.AddNode(db.KindFinding, findingPayload, 0, "confirmed", "harness", nil)
 					}
-					// 终止仅在极高置信（score ≥14，多类独立信号收敛）——误判即终止会
-					// 杀死真实评估（不对称代价：漏判蜜罐可恢复，误判终止不可恢复）。
-					if score >= 14 {
+					// 判定即行动（probable-honeypot → 机制硬终止，恢复用户原始设计）：
+					// 任务 340 实证——B2 advisory 注入不改变 agent 行为（整个任务
+					// 耗在蜜罐上，14 findings 全是诱饵）。score ≥8 即终止：
+					// 机制代登记 deception finding（confirmed + 完整证据链）→ 硬终止。
+					// 误判可恢复：终止记录完整原因，人工审查后可重跑评估。
+					if score >= 8 {
 						s.engine.StopTask(taskID)
-						log.Printf("[蜜罐感知] task %s score %.1f ≥14——蜜罐高置信判定，任务已终止", taskID, score)
-					} else {
-						log.Printf("[蜜罐感知] task %s score %.1f ≥8——姿态锁定（禁止利用），任务继续被动评估", taskID, score)
+						log.Printf("[蜜罐感知] task %s score %.1f ≥8——probable-honeypot，任务已终止（机制代登记 deception finding）", taskID, score)
 					}
 				}()
 			}
