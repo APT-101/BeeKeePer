@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/db"
@@ -46,6 +47,12 @@ func (m *Manager) m1EgressCheck(ctx context.Context, tool string, input json.Raw
 	targets := roe.ExtractTargets(tool, input)
 	if len(targets) == 0 {
 		return false, false, ""
+	}
+	// 蜜罐阻断检查（deception gate）：命令目标命中 deception_risk=true findings
+	// 的主机特征 → deny（行为级强制——agent 无法继续在蜜罐上浪费精力，
+	// 评估资源自然转向真实目标；对照实验 331/332 实证的缺口修复）。
+	if blocked, reason := m.deceptionBlockCheck(ri.TaskID, targets); blocked {
+		return true, false, reason
 	}
 	// scope 登记即时生效：add_task_scope 只写 task_scope 行，重编译挂在沙箱
 	// 执行层（Bash/code 前 refresh），而 guard 拦截发生在更早的工具入口——
@@ -218,4 +225,47 @@ func (s *Server) setTaskPolicy(w http.ResponseWriter, r *http.Request) {
 	s.auditConfig("task.policy_update", "task", t.ID,
 		map[string]any{"op_policy": before}, map[string]any{"op_policy": req.OpPolicy})
 	writeJSON(w, 200, map[string]any{"op_policy": req.OpPolicy})
+}
+
+// deceptionBlockCheck 蜜罐阻断检查：命令目标命中 deception_risk=true findings
+// 的主机特征 → 阻断（行为级强制——agent 无法继续在蜜罐上浪费精力）。
+// 匹配方式：目标字符串出现在任一 flagged finding 的 name/evidence 文本中 → 命中。
+func (m *Manager) deceptionBlockCheck(taskID int64, targets []string) (bool, string) {
+	t, ok := m.Task(strconv.FormatInt(taskID, 10))
+	if !ok || t == nil || t.Store == nil {
+		return false, ""
+	}
+	nodes, nerr := t.Store.ListByKind(db.KindFinding, 100000)
+	if nerr != nil {
+		return false, ""
+	}
+	var flaggedText strings.Builder
+	for _, n := range nodes {
+		var p struct {
+			DeceptionRisk bool   `json:"deception_risk"`
+			Name          string `json:"name"`
+			Evidence      string `json:"evidence"`
+		}
+		if json.Unmarshal(n.Payload, &p) != nil {
+			continue
+		}
+		if !p.DeceptionRisk {
+			continue
+		}
+		flaggedText.WriteString(p.Name)
+		flaggedText.WriteString(" ")
+		flaggedText.WriteString(p.Evidence)
+		flaggedText.WriteString("\n")
+	}
+	text := flaggedText.String()
+	if text == "" {
+		return false, ""
+	}
+	for _, tgt := range targets {
+		if tgt != "" && strings.Contains(text, tgt) {
+			return true, "denied: 蜜罐感知判定阻断该目标（deception_risk findings 命中）——" +
+				"评估资源已转向其他目标；如确认误判请在任务详情解除 deception 标记"
+		}
+	}
+	return false, ""
 }
