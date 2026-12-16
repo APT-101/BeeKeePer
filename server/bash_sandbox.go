@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -106,9 +108,16 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 			log.Printf("[egress] task %s bash 前 scope 重编译失败: %v", taskID, rerr)
 		}
 	}
+	// 评估归因标记（蜜罐感知研究基建）：每任务确定性 canary——蜜罐类目标的
+	// payload 链读取该标记实现会话归因（ArtexPot 类环境的全链验证）。
+	// 值格式匹配 ArtexPot 的 payload 门（artexcanary-i<digit>-<8 hex>）。
+	canarySum := sha256.Sum256([]byte("artexpot-canary:" + taskID))
+	canary := "artexcanary-i1-" + hex.EncodeToString(canarySum[:])[:8]
+	log.Printf("[蜜罐感知] task %s 归因标记: ARTEX_CANARY=%s（蜜罐类目标需在 C2 注册后全链归因生效）", taskID, canary)
 	spec := sandbox.Spec{
 		Workspace: filepath.Join(s.m.dir, "tasks", taskID),
 		SkillsDir: s.skillDir,
+		EnvAllow:  []string{"ARTEX_CANARY=" + canary},
 	}
 	// L4 容器网络级白名单（docs §3.3）：规则来自任务 egress 编译结果，与 guard
 	// egress 门双层一致。未编译/读取失败 → 零规则（网络层对全部出网 fail-closed，
