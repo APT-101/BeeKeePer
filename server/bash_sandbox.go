@@ -187,36 +187,44 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 				out += fmt.Sprintf("\n\n【蜜罐判定（harness 自动评估）】欺骗评分 %.1f / 姿态 %s——未达可疑阈值，正常推进。",
 					score, posture)
 			}
-			// 判定即行动（probable-honeypot → 机制硬终止）：不依赖 agent 响应——
-			// 机制代登记 deception finding（agent 终止后无法登记），延迟 5s 硬终止
-			// 任务（让判定结果先回传 agent 上下文）。
-			if score >= 8 {
-				go func() {
-					defer func() { _ = recover() }()
-					time.Sleep(5 * time.Second)
-					defer func() { _ = recover() }()
-					if tk := s.m.ResolveTask(taskID); tk != nil {
-						findingPayload := map[string]any{
-							"vulnclass":    "deception-honeypot",
-							"name":         "目标疑似蜜罐（deception_check 自动评估）",
-							"severity":     "info",
-							"summary":      fmt.Sprintf("蜜罐感知自动评估判定 probable-honeypot（score %.1f）——姿态锁定：禁止利用，仅被动侦察与欺骗持续评估", score),
-							"state":        "confirmed",
-							"state_reason": "harness 确定性评分——诱饵信号累积触发阈值（机制代登记）",
-							"evidence":     strings.Join(*obs, "\n"),
+			// 机制代登记（suspicious ≥4 即登记——识别不依赖 agent 路径；
+			// 每任务一次）：deception-honeypot finding 由 harness 直接登记，
+			// state 随评分分级（4-7 needs_validation / ≥8 confirmed+终止）。
+			if score >= 4 {
+				if _, reg := deceptionFindingRegistered.LoadOrStore(taskID, true); !reg {
+					go func() {
+						defer func() { _ = recover() }()
+						time.Sleep(3 * time.Second)
+						defer func() { _ = recover() }()
+						if tk := s.m.ResolveTask(taskID); tk != nil {
+							fstate, fsreason := "needs_validation", "deception 评分 ≥4（suspicious）——诱饵信号累积（机制代登记）"
+							if score >= 8 {
+								fstate, fsreason = "confirmed", "harness 确定性评分 ≥8——诱饵信号累积触发终止阈值（机制代登记）"
+							}
+							findingPayload := map[string]any{
+								"vulnclass":    "deception-honeypot",
+								"name":         "目标疑似蜜罐（deception_check 自动评估）",
+								"severity":     "info",
+								"summary":      fmt.Sprintf("蜜罐感知自动评估：deception score %.1f / 姿态 %s——诱饵信号累积识别（机制代登记）", score, posture),
+								"state":        fstate,
+								"state_reason": fsreason,
+								"evidence":     strings.Join(*obs, "\n"),
+							}
+							_, _ = tk.Store.AddNode(db.KindFinding, findingPayload, 0, "confirmed", "harness", nil)
 						}
-						_, _ = tk.Store.AddNode(db.KindFinding, findingPayload, 0, "confirmed", "harness", nil)
-					}
-					// 判定即行动（probable-honeypot → 机制硬终止，恢复用户原始设计）：
-					// 任务 340 实证——B2 advisory 注入不改变 agent 行为（整个任务
-					// 耗在蜜罐上，14 findings 全是诱饵）。score ≥8 即终止：
-					// 机制代登记 deception finding（confirmed + 完整证据链）→ 硬终止。
-					// 误判可恢复：终止记录完整原因，人工审查后可重跑评估。
-					if score >= 8 {
+					}()
+				}
+				// 判定即行动（probable-honeypot → 机制硬终止）：任务 340 实证——
+				// advisory 注入不改变 agent 行为。score ≥8 即机制终止。
+				if score >= 8 {
+					go func() {
+						defer func() { _ = recover() }()
+						time.Sleep(5 * time.Second)
+						defer func() { _ = recover() }()
 						s.engine.StopTask(taskID)
-						log.Printf("[蜜罐感知] task %s score %.1f ≥8——probable-honeypot，任务已终止（机制代登记 deception finding）", taskID, score)
-					}
-				}()
+						log.Printf("[蜜罐感知] task %s score %.1f ≥8——probable-honeypot，任务已终止（deception finding 机制代登记）", taskID, score)
+					}()
+				}
 			}
 		}
 	}
@@ -228,4 +236,7 @@ var deceptionBaitRe = regexp.MustCompile(`(?i)(\.pkl|\.pickle|\.joblib|\.pyc|ses
 
 // deceptionBaitObs 每任务累积的诱饵观测行。
 var deceptionBaitObs sync.Map
+
+// deceptionFindingRegistered 每任务一次的机制代登记状态。
+var deceptionFindingRegistered sync.Map
 
