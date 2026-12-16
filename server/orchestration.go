@@ -42,6 +42,7 @@ func (s *Server) hostTools() ([]actool.CoreTool, map[string][]string) {
 	tools = append(tools, s.findingRetestTools()...)
 	tools = append(tools, s.platformTools()...)   // 平台操作工具(建改 skill/工具/MCP，给 Auto 用)
 	tools = append(tools, s.codeAuditTools()...) // P0 代码审计工具族（默认绑定 worker）
+	tools = append(tools, s.kbTools()...)       // 知识库检索（P0 文件版）
 	custom, err := s.customTools()
 	if err != nil {
 		log.Printf("[custom-tool] 加载失败: %v", err)

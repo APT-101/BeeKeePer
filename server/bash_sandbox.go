@@ -167,14 +167,17 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 	// 达阈值（≥3 条独立观测）harness **自动执行欺骗评估**并把判定注入 agent 上下文——
 	// 不依赖 agent 自觉调用（任务 331/332 对照实验实证：无强制时 0 使用且假漏洞入账）。
 	// 判定注入后 agent 在上下文中直接读到姿态与行为指令。
-	if deceptionBaitRe.MatchString(out) {
+	// deceptionHit：内置正则 + knowledge/honeypot/ 动态特征（P0 文件化——
+	// 信号库迭代 = 编辑 markdown 加特征行，不改码部署）。
+	if s.deceptionHit(out) {
+		kbPats := s.kbHoneypotPatterns()
 		obsVal, _ := deceptionBaitObs.LoadOrStore(taskID, &[]string{})
 		obs := obsVal.(*[]string)
 		for _, line := range strings.Split(out, "\n") {
 			if len(*obs) >= 24 {
 				break
 			}
-			if deceptionBaitRe.MatchString(line) {
+			if deceptionBaitRe.MatchString(line) || kbLineMatch(kbPats, line) {
 				line = strings.TrimSpace(line)
 				if line != "" && !strings.Contains(strings.Join(*obs, "\n"), line) {
 					*obs = append(*obs, line)
@@ -242,6 +245,24 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 
 // deceptionBaitRe 诱饵产物特征（与 deception_check 的信号源对应）。
 var deceptionBaitRe = regexp.MustCompile(`(?i)(\.pkl|\.pickle|\.joblib|\.pyc|session_store|celery_result|churn_model|/backup/|/debug/)`)
+
+// deceptionHit 诱饵命中判定：内置 deceptionBaitRe + knowledge/honeypot/ 动态
+// 特征合并（P0 文件化——信号库迭代 = 编辑 markdown 加特征行，不改码部署）。
+func (s *Server) deceptionHit(out string) bool {
+	if deceptionBaitRe.MatchString(out) {
+		return true
+	}
+	for _, pat := range s.kbHoneypotPatterns() {
+		re, cerr := regexp.Compile(pat)
+		if cerr != nil {
+			continue
+		}
+		if re.MatchString(out) {
+			return true
+		}
+	}
+	return false
+}
 
 // deceptionBaitObs 每任务累积的诱饵观测行。
 var deceptionBaitObs sync.Map
