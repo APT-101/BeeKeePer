@@ -1733,6 +1733,7 @@ type createTaskReq struct {
 	CategoryID           *int64   `json:"category_id,omitempty"`
 	Description          string   `json:"description"`
 	Goal                 string   `json:"goal"`
+	AssetHint            string   `json:"asset_hint,omitempty"`        // 目标资产对象（goal 为空且模板命中时回填模板 goal 并追加本行）
 	LLMProfileID         *int64   `json:"llm_profile_id,omitempty"`    // 指定运行本任务的 LLM 配置;省略/null=用激活配置
 	LLMProfileIDs        []int64  `json:"llm_profile_ids,omitempty"`   // 有序任务级配置链;第一项初始生效
 	SourceTaskIDs        []string `json:"source_task_ids,omitempty"`   // 仅直接、只读继承的来源任务
@@ -1752,6 +1753,18 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.TrimSpace(req.Description) == "" {
 		req.Description = "未命名任务"
+	}
+	// 模板 goal 服务端解析 + 资产提示行：category 指定而 goal 为空时回填模板
+	// goal（与前端创建对话框的模板预填同源）——API 创建此前缺这一步，worker
+	// 拿到空 goal 自编目标域名（任务 346/347 教训）。asset_hint 追加
+	// 【目标资产对象】行（与前端 targetLine 同款）。
+	if strings.TrimSpace(req.Goal) == "" && req.CategoryID != nil {
+		if tpl, terr := s.m.pg.GetTaskTemplateByCategory(*req.CategoryID); terr == nil && tpl != nil && strings.TrimSpace(tpl.Goal) != "" {
+			req.Goal = tpl.Goal
+		}
+	}
+	if ah := strings.TrimSpace(req.AssetHint); ah != "" {
+		req.Goal = strings.TrimSpace(req.Goal) + "\n\n【目标资产对象】" + ah
 	}
 	if len(req.LLMProfileIDs) == 0 && req.LLMProfileID != nil {
 		req.LLMProfileIDs = []int64{*req.LLMProfileID}

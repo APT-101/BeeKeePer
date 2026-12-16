@@ -211,6 +211,20 @@ func (d *DB) GetTaskTemplate(id int64) (*TaskTemplate, error) {
 	return &t, nil
 }
 
+// GetTaskTemplateByCategory returns the first template bound to a task category.
+// 服务端 goal 解析用：API 创建任务（category 指定而 goal 为空）时回填模板 goal
+// ——前端预填的镜像（任务 346/347 空 goal 教训）。
+func (d *DB) GetTaskTemplateByCategory(categoryID int64) (*TaskTemplate, error) {
+	t, err := scanTaskTemplate(d.QueryRow(`SELECT `+taskTemplateCols+` FROM task_templates WHERE category_id=$1 ORDER BY id LIMIT 1`, categoryID))
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &t, nil
+}
+
 // UpdateTaskTemplate replaces the editable fields of one preset.
 func (d *DB) UpdateTaskTemplate(id int64, in TaskTemplateInput) (*TaskTemplate, error) {
 	in, _, err := normalizeTaskTemplateInput(in)
