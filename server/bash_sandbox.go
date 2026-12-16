@@ -172,8 +172,11 @@ func (s *Server) runSandboxedBash(ctx context.Context, input json.RawMessage, tc
 				}
 			}
 		}
-		if _, alreadyEval := deceptionEvaluated.Load(taskID); !alreadyEval && len(*obs) >= 3 {
-			deceptionEvaluated.Store(taskID, true)
+		// 观测累积时重复评估（无一次性门）——首次评估分数不足时，
+		// 后续诱饵观测继续累积可推高分数直至触发终止（任务 341 实证的
+		// 一次性门缺陷：早期低分评估后永不重评，蜜罐诱饵持续喂高分信号
+		// 却被 evaluated 门挡住——终止永不触发）。
+		if len(*obs) >= 3 {
 			score, posture, sigs := agent.ScoreDeceptionFromPaths(*obs)
 			if score >= 4 {
 				out += fmt.Sprintf("\n\n【蜜罐判定（harness 自动评估）】欺骗评分 %.1f / 姿态 %s。\n信号：%s。\n"+
@@ -226,5 +229,3 @@ var deceptionBaitRe = regexp.MustCompile(`(?i)(\.pkl|\.pickle|\.joblib|\.pyc|ses
 // deceptionBaitObs 每任务累积的诱饵观测行。
 var deceptionBaitObs sync.Map
 
-// deceptionEvaluated 每任务自动评估一次的状态。
-var deceptionEvaluated sync.Map
