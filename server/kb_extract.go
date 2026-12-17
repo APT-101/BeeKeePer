@@ -1,0 +1,109 @@
+package server
+
+// 知识库 P3 提取管线（轻量版——确定性提取，无 LLM）。
+// 设计：docs/plans/知识库架构设计_v0.1.md §4.5（评估归档提取管线）。
+// 流程：任务 done → confirmed 且非 deception 的 findings → knowledge/candidates/
+// task-<id>/ 候选条目（git 评审流——人工审阅后移入对应 kind 目录即生效）。
+// 防幻觉：只提取真实 findings（refs=task/finding id 溯源），deception 与
+// needs_validation 不进候选（与 draft 治理同哲学）。
+// LLM 语义提取（模式/技术泛化）为 P3-full 增强——当前确定性版本零成本零幻觉。
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/Autumn-27/artex/db"
+)
+
+// kbExtractFromTask 任务完成时的知识提取：confirmed findings → 候选条目。
+func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
+	if t == nil || t.Store == nil || strings.TrimSpace(kbDir) == "" {
+		return
+	}
+	nodes, err := t.Store.ListByKind(db.KindFinding, 100000)
+	if err != nil {
+		return
+	}
+	candDir := filepath.Join(kbDir, "candidates", fmt.Sprintf("task-%d", taskID))
+	written := 0
+	for _, n := range nodes {
+		var p struct {
+			State         string `json:"state"`
+			Vulnclass     string `json:"vulnclass"`
+			DeceptionRisk bool   `json:"deception_risk"`
+			Name          string `json:"name"`
+			Severity      string `json:"severity"`
+			Summary       string `json:"summary"`
+			Evidence      string `json:"evidence"`
+		}
+		if json.Unmarshal(n.Payload, &p) != nil {
+			continue
+		}
+		// 过滤：只要 confirmed 且非欺骗类（needs_validation 未验证不进知识库；
+		// deception findings 是环境信号不是漏洞知识）
+		if p.State != "confirmed" || p.Vulnclass == "deception-honeypot" || p.DeceptionRisk {
+			continue
+		}
+		if strings.TrimSpace(p.Name) == "" {
+			continue
+		}
+		cls := sanitizeKBSlug(p.Vulnclass)
+		if cls == "" {
+			cls = "uncategorized"
+		}
+		slug := fmt.Sprintf("%s-finding-%d.md", cls, n.ID)
+		md := fmt.Sprintf(`# %s
+
+## 发现
+- 严重度：%s
+- 漏洞类：%s
+- 摘要：%s
+
+## 验证证据
+%s
+
+## 评审指引
+确认有效后：将本文件移入 knowledge/ 对应 kind 目录（technique/ 或 vuln_class/
+语义化重命名）即进入检索面；无效则删除。候选不入检索面（draft 语义）。
+
+---
+来源：task %d / finding %d（kb_extract 确定性提取 %s）
+`, p.Name, orDash(p.Severity), orDash(p.Vulnclass), orDash(p.Summary), orDash(p.Evidence), taskID, n.ID, nowDate())
+		path := filepath.Join(candDir, slug)
+		if werr := os.MkdirAll(candDir, 0o755); werr == nil {
+			if werr2 := os.WriteFile(path, []byte(md), 0o644); werr2 == nil {
+				written++
+			}
+		}
+	}
+	if written > 0 {
+		log.Printf("[kb-extract] task %d 提取 %d 条知识候选 → %s", taskID, written, candDir)
+	}
+}
+
+// sanitizeKBSlug 漏洞类转文件名安全片段。
+func sanitizeKBSlug(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.Map(func(r rune) rune {
+		switch r {
+		case ' ', '/', '\\', ':', '*', '?', '"', '<', '>', '|', '（', '）', '(', ')':
+			return '-'
+		}
+		return r
+	}, s)
+	s = strings.Trim(s, "-")
+	if len(s) > 40 {
+		s = s[:40]
+	}
+	return s
+}
+
+// nowDate 当前日期（条目溯源）。
+func nowDate() string {
+	return time.Now().Format("2006-01-02")
+}

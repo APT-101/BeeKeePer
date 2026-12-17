@@ -220,6 +220,7 @@ type DeleteTaskResult struct {
 // Manager owns the PostgreSQL data source (asset graph + every task's exploration
 // graph + config) and the in-memory set of task handles.
 type Manager struct {
+	KBDir string // 知识库根目录（P3 提取管线写入 candidates/）
 	dir         string
 	pg          *pgdb.DB
 	assets      *pgdb.AssetStore
@@ -1561,6 +1562,20 @@ func (m *Manager) SetTaskStatusGuarded(id, status string) (won bool, err error) 
 				log.Printf("[components] task %s done 兜底忽略 pending 组件失败: %v", id, cerr)
 			} else if n2 > 0 {
 				log.Printf("[components] task %s done 兜底：%d 个 pending 组件自动转 ignored", id, n2)
+			}
+		}
+		// 知识库 P3 提取管线（轻量版）：confirmed 非 deception findings →
+		// knowledge/candidates/task-<id>/ 候选条目（git 评审流——移入 kind
+		// 目录生效）。确定性提取无 LLM——零成本零幻觉。
+		if m.KBDir != "" {
+			m.mu.Lock()
+			tk := m.tasks[id]
+			m.mu.Unlock()
+			if tk != nil {
+				go func() {
+					defer func() { _ = recover() }()
+					kbExtractFromTask(tk, m.KBDir, n)
+				}()
 			}
 		}
 	}

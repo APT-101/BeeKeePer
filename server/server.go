@@ -191,6 +191,9 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	// IoT 固件反编译作业队列（并发 1；无 DB/无 dataDir 时 decompile API 显式降级）。
 	s.decomp = newDecompiler(dataDir, m.pg)
 
+	if dataDir != "" {
+		m.KBDir = filepath.Join(dataDir, "knowledge") // P3 提取管线根
+	}
 	// 知识库 feed 同步调度（每日 KEV+NVD——更新通道② 知识保鲜；无 DB 时跳过）。
 	if m.pg != nil && dataDir != "" {
 		s.StartKBFeedScheduler(ctx)
