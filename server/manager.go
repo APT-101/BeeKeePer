@@ -1537,6 +1537,19 @@ func (m *Manager) StampTaskFirstRun(id string) (int64, error) {
 	return dlUnix, nil
 }
 
+// onTaskDoneKB 任务落 done 的知识库收尾（P3 提取管线）：两条 done 路径
+// （SetTaskStatusGuarded / SetTaskStatus）统一触发——confirmed 非 deception
+// findings → knowledge/candidates/task-<id>/ 候选（git 评审流）。
+func (m *Manager) onTaskDoneKB(id string, n int64) {
+	if m.KBDir == "" {
+		return
+	}
+	go func() {
+		defer func() { _ = recover() }()
+		kbExtractFromTask(m.pg, m.KBDir, n)
+	}()
+}
+
 // SetTaskStatusGuarded sets a TERMINAL status only if the task isn't already terminal
 // (resolves the completed↔timeout race — first terminal writer wins). Reflects the
 // won status on the live handle. won=false means another terminal already stuck.
@@ -1567,12 +1580,7 @@ func (m *Manager) SetTaskStatusGuarded(id, status string) (won bool, err error) 
 		// 知识库 P3 提取管线（轻量版）：confirmed 非 deception findings →
 		// knowledge/candidates/task-<id>/ 候选条目（git 评审流——移入 kind
 		// 目录生效）。确定性提取无 LLM——零成本零幻觉。
-		if m.KBDir != "" {
-			go func() {
-				defer func() { _ = recover() }()
-				kbExtractFromTask(m.pg, m.KBDir, n)
-			}()
-		}
+		m.onTaskDoneKB(id, n)
 	}
 	m.mu.Lock()
 	if t := m.tasks[id]; t != nil {
@@ -1598,6 +1606,9 @@ func (m *Manager) SetTaskStatus(id, status string) error {
 	}
 	if err := m.pg.SetStatus(n, status); err != nil {
 		return err
+	}
+	if status == "done" {
+		m.onTaskDoneKB(id, n) // goalless/goals-met 完成路径——与 Guarded 路径统一触发提取
 	}
 	m.mu.Lock()
 	if t := m.tasks[id]; t != nil {
