@@ -351,3 +351,71 @@ func (s *Server) kbStatsHandler(w http.ResponseWriter, _ *http.Request) {
 	sort.Strings(kinds)
 	writeJSON(w, 200, map[string]any{"root": root, "kinds": stats})
 }
+
+// kbFileItem 条目列表项（前端浏览器）。
+type kbFileItem struct {
+	Path  string `json:"path"`  // 相对 knowledge/ 的路径
+	Kind  string `json:"kind"`
+	Title string `json:"title"`
+	Size  int64  `json:"size"`
+}
+
+// kbFilesHandler GET /api/kb/files?kind=&q= —— 条目列表（前端浏览器数据源）。
+func (s *Server) kbFilesHandler(w http.ResponseWriter, r *http.Request) {
+	root := s.knowledgeDir
+	kind := strings.TrimSpace(r.URL.Query().Get("kind"))
+	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+	out := make([]kbFileItem, 0, 64)
+	_ = filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(strings.ToLower(path), ".md") {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, path)
+		rel = filepath.ToSlash(rel)
+		parts := strings.SplitN(rel, "/", 2)
+		if len(parts) != 2 {
+			return nil
+		}
+		if kind != "" && !strings.EqualFold(parts[0], kind) {
+			return nil
+		}
+		info, serr := d.Info()
+		size := int64(0)
+		if serr == nil {
+			size = info.Size()
+		}
+		title := strings.TrimSuffix(parts[1], ".md")
+		if q != "" {
+			data, _ := os.ReadFile(path)
+			lower := strings.ToLower(title + " " + string(data))
+			if !strings.Contains(lower, strings.ToLower(q)) {
+				return nil
+			}
+		}
+		out = append(out, kbFileItem{Path: rel, Kind: parts[0], Title: title, Size: size})
+		return nil
+	})
+	// 新的在前（文件名含日期的排序近似）
+	sort.Slice(out, func(i, j int) bool { return out[i].Path > out[j].Path })
+	writeJSON(w, 200, map[string]any{"items": out, "total": len(out)})
+}
+
+// kbFileContentHandler GET /api/kb/file?path=cve/xxx.md —— 单条内容（防路径穿越）。
+func (s *Server) kbFileContentHandler(w http.ResponseWriter, r *http.Request) {
+	rel := strings.TrimSpace(r.URL.Query().Get("path"))
+	if rel == "" || strings.Contains(rel, "..") || strings.HasPrefix(rel, "/") {
+		writeErr(w, 400, "path 无效")
+		return
+	}
+	path := filepath.Join(s.knowledgeDir, filepath.FromSlash(rel))
+	if !strings.HasPrefix(path, s.knowledgeDir) {
+		writeErr(w, 400, "path 越界")
+		return
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		writeErr(w, 404, "条目不存在")
+		return
+	}
+	writeJSON(w, 200, map[string]any{"path": rel, "content": string(data)})
+}

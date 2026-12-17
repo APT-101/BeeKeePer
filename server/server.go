@@ -915,6 +915,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/kb/sync", s.kbFeedSyncHandler)     // 知识库 feed 手动同步（KEV+NVD）
 	mux.HandleFunc("GET /api/kb/sync", s.kbFeedStatusHandler)    // 同步状态查询
 	mux.HandleFunc("GET /api/kb/stats", s.kbStatsHandler)        // 知识库统计（kind 分布）
+	mux.HandleFunc("GET /api/kb/files", s.kbFilesHandler)        // 条目列表（浏览器数据源）
+	mux.HandleFunc("GET /api/kb/file", s.kbFileContentHandler)   // 条目内容（防穿越）
 	mux.HandleFunc("GET /api/tasks/{id}", s.getTask)
 	mux.HandleFunc("PATCH /api/tasks/{id}", s.updateTaskMetadata)
 	mux.HandleFunc("PATCH /api/tasks/{id}/category", s.updateTaskCategory)

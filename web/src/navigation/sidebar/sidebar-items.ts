@@ -1,6 +1,7 @@
 import {
   Activity,
   Binary,
+  BookOpen,
   Bot,
   Brain,
   Bug,
@@ -93,6 +94,13 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 4,
+    label: t("知识库"),
+    items: [
+      { id: "kb", title: t("知识条目"), url: "/function/kb", icon: BookOpen, badge: "new" },
+    ],
+  },
+  {
+    id: 5,
     label: t("会话执行"),
     items: [
       { id: "chat", title: t("对话"), url: "/chat", icon: MessageSquare },
@@ -103,7 +111,7 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
   {
-    id: 5,
+    id: 6,
     label: t("系统"),
     items: [
       { id: "llm", title: "LLM", url: "/system/llm", icon: Brain },

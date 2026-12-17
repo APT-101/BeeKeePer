@@ -351,6 +351,29 @@ export const api = {
   taskCoverageGraph: (id: string) => get<CoverageGraphData>(`/tasks/${id}/coverage-graph`),
   // 全局 llm_usage 聚合（仪表盘新版 token 视图）：按 profile 总量 + 按天分桶。
   usageStats: (days = 365) => get<UsageStats>(`/tokens/usage?days=${days}`),
+  // 知识库（P0/P1 文件版）：条目浏览/检索/同步/统计。
+  kbFiles: (kind?: string, q?: string) => {
+    const sp = new URLSearchParams();
+    if (kind) sp.set("kind", kind);
+    if (q) sp.set("q", q);
+    const qs = sp.toString();
+    return get<{ items: { path: string; kind: string; title: string; size: number }[]; total: number }>(
+      `/kb/files${qs ? `?${qs}` : ""}`,
+    );
+  },
+  kbFile: (path: string) =>
+    get<{ path: string; content: string }>(`/kb/file?path=${encodeURIComponent(path)}`),
+  kbSync: () => post<{ kev_new: number; nvd_new: number; last_result: string }>("/kb/sync", {}),
+  kbSyncStatus: () =>
+    get<{
+      last_run: string;
+      last_result: string;
+      last_error: string;
+      kev_written: number;
+      nvd_written: number;
+      running: boolean;
+    }>("/kb/sync"),
+  kbStats: () => get<{ root: string; kinds: Record<string, number> }>("/kb/stats"),
   // ---- 目标管理（总览）----
   // 本任务全部目标（text/vulnclass/state）。
   taskGoals: (id: string) =>
