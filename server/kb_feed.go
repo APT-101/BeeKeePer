@@ -313,6 +313,30 @@ func (s *Server) kbFeedSyncHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"kev_new": kev, "nvd_new": nvd, "last_result": feedState.lastResult})
 }
 
+// kbExtractHandler POST /api/kb/extract {"task_id": 349} —— 手动触发知识提取
+//（已完成任务的补提取——评审流重跑/过滤条件更新后重建候选）。
+func (s *Server) kbExtractHandler(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		TaskID int64 `json:"task_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.TaskID <= 0 {
+		writeErr(w, 400, "task_id 无效")
+		return
+	}
+	t, ok := s.m.Task(strconv.FormatInt(req.TaskID, 10))
+	if !ok || t == nil {
+		writeErr(w, 404, "任务不存在")
+		return
+	}
+	kbExtractFromTask(t, s.knowledgeDir, req.TaskID)
+	count := 0
+	candDir := filepath.Join(s.knowledgeDir, "candidates", fmt.Sprintf("task-%d", req.TaskID))
+	if entries, _ := os.ReadDir(candDir); entries != nil {
+		count = len(entries)
+	}
+	writeJSON(w, 200, map[string]any{"task_id": req.TaskID, "candidates": count, "dir": candDir})
+}
+
 // kbFeedStatusHandler GET /api/kb/sync —— 同步状态。
 func (s *Server) kbFeedStatusHandler(w http.ResponseWriter, _ *http.Request) {
 	feedState.mu.Lock()

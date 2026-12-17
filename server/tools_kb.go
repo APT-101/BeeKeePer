@@ -16,8 +16,27 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/Autumn-27/artex/agent"
 	actool "github.com/Autumn-27/norma/tool"
 )
+
+// wireKBSearchHook 设置 agent 的 KB 参考注入钩子（P4 深度集成）：intent 摘要
+// 关键词 → 本地知识库检索 → 相关条目参考文本（有界 ~1KB——标题+路径，详情
+// 由 agent 按需 kb_search）。worker 领取意图时自动携带相关知识参考。
+func (s *Server) wireKBSearchHook() {
+	agent.KBSearchHook = func(query string) string {
+		entries, err := s.kbSearchFiles(query, "", 3)
+		if err != nil || len(entries) == 0 {
+			return ""
+		}
+		var b strings.Builder
+		b.WriteString("【知识库参考（与本意图相关的已知知识——详情 kb_search 检索）】\n")
+		for _, e := range entries {
+			b.WriteString(fmt.Sprintf("- [%s] %s (knowledge/%s)\n", e.Kind, e.Title, e.Path))
+		}
+		return b.String()
+	}
+}
 
 // kbDir 返回知识库根目录（knowledgeDir——部署侧 git 管理）。
 func (s *Server) kbDir() string {

@@ -44,9 +44,11 @@ func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
 		if json.Unmarshal(n.Payload, &p) != nil {
 			continue
 		}
-		// 过滤：只要 confirmed 且非欺骗类（needs_validation 未验证不进知识库；
-		// deception findings 是环境信号不是漏洞知识）
-		if p.State != "confirmed" || p.Vulnclass == "deception-honeypot" || p.DeceptionRisk {
+		// 过滤：deception 类不进候选（环境信号不是漏洞知识）；
+		// confirmed 与 needs_validation 都进候选——候选本身是 draft 语义
+		// （评审流处理），与三态裁决不冲突（needs_validation 的发现仍是
+		// 真实评估产出——评审时一并核实）。
+		if p.Vulnclass == "deception-honeypot" || p.DeceptionRisk {
 			continue
 		}
 		if strings.TrimSpace(p.Name) == "" {

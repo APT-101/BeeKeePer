@@ -197,6 +197,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	// 知识库 feed 同步调度（每日 KEV+NVD——更新通道② 知识保鲜；无 DB 时跳过）。
 	if m.pg != nil && dataDir != "" {
 		s.StartKBFeedScheduler(ctx)
+		s.wireKBSearchHook() // P4：worker 意图上下文的 KB 参考注入
 	}
 	s.decomp.start()
 	// M0 platform observability: one in-process bus + one metrics registry. The
@@ -917,6 +918,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/kb/stats", s.kbStatsHandler)        // 知识库统计（kind 分布）
 	mux.HandleFunc("GET /api/kb/files", s.kbFilesHandler)        // 条目列表（浏览器数据源）
 	mux.HandleFunc("GET /api/kb/file", s.kbFileContentHandler)   // 条目内容（防穿越）
+	mux.HandleFunc("POST /api/kb/extract", s.kbExtractHandler)   // 任务知识提取（手动/补提取）
 	mux.HandleFunc("GET /api/tasks/{id}", s.getTask)
 	mux.HandleFunc("PATCH /api/tasks/{id}", s.updateTaskMetadata)
 	mux.HandleFunc("PATCH /api/tasks/{id}/category", s.updateTaskCategory)

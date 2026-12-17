@@ -33,6 +33,11 @@ type DeferredInfo struct {
 // until a user assigns a skill/MCP to the agent in the UI.
 var ToolAugment func(ctx context.Context, agentKey string) (extra []actool.CoreTool, def DeferredInfo, cleanup func())
 
+// KBSearchHook 知识库参考注入钩子（P4 深度集成——server 设置，worker 调用）：
+// intent 摘要关键词 → 本地知识库检索 → 相关条目参考文本（有界 ~1KB）。
+// nil = 禁用（未部署 knowledge/ 时行为不变）。
+var KBSearchHook func(query string) string
+
 // AugmentTools returns base plus the agent's visible skill/MCP tools, the
 // DeferredInfo, and a cleanup func the caller must defer (closes MCP clients).
 // Built-in base tools are kept as-is — never filtered (内置工具留代码层，不做可见性过滤).

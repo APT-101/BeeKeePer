@@ -547,6 +547,19 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 		input += "（以上为沿探索图边遍历的相邻节点——同文件的已有发现/相关事实，避免重复发现并提供先验。）"
 	}
 
+	// 知识库参考注入（P4 深度集成）：intent 摘要关键词 → KB 检索 → 相关条目
+	// 参考（有界 ~1KB——标题+路径，详情由 agent 按需 kb_search/kb 读文件）。
+	if kbHook := KBSearchHook; kbHook != nil {
+		var ip struct {
+			Summary string `json:"summary"`
+		}
+		if json.Unmarshal(intent.Payload, &ip) == nil && ip.Summary != "" {
+			if refs := kbHook(ip.Summary); refs != "" {
+				input += "\n\n" + refs
+			}
+		}
+	}
+
 	// 实验功能:开启后由 noa 接管上下文压缩(归档集中在 <workDir>/noa/<SessionID> 下,持久)。
 	noaSession := WorkerSessionID(ts.ID(), intent.ID)
 	enableNoa(&opts, w.noaEnabledFn, w.workDir, noaSession, noaWarn(noaSession))
