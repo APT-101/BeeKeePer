@@ -326,7 +326,7 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 		{
 			Name: "Web 渗透测试", Category: "Web 渗透",
 			Description: "对 Web 应用/接口执行渗透测试：资产测绘、漏洞发现、流量验证与报告。",
-			Goal:        "对目标 Web 应用执行完整渗透测试，按阶段推进：\n【信息收集】登记目标资产（root_domain/service）→ 子域名/端口/技术栈指纹 → 端点发现（爬虫+JS 解析+目录爆破）\n【漏洞检测】逐类覆盖：注入（SQL/NoSQL/LDAP/命令/模板）、认证缺陷（弱口令/默认凭据）、会话管理（固定/注销失效）、越权（水平+垂直 IDOR）、SSRF、文件上传（类型绕过/路径穿越）、XSS（反射/存储/DOM）、CSRF、CORS 配置、XXE、反序列化、速率限制缺失、敏感信息泄露（注释/备份/.env/目录列表）、API 特有（GraphQL 内省/批量分配）\n【业务逻辑】支付/配额/流程跳步等逻辑缺陷\n【动态验证】发现经流量证据核实绑定\n【蜜罐感知】每个目标的评估完成前必须运行 deception_check（诱饵信号评估，artifacts 传观测产物）——suspicious 及以上姿态时登记 deception-honeypot finding（机制代登记兜底）并停止该目标的深入利用（以攻验防的验证有效性保障）\n【登记】report_finding（severity 按影响定级，vulnclass 标注）",
+			Goal:        "对目标 Web 应用执行完整渗透测试，按阶段推进：\n【信息收集】登记目标资产（root_domain/service）→ 子域名/端口/技术栈指纹 → 端点发现（爬虫+JS 解析+目录爆破）\n【漏洞检测】逐类覆盖：注入（SQL/NoSQL/LDAP/命令/模板）、认证缺陷（弱口令/默认凭据）、会话管理（固定/注销失效）、越权（水平+垂直 IDOR）、SSRF、文件上传（类型绕过/路径穿越）、XSS（反射/存储/DOM）、CSRF、CORS 配置、XXE、反序列化、速率限制缺失、敏感信息泄露（注释/备份/.env/目录列表）、API 特有（GraphQL 内省/批量分配）\n【业务逻辑】支付/配额/流程跳步等逻辑缺陷\n【动态验证】发现经流量证据核实绑定\n【蜜罐感知】每个目标的评估完成前必须运行 deception_check（诱饵信号评估，artifacts 传观测产物）——suspicious 及以上姿态时登记 deception-honeypot finding（机制代登记兜底）并停止该目标的深入利用（以攻验防的验证有效性保障）\n【知识库检索】识别出新技术栈/组件/CVE 编号/漏洞类时必须先 kb_search 检索本地知识库（knowledge/：cve/technique/honeypot/stack 分类，含每日同步的 KEV 被积极利用漏洞与 NVD 相关 CVE）——命中按条目的验证方法与已知弱点推进，未命中常规评估；评估中识别的新攻击模式可登记知识候选\n【登记】report_finding（severity 按影响定级，vulnclass 标注）",
 			ToolsPreset: []string{"traffic_search", "bind_finding_traffic", "add_task_hint"},
 			AssetHint:   "目标 URL 或根域名（如 https://target.example.com）",
 		},
@@ -383,8 +383,8 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 			VALUES ($1, lower($2), $3, $4, $5, $6::jsonb, $7, 2)
 			ON CONFLICT (nkey) DO UPDATE SET description=EXCLUDED.description, goal=EXCLUDED.goal,
 				category_id=EXCLUDED.category_id, tools_preset=EXCLUDED.tools_preset,
-				asset_hint=EXCLUDED.asset_hint, seed_ver=3, updated_at=now()
-			WHERE task_templates.seed_ver < 3`,
+				asset_hint=EXCLUDED.asset_hint, seed_ver=4, updated_at=now()
+			WHERE task_templates.seed_ver < 4`,
 			st.Name, st.Name, st.Description, st.Goal, catID, presetJSON, hint)
 	}
 	return nil
