@@ -31,7 +31,16 @@ func kbExtractFromTask(d *db.DB, kbDir string, taskID int64) {
 		return
 	}
 	store := d.Exploration(expID)
+	// 决定性诊断：同一连接跑原始 count——区分「数据不存在」vs「扫描丢弃」。
+	var rawCnt int
+	kindVal := db.KindFinding
+	if qerr := d.QueryRow(`SELECT count(*) FROM exploration_nodes WHERE exploration_id=$1 AND kind=$2`, expID, kindVal).Scan(&rawCnt); qerr != nil {
+		log.Printf("[kb-extract] task %d exp %d raw count 查询失败: %v", taskID, expID, qerr)
+	} else {
+		log.Printf("[kb-extract] task %d exp %d kind=%q raw count=%d", taskID, expID, kindVal, rawCnt)
+	}
 	nodes, err := store.ListByKind(db.KindFinding, 100000)
+	log.Printf("[kb-extract] task %d exp %d ListByKind err=%v nodes=%d", taskID, expID, err, len(nodes))
 	if err != nil {
 		log.Printf("[kb-extract] task %d findings 列举失败: %v", taskID, err)
 		return
@@ -41,13 +50,13 @@ func kbExtractFromTask(d *db.DB, kbDir string, taskID int64) {
 	scanned, skippedDeception, skippedEmpty := 0, 0, 0
 	for _, n := range nodes {
 		var p struct {
-			State         string `json:"state"`
-			Vulnclass     string `json:"vulnclass"`
-			DeceptionRisk bool   `json:"deception_risk"`
-			Name          string `json:"name"`
-			Severity      string `json:"severity"`
-			Summary       string `json:"summary"`
-			Evidence      string `json:"evidence"`
+			State         string          `json:"state"`
+			Vulnclass     string          `json:"vulnclass"`
+			DeceptionRisk bool            `json:"deception_risk"`
+			Name          string          `json:"name"`
+			Severity      string          `json:"severity"`
+			Summary       string          `json:"summary"`
+			Evidence      json.RawMessage `json:"evidence"` // 对象/字符串兼容（349 教训：对象 evidence 用 string 反序列化全挂）
 		}
 		if json.Unmarshal(n.Payload, &p) != nil {
 			continue
@@ -87,7 +96,7 @@ func kbExtractFromTask(d *db.DB, kbDir string, taskID int64) {
 
 ---
 来源：task %d / finding %d（kb_extract 确定性提取 %s）
-`, p.Name, orDash(p.Severity), orDash(p.Vulnclass), orDash(p.State), orDash(p.Summary), orDash(p.Evidence), taskID, n.ID, nowDate())
+`, p.Name, orDash(p.Severity), orDash(p.Vulnclass), orDash(p.State), orDash(p.Summary), orDash(strings.TrimSpace(string(p.Evidence))), taskID, n.ID, nowDate())
 		path := filepath.Join(candDir, slug)
 		if werr := os.MkdirAll(candDir, 0o755); werr == nil {
 			if werr2 := os.WriteFile(path, []byte(md), 0o644); werr2 == nil {
