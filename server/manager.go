@@ -1568,15 +1568,10 @@ func (m *Manager) SetTaskStatusGuarded(id, status string) (won bool, err error) 
 		// knowledge/candidates/task-<id>/ 候选条目（git 评审流——移入 kind
 		// 目录生效）。确定性提取无 LLM——零成本零幻觉。
 		if m.KBDir != "" {
-			m.mu.Lock()
-			tk := m.tasks[id]
-			m.mu.Unlock()
-			if tk != nil {
-				go func() {
-					defer func() { _ = recover() }()
-					kbExtractFromTask(tk, m.KBDir, n)
-				}()
-			}
+			go func() {
+				defer func() { _ = recover() }()
+				kbExtractFromTask(m.pg, m.KBDir, n)
+			}()
 		}
 	}
 	m.mu.Lock()

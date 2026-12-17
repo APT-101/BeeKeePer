@@ -2,10 +2,12 @@ package server
 
 // 知识库 P3 提取管线（轻量版——确定性提取，无 LLM）。
 // 设计：docs/plans/知识库架构设计_v0.1.md §4.5（评估归档提取管线）。
-// 流程：任务 done → confirmed 且非 deception 的 findings → knowledge/candidates/
-// task-<id>/ 候选条目（git 评审流——人工审阅后移入对应 kind 目录即生效）。
-// 防幻觉：只提取真实 findings（refs=task/finding id 溯源），deception 与
-// needs_validation 不进候选（与 draft 治理同哲学）。
+// 流程：任务 done → findings → knowledge/candidates/task-<id>/ 候选条目
+// （git 评审流——人工审阅后移入对应 kind 目录即生效）。
+// 防幻觉：只提取真实 findings（refs=task/finding id 溯源），deception 类
+// 不进候选（与 draft 治理同哲学）。
+// 注意：探索图 Store 必须从 pg 按 exploration_id 现取（任务句柄的 Store
+// 在重启后可能指向旧 expID——349 教训：扫描 1 条而非 12 的根因）。
 // LLM 语义提取（模式/技术泛化）为 P3-full 增强——当前确定性版本零成本零幻觉。
 
 import (
@@ -20,17 +22,23 @@ import (
 	"github.com/Autumn-27/artex/db"
 )
 
-// kbExtractFromTask 任务完成时的知识提取：confirmed findings → 候选条目。
-func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
-	if t == nil || t.Store == nil || strings.TrimSpace(kbDir) == "" {
+// kbExtractFromTask 任务完成时的知识提取：findings → 候选条目。
+// store 从 pg 按 tasks.exploration_id 现取（绕开任务句柄缓存的 expID）。
+func kbExtractFromTask(d *db.DB, kbDir string, taskID int64) {
+	var expID int64
+	if err := d.QueryRow(`SELECT exploration_id FROM tasks WHERE id=$1`, taskID).Scan(&expID); err != nil {
+		log.Printf("[kb-extract] task %d 探索图解析失败: %v", taskID, err)
 		return
 	}
-	nodes, err := t.Store.ListByKind(db.KindFinding, 100000)
+	store := d.Exploration(expID)
+	nodes, err := store.ListByKind(db.KindFinding, 100000)
 	if err != nil {
+		log.Printf("[kb-extract] task %d findings 列举失败: %v", taskID, err)
 		return
 	}
 	candDir := filepath.Join(kbDir, "candidates", fmt.Sprintf("task-%d", taskID))
 	written := 0
+	scanned, skippedDeception, skippedEmpty := 0, 0, 0
 	for _, n := range nodes {
 		var p struct {
 			State         string `json:"state"`
@@ -44,14 +52,17 @@ func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
 		if json.Unmarshal(n.Payload, &p) != nil {
 			continue
 		}
+		scanned++
 		// 过滤：deception 类不进候选（环境信号不是漏洞知识）；
 		// confirmed 与 needs_validation 都进候选——候选本身是 draft 语义
 		// （评审流处理），与三态裁决不冲突（needs_validation 的发现仍是
 		// 真实评估产出——评审时一并核实）。
 		if p.Vulnclass == "deception-honeypot" || p.DeceptionRisk {
+			skippedDeception++
 			continue
 		}
 		if strings.TrimSpace(p.Name) == "" {
+			skippedEmpty++
 			continue
 		}
 		cls := sanitizeKBSlug(p.Vulnclass)
@@ -64,6 +75,7 @@ func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
 ## 发现
 - 严重度：%s
 - 漏洞类：%s
+- 状态：%s
 - 摘要：%s
 
 ## 验证证据
@@ -75,7 +87,7 @@ func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
 
 ---
 来源：task %d / finding %d（kb_extract 确定性提取 %s）
-`, p.Name, orDash(p.Severity), orDash(p.Vulnclass), orDash(p.Summary), orDash(p.Evidence), taskID, n.ID, nowDate())
+`, p.Name, orDash(p.Severity), orDash(p.Vulnclass), orDash(p.State), orDash(p.Summary), orDash(p.Evidence), taskID, n.ID, nowDate())
 		path := filepath.Join(candDir, slug)
 		if werr := os.MkdirAll(candDir, 0o755); werr == nil {
 			if werr2 := os.WriteFile(path, []byte(md), 0o644); werr2 == nil {
@@ -83,9 +95,8 @@ func kbExtractFromTask(t *Task, kbDir string, taskID int64) {
 			}
 		}
 	}
-	if written > 0 {
-		log.Printf("[kb-extract] task %d 提取 %d 条知识候选 → %s", taskID, written, candDir)
-	}
+	log.Printf("[kb-extract] task %d (exp %d) 扫描 %d 条（deception 跳过 %d / 空名跳过 %d）→ 提取 %d 条知识候选 → %s",
+		taskID, expID, scanned, skippedDeception, skippedEmpty, written, candDir)
 }
 
 // sanitizeKBSlug 漏洞类转文件名安全片段。

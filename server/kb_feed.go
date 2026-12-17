@@ -22,7 +22,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -324,12 +323,7 @@ func (s *Server) kbExtractHandler(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "task_id 无效")
 		return
 	}
-	t, ok := s.m.Task(strconv.FormatInt(req.TaskID, 10))
-	if !ok || t == nil {
-		writeErr(w, 404, "任务不存在")
-		return
-	}
-	kbExtractFromTask(t, s.knowledgeDir, req.TaskID)
+	kbExtractFromTask(s.m.pg, s.knowledgeDir, req.TaskID)
 	count := 0
 	candDir := filepath.Join(s.knowledgeDir, "candidates", fmt.Sprintf("task-%d", req.TaskID))
 	if entries, _ := os.ReadDir(candDir); entries != nil {
