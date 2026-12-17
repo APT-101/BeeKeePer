@@ -23,7 +23,14 @@ type KBSyncStatus = {
   running: boolean;
 };
 
-const KINDS = ["cve", "technique", "honeypot", "stack"] as const;
+const KINDS = ["cve", "technique", "honeypot", "stack", "candidates"] as const;
+const KIND_LABELS: Record<string, string> = {
+  cve: "CVE 情报",
+  technique: "攻击技术",
+  honeypot: "蜜罐特征",
+  stack: "技术栈画像",
+  candidates: "评审候选",
+};
 
 export default function KBPage() {
   const [stats, setStats] = React.useState<Record<string, number>>({});
@@ -120,7 +127,10 @@ export default function KBPage() {
           <Card key={k}>
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium capitalize">
-                <DatabaseIcon className="h-4 w-4" /> {k}
+                <DatabaseIcon className="h-4 w-4" /> {KIND_LABELS[k] ?? k}
+                {k === "candidates" && (stats[k] ?? 0) > 0 ? (
+                  <Badge variant="secondary">{t("待评审")}</Badge>
+                ) : null}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-2xl font-bold">{stats[k] ?? 0}</CardContent>
@@ -165,7 +175,7 @@ export default function KBPage() {
             </Button>
             {KINDS.map((k) => (
               <Button key={k} variant={kind === k ? "secondary" : "ghost"} size="sm" onClick={() => setKind(k)}>
-                {k}
+                {KIND_LABELS[k] ?? k}
               </Button>
             ))}
           </div>
