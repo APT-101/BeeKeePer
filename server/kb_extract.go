@@ -12,6 +12,7 @@ package server
 
 import (
 	"encoding/json"
+	"strconv"
 	"fmt"
 	"log"
 	"os"
@@ -106,6 +107,37 @@ func kbExtractFromTask(d *db.DB, kbDir string, taskID int64) {
 	}
 	log.Printf("[kb-extract] task %d (exp %d) 扫描 %d 条（deception 跳过 %d / 空名跳过 %d）→ 提取 %d 条知识候选 → %s",
 		taskID, expID, scanned, skippedDeception, skippedEmpty, written, candDir)
+}
+
+// collectWorkspaceCandidates 收集 agent 沉淀的知识候选（P3-full——agent 驱动
+// 语义提取）：工作空间 kb-candidates/*.md（agent 按【知识沉淀】指引写的可
+// 泛化模式）→ knowledge/candidates/task-<id>/pattern-*.md（评审流同款）。
+// agent 具有完整评估上下文——语义提取质量优于 harness 侧有限提取。
+func collectWorkspaceCandidates(dataDir, kbDir string, taskID int64) {
+	ws := filepath.Join(dataDir, "tasks", strconv.FormatInt(taskID, 10), "kb-candidates")
+	entries, err := os.ReadDir(ws)
+	if err != nil {
+		return // 无候选（agent 未沉淀）——静默
+	}
+	dst := filepath.Join(kbDir, "candidates", fmt.Sprintf("task-%d", taskID))
+	_ = os.MkdirAll(dst, 0o755)
+	n := 0
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".md") {
+			continue
+		}
+		data, rerr := os.ReadFile(filepath.Join(ws, e.Name()))
+		if rerr != nil {
+			continue
+		}
+		dstName := fmt.Sprintf("pattern-%s", e.Name())
+		if werr := os.WriteFile(filepath.Join(dst, dstName), data, 0o644); werr == nil {
+			n++
+		}
+	}
+	if n > 0 {
+		log.Printf("[kb-extract] task %d 收集 agent 沉淀候选 %d 条（pattern-*）", taskID, n)
+	}
 }
 
 // sanitizeKBSlug 漏洞类转文件名安全片段。

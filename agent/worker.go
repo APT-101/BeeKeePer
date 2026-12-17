@@ -530,13 +530,19 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 
 	// Graph 上下文注入（G2 修正版）：沿边 1-hop 遍历——intent 的相邻 finding/fact
 	// 附入 worker 首轮上下文（防重复发现 + 提供同文件先验）。
+	kbHook := KBSearchHook
 	if related := tsx.ts.ListConnected(intent.ID, 10); len(related) > 0 {
 		input += "\n\n【Graph 上下文（沿边 1-hop 相关节点）】\n"
+		var fk strings.Builder
 		for _, c := range related {
 			kind := c.Kind
 			switch kind {
 			case "finding":
 				kind = "发现"
+				if fk.Len() < 300 { // finding 摘要收集（KB finding 驱动检索用）
+					fk.WriteString(c.Summary)
+					fk.WriteString(" ")
+				}
 			case "fact":
 				kind = "事实"
 			case "intent":
@@ -545,6 +551,19 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 			input += fmt.Sprintf("- [%s/%s] #%d: %s\n", kind, c.Rel, c.ID, c.Summary)
 		}
 		input += "（以上为沿探索图边遍历的相邻节点——同文件的已有发现/相关事实，避免重复发现并提供先验。）"
+		// finding 驱动 KB 参考（P4）：相邻发现的摘要合并检索——发现关联的已知
+		// 知识（验证方法/同类案例）与 intent 驱动互补（probe 去重防重复注入）。
+		if kbHook != nil && fk.Len() > 0 {
+			if refs := kbHook(fk.String()); refs != "" {
+				probe := refs
+				if len(probe) > 60 {
+					probe = probe[:60]
+				}
+				if !strings.Contains(input, probe) {
+					input += "\n\n" + refs
+				}
+			}
+		}
 	}
 
 	// 知识库参考注入（P4 深度集成）：intent 摘要关键词 → KB 检索 → 相关条目
@@ -555,7 +574,13 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 		}
 		if json.Unmarshal(intent.Payload, &ip) == nil && ip.Summary != "" {
 			if refs := kbHook(ip.Summary); refs != "" {
-				input += "\n\n" + refs
+				probe := refs
+				if len(probe) > 60 {
+					probe = probe[:60]
+				}
+				if !strings.Contains(input, probe) {
+					input += "\n\n" + refs
+				}
 			}
 		}
 	}

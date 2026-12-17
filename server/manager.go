@@ -1547,6 +1547,7 @@ func (m *Manager) onTaskDoneKB(id string, n int64) {
 	go func() {
 		defer func() { _ = recover() }()
 		kbExtractFromTask(m.pg, m.KBDir, n)
+		collectWorkspaceCandidates(m.dir, m.KBDir, n) // P3-full：agent 沉淀的模式候选
 	}()
 }
 
