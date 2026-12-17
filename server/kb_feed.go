@@ -438,3 +438,69 @@ func (s *Server) kbFileContentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{"path": rel, "content": string(data)})
 }
+
+// kbReviewHandler POST /api/kb/review —— 候选条目评审（批准/驳回）。
+// 请求：{path: "candidates/task-349/xxx.md", action: "approve"|"reject",
+//        target_kind: "technique"（approve 必填——移入的 kind 目录）,
+//        new_title: "语义化标题"（可选——默认原文件名）}
+// approve：候选文件移入 target_kind/ 目录（重命名）→ 进入检索面
+// reject：候选文件删除（draft 语义——无效候选直接清理）
+func (s *Server) kbReviewHandler(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Path       string `json:"path"`
+		Action     string `json:"action"`
+		TargetKind string `json:"target_kind"`
+		NewTitle   string `json:"new_title"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeErr(w, 400, "bad json: "+err.Error())
+		return
+	}
+	rel := strings.TrimSpace(req.Path)
+	if rel == "" || strings.Contains(rel, "..") || strings.HasPrefix(rel, "/") ||
+		!strings.HasPrefix(rel, "candidates/") {
+		writeErr(w, 400, "path 无效（仅 candidates/ 下条目可评审）")
+		return
+	}
+	src := filepath.Join(s.knowledgeDir, filepath.FromSlash(rel))
+	if !strings.HasPrefix(src, s.knowledgeDir) {
+		writeErr(w, 400, "path 越界")
+		return
+	}
+	if _, err := os.Stat(src); err != nil {
+		writeErr(w, 404, "候选条目不存在")
+		return
+	}
+	switch req.Action {
+	case "approve":
+		kind := strings.TrimSpace(req.TargetKind)
+		if kind == "" || kind == "candidates" || strings.Contains(kind, "/") ||
+			strings.Contains(kind, "..") {
+			writeErr(w, 400, "target_kind 无效（technique/honeypot/stack/cve）")
+			return
+		}
+		title := strings.TrimSpace(req.NewTitle)
+		if title == "" {
+			title = strings.TrimSuffix(filepath.Base(rel), ".md")
+		}
+		dstDir := filepath.Join(s.knowledgeDir, kind)
+		if err := os.MkdirAll(dstDir, 0o755); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		dst := filepath.Join(dstDir, kbSanitizeFilename(title)+".md")
+		if err := os.Rename(src, dst); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		writeJSON(w, 200, map[string]any{"action": "approve", "moved_to": filepath.ToSlash(filepath.Join(kind, filepath.Base(dst)))})
+	case "reject":
+		if err := os.Remove(src); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		writeJSON(w, 200, map[string]any{"action": "reject", "removed": rel})
+	default:
+		writeErr(w, 400, "action 须为 approve 或 reject")
+	}
+}

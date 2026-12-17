@@ -919,6 +919,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/kb/files", s.kbFilesHandler)        // 条目列表（浏览器数据源）
 	mux.HandleFunc("GET /api/kb/file", s.kbFileContentHandler)   // 条目内容（防穿越）
 	mux.HandleFunc("POST /api/kb/extract", s.kbExtractHandler)   // 任务知识提取（手动/补提取）
+	mux.HandleFunc("POST /api/kb/review", s.kbReviewHandler)     // 候选评审（批准=移入 kind 目录/驳回=删除）
 	mux.HandleFunc("GET /api/tasks/{id}", s.getTask)
 	mux.HandleFunc("PATCH /api/tasks/{id}", s.updateTaskMetadata)
 	mux.HandleFunc("PATCH /api/tasks/{id}/category", s.updateTaskCategory)

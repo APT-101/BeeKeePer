@@ -364,6 +364,18 @@ export const api = {
   kbFile: (path: string) =>
     get<{ path: string; content: string }>(`/kb/file?path=${encodeURIComponent(path)}`),
   kbSync: () => post<{ kev_new: number; nvd_new: number; last_result: string }>("/kb/sync", {}),
+  kbReview: (
+    path: string,
+    action: "approve" | "reject",
+    targetKind?: string,
+    newTitle?: string,
+  ) =>
+    post<{ action: string; moved_to?: string; removed?: string }>("/kb/review", {
+      path,
+      action,
+      target_kind: targetKind,
+      new_title: newTitle,
+    }),
   kbSyncStatus: () =>
     get<{
       last_run: string;

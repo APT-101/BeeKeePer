@@ -39,6 +39,9 @@ export default function KBPage() {
   const [kind, setKind] = React.useState<string>("");
   const [q, setQ] = React.useState("");
   const [selected, setSelected] = React.useState<{ path: string; content: string } | null>(null);
+  const [reviewKind, setReviewKind] = React.useState("technique");
+  const [reviewTitle, setReviewTitle] = React.useState("");
+  const [reviewing, setReviewing] = React.useState(false);
   const [sync, setSync] = React.useState<KBSyncStatus | null>(null);
   const [syncing, setSyncing] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -90,10 +93,32 @@ export default function KBPage() {
     }
   };
 
+  const doReview = async (action: "approve" | "reject") => {
+    if (!selected) return;
+    setReviewing(true);
+    try {
+      await api.kbReview(
+        selected.path,
+        action,
+        action === "approve" ? reviewKind : undefined,
+        action === "approve" ? reviewTitle || undefined : undefined,
+      );
+      toast.success(action === "approve" ? t("已批准并移入知识库") : t("已驳回并删除候选"));
+      setSelected(null);
+      loadStats();
+      loadItems(kind, q);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setReviewing(false);
+    }
+  };
+
   const openEntry = async (path: string) => {
     try {
       const r = await api.kbFile(path);
       setSelected({ path: r.path, content: r.content });
+      setReviewTitle(path.split("/").pop()?.replace(/\.md$/, "") ?? "");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     }
@@ -243,6 +268,37 @@ export default function KBPage() {
               </Button>
             </div>
             <pre className="whitespace-pre-wrap rounded bg-muted p-3 text-sm">{selected.content}</pre>
+            {selected.path.startsWith("candidates/") && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                <span className="text-sm font-medium">{t("评审")}:</span>
+                <select
+                  value={reviewKind}
+                  onChange={(e) => setReviewKind(e.target.value)}
+                  className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  {KINDS.filter((k) => k !== "candidates").map((k) => (
+                    <option key={k} value={k}>
+                      {KIND_LABELS[k] ?? k}
+                    </option>
+                  ))}
+                </select>
+                <Input
+                  value={reviewTitle}
+                  onChange={(e) => setReviewTitle(e.target.value)}
+                  placeholder={t("语义化标题（可选）")}
+                  className="w-56"
+                />
+                <Button onClick={() => doReview("approve")} disabled={reviewing}>
+                  {t("批准")}
+                </Button>
+                <Button variant="destructive" onClick={() => doReview("reject")} disabled={reviewing}>
+                  {t("驳回")}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {t("批准 = 移入对应分类目录进入检索面；驳回 = 删除候选")}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       )}
