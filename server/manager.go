@@ -1537,9 +1537,10 @@ func (m *Manager) StampTaskFirstRun(id string) (int64, error) {
 	return dlUnix, nil
 }
 
-// onTaskDoneKB 任务落 done 的知识库收尾（P3 提取管线）：两条 done 路径
-// （SetTaskStatusGuarded / SetTaskStatus）统一触发——confirmed 非 deception
-// findings → knowledge/candidates/task-<id>/ 候选（git 评审流）。
+// onTaskDoneKB 任务落终态的知识库收尾（P3 提取管线）：全部终态路径
+// （done/timeout/failed——Guarded 与 SetTaskStatus 双 setter）统一触发——
+// findings 无论任务完成方式如何都已产出（352 教训：超时任务的 15 条
+// findings 同样值得沉淀——终态触发而非仅 done）。
 func (m *Manager) onTaskDoneKB(id string, n int64) {
 	if m.KBDir == "" {
 		return
@@ -1570,7 +1571,7 @@ func (m *Manager) SetTaskStatusGuarded(id, status string) (won bool, err error) 
 	// done 定格成功后把该任务仍为 pending 的组件整体转 ignored（notes 注明
 	// "收官自动忽略(未覆盖)"）；timeout 不走此处——异常终止保留 pending，
 	// 未完成状态对用户可见，可在组件页手动处理。
-	if status == "done" {
+	if status == "done" || status == "timeout" || status == "failed" {
 		if cs := m.Components(); cs != nil {
 			if n2, cerr := cs.IgnorePendingForTask(n); cerr != nil {
 				log.Printf("[components] task %s done 兜底忽略 pending 组件失败: %v", id, cerr)
@@ -1608,8 +1609,8 @@ func (m *Manager) SetTaskStatus(id, status string) error {
 	if err := m.pg.SetStatus(n, status); err != nil {
 		return err
 	}
-	if status == "done" {
-		m.onTaskDoneKB(id, n) // goalless/goals-met 完成路径——与 Guarded 路径统一触发提取
+	if status == "done" || status == "timeout" || status == "failed" {
+		m.onTaskDoneKB(id, n) // goalless/goals-met/超时完成路径——统一触发提取
 	}
 	m.mu.Lock()
 	if t := m.tasks[id]; t != nil {
