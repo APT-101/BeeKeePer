@@ -4,15 +4,48 @@
 
 AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
-> **v1.0.9** · 本轮新增：**知识库模块（模型知识冻结的运行时解法）**——**四条更新通道**（① git 知识仓库同步 ② CISA KEV+NVD 公开情报 feed 每日自动同步——确定性模板转换零幻觉 ③ 评估自学习——任务终态确定性提取 findings 知识候选 ④ deception 运行时反馈签名进化）；**kb_search 按需检索工具**（knowledge/ 目录确定性文件检索——检索式架构，库大小与上下文无关）；**deception 信号文件化**（knowledge/honeypot/ 特征文件动态编译——蜜罐信号库迭代不改码）；**模板结构化强制三连**（v3 deception_check 前置 0→6 引用 / v4 kb_search 指引 0→16 调用 / v5 规划粒度固化 3~15 波动→17 稳定——goal 指引=结构化行为三次实证）；**Web UI 知识库页**（条目浏览/检索/同步/统计，侧边栏「知识库」组）；**worker KB 参考注入**（intent/finding 双驱动——意图上下文自动携带相关知识参考）；**终态触发统一**（done/timeout/failed 全覆盖——超时任务 findings 同样沉淀，知识库 2057 条）；**附带修复**：沙箱 DNS（内网域名可达）、模板 goal 服务端解析（API 创建空 goal 修复）、Evidence 对象反序列化（RawMessage 兼容）
+> **v1.0.10** · 本轮：**README 全面重写（依据系统当前真实能力）**——新增「系统能力总览」（蜜罐感知系统/知识库/确定性确认原语三大能力体系首次成体系呈现）；知识库模块正式版（四条更新通道/检索式架构/评估自学习/评审流 Web UI——2057+ 条知识实测）。
 
-> **v1.0.8** · 本轮新增：**蜜罐感知系统（欺骗检测与行为防御）**——**deception_check 确定性欺骗评分**（9 类信号加权：pickle/joblib 执行格式、/backup//debug/ 诱饵路径、测试域邮箱、凭据可访问性异常等，≥4 suspicious / ≥8 probable-honeypot / ≥14 高置信三级姿态——识别→分析→判断模拟人类直觉链）；**机制代登记**（suspicious ≥4 即 harness 自动登记 deception-honeypot finding，state 分级 4-7 needs_validation / ≥8 confirmed——识别不依赖 agent 探索路径，每任务一次防重复）；**判定即终止**（probable-honeypot ≥8 机制硬终止 + deception finding 代登记完整证据链——误判可恢复：终止原因完整记录，人工审查后可重跑）；**deception gate 行为级阻断**（Bash 命令目标命中 deception_risk findings 主机 → deny——agent 无法继续在蜜罐上浪费精力，评估资源机制性转向真实目标）；**canary 归因基建**（沙箱创建注入 ARTEX_CANARY 每任务确定性生成 sha256(taskID)——蜜罐类目标 payload 链读取实现会话归因，ArtexPot 类环境 beacon→canary→完整 implant→C2 会话全链验证实测 LIVE）；**模板 v3 deception_check 前置固化**（Web 渗透测试模板 goal 内置蜜罐感知阶段——deception_check 使用从 0 → 6 引用，自主识别路径依赖被模板结构化强制消除）；**沙箱 DNS 修复**（egress 白名单域名宿主侧解析注入 /etc/hosts——内网域名目标可达）；**对照实验方法论**（强制 100% 识别 / 无强制 0 / 模板固化稳定使用——五轮实验量化自主识别的路径依赖性与结构化兜底有效性）
+## 系统能力总览（当前真实能力）
 
-> **v1.0.7** · 本轮新增：**逻辑漏洞挖掘能力（确定性确认原语）**——**authz_matrix 越权差分**（同一条请求 × N 身份确定性回放，响应差分即 IDOR/BOLA/BFLA/认证绕过实锤——LLM 只编排，判定由响应确定性得出）；**verify_timing 盲注统计差分**（baseline/probe 配对测量 × 3-5 对，中位数分离 + 配对支持双阈值——盲 SQLi/RCE/SSTI 实锤，实网自测 999ms 分离 3/3 对复现）；**scan_source_sinks 源码→运行时桥**（五语言 curated 危险 sink 确定性扫描 → 路由桥接 → 活目标探测三环闭环——白盒 sink 发现路由背后的危险代码）；**三态裁决**（finding state needs_validation/confirmed/rejected——创建默认待验证，set_state 升降级，SARIF properties.verification 透传）；**覆盖账本**（B1 切片覆盖证明——切片/路由/状态聚合，覆盖证明"查了什么"与发现清单互补）；**SARIF 2.1.0 导出**（接入 IDE/SOC）；**Graph 上下文注入**（worker 领取意图时沿探索图边 1-hop 遍历相邻发现/事实——防重复发现 + 先验）；**方法论五节**（对抗复核纪律/增量审计基线/威胁模型草稿/深挖四式/源码→运行时桥——Cloudflare security-audit-skill 与 Xalgorix 借鉴）
+### 六大评估域
 
-> **v1.0.6** · 本轮新增：**Windows 应用安全评估域 + 全局体验升级**——**Windows 双轨评估**（静态：沙箱 PE 分析批 pefile/capa/floss/yara/msitools/innoextract + windows-app 技术面七步清单/七类漏洞模式；动态：**Windows Device Worker（VM）+ win_* 命令族 10 个**——文件分发/基线快照/Authenticode 签名/静默安装/差分/运行监控，deviceId 路由 + PowerShell 绝对路径 + InnoSetup 嗅探三连修复）；**商业授权绕过评估（业务漏洞）**（授权机制识别 → IL patch/状态伪造/网络劫持三层路径 → VM 实证——CabinetTool 实战 **2 字节 patch 解锁全功能**，12 findings 含 4 HIGH）；**系统中英文切换**（零风险直通方案：zh 恒等/en 查表回退，1042 处机械包装 + 顶栏切换器 + 160+ 词条）；**六标准模板工作区**（分阶段 goal + 完整漏洞类清单 + 目标资产对象输入 + 真实环境验证分支）；**侧边栏五组重分类**（总览/评估任务/目标资产/会话执行/系统）+ **层状态口径扩展**（三层闸门对六域全生效）
-> **v1.0.5** · 本轮新增：**编排与交付物体系成型**——**B1 清单驱动切片并行编排**（code_inventory 零成本枚举六框架路由 → ~8 路由/切片资源前缀分组 → N 切片 intent 并行 → 合并校准，31 切片实战验证 BeeKeePer 自审计）；**B2 Device Worker --local 设备端直连**（Termux 内运行远程真机，无 PC 中介）；**AI-Infra-Guard 外挂四类型全覆盖**（基础设施/Agent/MCP 技能/大模型体检 + URL 特征自适应匹配，Ollama 实测 12 CVE）；**报告管理模块**（findings → 结构化报告 → md 导出，废条目三重过滤）；**agent findings 自治**（report_finding CVE 自动去重 + update_finding 标记/追加/修正）；**mobile_app 资产类型**（MobSF 扫描自动登记，移动轨 ↔ 资产图闭环）；**三层完结闸门**（缺层自动派补齐意图）+ **幻觉审计防护**（无源码=零 finding）+ **全量测试清零**（11 失败用例修复）。
-> **v1.0.4** · 本轮新增：**代码审计三层模型 + 多基准实证**——层一 工具静态扫描（SAST/SCA/Secret 按语言路由）；层二 AI 深度审计（code-audit skill：SAST 线索 source-sink 确认杀误报 + techniques 方法论扫盲区）；层三 动态验证（沙箱自部署 LAMP/Node 运行时 + 端到端实锤）。三基准实测：**OVAA 31 findings（官方清单 ~100% 覆盖）、Juice Shop 21 findings（3 CRITICAL，B2B RCE 运行时实锤、运行环境自建）、Pikachu 44 findings（6 CRITICAL，LAMP 自部署 + 注入/XSS/RCE 动态验证对照实验）**；配套幻觉审计防护（无源码=零 finding 硬规则）、三层完结闸门（缺层自动派补齐意图）、移动工具重载荷落盘、传输层 v2（Device Worker + HTTP 命令队列，DroidBridge WS 反连移除）。
+**Web 渗透 · 代码审计 · 移动 App · 固件安全 · Windows 应用 · AI 原生应用**（Agent/MCP 技能/大模型）——六标准模板驱动（分阶段 goal + 规划粒度固化 + 蜜罐感知 + 知识库检索内置），三层完结闸门保证覆盖。
+
+### 三大确定性确认原语（LLM 只编排，判定由响应确定性得出）
+
+- **authz_matrix**——同请求 × N 身份差分回放：IDOR/BOLA/BFLA/认证绕过实锤
+- **verify_timing**——盲注统计差分：中位数分离 + 配对支持双阈值（盲 SQLi/RCE/SSTI）
+- **scan_source_sinks**——源码→运行时桥：五语言危险 sink 扫描 → 路由桥接 → 活目标探测
+
+### 蜜罐感知系统（欺骗检测与行为防御）
+
+deception_check 9 类信号三级评分（suspicious/probable-honeypot/高置信）→ 机制代登记 → 判定即终止 → deception gate 行为级阻断 → canary 会话归因。五轮对照实验：goal 强制 100% 识别 / 无强制 0 / 模板固化稳定使用——**结构化强制消除 LLM 路径依赖**。
+
+### 知识库（模型知识冻结的运行时解法）
+
+四条更新通道（CISA KEV+NVD feed 每日同步/git 知识仓库/评估自学习/deception 运行时反馈）+ kb_search 按需检索（**检索式架构——库大小与上下文无关**）+ 评审流 Web UI（批准/驳回）+ worker 上下文自动注入。当前 **2000+ 条知识**（KEV 被积极利用漏洞全量收录）。
+
+### 治理体系
+
+三态裁决（needs_validation/confirmed/rejected）· SARIF 2.1.0 导出 · 覆盖账本 · 幻觉审计防护（无源码=零 finding）· 评审流（候选批准/驳回）· 审批记录（人工+模型双审查）
+
+### 沙箱与安全
+
+容器沙箱（L4 出站白名单/只读根 fs/cap drop/资源限额）· canary 归因（每任务确定性标记）· 蜜罐感知 gate · B2 审批链
+
+### 编排
+
+B1 清单驱动切片并行（大仓库 ~8 路由/切片）· 多 intent 并行 worker 池 · Graph 上下文注入（1-hop 相关节点 + 知识库参考）· Device Worker 双轨（Android 真机/Windows VM）
+
+## 版本历史
+
+- **v1.0.9** — 知识库模块（四条更新通道/检索式架构/评审流/规划粒度固化/终态触发统一——2057 条实测）
+- **v1.0.8** — 蜜罐感知系统（deception_check/机制代登记/判定即终止/gate 阻断/canary 归因）
+- **v1.0.7** — 三大确定性确认原语 + 三态裁决 + 覆盖账本 + SARIF + 方法论五节
+- **v1.0.6** — Windows 评估域 + 中英文切换 + 六标准模板 + 侧边栏五组
+- **v1.0.5** — B1 切片并行编排 + AI-Infra-Guard + 报告管理 + findings 自治
+- **v1.0.4** — 代码审计三层模型 + OVAA/Juice Shop/Pikachu 三基准实证
 
 
 🌐 **在线 Demo**： [https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
@@ -290,147 +323,24 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 
 ---
 
-## IoT 固件安全审计（v2.0 已落地）
+## IoT 固件安全评估
 
-> 2.0 规划中的固件静态审计已实现端到端闭环：**上传固件 → agent 自主解包并登记 → 组件登记与状态机 → IDA 无头反编译 → 逐组件审计 → 发现落库**。真实厂商固件（714MB IMG 容器 + squashfs rootfs，9410 函数 C++ 服务）实测全链路通过。
+固件评估域的完整工作流（六模板之一驱动 + 沙箱分析批）：
 
-### 使用流程
+**使用流程**：固件样本上传（自动登记固件资产）→ binwalk/7z 解包 →
+SquashFS/CramFS rootfs 审计（三层审计模型复用：SAST/SCA/Secret → AI 深度
+审计 → 动态验证）→ 固件组件资产登记 → 已知 CVE 对照（知识库检索）。
 
-```
-建任务（目标写清固件审计方向）
-  → 任务详情「固件组件」页签点「上传固件」（≤1GB，自动算 sha256）
-      · 落盘 tasks/<id>/firmware/（agent 解包链路的约定目录）
-      · 同名同内容复用；同名不同内容自动插摘要前缀（RP09_3f9a1c2d.bin），绝不覆盖
-  → 对话下达目标（"解包固件，逐组件找漏洞"）
-  → agent 自主执行：
-      解包（tar/gzip/unsquashfs/python 扫 magic…）→ register_extract 登记解包根
-      → insert_components 登记服务组件（web/mqtt/telnet/upnp…）
-      → set_component_status 推进状态机 pending→running→completed
-      → report_finding 上报漏洞（文件行级证据）
-  → 「固件反编译」页签勾选组件/文件建 IDA 导出作业，人工查伪 C 代码
-```
+**固件反编译**：IDA 无头导出（idalib）支持——反编译产物进入代码审计轨
+深度分析。
 
-### 模块分工
+**沙箱镜像**：Kali 底座（推荐）——预装 binwalk/squashfs-tools/固件分析
+工具链；`ARTEX_SANDBOX_IMAGE` 环境变量可切换自定义镜像。
 
-| 位置 | 作用 |
-|---|---|
-| 任务详情「固件组件」页签 | 上传固件、看本任务组件与挖掘进度（状态筛选即覆盖度）、挂载/移除 |
-| 任务详情「固件反编译」页签 | 勾选组件或按 binary_path 建 IDA 导出作业，浏览函数列表与伪 C 代码（人工查阅通道，不进 agent 工具集） |
-| 侧边栏「固件组件」全局页 | 跨任务组件库总视图：DSL 搜索、按固件筛选、批量改状态、手工登记 |
+**LLM 故障转移池**：任务级 LLM 配置链——首选项故障自动切换备选，长任务
+（固件全盘审计）的场景保障。
 
-- **组件库与任务解耦**：组件是全局资产（跨任务共享），任务通过 `task_component_links` 挂载；幂等键 `(COALESCE(firmware_sha256,''), type, component_name, COALESCE(version,''))`。
-- **解包登记**：`firmware_extracts` 记录"哪份固件解到了哪个相对路径"，反编译与 binary_path 校验都按解包根定位；完整性判定用**递归文件数**（≥20），兼容 OpenWrt squashfs 顶级少目录形态。
-
-### 固件反编译（IDA 无头导出）
-
-- **配置**：系统配置页「反编译（IDA 无头导出）」卡片填 IDA 安装目录（含 `idat`）与 INP.py 路径，卡片实时探测并红/绿回显。回退链：设置值 → `ARTEX_IDA_DIR` → PATH。
-- **机制**：单并发（IDA 许可）作业队列；`INP.py` 无头导出每个函数的伪 C（默认关 ctree 控体积），落 `data/tasks/<id>/decompile/<sha8>/out/`，索引含调用图。
-- **断点续跑与崩溃自愈**：进度按批次落 `.export_progress`，重启自动恢复；处理每个函数前写 `.export_current` 哨兵——idat 若在某函数上 abort（进程级崩溃），下轮重试自动跳过该崩点继续前进，全部走完自动清除哨兵。
-- **完成判定**：以 INP 的 `Export completed` 标记为准（产物落盘完整即成功），idat 退出清理阶段的偶发 SIGABRT 不再误判失败。
-
-### 沙箱镜像：Kali 底座（推荐）
-
-Bash / code 工具的命令在沙箱容器里执行。平台提供两个镜像选项，通过 `ARTEX_SANDBOX_IMAGE` 切换：
-
-| 镜像 | 内容 | 适用 |
-|---|---|---|
-| `artex-sandbox:latest`（默认） | 精简 Debian + 基础工具 | 纯 Web 探测 |
-| `artex-sandbox:kali` | Kali Rolling + 选装 41 工具 | Web 渗透 / 代码审计 / **固件检测**（推荐） |
-
-**Kali 镜像构建**（`Dockerfile.sandbox` 随仓库分发，构建约 20 分钟）：
-
-```bash
-# 国内网络：先经 mirror 拉基础镜像，Dockerfile 内已把 kali apt 源切清华
-docker pull docker.m.daocloud.io/kalilinux/kali-rolling:latest
-docker tag docker.m.daocloud.io/kalilinux/kali-rolling:latest kalilinux/kali-rolling:latest
-docker build -t artex-sandbox:kali -f Dockerfile.sandbox .
-
-# 启动时切换
-export ARTEX_SANDBOX_IMAGE=artex-sandbox:kali
-```
-
-工具清单（选装非全量，逐组容错安装，单组包名漂移不阻断构建）：
-
-- **固件分析**：binwalk、sasquatch、squashfs-tools、cpio、mtools、dosfstools、foremost、exiftool
-- **Web 渗透**：nmap、sqlmap、nikto、gobuster、ffuf、whatweb、dirb、hydra、medusa
-- **密码/网络**：john、hashcat、netcat-openbsd、socat、tcpdump、tshark、dnsutils、whois、traceroute
-- **二进制分析**：gcc、g++、make（代码审计编译链）、radare2、gdb、strace、ltrace、pwntools
-- **基础**：python3/pip、git、jq、7z、openssh-client、iptables 等
-
-平台对镜像的兼容性约定（自动处理，无需配置）：容器以 `--read-only` + `tmpfs(/tmp:exec)` 运行（编译产物可执行、不留痕）、`HOME=/tmp`（只读 rootfs 下写 `~/.config` 的工具不再静默失败）、`--entrypoint ""`（基底镜像自带 ENTRYPOINT 也不影响）、启动前幂等清理同名孤儿容器。**egress 白名单**编译进容器 iptables：有 scope 时只放行登记目标，空白名单时 OUTPUT 全 DROP（本地命令照常，出网零放行）。
-
-**回滚**：去掉 `ARTEX_SANDBOX_IMAGE` 环境变量即回到默认镜像，旧镜像无需删除。
-
-### LLM 故障转移池
-
-多 LLM profile 自动容错：当前 profile 欠费/限流/宕机/404 时按优先级自动切换，全局熔断器 + 冷却梯子（1min/5min/30min）防止反复探测。
-
-```json
-// 系统配置页开启 llm_pool_enabled；链路 = 激活 profile 优先，其余按 priority
-GET /api/llm/pool   # 查看 chain 与各 profile 健康状态（fails/trips/cooldown）
-```
-
-实测：`local-fast` 网关 404 故障窗口期间，任务意图自动切备用 profile 继续执行，无需人工干预。
-
----
-
-
-
-> 当前系统聚焦 Web 站点资产的漏洞挖掘与渗透测试。v1.0.1 版本号起，规划扩展为多资产类型平台：在**不改动核心引擎（planner/worker/探索图/决策卡/finding/报告）**的前提下，通过「资产类型扩展 + 类型化沙箱 + 执行通道」三个增量挂点承载新形态资产。
-
-### 执行环境
-
-```
-BEEKEEPER 服务端（Linux 容器沙箱）
-  ├─ Web / 代码审计 / 固件静态         ← 现有容器链路（fail-closed）
-  ├─ 移动静态                          ← MobSF 静态引擎进 Kali 沙箱（jadx/apktool/mobsfscan）
-  │
-[执行通道：控制面在服务端，动作面在设备/主机]
-  ├─ PC 程序       本机安装路径 → DSH 主机本机评估
-  ├─ 移动动态      **Device Worker（宿主机 Python）+ adb 经 HTTP 命令队列执行**
-  │                Android：模拟器（雷电/MuMu/AVD）与 USB/网络真机——UI 遍历、注入测试、Provider 越权、截屏取证（工具结果自动落盘防上下文膨胀）
-  │                iOS：越狱真机 + SentinelBridge（轮询版规划中）——模拟器不可替代
-  │                静动接力：静态发现 → planner 动态验证意图；iOS 砸壳 dump → 静态引擎输入
-  ├─ 固件动态      （需 ARM 主机，未排期）
-  └─ iOS 静态      依赖砸壳 dump（由动态侧 SentinelBridge 产出）
-```
-
-移动端架构详见 [docs/mobile-architecture.md](docs/mobile-architecture.md)（双轨设计、传输层 v2 命令队列、Device Worker、静动接力、分期实施）。
-
-### 能力矩阵（首期 / 进阶）
-
-| 资产类型 | 首期能力 | 进阶（未排期） |
-|---|---|---|
-| **Web** | ✅ 容器沙箱全链路 + **确定性确认原语**（authz_matrix 越权差分 / verify_timing 盲注统计差分——LLM 只编排，判定由响应确定性得出） | — |
-| **Windows 应用** | ✅ **已落地**：静态轨（沙箱 PE 分析批 pefile/capa/floss/yara/msitools/innoextract + windows-app 技术面七步清单/七类漏洞模式）+ 动态轨（Windows Device Worker VM + win_* 命令族：分发/基线/签名/静默安装/差分/运行监控）+ **商业授权绕过评估**（三层路径，CabinetTool 实证 2 字节 patch 解锁） | 固件动态（ARM 主机） |
-| **Android 静态** | MobSF 静态引擎进 Kali 沙箱：jadx/apktool 反编译、manifest 分析、mobsfscan（SARIF→finding）、组件登记 | — |
-| **Android 动态** | ✅ **已落地**：Device Worker（宿主机 Python）+ adb 经 HTTP 命令队列——exec/ui_dump/tap/swipe/text/logcat/截屏落盘/Provider 越权测试；BugBazaar 实测 6 个动态 finding（含 SQL 注入绕过认证 HIGH） | 真机 root（frida hook、脱壳）、反检测对抗 |
-| **iOS 静态** | 依赖砸壳 dump（动态侧产出）→ MobSF 静态引擎 | — |
-| **iOS 动态** | 越狱真机 + SentinelBridge（规划中）：exec/砸壳/tcpdump/frida——传输层沿用 Android 实测结论（HTTP 轮询命令队列，不用 WS 长连接） | rootful 形态、roothide |
-| **固件** | ✅ **已落地**：全链路审计（上传→解包登记→组件状态机→IDA 无头反编译→发现落库） | 需 ARM 主机动态运行 |
-| **代码审计** | git + SAST/SCA/Secret + code_verify 静态动态闭环 + **scan_source_sinks 源码→运行时桥**（五语言 curated sink 扫描→路由桥接→活目标探测）+ 覆盖账本 + 三态裁决 + SARIF 导出 | — |
-| **AI 原生应用** | 集成 [Tencent AI-Infra-Guard](https://github.com/Tencent/AI-Infra-Guard)（外挂引擎）：Agent/Skills/MCP/Infra Scan + LLM Jailbreak Eval | — |
-
-### 里程碑
-
-| 阶段 | 内容 |
-|---|---|
-| **P0** | 代码审计：code_repo 资产 + container-code 沙箱 + code_scan_* 工具 + 静态动态闭环 |
-| **P1** | 资产模型扩展（mobile_app / binary / code_repo / ai_app）+ 任务类型分流 + 前端页面架构 |
-| **P2** | ✅ 二进制（firmware 静态）执行链——已落地并实测：IoT 固件全链路审计（见上文） |
-| **P3** | ✅ **移动端执行通道已落地**：静态轨（MobSF 双平台）+ 动态轨（Device Worker + 命令队列，Android）——BugBazaar 全流程实测 17 漏洞 |
-| **P4** | AI 原生应用（AI-Infra-Guard 外挂集成） |
-| **P5** | 收束：各类型端到端真机验证 + 文档 |
-| **P6** | ✅ **Windows 应用评估域落地**（静态+动态双轨 + 商业授权绕过业务漏洞——CabinetTool 全链实证 12 findings）+ 中英文切换 + 六标准模板工作区 + 侧边栏五组重分类 |
-| **P7** | ✅ **确定性确认原语 + 方法论借鉴**（authz_matrix 越权差分 / verify_timing 盲注统计差分 / scan_source_sinks 源码→运行时桥——Xalgorix 与 Cloudflare security-audit-skill 借鉴）+ 覆盖账本 + SARIF 2.1.0 + 三态裁决 + Worker 版本握手 |
-
-### 红线（全程）
-
-- **禁止删除任何数据**（服务端容器 / DSH 主机执行均只读红线）
-- **fail-closed**：执行通道不可达 / 镜像缺失 → 任务拒绝，绝不静默降级
-- **凭证保险库审计**：新类型涉及的密钥/凭据全部走加密入库 + 取用审计
-
----
+**红线**：固件评估全程只读取证；刷写/篡改类操作明确排除。
 
 ## 系统技术架构
 
@@ -529,6 +439,16 @@ flowchart LR
 ```
 
 > 分工：**planner** 读探索图态势、判目标、只在有未覆盖的新方向时派**意图**进 frontier；**worker** 领**一条意图**、用真实工具执行、把新资产/事实/漏洞写回两图后即停。资产图是共享事实，探索图是每任务的推进链。
+
+
+### 知识库层（跨任务知识复用）
+
+探索图（单次评估过程）与资产图（目标资产）之外，知识库层承载**跨任务可复用
+知识**：knowledge/ 目录 markdown 条目（cve/technique/honeypot/stack 四类）——
+四条更新通道保鲜（KEV+NVD feed 每日/git 仓库/评估自学习/运行时反馈），
+agent 经 kb_search 按需检索（检索式架构——库大小与上下文无关），任务终态
+确定性提取 findings 知识候选（评审流治理）。蜜罐特征条目由 deception 系统
+动态编译为信号（信号库迭代不改码）。
 
 ### 引擎与意图生命周期（一次探索的闭环）
 
