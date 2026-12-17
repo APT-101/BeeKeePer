@@ -190,6 +190,11 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	s.initSideQuestions()
 	// IoT 固件反编译作业队列（并发 1；无 DB/无 dataDir 时 decompile API 显式降级）。
 	s.decomp = newDecompiler(dataDir, m.pg)
+
+	// 知识库 feed 同步调度（每日 KEV+NVD——更新通道② 知识保鲜；无 DB 时跳过）。
+	if m.pg != nil && dataDir != "" {
+		s.StartKBFeedScheduler(ctx)
+	}
 	s.decomp.start()
 	// M0 platform observability: one in-process bus + one metrics registry. The
 	// bus is strictly observational (publish is fire-and-forget), so wiring it
@@ -904,6 +909,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/task-templates", s.pgCreateTaskTemplate)
 	mux.HandleFunc("PATCH /api/task-templates/{id}", s.pgUpdateTaskTemplate)
 	mux.HandleFunc("DELETE /api/task-templates/{id}", s.pgDeleteTaskTemplate)
+	mux.HandleFunc("POST /api/kb/sync", s.kbFeedSyncHandler)     // 知识库 feed 手动同步（KEV+NVD）
+	mux.HandleFunc("GET /api/kb/sync", s.kbFeedStatusHandler)    // 同步状态查询
+	mux.HandleFunc("GET /api/kb/stats", s.kbStatsHandler)        // 知识库统计（kind 分布）
 	mux.HandleFunc("GET /api/tasks/{id}", s.getTask)
 	mux.HandleFunc("PATCH /api/tasks/{id}", s.updateTaskMetadata)
 	mux.HandleFunc("PATCH /api/tasks/{id}/category", s.updateTaskCategory)
