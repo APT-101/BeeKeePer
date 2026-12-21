@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { FolderSyncIcon, GlobeIcon, ImportIcon, ListIcon, SearchIcon, SparklesIcon } from "lucide-react";
+import { GlobeIcon, ImportIcon, ListIcon, SearchIcon, SparklesIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
-import { ScopeSentryPanel } from "@/app/(main)/function/sync/panel";
 
 type EnumResult = {
   subdomain: string;
@@ -302,22 +301,6 @@ export default function AssetCollectPage() {
                 )}
               </div>
             )}
-          </CardContent>
-        </Card>
-
-        {/* 通道③ 外部平台导入（ScopeSentry——资产同步并入） */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FolderSyncIcon className="h-4 w-4" /> {t("外部平台导入")}
-              <Badge variant="outline">ScopeSentry</Badge>
-            </CardTitle>
-            <CardDescription>
-              {t("从 ScopeSentry 资产测绘平台按项目/任务维度导入已收集的资产（子域名/服务/App）")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ScopeSentryPanel embedded />
           </CardContent>
         </Card>
 
