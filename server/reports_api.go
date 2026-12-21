@@ -351,6 +351,9 @@ func (s *Server) handleReportTemplateUpload(w http.ResponseWriter, r *http.Reque
 		Name: name, Category: category, Description: desc,
 		FilePath: fpath, CreatedBy: actorName(r),
 	}
+	if len(t.Placeholders) == 0 {
+		t.Placeholders = json.RawMessage(`{}`) // NOT NULL 列兜底
+	}
 	tid, err := rs.CreateReportTemplate(r.Context(), t)
 	if err != nil {
 		writeErr(w, 500, err.Error())
