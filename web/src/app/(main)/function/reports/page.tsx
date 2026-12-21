@@ -328,7 +328,6 @@ function CompanyLogoTab() {
     api.companies().then((arr) => {
       const list = Array.isArray(arr) ? arr : [];
       setCompanies(list);
-      if (list.length > 0) setCompanyId(String(list[0].id));
     }).catch(() => {});
   }, []);
 
@@ -382,11 +381,12 @@ function CompanyLogoTab() {
       <CardContent className="grid gap-3">
         <div className="grid gap-1.5">
           <Label>{t("选择企业")}</Label>
-          <Select value={companyId} onValueChange={setCompanyId}>
+          <Select value={companyId} onValueChange={(v) => setCompanyId(v === "__none__" ? "" : v)}>
             <SelectTrigger>
-              <SelectValue placeholder={t("选择企业")} />
+              <SelectValue placeholder={t("选择企业（可选）")} />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="__none__">{t("（不选择）")}</SelectItem>
               {companies.map((c) => (
                 <SelectItem key={c.id} value={String(c.id)}>
                   {c.name}
