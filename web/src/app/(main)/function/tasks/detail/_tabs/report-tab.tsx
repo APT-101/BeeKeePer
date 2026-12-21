@@ -22,6 +22,17 @@ type ReportMeta = {
   created_at: string;
 };
 
+// CATEGORY_LABELS 分类中文名（与报告管理页徽标一致——两处显示对齐）。
+const CATEGORY_LABELS: Record<string, string> = {
+  web: "Web 渗透",
+  code: "代码审计",
+  mobile: "移动 App",
+  firmware: "固件安全",
+  ai: "AI 原生",
+  windows: "Windows 应用",
+  other: "其他",
+};
+
 // A1 报告页签：任务探索图的 findings → 结构化报告（生成/列表/预览/导出/删除）。
 export function ReportTab({ taskId }: { taskId: string }) {
   const [reports, setReports] = React.useState<ReportMeta[]>([]);
@@ -79,6 +90,8 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [docxProduct, setDocxProduct] = React.useState("");
   const [docxTester, setDocxTester] = React.useState("");
   const [docxBusy, setDocxBusy] = React.useState(false);
+  const [docxCompany, setDocxCompany] = React.useState<string>("");
+  const [companies, setCompanies] = React.useState<{ id: number; name: string }[]>([]);
   const [docxReports, setDocxReports] = React.useState<
     { id: number; title: string; created_at: string }[]
   >([]);
@@ -88,6 +101,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
       const arr = Array.isArray(r) ? r : (r.templates ?? []);
       setDocxTemplates(arr);
       if (arr.length > 0) setDocxTpl(String(arr[0].id));
+    }).catch(() => {});
+    api.companies().then((arr) => {
+      setCompanies(Array.isArray(arr) ? arr : []);
     }).catch(() => {});
   }, []);
   const loadDocxList = React.useCallback(() => {
@@ -110,6 +126,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
       const r = await api.reportDocxGenerate({
         task_id: Number(taskId),
         template_id: Number(docxTpl),
+        company_id: docxCompany ? Number(docxCompany) : undefined,
         params: {
           project: docxProject.trim() || undefined,
           product: docxProduct.trim() || undefined,
@@ -220,13 +237,14 @@ export function ReportTab({ taskId }: { taskId: string }) {
             <SelectContent>
               {docxTemplates.map((tp) => (
                 <SelectItem key={tp.id} value={String(tp.id)}>
+                  {CATEGORY_LABELS[tp.category] ? `[${CATEGORY_LABELS[tp.category]}] ` : ""}
                   {tp.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-4 gap-2">
           <div className="grid gap-1.5">
             <Label>{t("项目名")}</Label>
             <Input value={docxProject} onChange={(e) => setDocxProject(e.target.value)} placeholder="XX项目" />
@@ -238,6 +256,21 @@ export function ReportTab({ taskId }: { taskId: string }) {
           <div className="grid gap-1.5">
             <Label>{t("测试人员")}</Label>
             <Input value={docxTester} onChange={(e) => setDocxTester(e.target.value)} placeholder="NS-5" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label>{t("关联企业（logo 注入）")}</Label>
+            <Select value={docxCompany} onValueChange={setDocxCompany}>
+              <SelectTrigger>
+                <SelectValue placeholder={t("不关联")} />
+              </SelectTrigger>
+              <SelectContent>
+                {companies.map((c) => (
+                  <SelectItem key={c.id} value={String(c.id)}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <Button onClick={generateDocx} disabled={docxBusy || docxTemplates.length === 0}>
