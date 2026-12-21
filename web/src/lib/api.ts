@@ -538,7 +538,7 @@ export const api = {
     company_id?: number;
     params: { project?: string; product?: string; version?: string; tester?: string; reviewer?: string };
   }) => post<{ report_id: number; title: string; download: string }>("/report/docx/generate", input),
-  reportDocxList: (limit = 100) =>
+  reportDocxList: (taskId?: number, limit = 100) =>
     get<
       | {
           id: number;
@@ -548,7 +548,7 @@ export const api = {
           created_at: string;
         }[]
       | { reports: { id: number; task_id?: number; title: string; file_path: string; created_at: string }[] }
-    >(`/report/docx?limit=${limit}`),
+    >(`/report/docx${taskId ? `?task_id=${taskId}&limit=${limit}` : `?limit=${limit}`}`),
   reportTemplateList: (category?: string) =>
     get<
       | {

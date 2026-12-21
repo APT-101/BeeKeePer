@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import { copyText } from "@/lib/utils";
 import { t } from "@/lib/i18n";
@@ -66,6 +69,62 @@ export function ReportTab({ taskId }: { taskId: string }) {
       .catch(() => setPreviewMd(""))
       .finally(() => setPreviewLoading(false));
   }, [previewId]);
+
+  // ---- docx 交付报告（P2：模板+参数 → .docx 下载——Word 二次编辑友好）----
+  const [docxTemplates, setDocxTemplates] = React.useState<
+    { id: number; name: string; category: string; description: string }[]
+  >([]);
+  const [docxTpl, setDocxTpl] = React.useState<string>("");
+  const [docxProject, setDocxProject] = React.useState("");
+  const [docxProduct, setDocxProduct] = React.useState("");
+  const [docxTester, setDocxTester] = React.useState("");
+  const [docxBusy, setDocxBusy] = React.useState(false);
+  const [docxReports, setDocxReports] = React.useState<
+    { id: number; title: string; created_at: string }[]
+  >([]);
+
+  React.useEffect(() => {
+    api.reportTemplateList().then((r) => {
+      const arr = Array.isArray(r) ? r : (r.templates ?? []);
+      setDocxTemplates(arr);
+      if (arr.length > 0) setDocxTpl(String(arr[0].id));
+    }).catch(() => {});
+  }, []);
+  const loadDocxList = React.useCallback(() => {
+    api.reportDocxList(Number(taskId), 50).then((r) => {
+      const arr = Array.isArray(r) ? r : (r.reports ?? []);
+      setDocxReports(arr);
+    }).catch(() => setDocxReports([]));
+  }, [taskId]);
+  React.useEffect(() => {
+    loadDocxList();
+  }, [loadDocxList]);
+
+  const generateDocx = async () => {
+    if (!docxTpl) {
+      toast.error(t("请先上传报告模板（报告管理页 → 模板库）"));
+      return;
+    }
+    setDocxBusy(true);
+    try {
+      const r = await api.reportDocxGenerate({
+        task_id: Number(taskId),
+        template_id: Number(docxTpl),
+        params: {
+          project: docxProject.trim() || undefined,
+          product: docxProduct.trim() || undefined,
+          tester: docxTester.trim() || undefined,
+        },
+      });
+      toast.success(t("docx 报告已生成") + `: ${r.title}`);
+      loadDocxList();
+      window.open(r.download, "_blank");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setDocxBusy(false);
+    }
+  };
 
   const generate = () => {
     setGenerating(true);
@@ -142,6 +201,69 @@ export function ReportTab({ taskId }: { taskId: string }) {
           </CardContent>
         </Card>
       )}
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <FileTextIcon className="size-4" /> Word 交付报告（docx）
+        </CardTitle>
+        <CardDescription>
+          {t("专业模板渲染（企业 logo/表格/页眉）——适合交付客户二次编辑。与在线 Markdown 报告并存。")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <div className="grid gap-1.5">
+          <Label>{t("报告模板")}</Label>
+          <Select value={docxTpl} onValueChange={setDocxTpl}>
+            <SelectTrigger>
+              <SelectValue placeholder={docxTemplates.length ? t("选择模板") : t("暂无模板（去报告管理页上传）")} />
+            </SelectTrigger>
+            <SelectContent>
+              {docxTemplates.map((tp) => (
+                <SelectItem key={tp.id} value={String(tp.id)}>
+                  {tp.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="grid gap-1.5">
+            <Label>{t("项目名")}</Label>
+            <Input value={docxProject} onChange={(e) => setDocxProject(e.target.value)} placeholder="XX项目" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label>{t("产品名")}</Label>
+            <Input value={docxProduct} onChange={(e) => setDocxProduct(e.target.value)} placeholder="XX产品" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label>{t("测试人员")}</Label>
+            <Input value={docxTester} onChange={(e) => setDocxTester(e.target.value)} placeholder="NS-5" />
+          </div>
+        </div>
+        <Button onClick={generateDocx} disabled={docxBusy || docxTemplates.length === 0}>
+          {docxBusy ? t("生成中…") : t("生成 docx 报告")}
+        </Button>
+        {docxReports.length > 0 && (
+          <div className="grid gap-1">
+            {docxReports.map((rp) => (
+              <div key={rp.id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-xs">
+                <span className="truncate">{rp.title}</span>
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  {rp.created_at ? new Date(rp.created_at).toLocaleString() : ""}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => window.open(`/api/report/docx/${rp.id}/download`, "_blank")}
+                  >
+                    <DownloadIcon className="size-4" />
+                  </Button>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
     <Card>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-sm">
