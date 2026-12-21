@@ -284,6 +284,9 @@ interface TaskTemplateControlsProps {
   selectedTemplateID: number | null;
   onSelectedTemplateIDChange: (id: number | null) => void;
   onApply: (template: TaskTemplate) => void;
+  // categoryNameById：分类 id → 名称映射（模板下拉显示分类标签——
+  // 新建任务页已有 categories state 传映射，无需后端改动）。
+  categoryNameById?: Map<number, string>;
   portalContainer?: React.RefObject<HTMLElement | null>;
 }
 
@@ -293,6 +296,7 @@ export function TaskTemplateControls({
   selectedTemplateID,
   onSelectedTemplateIDChange,
   onApply,
+  categoryNameById,
   portalContainer,
 }: TaskTemplateControlsProps) {
   const [templates, setTemplates] = React.useState<TaskTemplate[]>([]);
@@ -411,7 +415,14 @@ export function TaskTemplateControls({
                 <ComboboxItem key={template.id} value={template}>
                   <LibraryIcon />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-sm">{template.name}</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate font-medium text-sm">{template.name}</p>
+                      {template.category_id && categoryNameById?.get(template.category_id) && (
+                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                          {categoryNameById.get(template.category_id)}
+                        </span>
+                      )}
+                    </div>
                     {template.description && (
                       <p className="truncate text-muted-foreground text-xs">{template.description}</p>
                     )}

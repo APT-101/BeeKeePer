@@ -3050,11 +3050,16 @@ function CreateTaskSheet({
   const [description, setDescription] = React.useState("");
   const [goal, setGoal] = React.useState("");
   const [selectedTemplateID, setSelectedTemplateID] = React.useState<number | null>(null);
-const [assetHint, setAssetHint] = React.useState("");
+  const [assetHint, setAssetHint] = React.useState("");
   const [assetTarget, setAssetTarget] = React.useState("");
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [companies, setCompanies] = React.useState<Company[]>([]);
   const [sourceTaskIDs, setSourceTaskIDs] = React.useState<string[]>([]);
+  // 分类 id → 名称映射（模板下拉的分类标签——categories prop 已有数据）。
+  const categoryNameMap = React.useMemo(
+    () => new Map(categories.map((c) => [c.id, c.name])),
+    [categories],
+  );
   const [companyIDs, setCompanyIDs] = React.useState<number[]>([]);
   const [llmProfileIDs, setLLMProfileIDs] = React.useState<string[]>([]);
   const [creating, setCreating] = React.useState(false);
@@ -3191,6 +3196,7 @@ const [assetHint, setAssetHint] = React.useState("");
                 setAssetHint(template.asset_hint ?? "");
                 setAssetTarget("");
               }}
+              categoryNameById={categoryNameMap}
               portalContainer={sheetContentRef}
             />
             {assetHint && (
