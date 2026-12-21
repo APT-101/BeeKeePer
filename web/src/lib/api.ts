@@ -440,6 +440,25 @@ export const api = {
           warnings?: string[];
         };
       }>("/assets/collect/cloud/aliyun", { credential_name: credentialName, regions }),
+    // 凭据名模式：选凭据管理录入的云凭据（vault 取钥）
+    cloudSyncByCredential: (platform: string, credentialName: string, companyName?: string, regions?: string[]) =>
+      post<{
+        collection_id: number;
+        result: {
+          domains: number;
+          records: number;
+          public_ips: number;
+          assets_upserted: number;
+          discovered: number;
+          updated: number;
+          regions: string[];
+          warnings?: string[];
+        };
+      }>(`/assets/collect/cloud/${platform}`, {
+        credential_name: credentialName,
+        company_name: companyName,
+        regions,
+      }),
     // 直传模式：AK/SK 表单内联提交（后端代存加密库——下次免填）
     cloudSyncDirect: (platform: string, accessKeyId: string, accessKeySecret: string, companyName?: string, regions?: string[]) =>
       post<{

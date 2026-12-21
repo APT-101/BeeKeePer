@@ -70,6 +70,9 @@ export default function AssetCollectPage() {
   const [cloudPlatform, setCloudPlatform] = React.useState("aliyun");
   const [accessKeyId, setAccessKeyId] = React.useState("");
   const [accessKeySecret, setAccessKeySecret] = React.useState("");
+  // 凭据选择模式：选了已有凭据名则跳过手填（vault 取钥）
+  const [selectedCredName, setSelectedCredName] = React.useState("");
+  const [cloudCreds, setCloudCreds] = React.useState<{ id: number; name: string; kind: string; username?: string }[]>([]);
   const [cloudBusy, setCloudBusy] = React.useState(false);
   const [cloudResult, setCloudResult] = React.useState<{
     domains: number;
@@ -100,6 +103,18 @@ export default function AssetCollectPage() {
       .catch(() => {
         // 企业列表加载失败不阻塞（手输企业名同样可用）
       });
+    // 云凭据列表（凭据管理录入的 + 云同步代存的——选择模式用）
+    api.vault
+      .list()
+      .then((arr) => {
+        const cloud = (Array.isArray(arr) ? arr : []).filter(
+          (c) => c.kind && c.kind.startsWith("cloud_"),
+        );
+        setCloudCreds(cloud);
+      })
+      .catch(() => {
+        // 凭据列表加载失败不阻塞（手填模式可用）
+      });
   }, [loadHistory]);
 
   const runEnum = async () => {
@@ -123,20 +138,23 @@ export default function AssetCollectPage() {
   };
 
   const runCloudSync = async () => {
-    if (!accessKeyId.trim() || !accessKeySecret.trim()) {
-      toast.error(t("请填写 AccessKeyId 与 AccessKeySecret"));
+    // 双模式：选了凭据名走 vault 取钥；否则手填 AK/SK（用完代存）
+    const usingCred = selectedCredName.trim() !== "";
+    if (!usingCred && (!accessKeyId.trim() || !accessKeySecret.trim())) {
+      toast.error(t("请选择已有凭据，或填写 AccessKeyId 与 AccessKeySecret"));
       return;
     }
     setCloudBusy(true);
     setCloudResult(null);
     try {
-      // 内联 AK/SK 直接传给同步 API（后端代存 vault——加密留存，下次免填）
-      const r = await api.assetCollect.cloudSyncDirect(
-        cloudPlatform,
-        accessKeyId.trim(),
-        accessKeySecret.trim(),
-        companyName.trim() || undefined,
-      );
+      const r = usingCred
+        ? await api.assetCollect.cloudSyncByCredential(cloudPlatform, selectedCredName.trim(), companyName.trim() || undefined)
+        : await api.assetCollect.cloudSyncDirect(
+            cloudPlatform,
+            accessKeyId.trim(),
+            accessKeySecret.trim(),
+            companyName.trim() || undefined,
+          );
       setCloudResult(r.result);
       toast.success(t("云平台同步完成") + `: ${r.result?.assets_upserted ?? 0} ${t("条资产")}`);
       loadHistory();
@@ -312,7 +330,27 @@ export default function AssetCollectPage() {
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="cloud-ak">AccessKeyId / SecretId</Label>
+                <Label htmlFor="cloud-cred">{t("选择凭据（可选——凭据管理录入的）")}</Label>
+                <Input
+                  id="cloud-cred"
+                  list="cloud-cred-list"
+                  value={selectedCredName}
+                  onChange={(e) => setSelectedCredName(e.target.value)}
+                  placeholder={t("选已有云凭据（留空则手填 AK/SK）")}
+                />
+                <datalist id="cloud-cred-list">
+                  {cloudCreds.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.username ?? ""}
+                    </option>
+                  ))}
+                </datalist>
+              </div>
+              <div className="grid gap-1.5 opacity-60 empty:opacity-100">
+                <Label htmlFor="cloud-ak">
+                  {t("或手填 AccessKeyId / SecretId")}
+                  {selectedCredName.trim() ? t("（已选凭据——手填忽略）") : ""}
+                </Label>
                 <Input
                   id="cloud-ak"
                   value={accessKeyId}
@@ -322,7 +360,9 @@ export default function AssetCollectPage() {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="cloud-sk">AccessKeySecret</Label>
+                <Label htmlFor="cloud-sk">
+                  AccessKeySecret{selectedCredName.trim() ? t("（已选凭据时忽略）") : ""}
+                </Label>
                 <Input
                   id="cloud-sk"
                   type="password"
