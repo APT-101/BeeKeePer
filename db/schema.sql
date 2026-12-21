@@ -1430,3 +1430,21 @@ CREATE TABLE IF NOT EXISTS firmware_extracts (
 );
 -- 存量升级：早期建表缺 created_by（worker 登记来源）。
 ALTER TABLE firmware_extracts ADD COLUMN IF NOT EXISTS created_by TEXT NOT NULL DEFAULT '';
+
+-- =====================================================================
+-- P. 资产收集中心：收集任务账本（asset_collections）
+-- =====================================================================
+-- 每次收集运行的审计：source 归因（cloud_aliyun|cloud_tencent|subdomain_enum|
+-- manual_import|connector:*）+ 参数快照 + 发现/更新计数 + 产出资产 ID 列表。
+CREATE TABLE IF NOT EXISTS asset_collections (
+    id          BIGSERIAL PRIMARY KEY,
+    source      TEXT NOT NULL,
+    params      JSONB NOT NULL DEFAULT '{}',
+    created_by  TEXT NOT NULL DEFAULT '',
+    discovered  INT NOT NULL DEFAULT 0,
+    updated     INT NOT NULL DEFAULT 0,
+    asset_ids   BIGINT[] NOT NULL DEFAULT '{}',
+    started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    finished_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_asset_coll_source ON asset_collections (source, started_at DESC);

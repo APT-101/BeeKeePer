@@ -386,6 +386,28 @@ export const api = {
       running: boolean;
     }>("/kb/sync"),
   kbStats: () => get<{ root: string; kinds: Record<string, number> }>("/kb/stats"),
+  // 资产收集中心（P1：子域枚举 / 手动导入 / 收集历史）
+  assetCollect: {
+    subdomain: (rootDomain: string, brute: boolean) =>
+      post<{ collection_id: number; report: { root_domain: string; wildcard: boolean; wildcard_value: string; discovered: { subdomain: string; record_type: string; record_value: string; source: string }[]; from_ctrtsh: number; from_brute: number; errors?: string[] }; assets_upserted: number }>(
+        "/assets/collect/subdomain",
+        { root_domain: rootDomain, brute },
+      ),
+    import: (text: string) =>
+      post<{
+        collection_id: number;
+        recognized: number;
+        imported: number;
+        discovered: number;
+        updated: number;
+        skipped: string[];
+        message?: string;
+      }>("/assets/collect/import", { text }),
+    history: (limit = 20) =>
+      get<{ collections: { ID: number; Source: string; Discovered: number; Updated: number; StartedAt: string; FinishedAt: string | null }[] }>(
+        `/assets/collect/history?limit=${limit}`,
+      ),
+  },
   // ---- 目标管理（总览）----
   // 本任务全部目标（text/vulnclass/state）。
   taskGoals: (id: string) =>

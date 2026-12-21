@@ -1,0 +1,281 @@
+"use client";
+
+import * as React from "react";
+
+import { GlobeIcon, ImportIcon, ListIcon, SearchIcon, SparklesIcon } from "lucide-react";
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { api } from "@/lib/api";
+import { t } from "@/lib/i18n";
+
+type EnumResult = {
+  subdomain: string;
+  record_type: string;
+  record_value: string;
+  source: string;
+};
+
+type EnumReport = {
+  root_domain: string;
+  wildcard: boolean;
+  wildcard_value: string;
+  discovered: EnumResult[];
+  from_ctrtsh: number;
+  from_brute: number;
+  errors?: string[];
+};
+
+type ImportResult = {
+  collection_id: number;
+  recognized: number;
+  imported: number;
+  discovered: number;
+  updated: number;
+  skipped: string[];
+  message?: string;
+};
+
+type CollectionRecord = {
+  ID: number;
+  Source: string;
+  Discovered: number;
+  Updated: number;
+  StartedAt: string;
+  FinishedAt: string | null;
+};
+
+export default function AssetCollectPage() {
+  const [rootDomain, setRootDomain] = React.useState("");
+  const [brute, setBrute] = React.useState(true);
+  const [enumBusy, setEnumBusy] = React.useState(false);
+  const [enumReport, setEnumReport] = React.useState<EnumReport | null>(null);
+
+  const [importText, setImportText] = React.useState("");
+  const [importBusy, setImportBusy] = React.useState(false);
+  const [importResult, setImportResult] = React.useState<ImportResult | null>(null);
+
+  const [history, setHistory] = React.useState<CollectionRecord[]>([]);
+
+  const loadHistory = React.useCallback(() => {
+    api.assetCollect
+      .history(20)
+      .then((r) => setHistory(r.collections ?? []))
+      .catch(() => {});
+  }, []);
+
+  React.useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
+
+  const runEnum = async () => {
+    const domain = rootDomain.trim();
+    if (!domain || !domain.includes(".")) {
+      toast.error(t("请输入有效的根域名（如 example.com）"));
+      return;
+    }
+    setEnumBusy(true);
+    setEnumReport(null);
+    try {
+      const r = await api.assetCollect.subdomain(domain, brute);
+      setEnumReport(r.report);
+      toast.success(t("子域枚举完成") + `: ${r.report?.discovered?.length ?? 0} ${t("条发现")}`);
+      loadHistory();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setEnumBusy(false);
+    }
+  };
+
+  const runImport = async () => {
+    if (!importText.trim()) {
+      toast.error(t("请粘贴资产列表（每行一条：URL / IP / 域名）"));
+      return;
+    }
+    setImportBusy(true);
+    setImportResult(null);
+    try {
+      const r = await api.assetCollect.import(importText);
+      setImportResult(r);
+      toast.success(t("导入完成") + `: ${r.imported} ${t("条资产")}`);
+      loadHistory();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setImportBusy(false);
+    }
+  };
+
+  return (
+    <div className="p-4 md:p-6">
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold">{t("资产收集")}</h1>
+        <p className="text-sm text-muted-foreground">
+          {t("主动收集目标资产：子域枚举（证书透明日志 + DNS 字典）/ 手动批量导入 / 云平台同步（规划中）")}
+        </p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* 通道② 子域枚举 */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <SearchIcon className="h-4 w-4" /> {t("子域名枚举")}
+            </CardTitle>
+            <CardDescription>
+              {t("证书透明日志（crt.sh）+ DNS 字典爆破 + 泛解析防护——零凭据被动收集")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex gap-2">
+              <Input
+                value={rootDomain}
+                onChange={(e) => setRootDomain(e.target.value)}
+                placeholder="example.com"
+                className="flex-1"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") runEnum();
+                }}
+              />
+              <Button onClick={runEnum} disabled={enumBusy}>
+                {enumBusy ? t("枚举中…") : t("开始枚举")}
+              </Button>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Checkbox id="brute" checked={brute} onCheckedChange={(v) => setBrute(v === true)} />
+              <Label htmlFor="brute" className="text-muted-foreground">
+                {t("启用 DNS 字典爆破（约 200 常用前缀——补证书日志未收录的内部域）")}
+              </Label>
+            </div>
+
+            {enumReport && (
+              <div className="space-y-2 rounded-md border bg-muted/30 p-3 text-sm">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary">
+                    crt.sh: {enumReport.from_ctrtsh}
+                  </Badge>
+                  <Badge variant="secondary">
+                    DNS {t("爆破")}: {enumReport.from_brute}
+                  </Badge>
+                  {enumReport.wildcard && (
+                    <Badge variant="destructive">{t("泛解析域")}</Badge>
+                  )}
+                </div>
+                {(enumReport.errors?.length ?? 0) > 0 && (
+                  <p className="text-xs text-muted-foreground">{enumReport.errors?.join("；")}</p>
+                )}
+                <div className="max-h-64 overflow-y-auto">
+                  {enumReport.discovered.map((d) => (
+                    <div key={d.subdomain} className="flex items-baseline justify-between gap-2 py-0.5 text-xs">
+                      <span className="font-mono">{d.subdomain}</span>
+                      <span className="text-muted-foreground">
+                        {d.record_type} → {d.record_value}
+                        <span className="ml-1 text-[10px]">({d.source})</span>
+                      </span>
+                    </div>
+                  ))}
+                  {enumReport.discovered.length === 0 && (
+                    <p className="text-muted-foreground">{t("未发现子域")}</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* 通道④ 手动导入 */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ImportIcon className="h-4 w-4" /> {t("手动 / 批量导入")}
+            </CardTitle>
+            <CardDescription>
+              {t("每行一条——类型自动识别：http(s) URL → 服务 / 纯 IP → IP / 域名 → 子域")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Textarea
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder={"https://api.example.com\n192.168.1.10\ninternal.example.com\n# 注释行忽略"}
+              className="min-h-40 font-mono text-sm"
+            />
+            <Button onClick={runImport} disabled={importBusy}>
+              {importBusy ? t("导入中…") : t("导入资产")}
+            </Button>
+
+            {importResult && (
+              <div className="space-y-1 rounded-md border bg-muted/30 p-3 text-sm">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary">{t("识别")}: {importResult.recognized}</Badge>
+                  <Badge variant="secondary">{t("导入")}: {importResult.imported}</Badge>
+                  {(importResult.skipped?.length ?? 0) > 0 && (
+                    <Badge variant="destructive">{t("忽略")}: {importResult.skipped.length}</Badge>
+                  )}
+                </div>
+                {(importResult.skipped?.length ?? 0) > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("未识别行")}: {importResult.skipped.slice(0, 5).join(", ")}
+                    {importResult.skipped.length > 5 ? "…" : ""}
+                  </p>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* 通道① 云平台（P2 预告） */}
+        <Card className="opacity-70">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <GlobeIcon className="h-4 w-4" /> {t("云平台同步")}
+              <Badge variant="outline">{t("规划中")}</Badge>
+            </CardTitle>
+            <CardDescription>
+              {t("阿里云 / 腾讯云 API 直连——域名记录、公网 IP、负载均衡（P2 交付，凭据走加密库）")}
+            </CardDescription>
+          </CardHeader>
+        </Card>
+
+        {/* 收集历史（账本） */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ListIcon className="h-4 w-4" /> {t("收集记录")}
+            </CardTitle>
+            <CardDescription>{t("最近 20 次收集运行（来源 / 发现数 / 时间）")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {history.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("暂无收集记录")}</p>
+            ) : (
+              <div className="max-h-64 overflow-y-auto text-sm">
+                {history.map((c) => (
+                  <div key={c.ID} className="flex items-center justify-between gap-2 py-1">
+                    <span className="flex items-center gap-1.5">
+                      <SparklesIcon className="h-3 w-3 text-muted-foreground" />
+                      <span className="font-mono text-xs">{c.Source}</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      +{c.Discovered} / ~{c.Updated}
+                      <span className="ml-2">
+                        {c.StartedAt ? new Date(c.StartedAt).toLocaleString() : ""}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
