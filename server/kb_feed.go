@@ -159,12 +159,18 @@ func (s *Server) syncKEV(ctx context.Context) (int, error) {
 被 CISA KEV 收录 = 存在真实在野利用。验证思路：按产品版本对照确认目标是否在受影响范围；
 利用细节参考 KEV 条目的 requiredAction 与公开 PoC（检索前先 kb_search 组件名）。
 
+## 参考链接
+- 官方通告（KEV 条目）：https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- NVD 详情页（含参考链接与 CVSS）：https://nvd.nist.gov/vuln/detail/%s
+- 需要公开 PoC/利用分析时：用 WebFetch 访问 NVD 详情页现取参考链接
+ （mitre.org/GitHub Advisory 的条目通常含 PoC 仓库地址）。
+
 ## 修复确认
 %s
 
 ---
 来源：CISA KEV feed 同步（dateAdded %s，sync %s）
-`, id, v.Vendor, v.Product, v.Vendor, v.Product, orDash(v.Required), orDash(v.Ransomware), orDash(v.Desc), orDash(v.Required), v.DateAdded, time.Now().Format("2006-01-02"))
+`, id, v.Vendor, v.Product, v.Vendor, v.Product, orDash(v.Required), orDash(v.Ransomware), orDash(v.Desc), id, orDash(v.Required), v.DateAdded, time.Now().Format("2006-01-02"))
 		if werr := os.WriteFile(path, []byte(md), 0o644); werr == nil {
 			written++
 		}
@@ -192,6 +198,11 @@ func (s *Server) syncNVDRecent(ctx context.Context, days int) (int, error) {
 					Lang  string `json:"lang"`
 					Value string `json:"value"`
 				} `json:"descriptions"`
+				References []struct {
+					URL    string `json:"url"`
+					Source string `json:"source"`
+					Tags   []string `json:"tags"`
+				} `json:"references"`
 				Metrics struct {
 					CVSS31 []struct {
 						Data struct {
@@ -240,6 +251,9 @@ func (s *Server) syncNVDRecent(ctx context.Context, days int) (int, error) {
 		if _, err := os.Stat(path); err == nil {
 			continue
 		}
+		// references 渲染：优先 PoC/Exploit/Technical 标签，其次 Advisory/GitHub
+		// 官方源，上限 6 条（防条目膨胀——agent 用 WebFetch 按需现取全文）。
+		refs := nvdRefLinks(item.CVE.References, 6)
 		md := fmt.Sprintf(`# %s 相关组件 CVE（NVD 同步%s）
 
 ## 漏洞描述
@@ -249,15 +263,68 @@ func (s *Server) syncNVDRecent(ctx context.Context, days int) (int, error) {
 - CVSS: %s %s
 - 验证思路：确认目标组件与版本是否在受影响范围（kb_search 组件名查画像），
   按漏洞类型（查 CWE）套用对应 technique 的验证方法。
+- 需要利用细节/公开 PoC 时：用 WebFetch 访问下方参考链接现取（带
+  Exploit/PoC 标签的优先）。
 
+## 参考链接
+%s
 ---
 来源：NVD feed 同步（sync %s）
-`, id, time.Now().Format("2006-01-02"), orDash(desc), orDash(score), orDash(sev), time.Now().Format("2006-01-02"))
+`, id, time.Now().Format("2006-01-02"), orDash(desc), orDash(score), orDash(sev), refs, time.Now().Format("2006-01-02"))
 		if werr := os.WriteFile(path, []byte(md), 0o644); werr == nil {
 			written++
 		}
 	}
 	return written, nil
+}
+
+// nvdRefLinks 渲染 NVD references 为 markdown 链接列表：PoC/Exploit 标签
+// 优先排前，其余保序，上限 limit 条（防条目膨胀——agent 用 WebFetch 按需取）。
+func nvdRefLinks(refs []struct {
+	URL    string   `json:"url"`
+	Source string   `json:"source"`
+	Tags   []string `json:"tags"`
+}, limit int) string {
+	type ref struct {
+		url, source string
+		poc         bool
+	}
+	var out []ref
+	for _, r := range refs {
+		u := strings.TrimSpace(r.URL)
+		if u == "" || !strings.HasPrefix(u, "http") {
+			continue
+		}
+		poc := false
+		for _, t := range r.Tags {
+			lt := strings.ToLower(t)
+			if strings.Contains(lt, "exploit") || strings.Contains(lt, "poc") || strings.Contains(lt, "technical") {
+				poc = true
+				break
+			}
+		}
+		out = append(out, ref{url: u, source: strings.TrimSpace(r.Source), poc: poc})
+	}
+	// PoC 优先稳定排序（保原序的同类型次序）。
+	sort.SliceStable(out, func(i, j int) bool { return out[i].poc && !out[j].poc })
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	var b strings.Builder
+	for _, r := range out {
+		label := r.url
+		if r.source != "" {
+			label = fmt.Sprintf("%s — %s", r.url, r.source)
+		}
+		if r.poc {
+			label += "（含 PoC/利用）"
+		}
+		b.WriteString("- " + label + "\n")
+	}
+	if b.Len() == 0 {
+		return "- （feed 无参考链接——可 WebFetch https://nvd.nist.gov/vuln/detail 查询）\n"
+	}
+	return b.String()
 }
 
 // httpFetchJSON GET JSON feed（超时 + 大小上限 16MB）。

@@ -193,6 +193,9 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 
 	if dataDir != "" {
 		m.KBDir = filepath.Join(dataDir, "knowledge") // P3 提取管线根
+		m.semanticKB = func(ctx context.Context, taskID int64) { // LLM 语义提取（终态后异步；LLM 未配置时内部静默跳过）
+			kbSemanticExtract(ctx, s, taskID)
+		}
 	}
 	// 知识库 feed 同步调度（每日 KEV+NVD——更新通道② 知识保鲜；无 DB 时跳过）。
 	if m.pg != nil && dataDir != "" {

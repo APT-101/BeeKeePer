@@ -221,6 +221,10 @@ type DeleteTaskResult struct {
 // graph + config) and the in-memory set of task handles.
 type Manager struct {
 	KBDir string // 知识库根目录（P3 提取管线写入 candidates/）
+	// semanticKB 由 server 侧注入（kb_semantic.go 的 kbSemanticExtract）：
+	// 终态后 LLM 通读 findings 提炼可泛化模式。Manager 不持有 provider/ctx，
+	// Server 装配时经闭包捕获自身。nil = 未启用（行为不变）。
+	semanticKB func(ctx context.Context, taskID int64)
 	dir         string
 	pg          *pgdb.DB
 	assets      *pgdb.AssetStore
@@ -1549,6 +1553,9 @@ func (m *Manager) onTaskDoneKB(id string, n int64) {
 		defer func() { _ = recover() }()
 		kbExtractFromTask(m.pg, m.KBDir, n)
 		collectWorkspaceCandidates(m.dir, m.KBDir, n) // P3-full：agent 沉淀的模式候选
+		if m.semanticKB != nil {
+			m.semanticKB(context.Background(), n) // LLM 语义提取（kb_semantic.go 注入；内部自带超时）
+		}
 	}()
 }
 
