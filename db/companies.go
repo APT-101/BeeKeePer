@@ -229,7 +229,7 @@ func (s *CompanyStore) DeleteCompanyWithAssets(id int64, deleteAssets bool) (ass
 		//     （子域按 root_domain 字段关联——收集通道经 scope 归属链挂靠）
 		//   ③ ip 字段命中企业 ip/cidr scope 规则的 IP 资产（云同步 ECS scope）
 		//   ④ bound_domains 后缀匹配 scope 根域（解析桥接：子域 A 记录解析出
-		//     的 IP 在 bound_domains 挂的是子域全名——mailgun.novastar.tech，
+		//     的 IP 在 bound_domains 挂的是子域全名——sub.example.com，
 		//     不能用根域精确匹配，须 endswith 后缀判定）
 		// 先在 scope 删除前收集要删的资产 ID（scope 行随 companies 级联删除）。
 		res, err := tx.Exec(`
