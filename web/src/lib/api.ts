@@ -522,6 +522,43 @@ export const api = {
   // ---- workspace file manager (workDir) ----
   workspaceList: (path = "") => get<WorkspaceListing>(`/workspace/list?path=${encodeURIComponent(path)}`),
   workspaceRead: (path: string) => get<WorkspaceFile>(`/workspace/read?path=${encodeURIComponent(path)}`),
+  // 报告交付（P2 docx）：模板上传（FormData）/ 列表 / 生成 / 报告列表。
+  reportTemplateUpload: async (fd: FormData) => {
+    const token = getToken();
+    const r = await fetch(`/api/report/templates`, {
+      method: "POST",
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: fd,
+    });
+    return r;
+  },
+  reportDocxGenerate: (input: {
+    task_id: number;
+    template_id: number;
+    company_id?: number;
+    params: { project?: string; product?: string; version?: string; tester?: string; reviewer?: string };
+  }) => post<{ report_id: number; title: string; download: string }>("/report/docx/generate", input),
+  reportDocxList: (limit = 100) =>
+    get<
+      | {
+          id: number;
+          task_id?: number;
+          title: string;
+          file_path: string;
+          created_at: string;
+        }[]
+      | { reports: { id: number; task_id?: number; title: string; file_path: string; created_at: string }[] }
+    >(`/report/docx?limit=${limit}`),
+  reportTemplateList: (category?: string) =>
+    get<
+      | {
+          id: number;
+          name: string;
+          category: string;
+          description: string;
+        }[]
+      | { templates: { id: number; name: string; category: string; description: string }[] }
+    >(`/report/templates${category ? `?category=${category}` : ""}`),
   workspaceWrite: (path: string, content: string) =>
     post<{ ok: boolean; path: string }>(`/workspace/write`, { path, content }),
   workspaceMkdir: (path: string) => post<{ ok: boolean; path: string }>(`/workspace/mkdir`, { path }),

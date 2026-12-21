@@ -69,6 +69,7 @@ type Server struct {
 
 	skillDir string // root directory for skill subdirectories
 	knowledgeDir string // knowledge base root (dataDir/knowledge) - P0 file-mode KB
+	dataDirField string // 数据根目录（reports/report-templates/scripts 的父——P2 报告模块）
 	jwtKey   []byte // HS256 signing key loaded from / generated into dataDir/jwt.key
 
 	// concMu serializes concurrency-cap decisions (admission + reconcile) so a
@@ -181,7 +182,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	if err != nil {
 		log.Fatalf("[auth] JWT key: %v", err)
 	}
-	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, knowledgeDir: filepath.Join(dataDir, "knowledge"), jwtKey: key, chatBusy: map[string]bool{},
+	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, knowledgeDir: filepath.Join(dataDir, "knowledge"), dataDirField: dataDir, jwtKey: key, chatBusy: map[string]bool{},
 		chatCancel: map[string]context.CancelCauseFunc{}, triggerQ: map[string][]triggeredRun{},
 		triggerActive: map[string]int{}, triggerCfg: map[string]triggerBehavior{},
 		profAgents: map[int64]*profBundle{}, profChatAgents: map[int64]*agent.ChatAgent{},
@@ -1094,6 +1095,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/reports/{id}", s.reportGetHTTP)            // 报告详情（含 markdown）
 	mux.HandleFunc("DELETE /api/reports/{id}", s.reportDeleteHTTP)      // 删除报告
 	mux.HandleFunc("GET /api/reports/{id}/export", s.reportExportHTTP)  // 导出下载
+	// 报告交付（P2 docx——模板库 + 生成下载 + 企业元信息；与 A1 markdown 报告并存）
+	mux.HandleFunc("POST /api/report/docx/generate", s.handleReportGenerate)
+	mux.HandleFunc("GET /api/report/docx", s.handleReportList)
+	mux.HandleFunc("GET /api/report/docx/{id}/download", s.handleReportDownload)
+	mux.HandleFunc("GET /api/report/templates", s.handleReportTemplateList)
+	mux.HandleFunc("POST /api/report/templates", s.handleReportTemplateUpload)
+	mux.HandleFunc("PUT /api/report/company-meta", s.handleReportCompanyMeta)
 	// M2 动态轨：Device Worker 命令队列 + 管理 API（WS 反连已移除——
 	// 传输层为 HTTP 轮询命令队列，见 mobilegateway.go 头注释）
 	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP) // Worker 认证 token 读写 + Worker 在线状态

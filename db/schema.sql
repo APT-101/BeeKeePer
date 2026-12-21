@@ -1452,3 +1452,39 @@ CREATE TABLE IF NOT EXISTS asset_collections (
     finished_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_asset_coll_source ON asset_collections (source, started_at DESC);
+
+-- =====================================================================
+-- Q. 报告管理：模板库 + 报告实例（P1/P2——docx 母版渲染交付）
+-- =====================================================================
+
+-- 报告模板（按测试对象分类：web/code/mobile/firmware/ai/windows）
+CREATE TABLE IF NOT EXISTS report_templates (
+    id           BIGSERIAL PRIMARY KEY,
+    name         TEXT NOT NULL,
+    category     TEXT NOT NULL CHECK (category IN ('web','code','mobile','firmware','ai','windows','other')),
+    description  TEXT NOT NULL DEFAULT '',
+    file_path    TEXT NOT NULL,                       -- dataDir/report-templates/<id>-<nkey>.docx
+    placeholders JSONB NOT NULL DEFAULT '{}',        -- 模板占位符清单（渲染提示用）
+    created_by   TEXT NOT NULL DEFAULT '',
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (category, name)
+);
+
+-- 报告实例（docx 交付物——区别于旧 markdown reports 表）
+CREATE TABLE IF NOT EXISTS report_docx (
+    id          BIGSERIAL PRIMARY KEY,
+    task_id     BIGINT REFERENCES tasks(id) ON DELETE SET NULL,
+    template_id BIGINT REFERENCES report_templates(id) ON DELETE SET NULL,
+    company_id  BIGINT REFERENCES companies(id) ON DELETE SET NULL,
+    title       TEXT NOT NULL,
+    file_path   TEXT NOT NULL,                       -- dataDir/reports/<id>.docx
+    params      JSONB NOT NULL DEFAULT '{}',        -- 生成参数快照
+    created_by  TEXT NOT NULL DEFAULT '',
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_report_docx_task ON report_docx (task_id, created_at DESC);
+
+-- 企业报告扩展（logo 已有 companies.logo 列——报告元信息）
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS report_meta JSONB NOT NULL DEFAULT '{}';
+
