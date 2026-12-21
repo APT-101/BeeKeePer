@@ -33,27 +33,30 @@ func (s *Server) collectTaskReportData(taskID int64, p reportDataParams) (map[st
 	rs := s.m.pg.Reports()
 	_ = rs
 
-	// 任务基本信息（时间范围/名称）
+	// 任务基本信息（时间范围/名称 + exploration_id——findings 关联键）
 	var taskName string
 	var createdAt time.Time
-	err := s.m.pg.QueryRow(`SELECT COALESCE(name, description), created_at FROM tasks WHERE id=$1`, taskID).
-		Scan(&taskName, &createdAt)
+	var explorationID int64
+	err := s.m.pg.QueryRow(`
+SELECT COALESCE(name, description), created_at, exploration_id FROM tasks WHERE id=$1`, taskID).
+		Scan(&taskName, &createdAt, &explorationID)
 	if err != nil {
 		return nil, fmt.Errorf("任务不存在: %w", err)
 	}
 
 	// findings（确认态优先——三态裁决里 confirmed 是交付级）
+	// 关联链：tasks.exploration_id → exploration_nodes.exploration_id
 	type findingRow struct {
-		Name        string
-		Summary     string
-		Severity    string
-		Vulnclass   string
-		Status      string
+		Name      string
+		Summary   string
+		Severity  string
+		Vulnclass string
+		Status    string
 	}
 	rows, err := s.m.pg.Query(`
-SELECT payload->>'name', COALESCE(payload->>'summary',''), COALESCE(payload->>'severity','中'),
-       COALESCE(payload->>'vulnclass','通用'), COALESCE(payload->>'status','pending')
-FROM exploration_nodes WHERE kind='finding' AND task_id=$1 ORDER BY id`, taskID)
+SELECT n.payload->>'name', COALESCE(n.payload->>'summary',''), COALESCE(n.payload->>'severity','中'),
+       COALESCE(n.payload->>'vulnclass','通用'), n.state
+FROM exploration_nodes n WHERE n.kind='finding' AND n.exploration_id=$1 ORDER BY n.id`, explorationID)
 	if err != nil {
 		return nil, err
 	}
