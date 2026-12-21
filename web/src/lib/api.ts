@@ -386,6 +386,25 @@ export const api = {
       running: boolean;
     }>("/kb/sync"),
   kbStats: () => get<{ root: string; kinds: Record<string, number> }>("/kb/stats"),
+  // 凭据管理（vault）：列表元数据（无密文）/创建/删除。
+  vault: {
+    list: () =>
+      get<{
+        items: {
+          id: number;
+          name: string;
+          kind: string;
+          host?: string;
+          username?: string;
+          notes?: string;
+          created_at: string;
+          access_count?: number;
+        }[];
+      }>("/vault/credentials"),
+    create: (input: { name: string; kind: string; username?: string; secret: string; host?: string; notes?: string }) =>
+      put<{ id: number; name: string }>("/vault/credentials", input),
+    remove: (id: number) => del(`/vault/credentials/${id}`),
+  },
   // 资产收集中心（P1：子域枚举 / 手动导入 / 收集历史）
   assetCollect: {
     subdomain: (rootDomain: string, brute: boolean) =>

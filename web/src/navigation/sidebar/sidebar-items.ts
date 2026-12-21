@@ -9,6 +9,7 @@ import {
   FolderOpen,
   FolderSync,
   Globe,
+  KeyRound,
   LayoutDashboard,
   LayoutTemplate,
   type LucideIcon,
@@ -127,6 +128,7 @@ export const sidebarItems: NavGroup[] = [
     label: t("系统"),
     items: [
       { id: "tools", title: t("工具"), url: "/system/tools", icon: Wrench },
+      { id: "vault", title: t("凭据管理"), url: "/system/vault", icon: KeyRound },
       { id: "intercept", title: t("拦截规则"), url: "/system/intercept", icon: ShieldAlert },
       { id: "logs", title: t("日志"), url: "/system/logs", icon: ScrollText },
       { id: "settings", title: t("系统配置"), url: "/system/settings", icon: Settings2 },
