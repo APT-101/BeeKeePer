@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { DownloadIcon, FileTextIcon, PlusIcon, TrashIcon, UploadIcon } from "lucide-react";
+import { BuildingIcon, DownloadIcon, FileTextIcon, PlusIcon, TrashIcon, UploadIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -54,12 +54,16 @@ export default function ReportManagePage() {
         <TabsList>
           <TabsTrigger value="reports">{t("报告")}</TabsTrigger>
           <TabsTrigger value="templates">{t("模板库")}</TabsTrigger>
+          <TabsTrigger value="company">{t("企业档案")}</TabsTrigger>
         </TabsList>
         <TabsContent value="reports" className="mt-4">
           <ReportsTab />
         </TabsContent>
         <TabsContent value="templates" className="mt-4">
           <TemplatesTab />
+        </TabsContent>
+        <TabsContent value="company" className="mt-4">
+          <CompanyLogoTab />
         </TabsContent>
       </Tabs>
     </div>
@@ -307,5 +311,118 @@ function TemplatesTab() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+
+// CompanyLogoTab 企业档案：选企业 → 上传 logo（dataDir/logos/ → 报告注入）+ 预览。
+function CompanyLogoTab() {
+  const [companies, setCompanies] = React.useState<{ id: number; name: string; logo?: string }[]>([]);
+  const [companyId, setCompanyId] = React.useState<string>("");
+  const [file, setFile] = React.useState<File | null>(null);
+  const [preview, setPreview] = React.useState<string>("");
+  const [uploading, setUploading] = React.useState(false);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    api.companies().then((arr) => {
+      const list = Array.isArray(arr) ? arr : [];
+      setCompanies(list);
+      if (list.length > 0) setCompanyId(String(list[0].id));
+    }).catch(() => {});
+  }, []);
+
+  const selected = companies.find((c) => String(c.id) === companyId);
+
+  const pickFile = (f: File | null) => {
+    setFile(f);
+    if (f) {
+      const reader = new FileReader();
+      reader.onload = (e) => setPreview(e.target?.result as string);
+      reader.readAsDataURL(f);
+    } else {
+      setPreview("");
+    }
+  };
+
+  const upload = async () => {
+    if (!companyId || !file) {
+      toast.error(t("请选择企业并选择 logo 文件（png/jpg/svg ≤2MB）"));
+      return;
+    }
+    setUploading(true);
+    try {
+      const r = await api.companyLogoUpload(Number(companyId), file);
+      if (r.ok) {
+        toast.success(t("企业 logo 已上传（生成报告时注入封面/页眉）"));
+        setFile(null);
+        setPreview("");
+        if (fileRef.current) fileRef.current.value = "";
+      } else {
+        const err = await r.text();
+        toast.error(err.slice(0, 150) || `HTTP ${r.status}`);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <BuildingIcon className="h-4 w-4" /> {t("企业 Logo")}
+        </CardTitle>
+        <CardDescription>
+          {t("上传企业 logo——生成 docx 报告时注入封面/页眉（companies.logo 加密本地存储）")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <div className="grid gap-1.5">
+          <Label>{t("选择企业")}</Label>
+          <Select value={companyId} onValueChange={setCompanyId}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("选择企业")} />
+            </SelectTrigger>
+            <SelectContent>
+              {companies.map((c) => (
+                <SelectItem key={c.id} value={String(c.id)}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="logo-file">{t("Logo 文件（png/jpg/svg ≤2MB）")}</Label>
+          <input
+            ref={fileRef}
+            id="logo-file"
+            type="file"
+            accept=".png,.jpg,.jpeg,.svg"
+            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+            className="text-sm"
+          />
+        </div>
+        {preview && (
+          <div className="rounded-md border bg-muted/30 p-3">
+            <p className="mb-2 text-xs text-muted-foreground">{t("预览")}：</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview} alt="logo preview" className="h-16 w-auto object-contain" />
+          </div>
+        )}
+        {selected?.logo && !preview && (
+          <p className="text-xs text-muted-foreground">
+            {t("已有 logo")}：<span className="font-mono">{selected.logo}</span>
+          </p>
+        )}
+        <Button onClick={upload} disabled={uploading || companies.length === 0}>
+          <UploadIcon data-icon="inline-start" />
+          {uploading ? t("上传中…") : t("上传 Logo")}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

@@ -114,6 +114,16 @@ RETURNING id, (xmax = 0)`, name, nkey, logoVal).Scan(&id, &created)
 	return
 }
 
+// SetCompanyLogo 更新企业 logo 路径（报告封面/页眉注入用——空串=清除）。
+func (s *CompanyStore) SetCompanyLogo(id int64, logo string) error {
+	var v any
+	if logo != "" {
+		v = logo
+	}
+	_, err := s.db.Exec(`UPDATE companies SET logo = $2, updated_at = now() WHERE id = $1`, id, v)
+	return err
+}
+
 // CreateCompanyWithScope creates a company without updating an existing row.
 // The company, its valid initial scope rules, and derived asset attribution are
 // committed atomically. Invalid inputs retain the legacy partial-validation

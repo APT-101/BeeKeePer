@@ -380,6 +380,55 @@ func (s *Server) handleReportCompanyMeta(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
 
+// handleCompanyLogoUpload POST /api/report/company-logo（multipart: file + company_id）
+// logo 落盘 dataDir/logos/<company_id>.<ext> → companies.logo 存路径（报告生成注入）。
+func (s *Server) handleCompanyLogoUpload(w http.ResponseWriter, r *http.Request) {
+	cs := s.companyStore()
+	if cs == nil {
+		writeErr(w, 503, "database unavailable")
+		return
+	}
+	companyID, err := parseInt64(r.FormValue("company_id"))
+	if err != nil || companyID <= 0 {
+		writeErr(w, 400, "company_id 必填")
+		return
+	}
+	f, hdr, err := r.FormFile("file")
+	if err != nil {
+		writeErr(w, 400, "file 必填（png/jpg/svg）")
+		return
+	}
+	defer f.Close()
+	// 2MB 上限 + 扩展白名单
+	if hdr.Size > 2<<20 {
+		writeErr(w, 413, "logo 过大（>2MB）")
+		return
+	}
+	ext := strings.ToLower(filepath.Ext(hdr.Filename))
+	if !oneOf(ext, ".png", ".jpg", ".jpeg", ".svg") {
+		writeErr(w, 400, "仅支持 png/jpg/svg")
+		return
+	}
+	logoDir := filepath.Join(s.dataDir(), "logos")
+	os.MkdirAll(logoDir, 0o755)
+	fpath := filepath.Join(logoDir, fmt.Sprintf("company-%d%s", companyID, ext))
+	out, err := os.Create(fpath)
+	if err != nil {
+		writeErr(w, 500, "logo 保存失败: "+err.Error())
+		return
+	}
+	defer out.Close()
+	if _, err := io.Copy(out, f); err != nil {
+		writeErr(w, 500, "logo 写入失败: "+err.Error())
+		return
+	}
+	if err := cs.SetCompanyLogo(companyID, fpath); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "logo_path": fpath})
+}
+
 // dataDir 返回数据根目录。
 func (s *Server) dataDir() string { return s.dataDirField }
 

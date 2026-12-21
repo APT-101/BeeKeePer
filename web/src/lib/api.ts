@@ -559,6 +559,19 @@ export const api = {
         }[]
       | { templates: { id: number; name: string; category: string; description: string }[] }
     >(`/report/templates${category ? `?category=${category}` : ""}`),
+  // 企业 logo 上传（multipart → dataDir/logos/ → companies.logo）
+  companyLogoUpload: async (companyId: number, file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("company_id", String(companyId));
+    const token = getToken();
+    const r = await fetch(`/api/report/company-logo`, {
+      method: "POST",
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: fd,
+    });
+    return r;
+  },
   workspaceWrite: (path: string, content: string) =>
     post<{ ok: boolean; path: string }>(`/workspace/write`, { path, content }),
   workspaceMkdir: (path: string) => post<{ ok: boolean; path: string }>(`/workspace/mkdir`, { path }),
