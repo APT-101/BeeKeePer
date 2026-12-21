@@ -55,7 +55,7 @@ export default function VaultPage() {
     setLoading(true);
     api.vault
       .list()
-      .then((r) => setItems(r.items ?? []))
+      .then((arr) => setItems(Array.isArray(arr) ? arr : []))
       .catch((e) => toast.error(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false));
   }, []);

@@ -387,10 +387,11 @@ export const api = {
     }>("/kb/sync"),
   kbStats: () => get<{ root: string; kinds: Record<string, number> }>("/kb/stats"),
   // 凭据管理（vault）：列表元数据（无密文）/创建/删除。
+  // 后端 GET /vault/credentials 直接返回数组（非 {items} 包装）。
   vault: {
     list: () =>
-      get<{
-        items: {
+      get<
+        {
           id: number;
           name: string;
           kind: string;
@@ -398,9 +399,8 @@ export const api = {
           username?: string;
           notes?: string;
           created_at: string;
-          access_count?: number;
-        }[];
-      }>("/vault/credentials"),
+        }[]
+      >("/vault/credentials"),
     create: (input: { name: string; kind: string; username?: string; secret: string; host?: string; notes?: string }) =>
       put<{ id: number; name: string }>("/vault/credentials", input),
     remove: (id: number) => del(`/vault/credentials/${id}`),
