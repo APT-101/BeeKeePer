@@ -112,12 +112,18 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 6,
+    label: t("Agentic AI"),
+    items: [
+      { id: "llm", title: "LLM", url: "/agentic/llm", icon: Brain },
+      { id: "agents", title: "Agent", url: "/agentic/agents", icon: Bot },
+      { id: "mcp", title: "MCP", url: "/agentic/mcp", icon: Plug },
+      { id: "skills", title: "Skill", url: "/agentic/skills", icon: Sparkles },
+    ],
+  },
+  {
+    id: 7,
     label: t("系统"),
     items: [
-      { id: "llm", title: "LLM", url: "/system/llm", icon: Brain },
-      { id: "agents", title: "Agent", url: "/system/agents", icon: Bot },
-      { id: "mcp", title: "MCP", url: "/system/mcp", icon: Plug },
-      { id: "skills", title: "Skill", url: "/system/skills", icon: Sparkles },
       { id: "tools", title: t("工具"), url: "/system/tools", icon: Wrench },
       { id: "intercept", title: t("拦截规则"), url: "/system/intercept", icon: ShieldAlert },
       { id: "logs", title: t("日志"), url: "/system/logs", icon: ScrollText },

@@ -280,6 +280,7 @@ const EN_DICT: Record<string, string> = {
   "目标资产": "Targets & Assets",
   "知识库": "Knowledge Base",
   "知识条目": "Knowledge Entries",
+  "Agentic AI": "Agentic AI",
   "评审": "Review",
   "批准": "Approve",
   "驳回": "Reject",
