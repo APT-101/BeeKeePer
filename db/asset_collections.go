@@ -7,6 +7,8 @@ package db
 import (
 	"context"
 	"encoding/json"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -59,13 +61,29 @@ func (s *AssetStore) ListAssetCollections(ctx context.Context, limit int) ([]*As
 	for rows.Next() {
 		c := &AssetCollection{}
 		var params []byte
-		var ids []int64
+		var ids string // Postgres BIGINT[] 以 "{1,2}" 文本返回——pq 驱动无数组绑定
 		if err := rows.Scan(&c.ID, &c.Source, &params, &c.CreatedBy, &c.Discovered, &c.Updated, &ids, &c.StartedAt, &c.FinishedAt); err != nil {
 			return nil, err
 		}
 		c.Params = json.RawMessage(params)
-		c.AssetIDs = ids
+		c.AssetIDs = parseBigIntArray(ids)
 		out = append(out, c)
 	}
 	return out, rows.Err()
+}
+
+// parseBigIntArray "{1,2,3}" → []int64（Postgres 数组文本形态解析）。
+func parseBigIntArray(s string) []int64 {
+	s = strings.TrimPrefix(strings.TrimSuffix(strings.TrimSpace(s), "}"), "{")
+	if s == "" || s == "NULL" {
+		return []int64{}
+	}
+	parts := strings.Split(s, ",")
+	out := make([]int64, 0, len(parts))
+	for _, p := range parts {
+		if n, err := strconv.ParseInt(strings.TrimSpace(p), 10, 64); err == nil {
+			out = append(out, n)
+		}
+	}
+	return out
 }
