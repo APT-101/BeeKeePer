@@ -11,7 +11,6 @@ import {
   Globe,
   KeyRound,
   LayoutDashboard,
-  LayoutTemplate,
   type LucideIcon,
   MessageSquare,
   Network,
@@ -72,7 +71,6 @@ export const sidebarItems: NavGroup[] = [
     label: t("总览"),
     items: [
       { id: "dashboard", title: t("仪表盘"), url: "/dashboard", icon: LayoutDashboard },
-      { id: "overview", title: t("扩展能力总览"), url: "/function/overview", icon: LayoutTemplate, badge: "new" },
     ],
   },
   {
