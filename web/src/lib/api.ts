@@ -407,12 +407,12 @@ export const api = {
   },
   // 资产收集中心（P1：子域枚举 / 手动导入 / 收集历史）
   assetCollect: {
-    subdomain: (rootDomain: string, brute: boolean) =>
+    subdomain: (rootDomain: string, brute: boolean, companyName?: string) =>
       post<{ collection_id: number; report: { root_domain: string; wildcard: boolean; wildcard_value: string; discovered: { subdomain: string; record_type: string; record_value: string; source: string }[]; from_ctrtsh: number; from_brute: number; errors?: string[] }; assets_upserted: number }>(
         "/assets/collect/subdomain",
-        { root_domain: rootDomain, brute },
+        { root_domain: rootDomain, brute, company_name: companyName },
       ),
-    import: (text: string) =>
+    import: (text: string, companyName?: string) =>
       post<{
         collection_id: number;
         recognized: number;
@@ -421,7 +421,7 @@ export const api = {
         updated: number;
         skipped: string[];
         message?: string;
-      }>("/assets/collect/import", { text }),
+      }>("/assets/collect/import", { text, company_name: companyName }),
     history: (limit = 20) =>
       get<{ collections: { ID: number; Source: string; Discovered: number; Updated: number; StartedAt: string; FinishedAt: string | null }[] }>(
         `/assets/collect/history?limit=${limit}`,
@@ -441,7 +441,7 @@ export const api = {
         };
       }>("/assets/collect/cloud/aliyun", { credential_name: credentialName, regions }),
     // 直传模式：AK/SK 表单内联提交（后端代存加密库——下次免填）
-    cloudSyncDirect: (platform: string, accessKeyId: string, accessKeySecret: string, regions?: string[]) =>
+    cloudSyncDirect: (platform: string, accessKeyId: string, accessKeySecret: string, companyName?: string, regions?: string[]) =>
       post<{
         collection_id: number;
         result: {
@@ -457,6 +457,7 @@ export const api = {
       }>(`/assets/collect/cloud/${platform}`, {
         access_key_id: accessKeyId,
         access_key_secret: accessKeySecret,
+        company_name: companyName,
         regions,
       }),
   },

@@ -16,7 +16,9 @@ import (
 
 // runAliyunSync 阿里云资产同步主流程。
 // regions：ECS 查询区域（默认华东：cn-hangzhou cn-shanghai cn-shenzhen cn-beijing）。
-func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []string) (map[string]any, error) {
+// companyName：企业归因——非空时自动建企业并把同步的根域挂 scope（子域/IP
+// 经根域 scope 自动归属；不传则回落现有 ICP/company_scope 归属链）。
+func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []string, companyName string) (map[string]any, error) {
 	as := s.assetStore()
 	if as == nil {
 		return nil, fmt.Errorf("数据库不可用")
@@ -39,12 +41,42 @@ func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []s
 	}
 	result["domains"] = len(domains)
 
+	// ①-b 企业归因准备：companyName 非空 → 建企业 + 根域挂 scope（子域/IP 自动归属）
+	var companyID *int64
+	companyScopeDomains := map[string]bool{}
+	if companyName != "" && s.companyStore() != nil {
+		cs := s.companyStore()
+		cid, _, cerr := cs.UpsertCompany(companyName, "")
+		if cerr != nil {
+			warnings = append(warnings, "企业创建失败: "+cerr.Error())
+		} else {
+			companyID = &cid
+			result["company_id"] = cid
+			result["company_name"] = companyName
+		}
+	}
+
 	// ② 每域解析记录 → subdomain 落库
 	recordCount := 0
 	for _, domain := range domains {
-		// 根域本体
-		if rid, uerr := as.UpsertRootDomain(db.UpsertRootDomainReq{Domain: domain}); uerr == nil && rid > 0 {
-			ids = append(ids, rid)
+		// 根域本体（挂企业——explicit）
+		var dreq = db.UpsertRootDomainReq{Domain: domain}
+		if companyID != nil {
+			// 根域先落库再补 scope（scope 挂上后 UpsertRootDomain 的 ICP 归属链会命中）
+			if rid, uerr := as.UpsertRootDomain(dreq); uerr == nil && rid > 0 {
+				ids = append(ids, rid)
+			}
+			if added, _, _, _ := s.companyStore().AddScope(*companyID, []string{domain}, "阿里云同步"); added > 0 {
+				companyScopeDomains[domain] = true
+			}
+			// scope 挂上后重跑归属（根域自身也归属企业）
+			if rid, uerr := as.UpsertRootDomain(dreq); uerr == nil && rid > 0 {
+				ids = append(ids, rid)
+			}
+		} else {
+			if rid, uerr := as.UpsertRootDomain(dreq); uerr == nil && rid > 0 {
+				ids = append(ids, rid)
+			}
 		}
 		records, rerr := aliyunFetchDomainRecords(ctx, cred, domain)
 		if rerr != nil {
@@ -60,6 +92,7 @@ func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []s
 				continue // 根域已登记
 			}
 			recordCount++
+			// 子域 Upsert：根域 scope 已挂 → resolveCompanyWithICP 命中企业（无需显式传）
 			id, uerr := as.UpsertSubdomain(db.UpsertSubdomainReq{
 				Domain:      r.DomainName,
 				RecordType:  r.Type,
@@ -74,7 +107,7 @@ func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []s
 	}
 	result["records"] = recordCount
 
-	// ③ ECS 公网 IP → ip 资产
+	// ③ ECS 公网 IP → ip 资产（scope 内 IP 归属企业——非 scope 的走 ICP 链）
 	instances, err := aliyunFetchECSIPs(ctx, cred, regions)
 	if err != nil {
 		warnings = append(warnings, "ECS: "+err.Error())
@@ -83,6 +116,12 @@ func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []s
 	for _, inst := range instances {
 		for _, ip := range inst.PublicIP {
 			ipCount++
+			// scope 域名下的 IP 挂 scope（归属链闭环——域名→解析IP 桥接）
+			if companyID != nil {
+				if added, _, _, _ := s.companyStore().AddScope(*companyID, []string{ip}, "阿里云同步-ECS"); added > 0 {
+					_ = added
+				}
+			}
 			if id, uerr := as.UpsertIP(db.UpsertIPReq{IP: ip}); uerr == nil && id > 0 {
 				ids = append(ids, id)
 				discovered++
@@ -93,6 +132,7 @@ func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []s
 	result["assets_upserted"] = len(ids)
 	result["discovered"] = discovered
 	result["updated"] = updated
+	result["scope_domains"] = len(companyScopeDomains)
 	if len(warnings) > 0 {
 		result["warnings"] = warnings
 	}
@@ -119,6 +159,8 @@ func (s *Server) handleCloudAliyunSync(w http.ResponseWriter, r *http.Request) {
 		AccessKeyID     string   `json:"access_key_id"`
 		AccessKeySecret string   `json:"access_key_secret"`
 		Regions         []string `json:"regions"`
+		// 企业归因（可选——传了自动建企业挂 scope；缺省回落 ICP/scope 归属链）
+		CompanyName string `json:"company_name"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, "invalid JSON: "+err.Error())
@@ -168,7 +210,7 @@ func (s *Server) handleCloudAliyunSync(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
 	defer cancel()
-	result, err := s.runAliyunSync(ctx, cred, req.Regions)
+	result, err := s.runAliyunSync(ctx, cred, req.Regions, strings.TrimSpace(req.CompanyName))
 	if err != nil {
 		writeErr(w, 502, err.Error())
 		return

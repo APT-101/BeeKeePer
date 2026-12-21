@@ -52,6 +52,11 @@ type CollectionRecord = {
   FinishedAt: string | null;
 };
 
+type Company = {
+  id: number;
+  name: string;
+};
+
 export default function AssetCollectPage() {
   const [rootDomain, setRootDomain] = React.useState("");
   const [brute, setBrute] = React.useState(true);
@@ -77,6 +82,10 @@ export default function AssetCollectPage() {
 
   const [history, setHistory] = React.useState<CollectionRecord[]>([]);
 
+  // 企业关联（三个通道共用——可选：传了自动建企业挂 scope 归属）
+  const [companyName, setCompanyName] = React.useState("");
+  const [companies, setCompanies] = React.useState<Company[]>([]);
+
   const loadHistory = React.useCallback(() => {
     api.assetCollect
       .history(20)
@@ -86,6 +95,11 @@ export default function AssetCollectPage() {
 
   React.useEffect(() => {
     loadHistory();
+    api.companies()
+      .then((arr) => setCompanies(Array.isArray(arr) ? arr : []))
+      .catch(() => {
+        // 企业列表加载失败不阻塞（手输企业名同样可用）
+      });
   }, [loadHistory]);
 
   const runEnum = async () => {
@@ -97,7 +111,7 @@ export default function AssetCollectPage() {
     setEnumBusy(true);
     setEnumReport(null);
     try {
-      const r = await api.assetCollect.subdomain(domain, brute);
+      const r = await api.assetCollect.subdomain(domain, brute, companyName.trim() || undefined);
       setEnumReport(r.report);
       toast.success(t("子域枚举完成") + `: ${r.report?.discovered?.length ?? 0} ${t("条发现")}`);
       loadHistory();
@@ -117,7 +131,12 @@ export default function AssetCollectPage() {
     setCloudResult(null);
     try {
       // 内联 AK/SK 直接传给同步 API（后端代存 vault——加密留存，下次免填）
-      const r = await api.assetCollect.cloudSyncDirect(cloudPlatform, accessKeyId.trim(), accessKeySecret.trim());
+      const r = await api.assetCollect.cloudSyncDirect(
+        cloudPlatform,
+        accessKeyId.trim(),
+        accessKeySecret.trim(),
+        companyName.trim() || undefined,
+      );
       setCloudResult(r.result);
       toast.success(t("云平台同步完成") + `: ${r.result?.assets_upserted ?? 0} ${t("条资产")}`);
       loadHistory();
@@ -136,7 +155,7 @@ export default function AssetCollectPage() {
     setImportBusy(true);
     setImportResult(null);
     try {
-      const r = await api.assetCollect.import(importText);
+      const r = await api.assetCollect.import(importText, companyName.trim() || undefined);
       setImportResult(r);
       toast.success(t("导入完成") + `: ${r.imported} ${t("条资产")}`);
       loadHistory();
@@ -188,6 +207,7 @@ export default function AssetCollectPage() {
                 {t("启用 DNS 字典爆破（约 200 常用前缀——补证书日志未收录的内部域）")}
               </Label>
             </div>
+            <CompanyPicker companies={companies} value={companyName} onChange={setCompanyName} />
 
             {enumReport && (
               <div className="space-y-2 rounded-md border bg-muted/30 p-3 text-sm">
@@ -241,6 +261,7 @@ export default function AssetCollectPage() {
               placeholder={"https://api.example.com\n192.168.1.10\ninternal.example.com\n# 注释行忽略"}
               className="min-h-40 font-mono text-sm"
             />
+            <CompanyPicker companies={companies} value={companyName} onChange={setCompanyName} />
             <Button onClick={runImport} disabled={importBusy}>
               {importBusy ? t("导入中…") : t("导入资产")}
             </Button>
@@ -311,6 +332,7 @@ export default function AssetCollectPage() {
                 />
               </div>
             </div>
+            <CompanyPicker companies={companies} value={companyName} onChange={setCompanyName} />
             <Button onClick={runCloudSync} disabled={cloudBusy} className="w-full">
               {cloudBusy ? t("同步中…") : t("同步资产")}
             </Button>
@@ -368,6 +390,38 @@ export default function AssetCollectPage() {
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+}
+
+
+// CompanyPicker 关联企业（可选）：datalist 下拉既有企业 + 自由输入新企业名
+//（后端 UpsertCompany 幂等——传新名自动建企业并挂 scope 归属）。
+function CompanyPicker({
+  companies,
+  value,
+  onChange,
+}: {
+  companies: Company[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const listId = "collect-company-list";
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor="collect-company">{t("关联企业（可选）")}</Label>
+      <Input
+        id="collect-company"
+        list={listId}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t("选择既有企业或输入新名称（自动创建并归属）")}
+      />
+      <datalist id={listId}>
+        {companies.map((c) => (
+          <option key={c.id} value={c.name} />
+        ))}
+      </datalist>
     </div>
   );
 }

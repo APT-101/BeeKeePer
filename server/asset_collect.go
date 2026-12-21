@@ -154,7 +154,8 @@ func upsertHTTPServiceWrapper(ctx context.Context, as interface {
 // ---------- HTTP handlers ----------
 
 // handleAssetImport POST /api/assets/collect/import
-// body: {"text": "...", "company_id": 1}（text：每行一条；类型自动识别）
+// body: {"text": "...", "company_name": "..."}（text：每行一条；类型自动识别；
+// company_name 可选——传了自动建企业并把识别的资产挂 scope 归属）
 func (s *Server) handleAssetImport(w http.ResponseWriter, r *http.Request) {
 	as := s.assetStore()
 	if as == nil {
@@ -162,8 +163,9 @@ func (s *Server) handleAssetImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Text      string `json:"text"`
-		CompanyID int64  `json:"company_id"`
+		Text        string `json:"text"`
+		CompanyID   int64  `json:"company_id"`
+		CompanyName string `json:"company_name"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, "invalid JSON: "+err.Error())
@@ -186,11 +188,33 @@ func (s *Server) handleAssetImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 企业归因（可选）：company_name 非空 → 建企业 + 识别的资产标识挂 scope
+	var companyID *int64
+	companyName := strings.TrimSpace(req.CompanyName)
+	if companyName != "" && s.companyStore() != nil {
+		cs := s.companyStore()
+		cid, _, cerr := cs.UpsertCompany(companyName, "")
+		if cerr == nil {
+			companyID = &cid
+			// 识别条目的标识挂 scope（域名/IP——service 走 URL host 归属链）
+			var lines []string
+			for _, it := range items {
+				if it.Type == "subdomain" || it.Type == "ip" {
+					lines = append(lines, it.Value)
+				}
+			}
+			if len(lines) > 0 {
+				cs.AddScope(cid, lines, "手动导入收集")
+			}
+		}
+	}
+
 	// 账本（manual_import）
 	params, _ := json.Marshal(map[string]any{
-		"lines":      len(items),
-		"skipped":    len(skipped),
-		"company_id": req.CompanyID,
+		"lines":        len(items),
+		"skipped":      len(skipped),
+		"company_id":   req.CompanyID,
+		"company_name": companyName,
 	})
 	collID, cerr := as.StartAssetCollection(r.Context(), "manual_import", actorName(r), params)
 	if cerr != nil {
@@ -201,7 +225,7 @@ func (s *Server) handleAssetImport(w http.ResponseWriter, r *http.Request) {
 	if collID > 0 {
 		_ = as.FinishAssetCollection(r.Context(), collID, discovered, updated, ids)
 	}
-	writeJSON(w, 200, map[string]any{
+	resp := map[string]any{
 		"collection_id": collID,
 		"recognized":    len(items),
 		"imported":      len(ids),
@@ -209,12 +233,17 @@ func (s *Server) handleAssetImport(w http.ResponseWriter, r *http.Request) {
 		"updated":       updated,
 		"skipped":       skipped,
 		"asset_ids":     ids,
-	})
+	}
+	if companyID != nil {
+		resp["company_id"] = *companyID
+		resp["company_name"] = companyName
+	}
+	writeJSON(w, 200, resp)
 }
 
 // handleSubdomainEnum POST /api/assets/collect/subdomain
-// body: {"root_domain": "example.com", "brute": true}
-// 运行枚举（crt.sh + DNS）→ 结果 Upsert 落库（每子域 UpsertSubdomain）。
+// body: {"root_domain": "example.com", "brute": true, "company_name": "可选企业名"}
+// 运行枚举（crt.sh + DNS）→ 结果 Upsert 落库（企业归因：根域挂 scope → 子域自动归属）。
 func (s *Server) handleSubdomainEnum(w http.ResponseWriter, r *http.Request) {
 	as := s.assetStore()
 	if as == nil {
@@ -224,6 +253,7 @@ func (s *Server) handleSubdomainEnum(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		RootDomain string `json:"root_domain"`
 		Brute      *bool  `json:"brute"`
+		CompanyName string `json:"company_name"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, "invalid JSON: "+err.Error())
@@ -234,8 +264,22 @@ func (s *Server) handleSubdomainEnum(w http.ResponseWriter, r *http.Request) {
 		brute = *req.Brute
 	}
 
+	// 企业归因（可选）：建企业 + 根域挂 scope（枚举出的子域经 scope 自动归属）
+	var companyID *int64
+	companyName := strings.TrimSpace(req.CompanyName)
+	if companyName != "" && s.companyStore() != nil {
+		cs := s.companyStore()
+		cid, _, cerr := cs.UpsertCompany(companyName, "")
+		if cerr == nil {
+			companyID = &cid
+		}
+	}
+
 	// 账本（subdomain_enum）
-	params, _ := json.Marshal(map[string]any{"root_domain": req.RootDomain, "brute": brute})
+	params, _ := json.Marshal(map[string]any{
+		"root_domain": req.RootDomain, "brute": brute,
+		"company_name": companyName,
+	})
 	collID, _ := as.StartAssetCollection(r.Context(), "subdomain_enum", actorName(r), params)
 
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
@@ -252,6 +296,14 @@ func (s *Server) handleSubdomainEnum(w http.ResponseWriter, r *http.Request) {
 	if rid, err := as.UpsertRootDomain(db.UpsertRootDomainReq{Domain: report.RootDomain}); err == nil && rid > 0 {
 		ids = append(ids, rid)
 	}
+	// scope 挂载在子域落库前（归属链闭环：子域 Upsert 时 resolve 命中）
+	if companyID != nil {
+		s.companyStore().AddScope(*companyID, []string{report.RootDomain}, "子域枚举收集")
+		// 根域重跑归属（scope 挂上后命中企业）
+		if rid, err := as.UpsertRootDomain(db.UpsertRootDomainReq{Domain: report.RootDomain}); err == nil && rid > 0 {
+			ids = append(ids, rid)
+		}
+	}
 	for _, d := range report.Discovered {
 		id, uerr := as.UpsertSubdomain(db.UpsertSubdomainReq{
 			Domain:      d.Subdomain,
@@ -267,11 +319,16 @@ func (s *Server) handleSubdomainEnum(w http.ResponseWriter, r *http.Request) {
 	if collID > 0 {
 		_ = as.FinishAssetCollection(r.Context(), collID, discovered, updated, ids)
 	}
-	writeJSON(w, 200, map[string]any{
+	resp := map[string]any{
 		"collection_id": collID,
 		"report":        report,
 		"assets_upserted": len(ids),
-	})
+	}
+	if companyID != nil {
+		resp["company_id"] = *companyID
+		resp["company_name"] = companyName
+	}
+	writeJSON(w, 200, resp)
 }
 
 // handleCollectionHistory GET /api/assets/collect/history
