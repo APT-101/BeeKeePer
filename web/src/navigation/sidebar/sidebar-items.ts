@@ -112,7 +112,7 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 6,
-    label: t("Agentic AI"),
+    label: t("AI 原生"),
     items: [
       { id: "llm", title: "LLM", url: "/agentic/llm", icon: Brain },
       { id: "agents", title: "Agent", url: "/agentic/agents", icon: Bot },

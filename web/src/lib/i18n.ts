@@ -281,6 +281,8 @@ const EN_DICT: Record<string, string> = {
   "知识库": "Knowledge Base",
   "知识条目": "Knowledge Entries",
   "Agentic AI": "Agentic AI",
+  "AI 原生": "Agentic AI",
+  "AI 原生应用": "AI-Native Apps",
   "评审": "Review",
   "批准": "Approve",
   "驳回": "Reject",
