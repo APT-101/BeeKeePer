@@ -1324,7 +1324,7 @@ CREATE TABLE IF NOT EXISTS credential_vault (
     id           BIGSERIAL PRIMARY KEY,
     name         TEXT NOT NULL UNIQUE,          -- 唯一引用名（agent 用 get_credential 按名取）
     kind         TEXT NOT NULL DEFAULT 'other'
-                 CHECK (kind IN ('ssh','login','api_key','token','other')),
+                 CHECK (kind IN ('ssh','login','api_key','token','cloud_aliyun','cloud_tencent','other')),
     host         TEXT,                          -- 适用目标（主机/站点，可空=通用）
     username     TEXT,                          -- 登录名/密钥名（可空）
     secret_enc   BYTEA NOT NULL,                -- AES-256-GCM(nonce||ciphertext) 密文
@@ -1334,6 +1334,10 @@ CREATE TABLE IF NOT EXISTS credential_vault (
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_vault_host ON credential_vault(host);
+-- 存量升级：云凭据 kind 扩展（P2 云同步——CHECK 约束替换式迁移）。
+ALTER TABLE credential_vault DROP CONSTRAINT IF EXISTS credential_vault_kind_check;
+ALTER TABLE credential_vault ADD CONSTRAINT credential_vault_kind_check
+    CHECK (kind IN ('ssh','login','api_key','token','cloud_aliyun','cloud_tencent','other'));
 
 -- 凭据取用审计：agent 每次 get_credential 落一条（谁在哪个任务/意图取用了什么），
 -- 明文不落审计，只记元数据与取用方。

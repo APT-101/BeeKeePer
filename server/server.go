@@ -1008,10 +1008,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/assets/counts", s.assetCounts)
 	mux.HandleFunc("POST /api/assets", s.insertAssets)
 	mux.HandleFunc("DELETE /api/assets", s.deleteAssets)
-	// 资产收集中心（P1：通道② 子域枚举 + 通道④ 手动导入 + 账本历史）
+	// 资产收集中心（P1：通道② 子域枚举 + 通道④ 手动导入 + 账本历史；P2：通道① 云同步）
 	mux.HandleFunc("POST /api/assets/collect/import", s.handleAssetImport)
 	mux.HandleFunc("POST /api/assets/collect/subdomain", s.handleSubdomainEnum)
 	mux.HandleFunc("GET /api/assets/collect/history", s.handleCollectionHistory)
+	mux.HandleFunc("POST /api/assets/collect/cloud/aliyun", s.handleCloudAliyunSync)
 
 	// company system
 	mux.HandleFunc("GET /api/companies", s.listCompanies)

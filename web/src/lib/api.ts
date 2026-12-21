@@ -407,6 +407,20 @@ export const api = {
       get<{ collections: { ID: number; Source: string; Discovered: number; Updated: number; StartedAt: string; FinishedAt: string | null }[] }>(
         `/assets/collect/history?limit=${limit}`,
       ),
+    aliyunSync: (credentialName: string, regions?: string[]) =>
+      post<{
+        collection_id: number;
+        result: {
+          domains: number;
+          records: number;
+          public_ips: number;
+          assets_upserted: number;
+          discovered: number;
+          updated: number;
+          regions: string[];
+          warnings?: string[];
+        };
+      }>("/assets/collect/cloud/aliyun", { credential_name: credentialName, regions }),
   },
   // ---- 目标管理（总览）----
   // 本任务全部目标（text/vulnclass/state）。

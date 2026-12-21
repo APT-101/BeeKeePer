@@ -61,6 +61,17 @@ export default function AssetCollectPage() {
   const [importBusy, setImportBusy] = React.useState(false);
   const [importResult, setImportResult] = React.useState<ImportResult | null>(null);
 
+  const [credName, setCredName] = React.useState("");
+  const [cloudBusy, setCloudBusy] = React.useState(false);
+  const [cloudResult, setCloudResult] = React.useState<{
+    domains: number;
+    records: number;
+    public_ips: number;
+    assets_upserted: number;
+    discovered: number;
+    warnings?: string[];
+  } | null>(null);
+
   const [history, setHistory] = React.useState<CollectionRecord[]>([]);
 
   const loadHistory = React.useCallback(() => {
@@ -91,6 +102,25 @@ export default function AssetCollectPage() {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setEnumBusy(false);
+    }
+  };
+
+  const runCloudSync = async () => {
+    if (!credName.trim()) {
+      toast.error(t("请输入凭据名（先在凭据库创建 cloud_aliyun 类型：用户名=AccessKeyId，密钥=AccessKeySecret）"));
+      return;
+    }
+    setCloudBusy(true);
+    setCloudResult(null);
+    try {
+      const r = await api.assetCollect.aliyunSync(credName.trim());
+      setCloudResult(r.result);
+      toast.success(t("阿里云同步完成") + `: ${r.result?.assets_upserted ?? 0} ${t("条资产")}`);
+      loadHistory();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setCloudBusy(false);
     }
   };
 
@@ -231,15 +261,60 @@ export default function AssetCollectPage() {
           </CardContent>
         </Card>
 
-        {/* 通道① 云平台（P2 预告） */}
+        {/* 通道① 云平台同步（阿里云——P2） */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <GlobeIcon className="h-4 w-4" /> {t("阿里云同步")}
+              <Badge variant="outline">P2</Badge>
+            </CardTitle>
+            <CardDescription>
+              {t("云解析域名列表 + 解析记录（子域）+ ECS 公网 IP——凭据走加密库（cloud_aliyun）")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex gap-2">
+              <Input
+                value={credName}
+                onChange={(e) => setCredName(e.target.value)}
+                placeholder={t("凭据名（如 aliyun-main）")}
+                className="flex-1"
+              />
+              <Button onClick={runCloudSync} disabled={cloudBusy}>
+                {cloudBusy ? t("同步中…") : t("开始同步")}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t("凭据先在「凭据库」创建：类型选 cloud_aliyun，用户名填 AccessKeyId，密钥填 AccessKeySecret（建议 RAM 最小权限只读）")}
+            </p>
+
+            {cloudResult && (
+              <div className="space-y-1 rounded-md border bg-muted/30 p-3 text-sm">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary">{t("域名")}: {cloudResult.domains}</Badge>
+                  <Badge variant="secondary">{t("解析记录")}: {cloudResult.records}</Badge>
+                  <Badge variant="secondary">{t("公网 IP")}: {cloudResult.public_ips}</Badge>
+                  <Badge variant="secondary">{t("落库")}: {cloudResult.assets_upserted}</Badge>
+                </div>
+                {(cloudResult.warnings?.length ?? 0) > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {cloudResult.warnings?.slice(0, 3).join("；")}
+                  </p>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* 通道① 腾讯云（P3 预告） */}
         <Card className="opacity-70">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <GlobeIcon className="h-4 w-4" /> {t("云平台同步")}
+              <GlobeIcon className="h-4 w-4" /> {t("腾讯云同步")}
               <Badge variant="outline">{t("规划中")}</Badge>
             </CardTitle>
             <CardDescription>
-              {t("阿里云 / 腾讯云 API 直连——域名记录、公网 IP、负载均衡（P2 交付，凭据走加密库）")}
+              {t("DNSPod 解析记录 + CVM 公网 IP（P3 交付——与阿里云同管道）")}
             </CardDescription>
           </CardHeader>
         </Card>
