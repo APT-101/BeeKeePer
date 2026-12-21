@@ -7,7 +7,6 @@ import {
   Bug,
   ClipboardList,
   FolderOpen,
-  FolderSync,
   Globe,
   KeyRound,
   LayoutDashboard,
@@ -92,7 +91,6 @@ export const sidebarItems: NavGroup[] = [
       { id: "assets-collect", title: t("资产收集"), url: "/function/assets/collect", icon: Globe, badge: "new" },
       { id: "components", title: t("固件组件"), url: "/function/components", icon: Package, badge: "new" },
       { id: "decompile", title: t("固件反编译"), url: "/function/decompile", icon: Binary, badge: "new" },
-      { id: "sync", title: t("资产同步"), url: "/function/sync", icon: FolderSync },
     ],
   },
   {
