@@ -122,8 +122,8 @@ func (s *Server) vaultPut(w http.ResponseWriter, r *http.Request) {
 	if in.Kind == "" {
 		in.Kind = "other"
 	}
-	if !oneOf(in.Kind, "ssh", "login", "api_key", "token", "other") {
-		writeErr(w, 400, "kind 必须是 ssh/login/api_key/token/other")
+	if !oneOf(in.Kind, "ssh", "login", "api_key", "token", "cloud_aliyun", "cloud_tencent", "other") {
+		writeErr(w, 400, "kind 必须是 ssh/login/api_key/token/cloud_aliyun/cloud_tencent/other")
 		return
 	}
 	key, err := s.vaultKey()
