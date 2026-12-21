@@ -361,8 +361,8 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 		{
 			Name: "AI 原生应用安全检测", Category: "AI 原生应用安全",
 			Description: "对 AI 原生应用（Agent/Skill/MCP/LLM 服务）执行安全检测。",
-			Goal:        "对目标 AI 原生应用执行安全检测：\n【形态识别】运行实例（URL）vs 代码包（MCP Server/Skills zip）\n【运行实例】aig_scan（基础设施 CVE/Agent 评估/MCP 运行时）自适应匹配\n【代码包三层审计】五模式（工具描述投毒/rug pull/命令注入/数据外传/跨工具阴影）\n【AI 特有】提示注入（直接/间接）、越狱、系统提示词提取、数据泄露、工具滥用、多租户隔离、输出内容安全\n【登记】report_finding（vulnclass=ai_*）",
-			ToolsPreset: []string{"aig_scan", "code_clone", "code_meta", "code_scan_sast", "code_scan_secret"},
+			Goal:        "对目标 AI 原生应用执行安全检测：\n【形态识别】运行实例（URL）vs 代码包（MCP Server/Skills zip）\n【运行实例】ai_native_scan（本地引擎：指纹提取+CVE 对照+未授权暴露探测——零配置默认）优先；aig_scan（外挂网关）作为交叉对照（如已配置）\n【代码包五模式审计】ai_native_scan mcp_package_audit（确定性规则：工具描述投毒/rug-pull/命令注入/数据外传/跨工具阴影——agent cat 代码传入）+ 人工深挖\n【AI 特有】提示注入（直接/间接）、越狱、系统提示词提取、数据泄露、工具滥用、多租户隔离、输出内容安全\n【知识库联动】识别出组件指纹后 kb_search 查已知 CVE/KEV\n【登记】report_finding（vulnclass=ai_*）",
+			ToolsPreset: []string{"ai_native_scan", "aig_scan", "kb_search", "code_clone", "code_meta", "code_scan_sast", "code_scan_secret"},
 			AssetHint:   "运行中服务 URL（AIG 扫描）或 MCP/Skills 代码包上传（三层审计）",
 		},
 	}
@@ -383,8 +383,8 @@ func (d *DB) EnsureStandardTaskTemplates() error {
 			VALUES ($1, lower($2), $3, $4, $5, $6::jsonb, $7, 2)
 			ON CONFLICT (nkey) DO UPDATE SET description=EXCLUDED.description, goal=EXCLUDED.goal,
 				category_id=EXCLUDED.category_id, tools_preset=EXCLUDED.tools_preset,
-				asset_hint=EXCLUDED.asset_hint, seed_ver=6, updated_at=now()
-			WHERE task_templates.seed_ver < 6`,
+				asset_hint=EXCLUDED.asset_hint, seed_ver=7, updated_at=now()
+			WHERE task_templates.seed_ver < 7`,
 			st.Name, st.Name, st.Description, st.Goal, catID, presetJSON, hint)
 	}
 	return nil

@@ -38,6 +38,11 @@ var ToolAugment func(ctx context.Context, agentKey string) (extra []actool.CoreT
 // nil = 禁用（未部署 knowledge/ 时行为不变）。
 var KBSearchHook func(query string) string
 
+// AINativeScanFn 本地 AI 原生扫描引擎函数（server 注入，工具层调用）：
+// mode: fingerprint_cve（目标 URL）| mcp_package_audit（代码文本）。
+// nil = 未接线（工具返回未启用提示）。
+var AINativeScanFn func(mode, target, text, packageName string) (map[string]any, error)
+
 // AugmentTools returns base plus the agent's visible skill/MCP tools, the
 // DeferredInfo, and a cleanup func the caller must defer (closes MCP clients).
 // Built-in base tools are kept as-is — never filtered (内置工具留代码层，不做可见性过滤).

@@ -201,6 +201,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	if m.pg != nil && dataDir != "" {
 		s.StartKBFeedScheduler(ctx)
 		s.wireKBSearchHook() // P4：worker 意图上下文的 KB 参考注入
+		s.wireAINativeScan() // P2：本地 AI 原生扫描引擎（ai_native_scan 工具接线）
 	}
 	s.decomp.start()
 	// M0 platform observability: one in-process bus + one metrics registry. The
