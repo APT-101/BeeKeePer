@@ -1013,6 +1013,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/assets/collect/subdomain", s.handleSubdomainEnum)
 	mux.HandleFunc("GET /api/assets/collect/history", s.handleCollectionHistory)
 	mux.HandleFunc("POST /api/assets/collect/cloud/aliyun", s.handleCloudAliyunSync)
+	mux.HandleFunc("POST /api/assets/collect/cloud/tencent", s.handleCloudTencentSync)
+	mux.HandleFunc("POST /api/assets/collect/cloud/huawei", s.handleCloudHuaweiSync)
 
 	// company system
 	mux.HandleFunc("GET /api/companies", s.listCompanies)

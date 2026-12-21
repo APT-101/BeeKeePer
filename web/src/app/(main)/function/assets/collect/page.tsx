@@ -306,17 +306,18 @@ export default function AssetCollectPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="aliyun">阿里云</SelectItem>
-                    <SelectItem value="tencent" disabled>腾讯云（即将）</SelectItem>
+                    <SelectItem value="tencent">腾讯云</SelectItem>
+                    <SelectItem value="huawei">华为云</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="cloud-ak">AccessKeyId</Label>
+                <Label htmlFor="cloud-ak">AccessKeyId / SecretId</Label>
                 <Input
                   id="cloud-ak"
                   value={accessKeyId}
                   onChange={(e) => setAccessKeyId(e.target.value)}
-                  placeholder="LTAI5t..."
+                  placeholder="LTAI5t... / AKID... / HWAK..."
                   className="font-mono text-sm"
                 />
               </div>
