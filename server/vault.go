@@ -115,8 +115,14 @@ func (s *Server) vaultPut(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimSpace(in.Name)
-	if name == "" || in.Secret == "" {
-		writeErr(w, 400, "name 与 secret 为必填")
+	if name == "" {
+		writeErr(w, 400, "name 为必填")
+		return
+	}
+	// 编辑语义：secret == "__KEEP__" 表示保持原密钥（前端编辑时 SK 留空传哨兵）。
+	keepSecret := in.Secret == "__KEEP__"
+	if !keepSecret && in.Secret == "" {
+		writeErr(w, 400, "secret 为必填（编辑时传 __KEEP__ 保持原密钥）")
 		return
 	}
 	if in.Kind == "" {
@@ -131,10 +137,22 @@ func (s *Server) vaultPut(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
-	sealed, err := encVaultSecret(key, []byte(in.Secret))
-	if err != nil {
-		writeErr(w, 500, err.Error())
-		return
+	var sealed []byte
+	if keepSecret {
+		// 保持原密钥：取已存密文（不存在则视为新增——要求填写 secret）
+		existing, gerr := s.m.pg.GetCredential(r.Context(), name)
+		if gerr != nil {
+			writeErr(w, 400, "编辑的凭据不存在（留空保持原密钥仅用于编辑已有凭据）")
+			return
+		}
+		sealed = existing.Secret
+	} else {
+		var err error
+		sealed, err = encVaultSecret(key, []byte(in.Secret))
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
 	}
 	id, err := s.m.pg.PutCredential(r.Context(), &db.Credential{
 		Name: name, Kind: in.Kind, Host: in.Host, Username: in.Username,

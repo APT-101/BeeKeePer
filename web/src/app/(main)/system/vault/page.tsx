@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { KeyIcon, PlusIcon, TrashIcon } from "lucide-react";
+import { KeyIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +42,7 @@ export default function VaultPage() {
   const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [editTarget, setEditTarget] = React.useState<VaultItem | null>(null); // 编辑态（null=新增）
 
   // 表单
   const [name, setName] = React.useState("");
@@ -67,8 +68,13 @@ export default function VaultPage() {
   const kindMeta = KINDS.find((k) => k.value === kind);
 
   const save = async () => {
-    if (!name.trim() || !secret.trim()) {
-      toast.error(t("名称与密钥为必填"));
+    const editing = editTarget != null;
+    if (!name.trim()) {
+      toast.error(t("名称为必填"));
+      return;
+    }
+    if (!editing && !secret.trim()) {
+      toast.error(t("新增时密钥为必填（编辑时留空=保持原密钥）"));
       return;
     }
     setSaving(true);
@@ -77,12 +83,13 @@ export default function VaultPage() {
         name: name.trim(),
         kind,
         username: username.trim() || undefined,
-        secret: secret,
+        secret: editing && !secret.trim() ? "__KEEP__" : secret,
         host: host.trim() || undefined,
         notes: notes.trim() || undefined,
       });
-      toast.success(t("凭据已加密保存"));
+      toast.success(editing ? t("凭据已更新（密钥留空=保持原密钥）") : t("凭据已加密保存"));
       setOpen(false);
+      setEditTarget(null);
       setName("");
       setKind("cloud_aliyun");
       setUsername("");
@@ -95,6 +102,17 @@ export default function VaultPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const openEdit = (item: VaultItem) => {
+    setEditTarget(item);
+    setName(item.name);
+    setKind(item.kind);
+    setUsername(item.username ?? "");
+    setSecret("");
+    setHost(item.host ?? "");
+    setNotes(item.notes ?? "");
+    setOpen(true);
   };
 
   const remove = async (item: VaultItem) => {
@@ -127,9 +145,11 @@ export default function VaultPage() {
           </SheetTrigger>
           <SheetContent side="right" className="w-full! max-w-none! gap-0 p-0 sm:max-w-md!">
             <SheetHeader className="border-b p-6">
-              <SheetTitle>{t("新增凭据")}</SheetTitle>
+              <SheetTitle>{editTarget ? t("编辑凭据") : t("新增凭据")}</SheetTitle>
               <SheetDescription>
-                {t("密钥加密存储（AES-256-GCM）——保存后不可查看，只能删除重建。")}
+                {editTarget
+                  ? t("密钥留空=保持原密钥不变；填写新值=覆盖（加密存储）。")
+                  : t("密钥加密存储（AES-256-GCM）——保存后不可查看，只能删除重建。")}
               </SheetDescription>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto p-6">
@@ -171,7 +191,10 @@ export default function VaultPage() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="vault-secret">{t("密钥 / AccessKeySecret")} *</Label>
+                  <Label htmlFor="vault-secret">
+                    {t("密钥 / AccessKeySecret")}
+                    {editTarget ? t("（留空=保持原密钥）") : " *"}
+                  </Label>
                   <Textarea
                     id="vault-secret"
                     value={secret}
@@ -202,7 +225,7 @@ export default function VaultPage() {
             </div>
             <div className="border-t p-6">
               <Button className="w-full" onClick={save} disabled={saving}>
-                {saving ? t("保存中…") : t("加密保存")}
+                {saving ? t("保存中…") : editTarget ? t("保存修改") : t("加密保存")}
               </Button>
             </div>
           </SheetContent>
@@ -255,7 +278,15 @@ export default function VaultPage() {
                     <TableCell className="text-xs text-muted-foreground">
                       {c.created_at ? new Date(c.created_at).toLocaleString() : ""}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(c)}
+                        aria-label={t("编辑")}
+                      >
+                        <PencilIcon className="h-4 w-4" />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
