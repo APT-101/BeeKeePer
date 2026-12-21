@@ -200,13 +200,51 @@ func (s *Server) runSubdomainEnum(ctx context.Context, rootDomain string, brute 
 	}
 	report := &subdomainEnumReport{RootDomain: rootDomain}
 
-	// ① crt.sh（失败不致命——爆破兜底）
-	crtNames, err := fetchCRTSubdomains(ctx, rootDomain)
-	if err != nil {
-		report.Errors = append(report.Errors, "crt.sh: "+err.Error())
-		crtNames = nil
+	// ① 被动多源聚合（subfinder 精髓——四源并行，单源失败不致命）：
+	//    crt.sh（主源）+ hackertarget + rapiddns + alienvault OTX
+	type srcResult struct {
+		vals []string
+		err  error
 	}
-	report.FromCRT = len(crtNames)
+	crtCh := make(chan srcResult, 1)
+	htCh := make(chan srcResult, 1)
+	htHintCh := make(chan map[string]string, 1)
+	rdCh := make(chan srcResult, 1)
+	otxCh := make(chan srcResult, 1)
+	go func() {
+		v, e := fetchCRTSubdomains(ctx, rootDomain)
+		crtCh <- srcResult{vals: v, err: e}
+	}()
+	go func() {
+		v, hints, e := fetchHackerTarget(ctx, rootDomain)
+		htCh <- srcResult{vals: v, err: e}
+		htHintCh <- hints
+	}()
+	go func() {
+		v, e := fetchRapidDNS(ctx, rootDomain)
+		rdCh <- srcResult{vals: v, err: e}
+	}()
+	go func() {
+		v, e := fetchAlienVaultOTX(ctx, rootDomain)
+		otxCh <- srcResult{vals: v, err: e}
+	}()
+	crtRes := <-crtCh
+	htRes := <-htCh
+	htHints := <-htHintCh
+	rdRes := <-rdCh
+	otxRes := <-otxCh
+
+	if crtRes.err != nil {
+		report.Errors = append(report.Errors, "crt.sh: "+crtRes.err.Error())
+	}
+	passiveNames := crtRes.vals
+	passiveNames = append(passiveNames, htRes.vals...)
+	passiveNames = append(passiveNames, rdRes.vals...)
+	passiveNames = append(passiveNames, otxRes.vals...)
+	report.FromCRT = len(passiveNames)
+	if len(passiveNames) == 0 {
+		report.Errors = append(report.Errors, "全部被动源无结果（crt.sh 限流常见）——DNS 爆破兜底")
+	}
 
 	// ③ 泛解析预检（爆破前）
 	report.Wildcard, report.WildcardValue = checkWildcard(ctx, rootDomain)
@@ -215,10 +253,10 @@ func (s *Server) runSubdomainEnum(ctx context.Context, rootDomain string, brute 
 			fmt.Sprintf("检测到泛解析（*.%s → %s）——字典爆破结果将按记录值过滤兜底 IP", rootDomain, report.WildcardValue))
 	}
 
-	// ② DNS 爆破（crt.sh 结果 + 字典候选统一验证——解析确认才算发现）
+	// ② DNS 爆破（被动源结果 + 字典候选统一验证——解析确认才算发现）
 	candidates := map[string]bool{}
-	for _, n := range crtNames {
-		candidates[n] = true // crt.sh 来源也要解析验证（历史记录可能已失效）
+	for _, n := range passiveNames {
+		candidates[n] = true // 被动源结果也要解析验证（历史记录可能已失效）
 	}
 	if brute {
 		for _, w := range subdomainWords {
@@ -231,21 +269,36 @@ func (s *Server) runSubdomainEnum(ctx context.Context, rootDomain string, brute 
 	}
 	resolved := resolveSubdomains(ctx, toResolve, 10, 100*time.Millisecond)
 
-	// 归并（crt.sh 标注来源；爆破来源按记录值过滤泛解析兜底）
+	// 归并（被动源标注来源 passive；爆破来源按记录值过滤泛解析兜底）
+	passiveSet := map[string]bool{}
+	for _, n := range passiveNames {
+		passiveSet[n] = true
+	}
+	// hackertarget 的 host→ip 提示可补充解析结果（它给的即权威解析）
+	for host, ip := range htHints {
+		if ip == "" {
+			continue
+		}
+		if _, ok := resolved[host]; !ok {
+			resolved[host] = enumSubdomainResult{
+				Subdomain: host, RecordType: "A", RecordValue: ip,
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for _, r := range resolved {
 		if seen[r.Subdomain] {
 			continue
 		}
-		// 泛解析过滤：A 记录值 == 兜底 IP 且来源非 crt.sh → 大概率泛解析假阳性
+		// 泛解析过滤：A 记录值 == 兜底 IP 且来源非被动 → 大概率泛解析假阳性
 		if report.Wildcard && r.RecordType == "A" && r.RecordValue == report.WildcardValue {
-			if !containsStr(crtNames, r.Subdomain) {
+			if !passiveSet[r.Subdomain] {
 				continue // 字典爆破命中但解析到兜底 IP——丢弃
 			}
 		}
 		seen[r.Subdomain] = true
-		r.Source = "crtsh"
-		if !containsStr(crtNames, r.Subdomain) {
+		r.Source = "passive"
+		if !passiveSet[r.Subdomain] {
 			r.Source = "dns_brute"
 		}
 		report.Discovered = append(report.Discovered, r)
@@ -254,7 +307,7 @@ func (s *Server) runSubdomainEnum(ctx context.Context, rootDomain string, brute 
 	sort.Slice(report.Discovered, func(i, j int) bool {
 		return report.Discovered[i].Subdomain < report.Discovered[j].Subdomain
 	})
-	report.FromBrute = len(report.Discovered) - countSource(report.Discovered, "crtsh")
+	report.FromBrute = len(report.Discovered) - countSource(report.Discovered, "passive")
 	return report, nil
 }
 
