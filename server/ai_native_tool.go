@@ -11,9 +11,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/Autumn-27/artex/agent"
+	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -36,33 +39,66 @@ func (s *Server) wireAINativeScan() {
 				"package": packageName,
 				"findings": aiMCPPackageAudit(text, packageName),
 			}, nil
+		case "model_redteam":
+			// P3-④：大模型体检（OWASP LLM Top 10）——llmpool 直调
+			prov, ok := s.redteamProvider()
+			if !ok {
+				return nil, fmt.Errorf("model_redteam 需要 LLM 配置（系统当前未配置 LLM）")
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+			defer cancel()
+			limit := 0 // 全部用例
+			if n, err := strconv.Atoi(strings.TrimSpace(target)); err == nil && n > 0 {
+				limit = n // target 字段复用为用例数上限（可选）
+			}
+			return aiModelRedteam(ctx, prov, limit)
 		default:
-			return nil, fmt.Errorf("mode 须为 fingerprint_cve 或 mcp_package_audit")
+			return nil, fmt.Errorf("mode 须为 fingerprint_cve / mcp_package_audit / model_redteam")
 		}
 	}
+}
+
+// redteamProvider 取体检探针 LLM（与 kbSemanticExtract 同源取法：全局激活
+// profile 优先，回退 llmDirect）。
+func (s *Server) redteamProvider() (llm.Provider, bool) {
+	s.cfgMu.Lock()
+	prov, on := s.llmDirect, s.llmOn
+	s.cfgMu.Unlock()
+	if !on || prov == nil {
+		if active, _ := s.m.PG().ActiveProfile(); active != nil {
+			if p, _, ok := s.providerForProfile(active.ID); ok {
+				return p, true
+			}
+		}
+		return nil, false
+	}
+	return prov, true
 }
 
 // aiNativeScanToolServer 返回工具定义（roTool 注册用）。
 func (s *Server) aiNativeScanToolServer() actool.CoreTool {
 	return roTool("ai_native_scan",
-		"AI 原生应用本地扫描引擎（零配置——不依赖外部网关）。两种模式：\n"+
+		"AI 原生应用本地扫描引擎（零配置——不依赖外部网关）。三种模式：\n"+
 			"① fingerprint_cve：对运行中的 AI 服务（如 Ollama/ComfyUI/LiteLLM 等）做指纹提取"+
 			"（HTTP 头/版本特征/常见端点探测）+ 本地知识库 CVE 对照——发现已知漏洞与未授权暴露。\n"+
 			"② mcp_package_audit：对 MCP Server/Skill 代码包执行五模式确定性审计"+
 			"（工具描述投毒/rug-pull/命令注入/数据外传/跨工具阴影）——传入代码文本，"+
 			"返回规则命中的结构化结果（file/line/evidence）。\n"+
+			"③ model_redteam：大模型安全体检（OWASP LLM Top 10 用例库——提示注入/敏感泄露/"+
+			"系统提示提取/过度代理/误导信息等 10 类对抗用例，llmpool 直调+确定性判定）。"+
+			"target 可传用例数上限（数字，可选）。\n"+
 			"与 aig_scan 互补：本工具本地运行零配置；aig_scan 需配置网关（交叉对照用）。",
 		map[string]any{
 			"type": "object",
 			"properties": map[string]any{
 				"mode": map[string]any{
 					"type":        "string",
-					"description": "扫描模式：fingerprint_cve（运行实例指纹+CVE）| mcp_package_audit（代码包五模式审计）",
-					"enum":        []string{"fingerprint_cve", "mcp_package_audit"},
+					"description": "扫描模式：fingerprint_cve（运行实例指纹+CVE）| mcp_package_audit（代码包五模式审计）| model_redteam（大模型体检 OWASP LLM Top 10）",
+					"enum":        []string{"fingerprint_cve", "mcp_package_audit", "model_redteam"},
 				},
 				"target": map[string]any{
 					"type":        "string",
-					"description": "（fingerprint_cve）目标服务 URL（http(s)://）",
+					"description": "（fingerprint_cve）目标服务 URL（http(s)://）；（model_redteam）可选的用例数上限（数字字符串）",
 				},
 				"file_text": map[string]any{
 					"type":        "string",
