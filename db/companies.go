@@ -228,7 +228,9 @@ func (s *CompanyStore) DeleteCompanyWithAssets(id int64, deleteAssets bool) (ass
 		//   ② root_domain 命中企业 domain scope 规则的根域资产及其全部子域
 		//     （子域按 root_domain 字段关联——收集通道经 scope 归属链挂靠）
 		//   ③ ip 字段命中企业 ip/cidr scope 规则的 IP 资产（云同步 ECS scope）
-		//   ④ bound_domains 命中 scope 域名的 IP（解析链路桥接）
+		//   ④ bound_domains 后缀匹配 scope 根域（解析桥接：子域 A 记录解析出
+		//     的 IP 在 bound_domains 挂的是子域全名——mailgun.novastar.tech，
+		//     不能用根域精确匹配，须 endswith 后缀判定）
 		// 先在 scope 删除前收集要删的资产 ID（scope 行随 companies 级联删除）。
 		res, err := tx.Exec(`
 DELETE FROM assets a
@@ -244,11 +246,14 @@ WHERE a.company_id = $1
         WHERE cs.company_id = $1 AND cs.kind IN ('ip','cidr')
           AND ipa.type = 'ip' AND cs.net >>= try_inet(ipa.ip)
         UNION ALL
-        -- 解析桥接：scope 域名解析到该 IP（bound_domains 命中）
-        SELECT ipb.id FROM assets ipb, company_scope cs, assets sub2
+        -- 解析桥接：scope 根域的子域解析到该 IP（bound_domains 存子域全名——后缀匹配）
+        SELECT ipb.id FROM assets ipb, company_scope cs
         WHERE cs.company_id = $1 AND cs.kind = 'domain'
-          AND sub2.domain = ANY(string_to_array(cs.domain, ','))
-          AND ipb.type = 'ip' AND cs.domain = ANY(ipb.bound_domains)
+          AND ipb.type = 'ip'
+          AND EXISTS (
+            SELECT 1 FROM unnest(ipb.bound_domains) AS bd
+            WHERE bd = cs.domain OR bd LIKE '%.' || cs.domain
+          )
       )`, id)
 		if err != nil {
 			return 0, err
