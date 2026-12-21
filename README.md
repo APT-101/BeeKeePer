@@ -1,10 +1,10 @@
 <div align="center">
 
-# ARTEX
+# NS-5
 
 **AI 自主渗透测试系统** —— LLM 驱动的多域安全评估平台（Go 后端 + Next.js 前端）
 
-![Version](https://img.shields.io/badge/version-v1.0.10-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
+![Version](https://img.shields.io/badge/version-v1.0.11-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
 
 **在线 Demo**：[https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
 
@@ -23,7 +23,7 @@
 | **移动 App** | MobSF 集成（APK/IPA）→ 静态轨 ↔ 资产图闭环 → DroidBridge 真机动态 |
 | **固件安全** | 样本解包 → rootfs 审计 → IDA 无头反编译 → 已知 CVE 对照（知识库） |
 | **Windows 应用** | 静态 PE 分析批（pefile/capa/floss/yara）+ VM 动态轨（win_* 命令族）+ 商业授权绕过 |
-| **AI 原生应用** | AI-Infra-Guard 四类型（基础设施/Agent/MCP 技能/大模型体检）|
+| **AI 原生应用** | 本地引擎 ai_native_scan 三模式（指纹+CVE 对照 / MCP 五模式审计 / 大模型体检）+ OWASP LLM Top 10 用例库 + AIG 交叉对照 |
 
 ### 三大确定性确认原语（LLM 只编排，判定由响应确定性得出）
 
@@ -39,7 +39,11 @@ deception_check 9 类信号三级评分 → 机制代登记 → 判定即终止 
 
 ### 知识库（模型知识冻结的运行时解法）
 
-四条更新通道（CISA KEV + NVD feed 每日同步 / git 知识仓库 / 评估自学习 / deception 运行时反馈）+ kb_search 按需检索（**检索式架构——库大小与上下文无关**，当前 2000+ 条）+ 评审流 Web UI（批准/驳回）+ worker 上下文自动注入。
+四条更新通道（CISA KEV + NVD feed 每日同步 / git 知识仓库 / 评估自学习 / deception 运行时反馈）+ **三通道沉淀**（确定性提取 / agent 语义沉淀 / LLM 语义提取 pattern-semantic-*）+ kb_search 按需检索（**检索式架构——库大小与上下文无关**，当前 2300+ 条）+ CVE 参考链接（PoC/Exploit 按需现取）+ 评审流 Web UI（批准/驳回）+ worker 上下文自动注入。
+
+### 资产收集中心（主动收集四通道）
+
+**子域名枚举**（被动多源聚合：crt.sh + hackertarget + rapiddns + OTX 四源并行冗余 + DNS 字典爆破 + 泛解析防护）· **云平台同步**（阿里云/腾讯云/华为云——纯 HTTP 签名无 SDK 依赖，表单直传或凭据库选钥）· **手动批量导入**（URL/IP/域名类型自动识别）· **企业归因**（收集即归类企业→根域名→子域名树）· **级联清理**（删企业四路覆盖全清）· 凭据管理（AES-256-GCM 加密 / 编辑换钥 / 双向闭环）。
 
 ### 治理体系
 
@@ -213,6 +217,16 @@ docker compose pull artex && docker compose up -d artex   # 换新镜像重启�
 - **上下文模型审查**：审查模型接收版本 4 JSON（本机工作目录/简短背景/工具名/参数）——背景仅取当前用户消息（≤4KB 截断），不发送历史调用；模型裁决 JSON 必须包含"实际操作、后果、命中规则"，缺失按失败策略处理。官方默认规则与工具拦截范围不变，仅范围内未命中规则的调用进入模型审查。
 - 会话审计片段：最多 24 条、每条 8KiB；当前轮输入 ≤32KiB、执行输出 ≤64KiB，截断明确标注。
 
+### 资产收集中心
+
+**目标资产 → 资产收集**：主动收集四通道——
+
+- **子域名枚举**：被动多源聚合（crt.sh 证书透明 + hackertarget + rapiddns + alienvault OTX 四源并行，单源限流自动兜底）+ DNS 字典爆破（~200 前缀 + QPS 低调控制）+ 泛解析防护（随机子域预检 + 记录值过滤）。
+- **云平台同步**：阿里云（云解析域名/解析记录/ECS 公网 IP）、腾讯云（DNSPod/CVM）、华为云（公网 Zone/浮动 IP）——纯 HTTP 签名实现（V1-HMAC-SHA1 / TC3 / HWS），无 SDK 依赖。AK/SK 三种用法：表单直传（用完加密代存）/ 凭据库选择 / SK 留空自动回落已存密钥。
+- **手动批量导入**：URL/IP/域名混合列表粘贴——类型自动识别（http→服务 / 纯 IP→IP / 域名→子域）。
+- **企业归因**：收集时可选关联企业（自动建企业 + scope 挂载 → 资产树自动归类企业→根域名→子域名→IP）；收集账本全审计（source/参数/计数/资产 ID）。
+- **凭据管理**（系统 → 凭据管理）：AES-256-GCM 加密存储（密文只写不读）· 编辑换钥（留空=保持原密钥）· 取用审计 · 与云同步/agent get_credential 双向闭环。
+
 ### 资产同步（ScopeSentry）
 
 支持从 [ScopeSentry](https://github.com/Autumn-27/ScopeSentry) 直接同步资产：「资产同步」页填地址与 API Key → 按项目/任务维度选择目标与资产类型（域名/子域/IP/端口/站点/端点）→ 一键导入并按公司资产范围归并进资产图。
@@ -297,6 +311,7 @@ planner 多轮规划（goal 分解 → intent 派发）
 
 | 版本 | 核心 |
 |---|---|
+| **v1.0.11** | 品牌重塑 NS-5 + 资产收集中心（四通道/云三平台/企业归因/级联清理/凭据闭环）+ AI 原生本地引擎（ai_native_scan 三模式 + OWASP 用例库）+ 知识库三通道沉淀 |
 | **v1.0.10** | README 全面重写（系统能力总览）+ 评审操作落地 + 种子部署修复 |
 | **v1.0.9** | 知识库模块正式版（四条更新通道/检索式架构/评审流/2057 条实测）|
 | **v1.0.8** | 蜜罐感知系统（deception_check/机制代登记/判定即终止/gate 阻断/canary 归因）|
