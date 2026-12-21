@@ -223,7 +223,33 @@ func (s *CompanyStore) DeleteCompanyWithAssets(id int64, deleteAssets bool) (ass
 		return 0, err
 	}
 	if deleteAssets {
-		res, err := tx.Exec(`DELETE FROM assets WHERE company_id = $1`, id)
+		// 删除范围 = 直接归属（company_id）+ scope 归属链覆盖的资产：
+		//   ① company_id 直接命中
+		//   ② root_domain 命中企业 domain scope 规则的根域资产及其全部子域
+		//     （子域按 root_domain 字段关联——收集通道经 scope 归属链挂靠）
+		//   ③ ip 字段命中企业 ip/cidr scope 规则的 IP 资产（云同步 ECS scope）
+		//   ④ bound_domains 命中 scope 域名的 IP（解析链路桥接）
+		// 先在 scope 删除前收集要删的资产 ID（scope 行随 companies 级联删除）。
+		res, err := tx.Exec(`
+DELETE FROM assets a
+WHERE a.company_id = $1
+   OR a.id IN (
+        -- 根域 scope 覆盖：根域本体 + 其全部子域/服务（按 root_domain 字段）
+        SELECT sub.id FROM assets sub, company_scope cs
+        WHERE cs.company_id = $1 AND cs.kind = 'domain'
+          AND (sub.root_domain = cs.domain OR sub.domain = cs.domain)
+        UNION ALL
+        -- IP scope 覆盖（云同步 ECS 挂的 IP 规则）
+        SELECT ipa.id FROM assets ipa, company_scope cs
+        WHERE cs.company_id = $1 AND cs.kind IN ('ip','cidr')
+          AND ipa.type = 'ip' AND cs.net >>= try_inet(ipa.ip)
+        UNION ALL
+        -- 解析桥接：scope 域名解析到该 IP（bound_domains 命中）
+        SELECT ipb.id FROM assets ipb, company_scope cs, assets sub2
+        WHERE cs.company_id = $1 AND cs.kind = 'domain'
+          AND sub2.domain = ANY(string_to_array(cs.domain, ','))
+          AND ipb.type = 'ip' AND cs.domain = ANY(ipb.bound_domains)
+      )`, id)
 		if err != nil {
 			return 0, err
 		}
