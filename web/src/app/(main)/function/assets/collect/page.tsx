@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -61,7 +62,9 @@ export default function AssetCollectPage() {
   const [importBusy, setImportBusy] = React.useState(false);
   const [importResult, setImportResult] = React.useState<ImportResult | null>(null);
 
-  const [credName, setCredName] = React.useState("");
+  const [cloudPlatform, setCloudPlatform] = React.useState("aliyun");
+  const [accessKeyId, setAccessKeyId] = React.useState("");
+  const [accessKeySecret, setAccessKeySecret] = React.useState("");
   const [cloudBusy, setCloudBusy] = React.useState(false);
   const [cloudResult, setCloudResult] = React.useState<{
     domains: number;
@@ -106,16 +109,17 @@ export default function AssetCollectPage() {
   };
 
   const runCloudSync = async () => {
-    if (!credName.trim()) {
-      toast.error(t("请输入凭据名（先在凭据库创建 cloud_aliyun 类型：用户名=AccessKeyId，密钥=AccessKeySecret）"));
+    if (!accessKeyId.trim() || !accessKeySecret.trim()) {
+      toast.error(t("请填写 AccessKeyId 与 AccessKeySecret"));
       return;
     }
     setCloudBusy(true);
     setCloudResult(null);
     try {
-      const r = await api.assetCollect.aliyunSync(credName.trim());
+      // 内联 AK/SK 直接传给同步 API（后端代存 vault——加密留存，下次免填）
+      const r = await api.assetCollect.cloudSyncDirect(cloudPlatform, accessKeyId.trim(), accessKeySecret.trim());
       setCloudResult(r.result);
-      toast.success(t("阿里云同步完成") + `: ${r.result?.assets_upserted ?? 0} ${t("条资产")}`);
+      toast.success(t("云平台同步完成") + `: ${r.result?.assets_upserted ?? 0} ${t("条资产")}`);
       loadHistory();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
@@ -261,31 +265,57 @@ export default function AssetCollectPage() {
           </CardContent>
         </Card>
 
-        {/* 通道① 云平台同步（阿里云——P2） */}
+        {/* 通道① 云平台同步——内联三表单（平台/AK/SK）直连 */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <GlobeIcon className="h-4 w-4" /> {t("阿里云同步")}
-              <Badge variant="outline">P2</Badge>
+              <GlobeIcon className="h-4 w-4" /> {t("云平台同步")}
             </CardTitle>
             <CardDescription>
-              {t("云解析域名列表 + 解析记录（子域）+ ECS 公网 IP——凭据走加密库（cloud_aliyun）")}
+              {t("云解析域名 + 解析记录（子域）+ ECS 公网 IP——密钥加密留存，下次免填")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="flex gap-2">
-              <Input
-                value={credName}
-                onChange={(e) => setCredName(e.target.value)}
-                placeholder={t("凭据名（如 aliyun-main）")}
-                className="flex-1"
-              />
-              <Button onClick={runCloudSync} disabled={cloudBusy}>
-                {cloudBusy ? t("同步中…") : t("开始同步")}
-              </Button>
+            <div className="grid gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="cloud-platform">{t("平台")}</Label>
+                <Select value={cloudPlatform} onValueChange={setCloudPlatform}>
+                  <SelectTrigger id="cloud-platform">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="aliyun">阿里云</SelectItem>
+                    <SelectItem value="tencent" disabled>腾讯云（即将）</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="cloud-ak">AccessKeyId</Label>
+                <Input
+                  id="cloud-ak"
+                  value={accessKeyId}
+                  onChange={(e) => setAccessKeyId(e.target.value)}
+                  placeholder="LTAI5t..."
+                  className="font-mono text-sm"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="cloud-sk">AccessKeySecret</Label>
+                <Input
+                  id="cloud-sk"
+                  type="password"
+                  value={accessKeySecret}
+                  onChange={(e) => setAccessKeySecret(e.target.value)}
+                  placeholder="（加密存储——不回显）"
+                  className="font-mono text-sm"
+                />
+              </div>
             </div>
+            <Button onClick={runCloudSync} disabled={cloudBusy} className="w-full">
+              {cloudBusy ? t("同步中…") : t("同步资产")}
+            </Button>
             <p className="text-xs text-muted-foreground">
-              {t("凭据先在「凭据库」创建：类型选 cloud_aliyun，用户名填 AccessKeyId，密钥填 AccessKeySecret（建议 RAM 最小权限只读）")}
+              {t("建议 RAM 子账号最小权限（只读 AliyunDNSReadOnlyAccess + ECS 只读）；密钥经加密库留存（AES-256-GCM），也可在「系统 → 凭据管理」管理")}
             </p>
 
             {cloudResult && (
@@ -304,19 +334,6 @@ export default function AssetCollectPage() {
               </div>
             )}
           </CardContent>
-        </Card>
-
-        {/* 通道① 腾讯云（P3 预告） */}
-        <Card className="opacity-70">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <GlobeIcon className="h-4 w-4" /> {t("腾讯云同步")}
-              <Badge variant="outline">{t("规划中")}</Badge>
-            </CardTitle>
-            <CardDescription>
-              {t("DNSPod 解析记录 + CVM 公网 IP（P3 交付——与阿里云同管道）")}
-            </CardDescription>
-          </CardHeader>
         </Card>
 
         {/* 收集历史（账本） */}

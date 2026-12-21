@@ -102,8 +102,10 @@ func (s *Server) runAliyunSync(ctx context.Context, cred aliyunCred, regions []s
 // ---------- HTTP handler ----------
 
 // handleCloudAliyunSync POST /api/assets/collect/cloud/aliyun
-// body: {"credential_name": "aliyun-main", "regions": ["cn-hangzhou"]}
-// 凭据从 vault 取（kind=cloud_aliyun——username=AK secret=SK）。
+// body: {"credential_name": "aliyun-main", "regions": [...]}  —— 凭据名模式（vault 已有凭据）
+//   或 {"access_key_id": "LTAI...", "access_key_secret": "...", "regions": [...]}  —— 直传模式
+//   （直传 = 表单三字段直接提交：后端用完自动代存 vault——加密留存下次免填；
+//    secret 为空时回落 vault 查找已存密钥——AK 预填/SK 留空的续用场景）
 func (s *Server) handleCloudAliyunSync(w http.ResponseWriter, r *http.Request) {
 	as := s.assetStore()
 	if as == nil {
@@ -111,30 +113,56 @@ func (s *Server) handleCloudAliyunSync(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		CredentialName string   `json:"credential_name"`
-		Regions        []string `json:"regions"`
+		// 凭据名模式
+		CredentialName string `json:"credential_name"`
+		// 直传模式（表单三字段）
+		AccessKeyID     string   `json:"access_key_id"`
+		AccessKeySecret string   `json:"access_key_secret"`
+		Regions         []string `json:"regions"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, "invalid JSON: "+err.Error())
 		return
 	}
-	if strings.TrimSpace(req.CredentialName) == "" {
-		writeErr(w, 400, "credential_name 不能为空（先在凭据库创建 cloud_aliyun 类型的凭据——用户名=AccessKeyId，密钥=AccessKeySecret）")
+
+	// 凭据解析：三种形态（直传双字段 / 凭据名 / AK+vault 存密钥）
+	cred := aliyunCred{AccessKeyID: strings.TrimSpace(req.AccessKeyID), AccessKeySecret: req.AccessKeySecret}
+	vaultCredName := strings.TrimSpace(req.CredentialName)
+	if cred.AccessKeyID != "" && cred.AccessKeySecret == "" {
+		// AK 预填 + SK 留空 → 按命名约定查 vault（cloud-direct-<AK 前缀>）
+		vaultCredName = "cloud-direct-" + cred.AccessKeyID
+	}
+	if cred.AccessKeyID == "" || cred.AccessKeySecret == "" {
+		if vaultCredName == "" {
+			writeErr(w, 400, "请填写 AccessKeyId 与 AccessKeySecret（或 credential_name）")
+			return
+		}
+		pc, err := s.credentialByName(r.Context(), vaultCredName)
+		if err != nil {
+			writeErr(w, 404, "凭据不存在或读取失败: "+err.Error())
+			return
+		}
+		if cred.AccessKeyID == "" {
+			cred.AccessKeyID = pc.Username
+		}
+		if cred.AccessKeySecret == "" {
+			cred.AccessKeySecret = pc.Secret
+		}
+	}
+	if cred.AccessKeyID == "" || cred.AccessKeySecret == "" {
+		writeErr(w, 400, "凭据不完整（AK/SK 均缺失）")
 		return
 	}
 
-	// 凭据取用（vault 解密——复用现有通道）
-	credVal, err := s.credentialByName(r.Context(), req.CredentialName)
-	if err != nil {
-		writeErr(w, 404, "凭据不存在或读取失败: "+err.Error())
-		return
+	// 直传模式：代存 vault（加密留存——幂等：存在即跳过，secret 更新需删除重建）
+	if req.AccessKeySecret != "" {
+		s.saveCloudCredIfAbsent(r.Context(), "cloud-direct-"+cred.AccessKeyID, "cloud_aliyun", cred.AccessKeyID, req.AccessKeySecret)
 	}
-	cred := aliyunCred{AccessKeyID: credVal.Username, AccessKeySecret: credVal.Secret}
 
 	// 账本
 	params, _ := json.Marshal(map[string]any{
-		"credential_name": req.CredentialName,
-		"regions":         req.Regions,
+		"mode":    "direct_form",
+		"regions": req.Regions,
 	})
 	collID, _ := as.StartAssetCollection(r.Context(), "cloud_aliyun", actorName(r), params)
 
@@ -145,14 +173,37 @@ func (s *Server) handleCloudAliyunSync(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 502, err.Error())
 		return
 	}
-	if ids, ok := result["assets_upserted"].(int); ok && collID > 0 {
-		_ = as.FinishAssetCollection(r.Context(), collID, result["discovered"].(int), result["updated"].(int), nil)
-		_ = ids
+	if collID > 0 {
+		d, _ := result["discovered"].(int)
+		u, _ := result["updated"].(int)
+		_ = as.FinishAssetCollection(r.Context(), collID, d, u, nil)
 	}
 	writeJSON(w, 200, map[string]any{
 		"collection_id": collID,
 		"result":        result,
 	})
+}
+
+// saveCloudCredIfAbsent 直传凭据代存（幂等——已存在跳过；加密 AES-256-GCM）。
+func (s *Server) saveCloudCredIfAbsent(ctx context.Context, name, kind, username, secret string) {
+	if _, err := s.m.pg.GetCredential(ctx, name); err == nil {
+		return // 已存在（幂等——secret 更新走凭据管理页删除重建）
+	}
+	key, err := s.vaultKey()
+	if err != nil {
+		return // 加密不可用——静默跳过（本次同步不受影响）
+	}
+	sealed, err := encVaultSecret(key, []byte(secret))
+	if err != nil {
+		return
+	}
+	if _, err := s.m.pg.PutCredential(ctx, &db.Credential{
+		Name: name, Kind: kind, Username: username, Secret: sealed,
+		Notes: "云同步表单直传（自动代存）",
+	}); err != nil {
+		// 代存失败不阻塞同步（审计降级）
+		_ = err
+	}
 }
 
 // credentialByName 凭据名 → 解密凭据（vault 解密通道的服务层复用——

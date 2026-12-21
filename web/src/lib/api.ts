@@ -440,6 +440,25 @@ export const api = {
           warnings?: string[];
         };
       }>("/assets/collect/cloud/aliyun", { credential_name: credentialName, regions }),
+    // 直传模式：AK/SK 表单内联提交（后端代存加密库——下次免填）
+    cloudSyncDirect: (platform: string, accessKeyId: string, accessKeySecret: string, regions?: string[]) =>
+      post<{
+        collection_id: number;
+        result: {
+          domains: number;
+          records: number;
+          public_ips: number;
+          assets_upserted: number;
+          discovered: number;
+          updated: number;
+          regions: string[];
+          warnings?: string[];
+        };
+      }>(`/assets/collect/cloud/${platform}`, {
+        access_key_id: accessKeyId,
+        access_key_secret: accessKeySecret,
+        regions,
+      }),
   },
   // ---- 目标管理（总览）----
   // 本任务全部目标（text/vulnclass/state）。
