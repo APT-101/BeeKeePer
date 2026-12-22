@@ -340,13 +340,13 @@ func (s *Server) handleMDReportFile(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "报告不存在")
 		return
 	}
-	// 形态守卫：已转 Word 的报告（file_path=.docx）不可再以 md 载入
-	//（此前直接返回 docx 二进制——前端渲染乱码即"无法编辑"）
-	if !strings.HasSuffix(rep.FilePath, ".md") {
-		writeErr(w, 400, "该报告已转为 Word 形态——Markdown 编辑不可用（可下载 docx）")
+	// 源路径自愈（旧版导出可能改写 file_path——.md 在盘则回滚后再编辑）
+	srcPath, serr := s.mdSourcePath(rep)
+	if serr != nil {
+		writeErr(w, 400, serr.Error())
 		return
 	}
-	f, err := os.Open(rep.FilePath)
+	f, err := os.Open(srcPath)
 	if err != nil {
 		writeErr(w, 404, "报告文件缺失")
 		return
@@ -383,12 +383,13 @@ func (s *Server) handleMDReportUpdate(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "报告不存在")
 		return
 	}
-	// 只允许编辑 .md 形态报告（file 后缀校验）
-	if !strings.HasSuffix(rep.FilePath, ".md") {
-		writeErr(w, 400, "该报告不是 Markdown 形态（docx 直填路线不可编辑）")
+	// 源路径自愈（旧版导出可能改写 file_path——.md 在盘则回滚后再保存）
+	srcPath, serr := s.mdSourcePath(rep)
+	if serr != nil {
+		writeErr(w, 400, serr.Error())
 		return
 	}
-	if err := os.WriteFile(rep.FilePath, []byte(req.Markdown), 0o644); err != nil {
+	if err := os.WriteFile(srcPath, []byte(req.Markdown), 0o644); err != nil {
 		writeErr(w, 500, "保存失败: "+err.Error())
 		return
 	}
@@ -430,8 +431,8 @@ func (s *Server) handleMDReportToWord(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "报告不存在")
 		return
 	}
-	if !strings.HasSuffix(rep.FilePath, ".md") {
-		writeErr(w, 400, "非 Markdown 报告无需转换")
+	if _, serr := s.mdSourcePath(rep); serr != nil {
+		writeErr(w, 400, serr.Error())
 		return
 	}
 	if _, err := s.exportReportFormat(r.Context(), rep, "word"); err != nil {
@@ -440,7 +441,7 @@ func (s *Server) handleMDReportToWord(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{
 		"ok":       true,
-		"download": fmt.Sprintf("/api/report/docx/%d/download", id),
+		"download": fmt.Sprintf("/api/report/docx/%d/download?format=word", id),
 	})
 }
 
@@ -478,8 +479,8 @@ func (s *Server) handleMDReportExport(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "报告不存在")
 		return
 	}
-	if !strings.HasSuffix(rep.FilePath, ".md") {
-		writeErr(w, 400, "该报告已转为非 Markdown 形态（请重新生成后再导出）")
+	if _, serr := s.mdSourcePath(rep); serr != nil {
+		writeErr(w, 400, serr.Error())
 		return
 	}
 	outPath, err := s.exportReportFormat(r.Context(), rep, format)
@@ -491,14 +492,36 @@ func (s *Server) handleMDReportExport(w http.ResponseWriter, r *http.Request) {
 		"ok":       true,
 		"format":   format,
 		"file":     outPath,
-		"download": fmt.Sprintf("/api/report/docx/%d/download", id),
+		"download": fmt.Sprintf("/api/report/docx/%d/download?format=%s", id, format),
 	})
 }
 
+// mdSourcePath 报告的 Markdown 源路径（file_path 恒为 .md——导出不再改写登记）。
+// 历史自愈：旧版导出曾把 file_path 改写成格式文件（.docx/.html/.pdf）——
+// 若同基名 .md 源仍在盘上则回滚登记，返回源路径。
+func (s *Server) mdSourcePath(rep *db.ReportDocx) (string, error) {
+	if strings.HasSuffix(rep.FilePath, ".md") {
+		return rep.FilePath, nil
+	}
+	mdPath := strings.TrimSuffix(rep.FilePath, filepath.Ext(rep.FilePath)) + ".md"
+	if _, err := os.Stat(mdPath); err == nil {
+		// 自愈回滚（导出产物是旁车文件——源从未被删）
+		if _, uerr := s.m.pg.Exec(`UPDATE report_docx SET file_path=$2 WHERE id=$1`, rep.ID, mdPath); uerr == nil {
+			rep.FilePath = mdPath
+		}
+		return mdPath, nil
+	}
+	return "", fmt.Errorf("该报告登记为 %s 形态且 .md 源缺失——请重新生成报告", filepath.Ext(rep.FilePath))
+}
+
 // exportReportFormat 报告格式导出核心（word/html/pdf——logo 一并注入）。
-// 转换产物写盘 + 更新登记 file_path（下载走 docx 下载通道——按后缀出 MIME）。
+// 产物写为旁车文件（同基名 .docx/.html/.pdf）；**不更新 file_path 登记**
+//（.md 恒为源——可任意次重复导出任意格式，下载按 ?format= 取旁车文件）。
 func (s *Server) exportReportFormat(ctx context.Context, rep *db.ReportDocx, format string) (string, error) {
-	mdPath := rep.FilePath
+	mdPath, err := s.mdSourcePath(rep)
+	if err != nil {
+		return "", err
+	}
 	// logo 路径（企业）
 	logoPath := ""
 	if rep.CompanyID != nil && *rep.CompanyID > 0 {
@@ -530,6 +553,12 @@ func (s *Server) exportReportFormat(ctx context.Context, rep *db.ReportDocx, for
 	default:
 		return "", fmt.Errorf("未知格式 %s", format)
 	}
+	// 旁车文件已存在且比 .md 新——直接复用（免重复转换）
+	if fi, ferr := os.Stat(outPath); ferr == nil {
+		if mi, merr := os.Stat(mdPath); merr == nil && fi.ModTime().After(mi.ModTime()) {
+			return outPath, nil
+		}
+	}
 	if logoPath != "" {
 		args = append(args, logoPath)
 	}
@@ -537,10 +566,6 @@ func (s *Server) exportReportFormat(ctx context.Context, rep *db.ReportDocx, for
 	o, err := cmd.CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("%s 导出失败: %v: %s", format, err, truncateStr(string(o), 300))
-	}
-	// 更新登记路径（下载通道按后缀判定 MIME）
-	if _, uerr := s.m.pg.Exec(`UPDATE report_docx SET file_path=$2 WHERE id=$1`, rep.ID, outPath); uerr != nil {
-		return outPath, nil // 文件已产出——登记失败不阻断返回
 	}
 	return outPath, nil
 }

@@ -278,21 +278,45 @@ func (s *Server) handleReportDownload(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "报告不存在")
 		return
 	}
-	f, err := os.Open(rep.FilePath)
+	fetchPath := rep.FilePath
+	// 格式导出下载（?format=word|html|pdf——旁车文件：file_path 恒为 .md 源，
+	// 产物为同基名 .docx/.html/.pdf；不存在则现转（同步秒级））
+	if fmtParam := strings.ToLower(r.URL.Query().Get("format")); fmtParam != "" {
+		switch fmtParam {
+		case "word", "docx":
+			fmtParam = "word"
+		case "md", "":
+			// .md 源——走原路径
+		default:
+			if fmtParam != "html" && fmtParam != "pdf" {
+				writeErr(w, 400, "不支持的格式（word|html|pdf）")
+				return
+			}
+		}
+		if fmtParam == "word" || fmtParam == "html" || fmtParam == "pdf" {
+			fp, ferr := s.exportReportFormat(r.Context(), rep, fmtParam)
+			if ferr != nil {
+				writeErr(w, 500, ferr.Error())
+				return
+			}
+			fetchPath = fp
+		}
+	}
+	f, err := os.Open(fetchPath)
 	if err != nil {
 		writeErr(w, 404, "报告文件缺失（dataDir 变更？）")
 		return
 	}
 	defer f.Close()
-	// 按文件后缀出 MIME + 文件名（多格式交付：docx/html/pdf/md）
+	// 按实际取用文件后缀出 MIME + 文件名（fetchPath=旁车格式文件或 .md 源）
 	ext := ".docx"
 	mime := "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 	switch {
-	case strings.HasSuffix(rep.FilePath, ".html"):
+	case strings.HasSuffix(fetchPath, ".html"):
 		ext, mime = ".html", "text/html; charset=utf-8"
-	case strings.HasSuffix(rep.FilePath, ".pdf"):
+	case strings.HasSuffix(fetchPath, ".pdf"):
 		ext, mime = ".pdf", "application/pdf"
-	case strings.HasSuffix(rep.FilePath, ".md"):
+	case strings.HasSuffix(fetchPath, ".md"):
 		ext, mime = ".md", "text/markdown; charset=utf-8"
 	}
 	w.Header().Set("Content-Type", mime)

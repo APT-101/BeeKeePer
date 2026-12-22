@@ -101,9 +101,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
     try {
       await api.reportMDExport(mdReportId, fmt);
       toast.success(t("已生成") + ` ${fmt.toUpperCase()} —— 开始下载`);
-      // blob 下载（带鉴权——下载通道按 file_path 后缀出 MIME）
+      // blob 下载（带鉴权——?format= 取旁车格式文件：.md 源恒在，任意格式可反复导出）
       const token = getToken();
-      const resp = await fetch(`/api/report/docx/${mdReportId}/download`, {
+      const resp = await fetch(`/api/report/docx/${mdReportId}/download?format=${fmt}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (resp.ok) {
