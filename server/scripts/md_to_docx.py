@@ -29,20 +29,29 @@ def parse_md(md_text):
             blocks.append({'type': 'hr'})
             i += 1
             continue
-        # 表格（| 开头连续行）
-        if line.strip().startswith('|'):
+        # 表格（| 开头连续行——跳过标题行误判：# 开头即使含 | 也不是表格）
+        if line.strip().startswith('|') and not line.strip().startswith('|#'):
             tbl_lines = []
-            while i < len(lines) and lines[i].strip().startswith('|'):
+            while i < len(lines) and lines[i].strip().startswith('|') \
+                    and not lines[i].strip().startswith('|#'):
                 tbl_lines.append(lines[i].strip())
                 i += 1
             rows = []
             for tl in tbl_lines:
-                # 跳过分隔行
-                if re.match(r'^\|[\s\-:|]+\|$', tl):
+                # 分隔行判定（|---|---| 或 ---|---——首尾 | 可缺省）
+                core = tl.strip('|').strip()
+                if re.match(r'^[\s\-:|]+$', core) and '-' in core:
                     continue
-                cells = [c.strip() for c in tl.strip('|').split('|')]
+                # 单元格切分（还原 \| 转义为占位符再切——防内容里的 | 被误切）
+                cells = [c.strip().replace('\u0001', '|') for c in
+                         tl.strip('|').replace('\\|', '\u0001').split('|')]
+                # 单元格内容净化（换行/多空格压平——防错行）
+                cells = [re.sub(r'\s+', ' ', c) for c in cells]
                 rows.append(cells)
+            # 列数对齐（以首行为准——短行补空/长行截断——防错列）
             if rows:
+                ncols = max(len(r) for r in rows)
+                rows = [r + [''] * (ncols - len(r)) for r in rows]
                 blocks.append({'type': 'table', 'rows': rows})
             continue
         # 列表
@@ -103,15 +112,24 @@ def convert(md_path, ref_path, out_path, logo_path=None):
             rows = blk['rows']
             ncols = max(len(r) for r in rows)
             t = doc.add_table(rows=len(rows), cols=ncols)
-            t.style = 'Table Grid' if 'Table Grid' in [s.name for s in doc.styles] else None
+            try:
+                t.style = 'Table Grid'
+            except Exception:
+                pass  # 样式缺失容错（无样式表时裸表格）
+            t.autofit = True
             for ri, rvals in enumerate(rows):
                 for ci in range(ncols):
                     val = rvals[ci] if ci < len(rvals) else ''
                     cell = t.cell(ri, ci)
-                    cell.text = str(val)
+                    # cell.text 会重置段落样式——统一经 paragraph 写（保样式）
+                    para = cell.paragraphs[0]
+                    para.text = ''
+                    run = para.add_run(str(val))
                     if ri == 0:
-                        for run in cell.paragraphs[0].runs:
-                            run.bold = True
+                        run.bold = True
+                    # 长内容单元格字号缩（表格紧凑）
+                    if len(str(val)) > 60:
+                        run.font.size = Pt(8)
         elif blk['type'] == 'list':
             for item in blk['items']:
                 p = doc.add_paragraph(style='List Bullet' if 'List Bullet' in [s.name for s in doc.styles] else None)

@@ -206,6 +206,44 @@ export function ReportTab({ taskId }: { taskId: string }) {
     loadDocxList();
   }, [loadDocxList]);
 
+  // 历史报告载入编辑器（拉 .md 源 → 预览态——可编辑/删除/转 Word）
+  const loadReportToEditor = async (rid: number) => {
+    try {
+      const token = getToken();
+      const r = await fetch(`/api/report/md/${rid}/file`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!r.ok) {
+        toast.error(`加载失败: HTTP ${r.status}（.docx 形态报告不可编辑）`);
+        return;
+      }
+      const md = await r.text();
+      setMdPreview(md);
+      setMdReportId(rid);
+      setEditing(false);
+      toast.success(t("已载入报告——可编辑/确认生成 Word"));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  // 历史报告删除（MD 形态走 MD 删除 API；docx 形态直接下载态删除）
+  const deleteReportById = async (rid: number) => {
+    if (!confirm(t("删除该报告？"))) return;
+    try {
+      await api.reportMDDelete(rid);
+      toast.success(t("报告已删除"));
+      if (mdReportId === rid) {
+        setMdPreview("");
+        setMdReportId(0);
+        setEditing(false);
+      }
+      loadDocxList();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   // 带鉴权的 blob 下载（window.open 无法带 Authorization header——401 被前端
   // 路由兜成 404 页）。复用 api 层 token。
   const downloadDocx = async (reportId: number) => {
@@ -496,8 +534,25 @@ export function ReportTab({ taskId }: { taskId: string }) {
             {docxReports.map((rp) => (
               <div key={rp.id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-xs">
                 <span className="truncate">{rp.title}</span>
-                <span className="flex items-center gap-2 text-muted-foreground">
+                <span className="flex items-center gap-1 text-muted-foreground">
                   {rp.created_at ? new Date(rp.created_at).toLocaleString() : ""}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => loadReportToEditor(rp.id)}
+                    aria-label={t("编辑")}
+                    title={t("编辑 / 预览")}
+                  >
+                    <PencilIcon className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => deleteReportById(rp.id)}
+                    aria-label={t("删除")}
+                  >
+                    <TrashIcon className="size-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
