@@ -538,6 +538,17 @@ export const api = {
     company_id?: number;
     params: { project?: string; product?: string; version?: string; tester?: string; reviewer?: string };
   }) => post<{ report_id: number; title: string; download: string }>("/report/docx/generate", input),
+  // MD 智能报告（LLM 叙述章节 + MD→Word 导出——返回 markdown 可预览）
+  reportMDGenerate: (input: {
+    task_id: number;
+    category?: string;
+    company_id?: number;
+    params: { project?: string; product?: string; version?: string; tester?: string; reviewer?: string };
+  }) =>
+    post<{ report_id: number; title: string; markdown: string; download: string }>(
+      "/report/md/generate",
+      input,
+    ),
   reportDocxList: (taskId?: number, limit = 100) =>
     get<
       | {

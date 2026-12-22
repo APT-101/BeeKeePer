@@ -1,0 +1,247 @@
+package server
+
+// MD 路线报告生成（P3）：MD 模板 + LLM 叙述章节 + 双导出（MD 预览 + Word 下载）。
+// 与 docx 母版路线并存（template category 同库——md 模板内置于 server/report_md_templates/）。
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/Autumn-27/artex/agent"
+	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/norma/llm"
+)
+
+// mdReportTemplatePath MD 模板路径（六域——web.md/code.md/...，未派生的域回落 web）。
+func (s *Server) mdReportTemplatePath(category string) string {
+	p := filepath.Join(s.dataDir(), "report-md-templates", category+".md")
+	if _, err := os.Stat(p); err == nil {
+		return p
+	}
+	return filepath.Join(s.dataDir(), "report-md-templates", "web.md")
+}
+
+// generateLLMSections LLM 叙述章节生成（5 slots——产品介绍/环境/分析/专项/总结）。
+// 输入=任务事实（findings 摘要/资产/参数），输出=专业叙述段落。
+// LLM 未配置/失败 → 空sections（渲染脚本降级为引导占位文字）。
+func (s *Server) generateLLMSections(ctx context.Context, taskID int64, findings []map[string]string, p reportDataParams) map[string]string {
+	prov, ok := s.redteamProvider()
+	if !ok || prov == nil {
+		return map[string]string{}
+	}
+	// findings 摘要（供 LLM 撰写的事实约束——防幻觉）
+	var fSummaries []string
+	for i, f := range findings {
+		if i >= 20 {
+			break
+		}
+		fSummaries = append(fSummaries, fmt.Sprintf("- [%s][%s] %s: %s", f["severity"], f["vulnclass"], f["name"], f["summary"]))
+	}
+	findingFacts := strings.Join(fSummaries, "\n")
+	if len(findingFacts) > 4000 {
+		findingFacts = findingFacts[:4000]
+	}
+
+	prompt := fmt.Sprintf(`你是资深安全测试报告撰写专家。基于以下测试事实，撰写中文安全测试报告的五个章节段落。要求专业、客观、基于事实（不编造未提及的漏洞），每段 80-200 字。
+
+项目: %s
+产品: %s
+测试时间: 至今
+发现清单（%d 项）:
+%s
+
+请严格按 JSON 输出（五个字段对应五章）：
+{"product_intro": "1.1 产品介绍段落", "test_env": "1.3 测试环境段落", "test_analysis": "2.1 安全测试分析段落", "special_analysis": "3.1 安全专项测试分析段落", "summary": "5 整体总结段落"}`,
+		p.Project, p.Product, len(findings), findingFacts)
+
+	cctx, cancel := context.WithTimeout(ctx, 120*time.Second)
+	defer cancel()
+	msg, _, _, err := prov.Complete(cctx, llm.CompletionRequest{
+		System:   []string{"你是安全报告撰写专家，只输出 JSON。"},
+		Thinking: "disabled",
+		Messages: []llm.Message{llm.UserText(prompt)},
+	})
+	if err != nil {
+		return map[string]string{}
+	}
+	text := strings.TrimSpace(msg.Text())
+	// JSON 提取（容错——可能带 markdown code fence）
+	text = strings.TrimPrefix(text, "```json")
+	text = strings.TrimPrefix(text, "```")
+	text = strings.TrimSuffix(text, "```")
+	var sections map[string]string
+	if jerr := json.Unmarshal([]byte(text), &sections); jerr != nil {
+		return map[string]string{}
+	}
+	return sections
+}
+
+// handleMDReportGenerate POST /api/report/md/generate
+// body: 同 docx（task_id/template_id 非必——MD 路线用内置模板+任务分类）
+// 返回: {report_id, title, markdown, download}
+func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) {
+	rs := s.m.pg.Reports()
+	if rs == nil {
+		writeErr(w, 503, "database unavailable")
+		return
+	}
+	var req struct {
+		TaskID    int64            `json:"task_id"`
+		Category  string           `json:"category"`
+		CompanyID int64            `json:"company_id"`
+		Params    reportDataParams `json:"params"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.TaskID <= 0 {
+		writeErr(w, 400, "task_id 必填")
+		return
+	}
+	category := req.Category
+	if category == "" {
+		// 任务分类推断模板域
+		var taskCategory string
+		s.m.pg.QueryRow(`SELECT COALESCE(category_id::text,'') FROM tasks WHERE id=$1`, req.TaskID).Scan(&taskCategory)
+		category = "web" // 默认（任务分类→模板域映射后续细化）
+	}
+	tmplPath := s.mdReportTemplatePath(category)
+
+	// ① 收集数据（复用 docx 收集逻辑——findings/资产/时间线）
+	data, err := s.collectTaskReportData(req.TaskID, req.Params)
+	if err != nil {
+		writeErr(w, 400, err.Error())
+		return
+	}
+	// meta 转 map[string]string（collectTaskReportData 返回 map[string]any）
+	metaAny, _ := data["meta"].(map[string]string)
+	meta := map[string]string{}
+	for k, v := range metaAny {
+		meta[k] = v
+	}
+
+	// findings 提取（叙述生成用）
+	findingsRaw, _ := data["_findings"].([]map[string]string)
+	_ = findingsRaw
+
+	// ② LLM 叙述章节
+	sections := s.generateLLMSections(r.Context(), req.TaskID, findingsList(s.m, req.TaskID), req.Params)
+	data["llm_sections"] = sections
+	if len(sections) > 0 {
+		data["finding_count"] = findingsCount(s.m, req.TaskID)
+	} else {
+		data["finding_count"] = findingsCount(s.m, req.TaskID)
+	}
+
+	// ③ MD 渲染
+	reportDir := filepath.Join(s.dataDir(), "reports")
+	os.MkdirAll(reportDir, 0o755)
+	dataPath := filepath.Join(reportDir, fmt.Sprintf("task-%d-md-data.json", req.TaskID))
+	dj, _ := json.MarshalIndent(data, "", "  ")
+	os.WriteFile(dataPath, dj, 0o644)
+	mdPath := filepath.Join(reportDir, fmt.Sprintf("task-%d-%d.md", req.TaskID, time.Now().Unix()))
+	if err := s.runMDRender(r.Context(), tmplPath, dataPath, mdPath); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	mdContent, _ := os.ReadFile(mdPath)
+
+	// ④ Word 导出（pandoc 不依赖——python md_to_docx + 母版参照）
+	refPath := filepath.Join(s.dataDir(), "report-templates", "web-template.docx")
+	if _, err := os.Stat(refPath); err != nil {
+		refPath = s.mdReportTemplatePath(category) // 无母版时也行（md_to_docx 自建样式）
+	}
+	outPath := filepath.Join(reportDir, fmt.Sprintf("%s-%d-%d.docx", category, req.TaskID, time.Now().Unix()))
+	// logo 注入（企业）
+	logoArg := ""
+	if v, ok := data["logo"].(string); ok && v != "" {
+		logoArg = v
+	}
+	if err := s.runMDToDocx(r.Context(), mdPath, refPath, outPath, logoArg); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+
+	// ⑤ 登记
+	title := fmt.Sprintf("%s-%s-安全测试报告", req.Params.Project, req.Params.Product)
+	if req.Params.Project == "" {
+		title = fmt.Sprintf("任务#%d-安全测试报告", req.TaskID)
+	}
+	paramsSnap, _ := json.Marshal(req.Params)
+	rep := &db.ReportDocx{
+		TaskID: &req.TaskID, Title: title,
+		FilePath: outPath, Params: paramsSnap, CreatedBy: actorName(r),
+	}
+	rid, err := rs.CreateReportDocx(r.Context(), rep)
+	_ = err
+	writeJSON(w, 200, map[string]any{
+		"report_id": rid, "title": title,
+		"markdown":  string(mdContent),
+		"download":  fmt.Sprintf("/api/report/docx/%d/download", rid),
+	})
+}
+
+// runMDRender MD 渲染子进程。
+func (s *Server) runMDRender(ctx context.Context, tmpl, data, out string) error {
+	script := filepath.Join(s.dataDir(), "scripts", "render_md_report.py")
+	cmd := exec.CommandContext(ctx, "python3", script, tmpl, data, out)
+	o, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("MD 渲染失败: %v: %s", err, truncateStr(string(o), 300))
+	}
+	return nil
+}
+
+// runMDToDocx MD→Word 子进程。
+func (s *Server) runMDToDocx(ctx context.Context, md, ref, out, logo string) error {
+	script := filepath.Join(s.dataDir(), "scripts", "md_to_docx.py")
+	args := []string{script, md, ref, out}
+	if logo != "" {
+		args = append(args, logo)
+	}
+	cmd := exec.CommandContext(ctx, "python3", args...)
+	o, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("Word 导出失败: %v: %s", err, truncateStr(string(o), 300))
+	}
+	return nil
+}
+
+// findingsList / findingsCount 辅助（MD 生成用——从 exploration_nodes 拉取）。
+func findingsList(m *Manager, taskID int64) []map[string]string {
+	var explorationID int64
+	if err := m.pg.QueryRow(`SELECT exploration_id FROM tasks WHERE id=$1`, taskID).Scan(&explorationID); err != nil {
+		return nil
+	}
+	rows, err := m.pg.Query(`
+SELECT COALESCE(n.payload->>'name',''), COALESCE(n.payload->>'summary',''),
+       COALESCE(n.payload->>'severity','中'), COALESCE(n.payload->>'vulnclass','通用')
+FROM exploration_nodes n WHERE n.kind='finding' AND n.exploration_id=$1 ORDER BY n.id`, explorationID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var out []map[string]string
+	for rows.Next() {
+		var name, summary, severity, vulnclass string
+		if err := rows.Scan(&name, &summary, &severity, &vulnclass); err == nil {
+			out = append(out, map[string]string{
+				"name": name, "summary": summary, "severity": severity, "vulnclass": vulnclass,
+			})
+		}
+	}
+	return out
+}
+
+func findingsCount(m *Manager, taskID int64) int {
+	return len(findingsList(m, taskID))
+}
+
+// suppress unused（agent 包引用占位——LLM provider 由 redteamProvider 提供）。
+var _ = agent.RunInfoFrom
+var _ = sort.Strings

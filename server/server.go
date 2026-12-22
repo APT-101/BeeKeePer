@@ -1103,6 +1103,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/report/templates", s.handleReportTemplateUpload)
 	mux.HandleFunc("PUT /api/report/company-meta", s.handleReportCompanyMeta)
 	mux.HandleFunc("POST /api/report/company-logo", s.handleCompanyLogoUpload)
+	// 报告 MD 路线（P3——MD 模板 + LLM 叙述 + Word 导出）
+	mux.HandleFunc("POST /api/report/md/generate", s.handleMDReportGenerate)
 	// M2 动态轨：Device Worker 命令队列 + 管理 API（WS 反连已移除——
 	// 传输层为 HTTP 轮询命令队列，见 mobilegateway.go 头注释）
 	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP) // Worker 认证 token 读写 + Worker 在线状态

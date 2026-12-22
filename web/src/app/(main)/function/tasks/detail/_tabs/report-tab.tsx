@@ -92,6 +92,8 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [docxBusy, setDocxBusy] = React.useState(false);
   const [docxCompany, setDocxCompany] = React.useState<string>("");
   const [companies, setCompanies] = React.useState<{ id: number; name: string }[]>([]);
+  // MD 智能模式（LLM 叙述章节 + MD→Word——用户方案）
+  const [mdMode, setMdMode] = React.useState(true);
   const [docxReports, setDocxReports] = React.useState<
     { id: number; title: string; created_at: string }[]
   >([]);
@@ -160,16 +162,26 @@ export function ReportTab({ taskId }: { taskId: string }) {
     }
     setDocxBusy(true);
     try {
-      const r = await api.reportDocxGenerate({
-        task_id: Number(taskId),
-        template_id: Number(docxTpl),
-        company_id: docxCompany ? Number(docxCompany) : undefined,
-        params: {
-          project: docxProject.trim() || undefined,
-          product: docxProduct.trim() || undefined,
-          tester: docxTester.trim() || undefined,
-        },
-      });
+      const r = mdMode
+        ? await api.reportMDGenerate({
+            task_id: Number(taskId),
+            company_id: docxCompany ? Number(docxCompany) : undefined,
+            params: {
+              project: docxProject.trim() || undefined,
+              product: docxProduct.trim() || undefined,
+              tester: docxTester.trim() || undefined,
+            },
+          })
+        : await api.reportDocxGenerate({
+            task_id: Number(taskId),
+            template_id: Number(docxTpl),
+            company_id: docxCompany ? Number(docxCompany) : undefined,
+            params: {
+              project: docxProject.trim() || undefined,
+              product: docxProduct.trim() || undefined,
+              tester: docxTester.trim() || undefined,
+            },
+          });
       toast.success(t("docx 报告已生成") + `: ${r.title}`);
       loadDocxList();
       downloadDocx(r.report_id);
@@ -265,6 +277,19 @@ export function ReportTab({ taskId }: { taskId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
+        <div className="grid gap-1.5">
+          <Label>{t("生成模式")}</Label>
+          <div className="flex gap-2 text-xs">
+            <label className="flex items-center gap-1.5 rounded-md border px-3 py-1.5">
+              <input type="radio" checked={mdMode} onChange={() => setMdMode(true)} />
+              {t("智能报告（LLM 撰写章节正文）")}
+            </label>
+            <label className="flex items-center gap-1.5 rounded-md border px-3 py-1.5">
+              <input type="radio" checked={!mdMode} onChange={() => setMdMode(false)} />
+              {t("母版直填（表格填充）")}
+            </label>
+          </div>
+        </div>
         <div className="grid gap-1.5">
           <Label>{t("报告模板")}</Label>
           <Select value={docxTpl} onValueChange={setDocxTpl}>
