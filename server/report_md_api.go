@@ -340,6 +340,12 @@ func (s *Server) handleMDReportFile(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 404, "报告不存在")
 		return
 	}
+	// 形态守卫：已转 Word 的报告（file_path=.docx）不可再以 md 载入
+	//（此前直接返回 docx 二进制——前端渲染乱码即"无法编辑"）
+	if !strings.HasSuffix(rep.FilePath, ".md") {
+		writeErr(w, 400, "该报告已转为 Word 形态——Markdown 编辑不可用（可下载 docx）")
+		return
+	}
 	f, err := os.Open(rep.FilePath)
 	if err != nil {
 		writeErr(w, 404, "报告文件缺失")

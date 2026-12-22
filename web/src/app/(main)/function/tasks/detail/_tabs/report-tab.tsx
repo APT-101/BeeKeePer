@@ -271,10 +271,19 @@ export function ReportTab({ taskId }: { taskId: string }) {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!r.ok) {
-        toast.error(`加载失败: HTTP ${r.status}（.docx 形态报告不可编辑）`);
+        // 400=已转 Word 形态（后端形态守卫）；404=文件缺失
+        const msg = r.status === 400
+          ? t("该报告已转为 Word 形态——请下载 docx（如需重新编辑请重新生成 Markdown）")
+          : `加载失败: HTTP ${r.status}`;
+        toast.error(msg);
         return;
       }
       const md = await r.text();
+      // 内容健全性守卫：非 markdown 开头（如 PK docx zip 头）拒绝载入
+      if (!md.startsWith("#") && !md.includes("## ")) {
+        toast.error(t("该报告内容非 Markdown 格式（可能已转 Word）"));
+        return;
+      }
       setMdMode(true); // 强制智能模式（阶段二渲染前提）
       setMdPreview(md);
       setMdReportId(rid);
@@ -466,6 +475,13 @@ export function ReportTab({ taskId }: { taskId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
+        {/* 诊断浮层（临时——用户环境"无法编辑"问题定位）：实时显示内部状态 */}
+        <div
+          className="fixed bottom-2 right-2 z-50 rounded-md border bg-black/85 px-3 py-2 font-mono text-[10px] text-lime-300"
+          data-diag="report-state"
+        >
+          mdMode={String(mdMode)} | mdPreview={mdPreview.length}字 | mdReportId={mdReportId} | editing={String(editing)} | 阶段二={String(mdMode && !!mdPreview)} | 模板={docxTpl || "空"}
+        </div>
         {/* 阶段一：参数表单（有内容时收起——生成后内容主导） */}
         {!mdMode || !mdPreview ? (
           <>
