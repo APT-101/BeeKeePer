@@ -67,6 +67,36 @@ var cweRules = []cweRule{
 	// LLM 域（OWASP Top 10 for LLM Applications 2025）
 	{[]string{"prompt", "injection", "llm", "提示注入", "model", "jailbreak", "越狱"}, "CWE-1427", "LLM 提示注入", "LLM01-Prompt Injection（OWASP for LLM 2025）", ""},
 	{[]string{"mcp", "工具描述", "投毒", "poison", "rug"}, "CWE-451", "用户界面误导表示", "LLM05-Supply Chain（OWASP for LLM 2025）", ""},
+
+	// Windows 桌面应用域（PE 分析/授权绕过/侧加载）
+	{[]string{"dll", "sideload", "侧加载", "hijack", "劫持"}, "CWE-426", "不可信搜索路径（DLL 劫持/侧加载）", "A02:2025-Security Misconfiguration", "A02_2025-Security_Misconfiguration"},
+	{[]string{"signature", "签名", "authenticode", "证书校验"}, "CWE-347", "密码签名验证不当", "A08:2025-Software or Data Integrity Failures", "A08_2025-Software_or_Data_Integrity_Failures"},
+	{[]string{"license", "授权", "激活", "bypass_license", "patch"}, "CWE-451", "用户界面误导表示（授权状态伪造）", "A06:2025-Insecure Design", "A06_2025-Insecure_Design"},
+	{[]string{"registry", "注册表", "uac", "提权", "privilege_escalation"}, "CWE-269", "权限管理不当（提权）", "A01:2025-Broken Access Control", "A01_2025-Broken_Access_Control"},
+	{[]string{"service", "服务", "insecure_permission", "文件权限"}, "CWE-732", "关键资源权限分配不当", "A01:2025-Broken Access Control", "A01_2025-Broken_Access_Control"},
+	{[]string{"hardcoded", "秘钥", "secret", "api_key", "密钥硬编码"}, "CWE-798", "硬编码凭据", "A07:2025-Authentication Failures", "A07_2025-Authentication_Failures"},
+	{[]string{"ole", "com", "office", "宏", "macro"}, "CWE-96", "钓鱼邮件相关宏（Improper Neutralization of Directives）", "A05:2025-Injection", "A05_2025-Injection"},
+	{[]string{"update", "更新机制", "升级劫持"}, "CWE-494", "更新下载未校验（完整性）", "A03:2025-Software Supply Chain Failures", "A03_2025-Software_Supply_Chain_Failures"},
+	{[]string{"buffer", "溢出", "overflow", "栈溢出", "heap"}, "CWE-120", "缓冲区溢出（传统内存破坏）", "A06:2025-Insecure Design", "A06_2025-Insecure_Design"},
+
+	// IoT 固件域（解包/rootfs/硬件接口）
+	{[]string{"default_password", "默认密码", "默认凭据", "空密码"}, "CWE-798", "硬编码凭据（默认口令）", "A07:2025-Authentication Failures", "A07_2025-Authentication_Failures"},
+	{[]string{"telnet", "ssh_open", "调试接口", "uart", "jtag", "串口", "调试串口"}, "CWE-306", "关键功能缺少认证（调试接口暴露）", "A07:2025-Authentication Failures", "A07_2025-Authentication_Failures"},
+	{[]string{"firmware_update", "固件更新", "ota"}, "CWE-345", "数据真实性验证不足（OTA 未签名）", "A08:2025-Software or Data Integrity Failures", "A08_2025-Software_or_Data_Integrity_Failures"},
+	{[]string{"upnp", "ssdp", "mdns", "网络服务暴露", "port_open", "端口暴露"}, "CWE-284", "访问控制不当（服务暴露）", "A01:2025-Broken Access Control", "A01_2025-Broken_Access_Control"},
+	{[]string{"sensitive_data", "敏感数据", "存储明文", "明文存储", "credentials_file"}, "CWE-312", "敏感信息明文存储", "A04:2025-Cryptographic Failures", "A04_2025-Cryptographic_Failures"},
+	{[]string{"busybox", "旧版本内核", "kernel_old", "组件过时", "cpe"}, "CWE-1104", "使用未维护的第三方组件", "A03:2025-Software Supply Chain Failures", "A03_2025-Software_Supply_Chain_Failures"},
+	{[]string{"web_interface", "管理后台", "web管理"}, "CWE-79", "跨站脚本（设备 Web 管理面）", "A05:2025-Injection", "A05_2025-Injection"},
+
+	// 移动 APK/IPA 域（MobSF/DroidBridge）
+	{[]string{"manifest", "android:debuggable", "allowbackup", "清单配置"}, "CWE-927", "Intent 权限广播泄露（Manifest 配置不当）", "A02:2025-Security Misconfiguration", "A02_2025-Security_Misconfiguration"},
+	{[]string{"insecure_storage", "本地存储", "sharedpreferences", "keychain", "sqlite_plaintext", "明文数据库"}, "CWE-312", "敏感信息明文存储（本地）", "A04:2025-Cryptographic Failures", "A04_2025-Cryptographic_Failures"},
+	{[]string{"certificate_pinning", "ssl_pinning", "https", "tls", "明文传输", "http_url", "cleartext"}, "CWE-319", "敏感信息明文传输", "A04:2025-Cryptographic Failures", "A04_2025-Cryptographic_Failures"},
+	{[]string{"root_detect", "frida", "反调试", "完整性校验", "tamper"}, "CWE-353", "完整性校验缺失（逆向防护）", "A08:2025-Software or Data Integrity Failures", "A08_2025-Software_or_Data_Integrity_Failures"},
+	{[]string{"deeplink", "scheme", "url_scheme", "intent_redirection"}, "CWE-940", "软件源使用不当（Deep link 劫持）", "A01:2025-Broken Access Control", "A01_2025-Broken_Access_Control"},
+	{[]string{"clipboard", "剪贴板", "日志泄露", "log_leak"}, "CWE-532", "日志文件敏感信息泄露", "A09:2025-Security Logging and Alerting Failures", "A09_2025-Security_Logging_and_Alerting_Failures"},
+	{[]string{"ipc", "binder", "provider", "content_provider"}, "CWE-926", "移动端组件暴露（IPC/Provider）", "A01:2025-Broken Access Control", "A01_2025-Broken_Access_Control"},
+	{[]string{"apk_sign", "签名校验", "v1签名", "弱签名"}, "CWE-347", "密码签名验证不当（APK 签名）", "A08:2025-Software or Data Integrity Failures", "A08_2025-Software_or_Data_Integrity_Failures"},
 }
 
 // vulnStandard 渲染视图（编号+名称+链接三件套）。

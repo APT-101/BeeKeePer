@@ -349,6 +349,103 @@ func (s *Server) handleMDReportFile(w http.ResponseWriter, r *http.Request) {
 	io.Copy(w, f)
 }
 
+// handleMDReportUpdate PUT /api/report/md/{id} —— 保存编辑后的 Markdown（两步走第一步）。
+func (s *Server) handleMDReportUpdate(w http.ResponseWriter, r *http.Request) {
+	rs := s.m.pg.Reports()
+	id, err := parseInt64(r.PathValue("id"))
+	if err != nil {
+		writeErr(w, 400, "invalid id")
+		return
+	}
+	var req struct {
+		Markdown string `json:"markdown"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&req); err != nil {
+		writeErr(w, 400, "invalid JSON: "+err.Error())
+		return
+	}
+	if strings.TrimSpace(req.Markdown) == "" {
+		writeErr(w, 400, "markdown 不能为空")
+		return
+	}
+	rep, err := rs.GetReportDocx(r.Context(), id)
+	if err != nil {
+		writeErr(w, 404, "报告不存在")
+		return
+	}
+	// 只允许编辑 .md 形态报告（file 后缀校验）
+	if !strings.HasSuffix(rep.FilePath, ".md") {
+		writeErr(w, 400, "该报告不是 Markdown 形态（docx 直填路线不可编辑）")
+		return
+	}
+	if err := os.WriteFile(rep.FilePath, []byte(req.Markdown), 0o644); err != nil {
+		writeErr(w, 500, "保存失败: "+err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "size": len(req.Markdown)})
+}
+
+// handleMDReportDelete DELETE /api/report/md/{id} —— 删报告（DB+文件）。
+func (s *Server) handleMDReportDelete(w http.ResponseWriter, r *http.Request) {
+	rs := s.m.pg.Reports()
+	id, err := parseInt64(r.PathValue("id"))
+	if err != nil {
+		writeErr(w, 400, "invalid id")
+		return
+	}
+	rep, err := rs.GetReportDocx(r.Context(), id)
+	if err != nil {
+		writeErr(w, 404, "报告不存在")
+		return
+	}
+	os.Remove(rep.FilePath) // 文件尽力删
+	if _, err := rs.DeleteReportDocx(r.Context(), id); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true})
+}
+
+// handleMDReportToWord POST /api/report/md/{id}/word —— Markdown → Word
+//（两步走第二步——确认后转 docx 下载）。
+func (s *Server) handleMDReportToWord(w http.ResponseWriter, r *http.Request) {
+	rs := s.m.pg.Reports()
+	id, err := parseInt64(r.PathValue("id"))
+	if err != nil {
+		writeErr(w, 400, "invalid id")
+		return
+	}
+	rep, err := rs.GetReportDocx(r.Context(), id)
+	if err != nil {
+		writeErr(w, 404, "报告不存在")
+		return
+	}
+	if !strings.HasSuffix(rep.FilePath, ".md") {
+		writeErr(w, 400, "非 Markdown 报告无需转换")
+		return
+	}
+	mdPath := rep.FilePath
+	docxPath := strings.TrimSuffix(mdPath, ".md") + ".docx"
+	// 样式参照（web 母版——存在才用）
+	refPath := filepath.Join(s.dataDir(), "report-templates", "web-template.docx")
+	if _, err := os.Stat(refPath); err != nil {
+		refPath = filepath.Join(s.dataDir(), "report-md-templates", "web.md")
+	}
+	if err := s.runMDToDocx(r.Context(), mdPath, refPath, docxPath, ""); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	// 更新登记路径为 docx（后续下载走 docx）
+	if _, err := s.m.pg.Exec(`UPDATE report_docx SET file_path=$2 WHERE id=$1`, id, docxPath); err != nil {
+		_ = err
+	}
+	writeJSON(w, 200, map[string]any{
+		"ok":       true,
+		"docx":     docxPath,
+		"download": fmt.Sprintf("/api/report/docx/%d/download", id),
+	})
+}
+
 // runMDRender MD 渲染子进程。
 func (s *Server) runMDRender(ctx context.Context, tmpl, data, out string) error {
 	script := filepath.Join(s.dataDir(), "scripts", "render_md_report.py")

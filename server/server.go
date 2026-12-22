@@ -1106,6 +1106,9 @@ func (s *Server) Handler() http.Handler {
 	// 报告 MD 路线（P3——MD 模板 + LLM 叙述 + Word 导出）
 	mux.HandleFunc("POST /api/report/md/generate", s.handleMDReportGenerate)
 	mux.HandleFunc("GET /api/report/md/{id}/file", s.handleMDReportFile)
+	mux.HandleFunc("PUT /api/report/md/{id}", s.handleMDReportUpdate)
+	mux.HandleFunc("DELETE /api/report/md/{id}", s.handleMDReportDelete)
+	mux.HandleFunc("POST /api/report/md/{id}/word", s.handleMDReportToWord)
 	// M2 动态轨：Device Worker 命令队列 + 管理 API（WS 反连已移除——
 	// 传输层为 HTTP 轮询命令队列，见 mobilegateway.go 头注释）
 	mux.HandleFunc("/api/mobile/config", s.mobileConfigHTTP) // Worker 认证 token 读写 + Worker 在线状态

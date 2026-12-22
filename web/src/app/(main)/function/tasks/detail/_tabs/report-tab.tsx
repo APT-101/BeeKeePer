@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { DownloadIcon, FileTextIcon, PlusIcon, TrashIcon } from "lucide-react";
+import { DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/markdown";
@@ -96,6 +96,92 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [mdMode, setMdMode] = React.useState(true);
   const [mdPreview, setMdPreview] = React.useState("");
   const [mdReportId, setMdReportId] = React.useState(0);
+  const [editing, setEditing] = React.useState(false);
+  const [savingMD, setSavingMD] = React.useState(false);
+  const [convertingWord, setConvertingWord] = React.useState(false);
+
+  const saveMD = async () => {
+    setSavingMD(true);
+    try {
+      await api.reportMDSave(mdReportId, mdPreview);
+      toast.success(t("Markdown 已保存"));
+      setEditing(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSavingMD(false);
+    }
+  };
+
+  const confirmToWord = async () => {
+    setConvertingWord(true);
+    try {
+      const r = await api.reportMDToWord(mdReportId);
+      toast.success(t("Word 已生成——开始下载"));
+      // blob 下载（带鉴权）
+      const token = getToken();
+      const resp = await fetch(`/api/report/docx/${mdReportId}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const cd = resp.headers.get("Content-Disposition") || "";
+        const m8 = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+        const mA = /filename="?([^";]+)"?/i.exec(cd);
+        let name = `report-${mdReportId}.docx`;
+        if (m8) {
+          try { name = decodeURIComponent(m8[1].trim()); } catch { name = m8[1].trim(); }
+        } else if (mA) { name = mA[1].trim(); }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setConvertingWord(false);
+    }
+  };
+
+  const deleteMD = async () => {
+    if (!confirm(t("删除该报告？Markdown 源文件与记录将一并删除。"))) return;
+    try {
+      await api.reportMDDelete(mdReportId);
+      toast.success(t("报告已删除"));
+      setMdPreview("");
+      setMdReportId(0);
+      setEditing(false);
+      loadDocxList();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const downloadMDFile = (rid: number) => {
+    // .md 下载（鉴权——fetch blob）
+    (async () => {
+      const token = getToken();
+      const resp = await fetch(`/api/report/md/${rid}/file`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const cd = resp.headers.get("Content-Disposition") || "";
+        const m8 = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+        let name = `report-${rid}.md`;
+        if (m8) { try { name = decodeURIComponent(m8[1].trim()); } catch { name = m8[1].trim(); } }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } else {
+        toast.error(`下载失败: HTTP ${resp.status}`);
+      }
+    })();
+  };
   const [docxReports, setDocxReports] = React.useState<
     { id: number; title: string; created_at: string }[]
   >([]);
@@ -343,19 +429,63 @@ export function ReportTab({ taskId }: { taskId: string }) {
         </div>
         {mdMode && mdPreview && (
           <div className="grid gap-2">
-            <div className="flex items-center justify-between">
-              <Label>{t("报告内容预览（Markdown）")}</Label>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => window.open(`/api/report/md/${mdReportId}/file`, "_blank")}
-              >
-                <DownloadIcon className="size-4" /> {t("下载 .md")}
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label>{t("报告内容（编辑 → 预览确认 → 生成 Word）")}</Label>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditing(true)}
+                  disabled={editing}
+                >
+                  <PencilIcon className="size-4" /> {t("编辑")}
+                </Button>
+                {editing && (
+                  <Button size="sm" onClick={saveMD} disabled={savingMD}>
+                    {savingMD ? t("保存中…") : t("保存 Markdown")}
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={confirmToWord}
+                  disabled={editing || convertingWord}
+                >
+                  {convertingWord ? t("转换中…") : t("确认生成 Word")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={deleteMD}
+                  aria-label={t("删除报告")}
+                >
+                  <TrashIcon className="size-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => downloadMDFile(mdReportId)}
+                >
+                  <DownloadIcon className="size-4" /> {t(".md")}
+                </Button>
+              </div>
             </div>
-            <div className="max-h-[480px] overflow-y-auto rounded-md border bg-muted/20 p-4">
-              <Markdown text={mdPreview} />
-            </div>
+            {editing ? (
+              <div className="grid grid-cols-2 gap-2">
+                <textarea
+                  className="h-[560px] w-full rounded-md border bg-muted/10 p-3 font-mono text-xs leading-relaxed"
+                  value={mdPreview}
+                  onChange={(e) => setMdPreview(e.target.value)}
+                  spellCheck={false}
+                />
+                <div className="h-[560px] overflow-y-auto rounded-md border bg-muted/20 p-4">
+                  <Markdown text={mdPreview} />
+                </div>
+              </div>
+            ) : (
+              <div className="max-h-[480px] overflow-y-auto rounded-md border bg-muted/20 p-4">
+                <Markdown text={mdPreview} />
+              </div>
+            )}
           </div>
         )}
         <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && docxTemplates.length === 0)}>
