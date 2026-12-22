@@ -60,13 +60,24 @@ func (s *Server) buildVulnDetails(ctx context.Context, taskID int64, findings []
 		if v.Class != "" {
 			b.WriteString(fmt.Sprintf("**漏洞类别**：%s\n\n", v.Class))
 		}
-		// 参考标准（OWASP/CWE——用户需求：漏洞出处说明）
-		if cwe, cweName, owasp := mapVulnStandards(v.Class, v.Name); cwe != "" {
-			std := fmt.Sprintf("%s（%s）", cwe, cweName)
-			if owasp != "" {
-				std += fmt.Sprintf(" ｜ %s", owasp)
+		// 参考标准（OWASP Top 10:2025 / CWE——带官方参考链接，用户需求）
+		if std := mapVulnStandards(v.Class, v.Name); std != nil {
+			cwePart := std.CWE + "（" + std.CWEName + "）"
+			if std.CWEURL != "" {
+				cwePart = fmt.Sprintf("[%s](%s)", cwePart, std.CWEURL)
 			}
-			b.WriteString(fmt.Sprintf("**参考标准**：%s\n\n", std))
+			owaspPart := ""
+			if std.OWASP != "" {
+				owaspPart = std.OWASP
+				if std.OWASPURL != "" {
+					owaspPart = fmt.Sprintf("[%s](%s)", owaspPart, std.OWASPURL)
+				}
+			}
+			line := cwePart
+			if owaspPart != "" {
+				line += " ｜ " + owaspPart
+			}
+			b.WriteString(fmt.Sprintf("**参考标准**：%s\n\n", line))
 		}
 		b.WriteString(fmt.Sprintf("**风险描述**：%s\n\n", v.Summary))
 		if v.PoC != "" {
