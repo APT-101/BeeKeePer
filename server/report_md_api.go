@@ -169,6 +169,104 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	// findings 提取（叙述生成用）
 	findingsRaw, _ := data["_findings"].([]map[string]string)
 	_ = findingsRaw
+	fs := findingsList(s.m, req.TaskID)
+
+	// MD 路线命名表补全（模板 {{TABLE:name}}——从 findings 全量派生）
+	mdTables, _ := data["tables"].(map[string]interface{})
+	if mdTables == nil {
+		mdTables = map[string]interface{}{}
+	}
+	// targets（1.2 测试对象——docx 路线的表3 是编号键——MD 模板要命名键）
+	if t3, ok := mdTables["3"].([]interface{}); ok && len(t3) > 0 {
+		mdTables["targets"] = t3
+	} else if t3b, ok := data["tables"].(map[string]interface{})["3"]; ok {
+		mdTables["targets"] = t3b
+	}
+	// issues（4.1 遗留问题——同上迁移）
+	if t8, ok := mdTables["8"].([]interface{}); ok && len(t8) > 0 {
+		mdTables["issues"] = t8
+	} else if t8b, ok := data["tables"].(map[string]interface{})["8"]; ok {
+		mdTables["issues"] = t8b
+	}
+
+	// severity_stats（3.2 严重程度分布——findings 计数）
+	sevCount := map[string]int{}
+	for _, f := range fs {
+		sev := f["severity"]
+		if sev == "" {
+			sev = "中"
+		}
+		sevCount[sev]++
+	}
+	sevRows := []interface{}{
+		[]string{"等级", "数量", "占比"},
+	}
+	total := len(fs)
+	if total > 0 {
+		for _, level := range []string{"critical", "high", "medium", "中", "low", "info", "低", "信息"} {
+			if c, ok := sevCount[level]; ok && c > 0 {
+				sevRows = append(sevRows, []string{level, fmt.Sprintf("%d", c), fmt.Sprintf("%.0f%%", float64(c)*100/float64(total))})
+			}
+		}
+		// 未识别等级兜底
+		known := map[string]bool{"critical": true, "high": true, "medium": true, "中": true, "low": true, "info": true, "低": true, "信息": true}
+		for k, c := range sevCount {
+			if !known[k] && c > 0 {
+				sevRows = append(sevRows, []string{k, fmt.Sprintf("%d", c), fmt.Sprintf("%.0f%%", float64(c)*100/float64(total))})
+			}
+		}
+	}
+	mdTables["severity_stats"] = sevRows
+
+	// cases（2.2 用例覆盖矩阵——findings 的 vulnclass 归类）
+	clsCount := map[string][]string{}
+	var clsOrder []string
+	for _, f := range fs {
+		cls := f["vulnclass"]
+		if cls == "" {
+			cls = "通用"
+		}
+		if _, ok := clsCount[cls]; !ok {
+			clsOrder = append(clsOrder, cls)
+		}
+		clsCount[cls] = append(clsCount[cls], f["name"])
+	}
+	caseRows := []interface{}{
+		[]string{"用例分类", "发现数", "代表问题"},
+	}
+	for _, cls := range clsOrder {
+		names := clsCount[cls]
+		rep := names[0]
+		if len(names) > 1 {
+			rep = fmt.Sprintf("%s 等 %d 项", names[0], len(names))
+		}
+		caseRows = append(caseRows, []string{cls, fmt.Sprintf("%d", len(names)), rep})
+	}
+	mdTables["cases"] = caseRows
+
+	// conclusions（3.2 各专项结论——按分类状态汇总）
+	conclRows := []interface{}{
+		[]string{"序号", "专项", "发现数", "结论"},
+	}
+	for i, cls := range clsOrder {
+		n := len(clsCount[cls])
+		verdict := "通过"
+		if n > 0 {
+			verdict = "不通过（存在风险项）"
+		}
+		conclRows = append(conclRows, []string{fmt.Sprintf("%d", i+1), cls, fmt.Sprintf("%d", n), verdict})
+	}
+	mdTables["conclusions"] = conclRows
+
+	// appendix_scan（6.1 应用扫描——发现概览）
+	apxRows := []interface{}{
+		[]string{"序号", "扫描项", "结果", "说明"},
+	}
+	apxRows = append(apxRows, []string{"1", "应用漏洞扫描", fmt.Sprintf("%d 项发现（详见表 4.1）", total), "涵盖全部测试模块"})
+	mdTables["appendix_scan"] = apxRows
+
+	// 重建 data.tables（MD 命名表 + 原 docx 编号表并存）
+	data["tables"] = mdTables
 
 	// ② LLM 叙述章节
 	sections := s.generateLLMSections(r.Context(), req.TaskID, findingsList(s.m, req.TaskID), req.Params)
@@ -192,21 +290,9 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	}
 	mdContent, _ := os.ReadFile(mdPath)
 
-	// ④ Word 导出（pandoc 不依赖——python md_to_docx + 母版参照）
-	refPath := filepath.Join(s.dataDir(), "report-templates", "web-template.docx")
-	if _, err := os.Stat(refPath); err != nil {
-		refPath = s.mdReportTemplatePath(category) // 无母版时也行（md_to_docx 自建样式）
-	}
-	outPath := filepath.Join(reportDir, fmt.Sprintf("%s-%d-%d.docx", category, req.TaskID, time.Now().Unix()))
-	// logo 注入（企业）
-	logoArg := ""
-	if v, ok := data["logo"].(string); ok && v != "" {
-		logoArg = v
-	}
-	if err := s.runMDToDocx(r.Context(), mdPath, refPath, outPath, logoArg); err != nil {
-		writeErr(w, 500, err.Error())
-		return
-	}
+	// ④ 暂不转 Word（用户决策：先验收 MD 内容质量——Word 导出后置）
+	mdContent, _ := os.ReadFile(mdPath)
+	outPath := mdPath // 登记路径=MD（Word 导出启用后改为 docx）
 
 	// ⑤ 登记
 	title := fmt.Sprintf("%s-%s-安全测试报告", req.Params.Project, req.Params.Product)
@@ -223,8 +309,34 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, 200, map[string]any{
 		"report_id": rid, "title": title,
 		"markdown":  string(mdContent),
-		"download":  fmt.Sprintf("/api/report/docx/%d/download", rid),
+		"download":  fmt.Sprintf("/api/report/md/%d/file", rid),
 	})
+}
+
+// handleMDReportFile GET /api/report/md/{id}/file —— 下载 .md 源文件（内容验收期）。
+func (s *Server) handleMDReportFile(w http.ResponseWriter, r *http.Request) {
+	rs := s.m.pg.Reports()
+	id, err := parseInt64(r.PathValue("id"))
+	if err != nil {
+		writeErr(w, 400, "invalid id")
+		return
+	}
+	rep, err := rs.GetReportDocx(r.Context(), id)
+	if err != nil {
+		writeErr(w, 404, "报告不存在")
+		return
+	}
+	f, err := os.Open(rep.FilePath)
+	if err != nil {
+		writeErr(w, 404, "报告文件缺失")
+		return
+	}
+	defer f.Close()
+	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	w.Header().Set("Content-Disposition",
+		fmt.Sprintf("attachment; filename=report-%d.md; filename*=UTF-8''%s",
+			id, urlQueryEscape(rep.Title+".md")))
+	io.Copy(w, f)
 }
 
 // runMDRender MD 渲染子进程。

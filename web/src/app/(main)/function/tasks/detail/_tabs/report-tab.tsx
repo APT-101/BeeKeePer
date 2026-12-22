@@ -92,8 +92,10 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [docxBusy, setDocxBusy] = React.useState(false);
   const [docxCompany, setDocxCompany] = React.useState<string>("");
   const [companies, setCompanies] = React.useState<{ id: number; name: string }[]>([]);
-  // MD 智能模式（LLM 叙述章节 + MD→Word——用户方案）
+  // MD 智能模式（LLM 叙述章节——当前只出 Markdown 内容验收）
   const [mdMode, setMdMode] = React.useState(true);
+  const [mdPreview, setMdPreview] = React.useState("");
+  const [mdReportId, setMdReportId] = React.useState(0);
   const [docxReports, setDocxReports] = React.useState<
     { id: number; title: string; created_at: string }[]
   >([]);
@@ -171,6 +173,10 @@ export function ReportTab({ taskId }: { taskId: string }) {
               product: docxProduct.trim() || undefined,
               tester: docxTester.trim() || undefined,
             },
+          }).then((rr) => {
+            setMdPreview(rr.markdown || "");
+            setMdReportId(rr.report_id);
+            return rr;
           })
         : await api.reportDocxGenerate({
             task_id: Number(taskId),
@@ -182,9 +188,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
               tester: docxTester.trim() || undefined,
             },
           });
-      toast.success(t("docx 报告已生成") + `: ${r.title}`);
+      toast.success((mdMode ? t("Markdown 报告已生成") : t("docx 报告已生成")) + `: ${r.title}`);
       loadDocxList();
-      downloadDocx(r.report_id);
+      if (!mdMode) downloadDocx(r.report_id);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -335,8 +341,25 @@ export function ReportTab({ taskId }: { taskId: string }) {
             </Select>
           </div>
         </div>
-        <Button onClick={generateDocx} disabled={docxBusy || docxTemplates.length === 0}>
-          {docxBusy ? t("生成中…") : t("生成 docx 报告")}
+        {mdMode && mdPreview && (
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between">
+              <Label>{t("报告内容预览（Markdown）")}</Label>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.open(`/api/report/md/${mdReportId}/file`, "_blank")}
+              >
+                <DownloadIcon className="size-4" /> {t("下载 .md")}
+              </Button>
+            </div>
+            <div className="max-h-[480px] overflow-y-auto rounded-md border bg-muted/20 p-4">
+              <Markdown text={mdPreview} />
+            </div>
+          </div>
+        )}
+        <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && docxTemplates.length === 0)}>
+          {docxBusy ? t("生成中…") : mdMode ? t("生成 Markdown 报告") : t("生成 docx 报告")}
         </Button>
         {docxReports.length > 0 && (
           <div className="grid gap-1">
