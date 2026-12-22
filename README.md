@@ -4,7 +4,7 @@
 
 **AI 自主渗透测试系统** —— LLM 驱动的多域安全评估平台（Go 后端 + Next.js 前端）
 
-![Version](https://img.shields.io/badge/version-v1.0.11-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
+![Version](https://img.shields.io/badge/version-v1.0.12-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
 
 **在线 Demo**：[https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
 
@@ -44,6 +44,10 @@ deception_check 9 类信号三级评分 → 机制代登记 → 判定即终止 
 ### 资产收集中心（主动收集四通道）
 
 **子域名枚举**（被动多源聚合：crt.sh + hackertarget + rapiddns + OTX 四源并行冗余 + DNS 字典爆破 + 泛解析防护）· **云平台同步**（阿里云/腾讯云/华为云——纯 HTTP 签名无 SDK 依赖，表单直传或凭据库选钥）· **手动批量导入**（URL/IP/域名类型自动识别）· **企业归因**（收集即归类企业→根域名→子域名树）· **级联清理**（删企业四路覆盖全清）· 凭据管理（AES-256-GCM 加密 / 编辑换钥 / 双向闭环）。
+
+### 报告交付中心（Markdown 智能报告 → 多格式交付）
+
+**Markdown 智能报告**（六域模板 → LLM 章节撰写——findings 事实约束防幻觉 + 多 profile 故障转移）→ **逐漏洞七要素**（名称 / 风险等级+CVSS / 类别 / 参考标准（OWASP Top 10:2025 + CWE MITRE 双官方链接——六域映射含 Windows/IoT/移动/LLM）/ 风险描述 / PoC 复现步骤 / 修复建议）→ **两步走编辑器**（预览 → 左右分栏 VSCode 式编辑 → 保存确认）→ **多格式导出**：Word（python-docx 自建专业样式：表头深青/斑马纹/黑体阶梯/企业 logo）/ HTML（内联 CSS 自包含单文件：CVSS 等级着色/代码高亮/logo 内嵌/打印友好）/ PDF（weasyprint 渲染——与 HTML 版式同源 + chromium/fpdf2 三级引擎）/ SARIF 2.1.0。**md 源单一真相架构**：任意次任意格式重复导出（旁车产物+按需现转+历史自愈）。
 
 ### 治理体系
 
@@ -235,6 +239,16 @@ docker compose pull artex && docker compose up -d artex   # 换新镜像重启�
 
 任务详情「复测」页签：选择漏洞 → 发起复测（可选修复版本/测试条件）→ 独立复测 Agent 会话（`retester` Agent 可配置）→ 结论三分类（仍可复现/已修复/无法确认）→ 「已修复」自动更新处置状态。原始证据与报告始终保留。
 
+### 报告交付中心
+
+**生成流**：任务详情「报告」页签 → 参数（项目/产品/测试人员/关联企业 logo）→ 生成报告（Markdown）→ 预览确认 → 编辑（左右分栏源码｜实时渲染）→ 保存。
+
+**导出流**：报告内容底部按格式导出——Word / HTML / PDF / SARIF。HTML 与 PDF 同源 CSS（weasyprint 渲染——表头深青/斑马纹/代码块/CVSS 等级红橙黄绿着色/logo 内嵌）；Word 为 python-docx 自建样式（脱离上传母版）；SARIF 2.1.0 接入 IDE/SOC。
+
+**架构**：Markdown 源恒为单一真相（登记不变）——导出产物为旁车文件，比源新则复用、缺则按需现转；任意格式可任意次重复导出，历史报告可重新载入编辑。
+
+**报告管理页**：报告列表 / 六域模板库 / 企业档案（logo 上传）。
+
 ### IoT 固件安全评估
 
 **使用流程**：固件样本上传（自动登记固件资产）→ binwalk/7z 解包 → rootfs 审计（三层模型复用）→ 组件资产登记 → 已知 CVE 对照（知识库检索）。
@@ -311,6 +325,7 @@ planner 多轮规划（goal 分解 → intent 派发）
 
 | 版本 | 核心 |
 |---|---|
+| **v1.0.12** | 报告交付中心：MD 智能报告（LLM 章节防幻觉+七要素逐漏洞+OWASP 2025/CWE 链接）→ 两步走编辑器（左右分栏）→ 多格式导出 Word/HTML/PDF/SARIF（weasyprint 同源版式/md 源单一真相架构）|
 | **v1.0.11** | 品牌重塑 NS-5 + 资产收集中心（四通道/云三平台/企业归因/级联清理/凭据闭环）+ AI 原生本地引擎（ai_native_scan 三模式 + OWASP 用例库）+ 知识库三通道沉淀 |
 | **v1.0.10** | README 全面重写（系统能力总览）+ 评审操作落地 + 种子部署修复 |
 | **v1.0.9** | 知识库模块正式版（四条更新通道/检索式架构/评审流/2057 条实测）|
