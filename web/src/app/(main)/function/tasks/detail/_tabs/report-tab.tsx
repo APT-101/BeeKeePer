@@ -550,7 +550,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
         ) : (
           <>
         {/* 阶段二：报告内容主导（编辑/删除/确认 Word——两步走第二步） */}
-        <div className="rounded-lg border bg-muted/10">
+        {/* min-w-0 + overflow-x-hidden：内容超宽（长 PoC 代码块/宽表）不撑破
+           页面布局——此前按钮被挤到视口外 7285px（用户"无法编辑"根因） */}
+        <div className="min-w-0 overflow-hidden rounded-lg border bg-muted/10">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
             <span className="truncate font-medium text-sm">{t("报告内容（预览确认）")}</span>
             <div className="flex gap-1.5">
@@ -579,15 +581,15 @@ export function ReportTab({ taskId }: { taskId: string }) {
             </div>
           </div>
           {editing ? (
-            <div className="grid gap-2 p-3">
-              <div className="grid grid-cols-2 gap-2">
+            <div className="grid min-w-0 gap-2 p-3">
+              <div className="grid min-w-0 grid-cols-2 gap-2">
                 <textarea
                   className="h-[560px] w-full rounded-md border bg-background p-3 font-mono text-xs leading-relaxed"
                   value={mdPreview}
                   onChange={(e) => setMdPreview(e.target.value)}
                   spellCheck={false}
                 />
-                <div className="h-[560px] overflow-y-auto rounded-md border bg-muted/20 p-4">
+                <div className="h-[560px] min-w-0 overflow-auto rounded-md border bg-muted/20 p-4">
                   <Markdown text={mdPreview} />
                 </div>
               </div>
@@ -601,7 +603,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
               </div>
             </div>
           ) : (
-            <div className="max-h-[520px] overflow-y-auto p-4">
+            <div className="max-h-[520px] overflow-auto p-4">
               <Markdown text={mdPreview} />
             </div>
           )}
@@ -617,7 +619,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
           </>
         )}
         {docxReports.length > 0 && (
-          <div className="grid gap-1">
+          <div className="grid min-w-0 gap-1">
             {docxReports.map((rp) => (
               <div key={rp.id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-xs">
                 <span className="truncate">{rp.title}</span>
