@@ -60,6 +60,14 @@ func (s *Server) buildVulnDetails(ctx context.Context, taskID int64, findings []
 		if v.Class != "" {
 			b.WriteString(fmt.Sprintf("**漏洞类别**：%s\n\n", v.Class))
 		}
+		// 参考标准（OWASP/CWE——用户需求：漏洞出处说明）
+		if cwe, cweName, owasp := mapVulnStandards(v.Class, v.Name); cwe != "" {
+			std := fmt.Sprintf("%s（%s）", cwe, cweName)
+			if owasp != "" {
+				std += fmt.Sprintf(" ｜ %s", owasp)
+			}
+			b.WriteString(fmt.Sprintf("**参考标准**：%s\n\n", std))
+		}
 		b.WriteString(fmt.Sprintf("**风险描述**：%s\n\n", v.Summary))
 		if v.PoC != "" {
 			b.WriteString("**漏洞证明（PoC 复现步骤）**：\n\n```\n" + truncateStr(v.PoC, 1500) + "\n```\n\n")
