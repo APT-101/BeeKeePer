@@ -99,6 +99,25 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [editing, setEditing] = React.useState(false);
   const [savingMD, setSavingMD] = React.useState(false);
   const [convertingWord, setConvertingWord] = React.useState(false);
+  // 两阶段布局：有内容 → 参数表单收起（内容主导）；重新生成 → 收内容回参数
+  const regenerate = () => {
+    setMdPreview("");
+    setMdReportId(0);
+    setEditing(false);
+  };
+  const cancelEdit = () => {
+    setEditing(false);
+    // 放弃未保存修改：重新拉服务器版
+    if (mdReportId) {
+      (async () => {
+        const token = getToken();
+        const r = await fetch(`/api/report/md/${mdReportId}/file`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (r.ok) setMdPreview(await r.text());
+      })();
+    }
+  };
 
   const saveMD = async () => {
     setSavingMD(true);
@@ -407,6 +426,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
+        {/* 阶段一：参数表单（有内容时收起——生成后内容主导） */}
+        {!mdMode || !mdPreview ? (
+          <>
         <div className="grid gap-1.5">
           <Label>{t("生成模式")}</Label>
           <div className="flex gap-2 text-xs">
@@ -465,52 +487,46 @@ export function ReportTab({ taskId }: { taskId: string }) {
             </Select>
           </div>
         </div>
-        {mdMode && mdPreview && (
-          <div className="grid gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label>{t("报告内容（编辑 → 预览确认 → 生成 Word）")}</Label>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setEditing(true)}
-                  disabled={editing}
-                >
-                  <PencilIcon className="size-4" /> {t("编辑")}
-                </Button>
-                {editing && (
-                  <Button size="sm" onClick={saveMD} disabled={savingMD}>
-                    {savingMD ? t("保存中…") : t("保存 Markdown")}
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  onClick={confirmToWord}
-                  disabled={editing || convertingWord}
-                >
-                  {convertingWord ? t("转换中…") : t("确认生成 Word")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={deleteMD}
-                  aria-label={t("删除报告")}
-                >
-                  <TrashIcon className="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => downloadMDFile(mdReportId)}
-                >
-                  <DownloadIcon className="size-4" /> {t(".md")}
-                </Button>
-              </div>
+        <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && docxTemplates.length === 0)}>
+          {docxBusy ? t("生成中…") : mdMode ? t("生成 Markdown 报告") : t("生成 docx 报告")}
+        </Button>
+          </>
+        ) : (
+          <>
+        {/* 阶段二：报告内容主导（编辑/删除/确认 Word——两步走第二步） */}
+        <div className="rounded-lg border bg-muted/10">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
+            <span className="truncate font-medium text-sm">{t("报告内容（预览确认）")}</span>
+            <div className="flex gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setEditing(true)}
+                disabled={editing}
+              >
+                <PencilIcon className="size-4" /> {t("编辑")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={deleteMD}
+              >
+                <TrashIcon className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => downloadMDFile(mdReportId)}
+              >
+                <DownloadIcon className="size-4" /> .md
+              </Button>
             </div>
-            {editing ? (
+          </div>
+          {editing ? (
+            <div className="grid gap-2 p-3">
               <div className="grid grid-cols-2 gap-2">
                 <textarea
-                  className="h-[560px] w-full rounded-md border bg-muted/10 p-3 font-mono text-xs leading-relaxed"
+                  className="h-[560px] w-full rounded-md border bg-background p-3 font-mono text-xs leading-relaxed"
                   value={mdPreview}
                   onChange={(e) => setMdPreview(e.target.value)}
                   spellCheck={false}
@@ -519,16 +535,31 @@ export function ReportTab({ taskId }: { taskId: string }) {
                   <Markdown text={mdPreview} />
                 </div>
               </div>
-            ) : (
-              <div className="max-h-[480px] overflow-y-auto rounded-md border bg-muted/20 p-4">
-                <Markdown text={mdPreview} />
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={cancelEdit}>
+                  {t("取消")}
+                </Button>
+                <Button size="sm" onClick={saveMD} disabled={savingMD}>
+                  {savingMD ? t("保存中…") : t("保存修改")}
+                </Button>
               </div>
-            )}
+            </div>
+          ) : (
+            <div className="max-h-[520px] overflow-y-auto p-4">
+              <Markdown text={mdPreview} />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
+            <Button variant="ghost" size="sm" onClick={regenerate}>
+              ← {t("重新生成（回到参数）")}
+            </Button>
+            <Button onClick={confirmToWord} disabled={editing || convertingWord}>
+              {convertingWord ? t("转换中…") : t("✅ 确认生成 Word 版本")}
+            </Button>
           </div>
+        </div>
+          </>
         )}
-        <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && docxTemplates.length === 0)}>
-          {docxBusy ? t("生成中…") : mdMode ? t("生成 Markdown 报告") : t("生成 docx 报告")}
-        </Button>
         {docxReports.length > 0 && (
           <div className="grid gap-1">
             {docxReports.map((rp) => (
