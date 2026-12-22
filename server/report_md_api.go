@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/exec"
@@ -70,9 +71,11 @@ func (s *Server) generateLLMSections(ctx context.Context, taskID int64, findings
 		Messages: []llm.Message{llm.UserText(prompt)},
 	})
 	if err != nil {
+		log.Printf("[md-report] LLM 章节生成失败（降级占位文字）: %v", err)
 		return map[string]string{}
 	}
 	text := strings.TrimSpace(msg.Text())
+	log.Printf("[md-report] LLM 返回 %d 字符（前 200: %s）", len(text), truncateStr(text, 200))
 	// JSON 提取（容错——可能带 markdown code fence）
 	text = strings.TrimPrefix(text, "```json")
 	text = strings.TrimPrefix(text, "```")
