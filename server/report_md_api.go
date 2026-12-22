@@ -434,10 +434,72 @@ func (s *Server) handleMDReportToWord(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "非 Markdown 报告无需转换")
 		return
 	}
+	if _, err := s.exportReportFormat(r.Context(), rep, "word"); err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{
+		"ok":       true,
+		"download": fmt.Sprintf("/api/report/docx/%d/download", id),
+	})
+}
+
+// handleMDReportExport POST /api/report/md/{id}/export —— 统一格式导出
+//（用户需求：右下角导出按钮选格式——word / html / pdf）。
+// body: {"format": "word"|"html"|"pdf"}
+// 转换后登记 file_path 并返回 download URL（各格式下载走 docx 下载通道——
+// Content-Type 按 file_path 后缀判定）。
+func (s *Server) handleMDReportExport(w http.ResponseWriter, r *http.Request) {
+	rs := s.m.pg.Reports()
+	id, err := parseInt64(r.PathValue("id"))
+	if err != nil {
+		writeErr(w, 400, "invalid id")
+		return
+	}
+	var req struct {
+		Format string `json:"format"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req); err != nil {
+		writeErr(w, 400, "invalid JSON")
+		return
+	}
+	format := strings.ToLower(strings.TrimSpace(req.Format))
+	switch format {
+	case "word", "docx":
+		format = "word"
+	case "html":
+	case "pdf":
+	default:
+		writeErr(w, 400, "不支持的格式（word|html|pdf）")
+		return
+	}
+	rep, err := rs.GetReportDocx(r.Context(), id)
+	if err != nil {
+		writeErr(w, 404, "报告不存在")
+		return
+	}
+	if !strings.HasSuffix(rep.FilePath, ".md") {
+		writeErr(w, 400, "该报告已转为非 Markdown 形态（请重新生成后再导出）")
+		return
+	}
+	outPath, err := s.exportReportFormat(r.Context(), rep, format)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{
+		"ok":       true,
+		"format":   format,
+		"file":     outPath,
+		"download": fmt.Sprintf("/api/report/docx/%d/download", id),
+	})
+}
+
+// exportReportFormat 报告格式导出核心（word/html/pdf——logo 一并注入）。
+// 转换产物写盘 + 更新登记 file_path（下载走 docx 下载通道——按后缀出 MIME）。
+func (s *Server) exportReportFormat(ctx context.Context, rep *db.ReportDocx, format string) (string, error) {
 	mdPath := rep.FilePath
-	docxPath := strings.TrimSuffix(mdPath, ".md") + ".docx"
-	// 脱离上传母版（用户需求①——自建专业样式，md_to_docx 全新文档）
-	// logo 注入：报告登记的 company_id → companies.logo 本地路径（用户需求③）
+	// logo 路径（企业）
 	logoPath := ""
 	if rep.CompanyID != nil && *rep.CompanyID > 0 {
 		if c, cerr := s.companyStore().GetCompany(*rep.CompanyID); cerr == nil && c != nil && c.Logo != nil && *c.Logo != "" {
@@ -449,19 +511,38 @@ func (s *Server) handleMDReportToWord(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if err := s.runMDToDocx(r.Context(), mdPath, docxPath, logoPath); err != nil {
-		writeErr(w, 500, err.Error())
-		return
+	var outPath string
+	script := ""
+	var args []string
+	switch format {
+	case "word":
+		outPath = strings.TrimSuffix(mdPath, ".md") + ".docx"
+		script = filepath.Join(s.dataDir(), "scripts", "md_to_docx.py")
+		args = []string{mdPath, outPath}
+	case "html":
+		outPath = strings.TrimSuffix(mdPath, ".md") + ".html"
+		script = filepath.Join(s.dataDir(), "scripts", "md_to_html.py")
+		args = []string{mdPath, outPath}
+	case "pdf":
+		outPath = strings.TrimSuffix(mdPath, ".md") + ".pdf"
+		script = filepath.Join(s.dataDir(), "scripts", "md_to_pdf.py")
+		args = []string{mdPath, outPath}
+	default:
+		return "", fmt.Errorf("未知格式 %s", format)
 	}
-	// 更新登记路径为 docx（后续下载走 docx）
-	if _, err := s.m.pg.Exec(`UPDATE report_docx SET file_path=$2 WHERE id=$1`, id, docxPath); err != nil {
-		_ = err
+	if logoPath != "" {
+		args = append(args, logoPath)
 	}
-	writeJSON(w, 200, map[string]any{
-		"ok":       true,
-		"docx":     docxPath,
-		"download": fmt.Sprintf("/api/report/docx/%d/download", id),
-	})
+	cmd := exec.CommandContext(ctx, "python3", append([]string{script}, args...)...)
+	o, err := cmd.CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("%s 导出失败: %v: %s", format, err, truncateStr(string(o), 300))
+	}
+	// 更新登记路径（下载通道按后缀判定 MIME）
+	if _, uerr := s.m.pg.Exec(`UPDATE report_docx SET file_path=$2 WHERE id=$1`, rep.ID, outPath); uerr != nil {
+		return outPath, nil // 文件已产出——登记失败不阻断返回
+	}
+	return outPath, nil
 }
 
 // runMDRender MD 渲染子进程。

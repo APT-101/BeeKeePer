@@ -90,12 +90,18 @@ export function ReportTab({ taskId }: { taskId: string }) {
     }
   };
 
-  const confirmToWord = async () => {
-    setConvertingWord(true);
+  // exportFormat 统一格式导出（word/html/pdf——导出后自动下载）
+  const [exportingFmt, setExportingFmt] = React.useState("");
+  const exportFormat = async (fmt: "word" | "html" | "pdf") => {
+    if (editing) {
+      toast.error(t("请先保存编辑（或取消编辑）后再导出"));
+      return;
+    }
+    setExportingFmt(fmt);
     try {
-      const r = await api.reportMDToWord(mdReportId);
-      toast.success(t("Word 已生成——开始下载"));
-      // blob 下载（带鉴权）
+      await api.reportMDExport(mdReportId, fmt);
+      toast.success(t("已生成") + ` ${fmt.toUpperCase()} —— 开始下载`);
+      // blob 下载（带鉴权——下载通道按 file_path 后缀出 MIME）
       const token = getToken();
       const resp = await fetch(`/api/report/docx/${mdReportId}/download`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -105,7 +111,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
         const cd = resp.headers.get("Content-Disposition") || "";
         const m8 = /filename\*=UTF-8''([^;]+)/i.exec(cd);
         const mA = /filename="?([^";]+)"?/i.exec(cd);
-        let name = `report-${mdReportId}.docx`;
+        let name = `report-${mdReportId}.${fmt === "word" ? "docx" : fmt}`;
         if (m8) {
           try { name = decodeURIComponent(m8[1].trim()); } catch { name = m8[1].trim(); }
         } else if (mA) { name = mA[1].trim(); }
@@ -114,11 +120,13 @@ export function ReportTab({ taskId }: { taskId: string }) {
         a.download = name;
         a.click();
         URL.revokeObjectURL(a.href);
+        // 下载后回到参数态（交付完成——如需再次导出可从历史列表重新载入）
+        loadDocxList();
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
-      setConvertingWord(false);
+      setExportingFmt("");
     }
   };
 
@@ -494,7 +502,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
             <Button variant="ghost" size="sm" onClick={regenerate}>
               ← {t("重新生成（回到参数）")}
             </Button>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {mdReportId > 0 && (
                 <Button
                   variant="outline"
@@ -505,9 +513,23 @@ export function ReportTab({ taskId }: { taskId: string }) {
                   {t("导出 SARIF")}
                 </Button>
               )}
-              <Button onClick={confirmToWord} disabled={editing || convertingWord}>
-                {convertingWord ? t("转换中…") : t("✅ 确认生成 Word 版本")}
-              </Button>
+              {(["word", "html", "pdf"] as const).map((fmt) => (
+                <Button
+                  key={fmt}
+                  variant={fmt === "word" ? "default" : "outline"}
+                  size="sm"
+                  disabled={editing || !!exportingFmt}
+                  onClick={() => exportFormat(fmt)}
+                >
+                  {exportingFmt === fmt
+                    ? t("导出中…")
+                    : fmt === "word"
+                      ? t("导出 Word")
+                      : fmt === "html"
+                        ? t("导出 HTML")
+                        : t("导出 PDF")}
+                </Button>
+              ))}
             </div>
           </div>
         </div>

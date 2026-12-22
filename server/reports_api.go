@@ -284,12 +284,22 @@ func (s *Server) handleReportDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer f.Close()
-	w.Header().Set("Content-Type",
-		"application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+	// 按文件后缀出 MIME + 文件名（多格式交付：docx/html/pdf/md）
+	ext := ".docx"
+	mime := "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+	switch {
+	case strings.HasSuffix(rep.FilePath, ".html"):
+		ext, mime = ".html", "text/html; charset=utf-8"
+	case strings.HasSuffix(rep.FilePath, ".pdf"):
+		ext, mime = ".pdf", "application/pdf"
+	case strings.HasSuffix(rep.FilePath, ".md"):
+		ext, mime = ".md", "text/markdown; charset=utf-8"
+	}
+	w.Header().Set("Content-Type", mime)
 	// RFC 5987：ASCII fallback + UTF-8 filename* 双形态（中文文件名浏览器兼容）
-	asciiName := "report-" + strconv.FormatInt(id, 10) + ".docx"
+	asciiName := "report-" + strconv.FormatInt(id, 10) + ext
 	w.Header().Set("Content-Disposition",
-		fmt.Sprintf("attachment; filename=%s; filename*=UTF-8''%s", asciiName, urlQueryEscape(rep.Title+".docx")))
+		fmt.Sprintf("attachment; filename=%s; filename*=UTF-8''%s", asciiName, urlQueryEscape(rep.Title+ext)))
 	io.Copy(w, f)
 }
 

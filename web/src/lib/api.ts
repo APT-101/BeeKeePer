@@ -549,12 +549,17 @@ export const api = {
       "/report/md/generate",
       input,
     ),
-  // MD 报告管理（两步走：编辑保存 → 确认转 Word）
+  // MD 报告管理（两步走：编辑保存 → 确认导出——word/html/pdf 三格式）
   reportMDSave: (id: number, markdown: string) =>
     put<{ ok: boolean; size: number }>(`/report/md/${id}`, { markdown }),
   reportMDDelete: (id: number) => del<{ ok: boolean }>(`/report/md/${id}`),
   reportMDToWord: (id: number) =>
     post<{ ok: boolean; docx: string; download: string }>(`/report/md/${id}/word`, {}),
+  reportMDExport: (id: number, format: "word" | "html" | "pdf") =>
+    post<{ ok: boolean; format: string; file: string; download: string }>(
+      `/report/md/${id}/export`,
+      { format },
+    ),
   reportDocxList: (taskId?: number, limit = 100) =>
     get<
       | {
