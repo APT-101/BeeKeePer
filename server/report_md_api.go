@@ -314,6 +314,10 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 		TaskID: &req.TaskID, Title: title,
 		FilePath: outPath, Params: paramsSnap, CreatedBy: actorName(r),
 	}
+	if req.CompanyID > 0 {
+		cid := req.CompanyID // 局部拷贝（取地址安全）
+		rep.CompanyID = &cid
+	}
 	rid, err := rs.CreateReportDocx(r.Context(), rep)
 	_ = err
 	writeJSON(w, 200, map[string]any{
