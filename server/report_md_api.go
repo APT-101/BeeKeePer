@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -291,7 +292,6 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	mdContent, _ := os.ReadFile(mdPath)
 
 	// ④ 暂不转 Word（用户决策：先验收 MD 内容质量——Word 导出后置）
-	mdContent, _ := os.ReadFile(mdPath)
 	outPath := mdPath // 登记路径=MD（Word 导出启用后改为 docx）
 
 	// ⑤ 登记
