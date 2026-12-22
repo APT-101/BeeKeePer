@@ -475,13 +475,6 @@ export function ReportTab({ taskId }: { taskId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
-        {/* 诊断浮层（临时——用户环境"无法编辑"问题定位）：实时显示内部状态 */}
-        <div
-          className="fixed bottom-2 right-2 z-50 rounded-md border bg-black/85 px-3 py-2 font-mono text-[10px] text-lime-300"
-          data-diag="report-state"
-        >
-          mdMode={String(mdMode)} | mdPreview={mdPreview.length}字 | mdReportId={mdReportId} | editing={String(editing)} | 阶段二={String(mdMode && !!mdPreview)} | 模板={docxTpl || "空"}
-        </div>
         {/* 阶段一：参数表单（有内容时收起——生成后内容主导） */}
         {!mdMode || !mdPreview ? (
           <>
