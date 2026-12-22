@@ -305,7 +305,8 @@ export function ReportTab({ taskId }: { taskId: string }) {
   };
 
   const generateDocx = async () => {
-    if (!docxTpl) {
+    // 模板守卫只对母版直填模式生效（智能模式走内置 MD 模板——不依赖上传模板）
+    if (!mdMode && !docxTpl) {
       toast.error(t("请先上传报告模板（报告管理页 → 模板库）"));
       return;
     }
@@ -491,7 +492,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
             </Select>
           </div>
         </div>
-        <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && docxTemplates.length === 0)}>
+        <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && !docxTpl)}>
           {docxBusy ? t("生成中…") : mdMode ? t("生成 Markdown 报告") : t("生成 docx 报告")}
         </Button>
           </>
