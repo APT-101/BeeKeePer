@@ -190,26 +190,96 @@ def convert(md_path, out_path, logo_path=None):
         elif t == 'table':
             rows = blk['rows']
             ncols = max(len(r) for r in rows)
-            widths = [178 / ncols] * ncols  # A4 内容宽 178mm
+            # 列宽：首列窄（序号/时间）其余均分——A4 内容宽 178mm
+            if ncols >= 4:
+                first_w = 22
+                rest_w = (178 - first_w) / (ncols - 1)
+                widths = [first_w] + [rest_w] * (ncols - 1)
+            else:
+                widths = [178 / ncols] * ncols
+
+            # 显示宽度（CJK 字符=1 单位，ASCII≈0.55）——贪心换行计算
+            def disp_units(s):
+                return sum(1 if ord(ch) > 0x2E80 else 0.55 for ch in str(s))
+
+            def wrap_cell(text, col_w, font_size):
+                """按列宽贪心换行（CJK 字号 pt → mm 单位换算）。"""
+                char_unit = font_size * 0.3528 * 0.62  # 每单位字符近似宽（mm）
+                max_units = max(4, col_w / char_unit)
+                words = str(text).split(' ')
+                lines, cur = [], ''
+                cur_u = 0
+                for wd in words:
+                    wu = disp_units(wd + ' ')
+                    if cur and cur_u + wu > max_units:
+                        lines.append(cur)
+                        cur, cur_u = '', 0
+                    # 单词本身超宽→硬切
+                    while disp_units(wd) > max_units:
+                        # CJK 逐字切
+                        chunk = ''
+                        for ch in wd:
+                            if disp_units(chunk + ch) > max_units:
+                                break
+                            chunk += ch
+                        lines.append(chunk)
+                        wd = wd[len(chunk):]
+                    cur += wd + ' '
+                    cur_u += wu
+                if cur.strip():
+                    lines.append(cur.strip())
+                return lines or ['']
+
+            def render_row(cells, is_header):
+                fs = 8.5 if is_header else 7.8
+                pdf.set_font('cjk', 'B' if is_header else '', fs)
+                # 先算每格行数（无截断）
+                wrapped = [wrap_cell(c if ci < len(cells) else '', widths[ci], fs)
+                           for ci, c in enumerate(cells)]
+                n_lines = max(len(w) for w in wrapped)
+                line_h = 4.4
+                row_h = n_lines * line_h + 1.6
+                # 分页守卫（行高大于剩余空间→换页）
+                if pdf.get_y() + row_h > 273:
+                    pdf.add_page()
+                y0 = pdf.get_y()
+                if is_header:
+                    pdf.set_fill_color(*DARK)
+                    pdf.set_text_color(255, 255, 255)
+                # 逐格渲染（multi_cell 换行——格内行不画横线保持单元格整体感）
+                x = 16
+                for ci in range(ncols):
+                    n_cell_lines = len(wrapped[ci])
+                    for li in range(n_cell_lines):
+                        if n_cell_lines == 1:
+                            b = '1'
+                        elif li == 0:
+                            b = 'LTR'
+                        elif li == n_cell_lines - 1:
+                            b = 'LRB'
+                        else:
+                            b = 'LR'
+                        pdf.set_xy(x, y0 + li * line_h)
+                        pdf.multi_cell(widths[ci], line_h, wrapped[ci][li], border=b,
+                                       fill=True, align='L', new_x='RIGHT', new_y='TOP')
+                    x += widths[ci]
+                if not is_header:
+                    pass  # 文字色已设
+                # 行推进
+                pdf.set_xy(16, y0 + row_h)
+                if is_header:
+                    pdf.set_text_color(26, 43, 51)
+
             # 表头
-            pdf.set_font('cjk', 'B', 8.5)
-            pdf.set_fill_color(*DARK)
-            pdf.set_text_color(255, 255, 255)
-            for ci, c in enumerate(rows[0]):
-                c = plain(str(c))[:60]
-                pdf.cell(widths[ci], 6, c, border=1, fill=True)
-            pdf.ln()
-            # 体
-            pdf.set_font('cjk', '', 8)
-            pdf.set_text_color(26, 43, 51)
+            render_row(rows[0], True)
+            # 体（斑马纹——先设底色再逐格渲染时 fill 保持）
             for ri, rvals in enumerate(rows[1:]):
-                if pdf.get_y() > 270:
+                if pdf.get_y() > 272:
                     pdf.add_page()
                 pdf.set_fill_color(242, 247, 249) if ri % 2 == 0 else pdf.set_fill_color(255, 255, 255)
-                for ci in range(ncols):
-                    c = plain(str(rvals[ci] if ci < len(rvals) else ''))[:80]
-                    pdf.cell(widths[ci], 5.4, c, border=1, fill=True)
-                pdf.ln()
+                pdf.set_text_color(26, 43, 51)
+                render_row(rvals, False)
+            pdf.set_fill_color(255, 255, 255)
             pdf.ln(2)
 
     pdf.output(out_path)
