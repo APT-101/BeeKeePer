@@ -33,11 +33,39 @@ func (s *Server) mdReportTemplatePath(category string) string {
 // generateLLMSections LLM 叙述章节生成（5 slots——产品介绍/环境/分析/专项/总结）。
 // 输入=任务事实（findings 摘要/资产/参数），输出=专业叙述段落。
 // LLM 未配置/失败 → 空sections（渲染脚本降级为引导占位文字）。
+// 多 profile 回退：激活 profile 403/失败 → 依次试其它 profile（报告生成
+// 不被单一失效 key 卡死——实测 local-fast key 无权被网关拒）。
 func (s *Server) generateLLMSections(ctx context.Context, taskID int64, findings []map[string]string, p reportDataParams) map[string]string {
-	prov, ok := s.redteamProvider()
-	if !ok || prov == nil {
+	// 候选 provider 列表：激活优先 + 全部其它 profile 兜底
+	type cand struct {
+		prov llm.Provider
+		name string
+	}
+	var cands []cand
+	if prov, ok := s.redteamProvider(); ok && prov != nil {
+		cands = append(cands, cand{prov, "active"})
+	}
+	if profiles, err := s.m.PG().ListProfiles(); err == nil {
+		for _, pf := range profiles {
+			if prov, _, ok := s.providerForProfile(pf.ID); ok && prov != nil {
+				// 去重（激活 profile 可能已在首位）
+				dup := false
+				for _, c := range cands {
+					if c.prov == prov {
+						dup = true
+						break
+					}
+				}
+				if !dup {
+					cands = append(cands, cand{prov, pf.Name})
+				}
+			}
+		}
+	}
+	if len(cands) == 0 {
 		return map[string]string{}
 	}
+
 	// findings 摘要（供 LLM 撰写的事实约束——防幻觉）
 	var fSummaries []string
 	for i, f := range findings {
@@ -63,28 +91,38 @@ func (s *Server) generateLLMSections(ctx context.Context, taskID int64, findings
 {"product_intro": "1.1 产品介绍段落", "test_env": "1.3 测试环境段落", "test_analysis": "2.1 安全测试分析段落", "special_analysis": "3.1 安全专项测试分析段落", "summary": "5 整体总结段落"}`,
 		p.Project, p.Product, len(findings), findingFacts)
 
-	cctx, cancel := context.WithTimeout(ctx, 120*time.Second)
-	defer cancel()
-	msg, _, _, err := prov.Complete(cctx, llm.CompletionRequest{
-		System:   []string{"你是安全报告撰写专家，只输出 JSON。"},
-		Thinking: "disabled",
-		Messages: []llm.Message{llm.UserText(prompt)},
-	})
-	if err != nil {
-		log.Printf("[md-report] LLM 章节生成失败（降级占位文字）: %v", err)
-		return map[string]string{}
+	var lastErr error
+	for _, c := range cands {
+		cctx, cancel := context.WithTimeout(ctx, 120*time.Second)
+		msg, _, _, err := c.prov.Complete(cctx, llm.CompletionRequest{
+			System:   []string{"你是安全报告撰写专家，只输出 JSON。"},
+			Thinking: "disabled",
+			Messages: []llm.Message{llm.UserText(prompt)},
+		})
+		cancel()
+		if err != nil {
+			lastErr = err
+			log.Printf("[md-report] LLM %s 失败（试下一候选）: %v", c.name, err)
+			continue
+		}
+		text := strings.TrimSpace(msg.Text())
+		// JSON 提取（容错——可能带 markdown code fence）
+		text = strings.TrimPrefix(text, "```json")
+		text = strings.TrimPrefix(text, "```")
+		text = strings.TrimSuffix(text, "```")
+		var sections map[string]string
+		if jerr := json.Unmarshal([]byte(text), &sections); jerr != nil {
+			lastErr = jerr
+			log.Printf("[md-report] LLM %s 返回非 JSON（试下一候选）: %s", c.name, truncateStr(text, 120))
+			continue
+		}
+		if len(sections) > 0 {
+			log.Printf("[md-report] LLM %s 章节生成成功（%d slots）", c.name, len(sections))
+			return sections
+		}
 	}
-	text := strings.TrimSpace(msg.Text())
-	log.Printf("[md-report] LLM 返回 %d 字符（前 200: %s）", len(text), truncateStr(text, 200))
-	// JSON 提取（容错——可能带 markdown code fence）
-	text = strings.TrimPrefix(text, "```json")
-	text = strings.TrimPrefix(text, "```")
-	text = strings.TrimSuffix(text, "```")
-	var sections map[string]string
-	if jerr := json.Unmarshal([]byte(text), &sections); jerr != nil {
-		return map[string]string{}
-	}
-	return sections
+	log.Printf("[md-report] 全部 LLM 候选失败（降级占位文字）: %v", lastErr)
+	return map[string]string{}
 }
 
 // handleMDReportGenerate POST /api/report/md/generate
