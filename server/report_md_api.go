@@ -278,6 +278,16 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 		data["finding_count"] = findingsCount(s.m, req.TaskID)
 	}
 
+	// ②-b 漏洞详情章节（4.2——逐漏洞五要素：名称/描述/CVSS/修复建议/PoC）
+	fs2 := findingsList(s.m, req.TaskID)
+	if vulnMd, ok := s.buildVulnDetails(r.Context(), req.TaskID, fs2); ok {
+		if sections == nil {
+			sections = map[string]string{}
+		}
+		sections["vuln_details"] = vulnMd
+		data["llm_sections"] = sections
+	}
+
 	// ③ MD 渲染
 	reportDir := filepath.Join(s.dataDir(), "reports")
 	os.MkdirAll(reportDir, 0o755)

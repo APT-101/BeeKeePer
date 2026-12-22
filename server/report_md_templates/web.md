@@ -86,6 +86,10 @@
 
 {{TABLE:issues}}
 
+## 4.2 漏洞详情
+
+{{LLM:vuln_details}}
+
 # 5 整体总结
 
 {{LLM:summary}}
