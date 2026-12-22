@@ -426,12 +426,20 @@ func (s *Server) handleMDReportToWord(w http.ResponseWriter, r *http.Request) {
 	}
 	mdPath := rep.FilePath
 	docxPath := strings.TrimSuffix(mdPath, ".md") + ".docx"
-	// 样式参照（web 母版——存在才用）
-	refPath := filepath.Join(s.dataDir(), "report-templates", "web-template.docx")
-	if _, err := os.Stat(refPath); err != nil {
-		refPath = filepath.Join(s.dataDir(), "report-md-templates", "web.md")
+	// 脱离上传母版（用户需求①——自建专业样式，md_to_docx 全新文档）
+	// logo 注入：报告登记的 company_id → companies.logo 本地路径（用户需求③）
+	logoPath := ""
+	if rep.CompanyID != nil && *rep.CompanyID > 0 {
+		if c, cerr := s.companyStore().GetCompany(*rep.CompanyID); cerr == nil && c != nil && c.Logo != nil && *c.Logo != "" {
+			lp := *c.Logo
+			if !strings.HasPrefix(lp, "http") {
+				if _, serr := os.Stat(lp); serr == nil {
+					logoPath = lp
+				}
+			}
+		}
 	}
-	if err := s.runMDToDocx(r.Context(), mdPath, refPath, docxPath, ""); err != nil {
+	if err := s.runMDToDocx(r.Context(), mdPath, docxPath, logoPath); err != nil {
 		writeErr(w, 500, err.Error())
 		return
 	}
@@ -457,10 +465,10 @@ func (s *Server) runMDRender(ctx context.Context, tmpl, data, out string) error 
 	return nil
 }
 
-// runMDToDocx MD→Word 子进程。
-func (s *Server) runMDToDocx(ctx context.Context, md, ref, out, logo string) error {
+// runMDToDocx MD→Word 子进程（新签名：md out [logo]——自建样式无 ref）。
+func (s *Server) runMDToDocx(ctx context.Context, md, out, logo string) error {
 	script := filepath.Join(s.dataDir(), "scripts", "md_to_docx.py")
-	args := []string{script, md, ref, out}
+	args := []string{script, md, out}
 	if logo != "" {
 		args = append(args, logo)
 	}
