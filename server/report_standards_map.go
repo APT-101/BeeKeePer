@@ -50,9 +50,22 @@ var cweRules = []cweRule{
 }
 
 // mapVulnStandards vulnclass+名称 → (CWE 编号+名称, OWASP 分类)。
-// 未命中 → 空串（渲染时省略该行——不编造标准）。
+// 两轮匹配：① vulnclass 精确优先（类名语义——防名称关键词抢匹配）
+//           ② 名称关键词兜底。未命中 → 空串（不编造标准）。
 func mapVulnStandards(vulnclass, name string) (cwe, cweName, owasp string) {
-	target := strings.ToLower(vulnclass + " " + name)
+	// 第一轮：vulnclass（小写）
+	if c, n, o := matchRules(strings.ToLower(vulnclass)); c != "" {
+		return c, n, o
+	}
+	// 第二轮：名称兜底
+	if c, n, o := matchRules(strings.ToLower(name)); c != "" {
+		return c, n, o
+	}
+	return "", "", ""
+}
+
+// matchRules 目标串跑规则表（首中即返）。
+func matchRules(target string) (cwe, cweName, owasp string) {
 	for _, r := range cweRules {
 		for _, kw := range r.Keywords {
 			if strings.Contains(target, kw) {
