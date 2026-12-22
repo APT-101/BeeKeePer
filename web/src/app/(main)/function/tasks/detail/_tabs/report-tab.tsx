@@ -202,7 +202,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
     })();
   };
   const [docxReports, setDocxReports] = React.useState<
-    { id: number; title: string; created_at: string }[]
+    { id: number; title: string; created_at: string; file_path?: string }[]
   >([]);
 
   React.useEffect(() => {
@@ -224,6 +224,41 @@ export function ReportTab({ taskId }: { taskId: string }) {
   React.useEffect(() => {
     loadDocxList();
   }, [loadDocxList]);
+
+  // downloadAny 历史列表通用下载：.md 形态走 /api/report/md/{id}/file（
+  // markdown 原文），.docx 形态走 /api/report/docx/{id}/download（Word）。
+  // 此前全部走 docx 通道——md 报告被当 word 下载（内容 md 文件名 .docx）。
+  const downloadAny = async (rid: number) => {
+    // 先查形态（列表数据里 file_path——reportDocxList 返回带 file_path）
+    const item = docxReports.find((x) => x.id === rid);
+    const isMD = item?.file_path?.endsWith(".md");
+    try {
+      const token = getToken();
+      const url = isMD ? `/api/report/md/${rid}/file` : `/api/report/docx/${rid}/download`;
+      const r = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!r.ok) {
+        toast.error(`下载失败: HTTP ${r.status}`);
+        return;
+      }
+      const blob = await r.blob();
+      const cd = r.headers.get("Content-Disposition") || "";
+      const m8 = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+      const mA = /filename="?([^";]+)"?/i.exec(cd);
+      let name = `report-${rid}.${isMD ? "md" : "docx"}`;
+      if (m8) {
+        try { name = decodeURIComponent(m8[1].trim()); } catch { name = m8[1].trim(); }
+      } else if (mA) { name = mA[1].trim(); }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
 
   // 历史报告载入编辑器（拉 .md 源 → 预览态——可编辑/删除/转 Word）
   // 注意：强制 mdMode=true——阶段二渲染条件是 !mdMode || !mdPreview，
@@ -592,7 +627,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => downloadDocx(rp.id)}
+                    onClick={() => downloadAny(rp.id)}
                   >
                     <DownloadIcon className="size-4" />
                   </Button>
