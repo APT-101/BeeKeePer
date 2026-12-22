@@ -226,6 +226,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
   }, [loadDocxList]);
 
   // 历史报告载入编辑器（拉 .md 源 → 预览态——可编辑/删除/转 Word）
+  // 注意：强制 mdMode=true——阶段二渲染条件是 !mdMode || !mdPreview，
+  // 母版直填模式（mdMode=false）下载入会让阶段二永不显示（用户实测
+  // "无法编辑"的根因——代码审计任务走了直填模式）。
   const loadReportToEditor = async (rid: number) => {
     try {
       const token = getToken();
@@ -237,6 +240,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
         return;
       }
       const md = await r.text();
+      setMdMode(true); // 强制智能模式（阶段二渲染前提）
       setMdPreview(md);
       setMdReportId(rid);
       setEditing(false);
