@@ -9,9 +9,11 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -284,8 +286,10 @@ func (s *Server) handleReportDownload(w http.ResponseWriter, r *http.Request) {
 	defer f.Close()
 	w.Header().Set("Content-Type",
 		"application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+	// RFC 5987：ASCII fallback + UTF-8 filename* 双形态（中文文件名浏览器兼容）
+	asciiName := "report-" + strconv.FormatInt(id, 10) + ".docx"
 	w.Header().Set("Content-Disposition",
-		"attachment; filename=\""+urlEncode(rep.Title+".docx")+"\"")
+		fmt.Sprintf("attachment; filename=%s; filename*=UTF-8''%s", asciiName, urlQueryEscape(rep.Title+".docx")))
 	io.Copy(w, f)
 }
 
@@ -444,4 +448,9 @@ func parseInt64(s string) (int64, error) {
 
 func urlEncode(s string) string {
 	return strings.ReplaceAll(strings.ReplaceAll(s, "\n", ""), "\"", "")
+}
+
+// urlQueryEscape RFC 5987 UTF-8 转义（Content-Disposition filename* 用）。
+func urlQueryEscape(s string) string {
+	return (&url.URL{Path: s}).EscapedPath()
 }

@@ -130,10 +130,22 @@ export function ReportTab({ taskId }: { taskId: string }) {
       }
       const blob = await r.blob();
       const cd = r.headers.get("Content-Disposition") || "";
-      const m = /filename="?([^";]+)"?/.exec(cd);
+      // filename*=UTF-8''<escaped> 优先（中文——RFC 5987）；退回 filename= ASCII
+      let name = `report-${reportId}.docx`;
+      const m8 = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+      const mA = /filename="?([^";]+)"?/i.exec(cd);
+      if (m8) {
+        try {
+          name = decodeURIComponent(m8[1].trim());
+        } catch {
+          name = m8[1].trim();
+        }
+      } else if (mA) {
+        name = mA[1].trim();
+      }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = decodeURIComponent(m?.[1] ?? `report-${reportId}.docx`);
+      a.download = name;
       a.click();
       URL.revokeObjectURL(a.href);
     } catch (e) {
