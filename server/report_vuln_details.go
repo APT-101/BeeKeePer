@@ -108,6 +108,7 @@ ORDER BY CASE COALESCE(n.payload->>'severity','中')
 }
 
 // generateVulnFixes LLM 批量修复建议（vulnclass → fix——同类同修）。
+// 多 profile 回退（同 generateLLMSections 模式——单 key 失效不卡死）。
 func (s *Server) generateVulnFixes(ctx context.Context, vulns []*vulnDetail) map[string]string {
 	// 唯一类清单
 	seen := map[string]bool{}
@@ -121,7 +122,35 @@ func (s *Server) generateVulnFixes(ctx context.Context, vulns []*vulnDetail) map
 	if len(classes) == 0 {
 		return map[string]string{}
 	}
-	// 分批（30 类/批）
+	// 候选 provider（激活 + 全部 profile 兜底）
+	type cand struct {
+		prov llm.Provider
+		name string
+	}
+	var cands []cand
+	if prov, ok := s.redteamProvider(); ok && prov != nil {
+		cands = append(cands, cand{prov, "active"})
+	}
+	if profiles, err := s.m.PG().ListProfiles(); err == nil {
+		for _, pf := range profiles {
+			if prov, _, ok := s.providerForProfile(pf.ID); ok && prov != nil {
+				dup := false
+				for _, c := range cands {
+					if c.prov == prov {
+						dup = true
+						break
+					}
+				}
+				if !dup {
+					cands = append(cands, cand{prov, pf.Name})
+				}
+			}
+		}
+	}
+	if len(cands) == 0 {
+		return map[string]string{}
+	}
+
 	out := map[string]string{}
 	for start := 0; start < len(classes); start += 30 {
 		end := start + 30
@@ -131,30 +160,32 @@ func (s *Server) generateVulnFixes(ctx context.Context, vulns []*vulnDetail) map
 		batch := classes[start:end]
 		prompt := fmt.Sprintf(`为以下 %d 类漏洞分别给出专业修复建议（中文、每条 40-100 字、针对根因可落地）。严格按 JSON 输出（键=类别名原样，值=修复建议）：
 %s`, len(batch), strings.Join(batch, "\n"))
-		prov, ok := s.redteamProvider()
-		if !ok || prov == nil {
-			return out
-		}
-		cctx, cancel := context.WithTimeout(ctx, 120*time.Second)
-		msg, _, _, err := prov.Complete(cctx, llm.CompletionRequest{
-			System:   []string{"你是安全修复专家，只输出 JSON。"},
-			Thinking: "disabled",
-			Messages: []llm.Message{llm.UserText(prompt)},
-		})
-		cancel()
-		if err != nil {
-			continue
-		}
-		text := strings.TrimSpace(msg.Text())
-		text = strings.TrimPrefix(text, "```json")
-		text = strings.TrimPrefix(text, "```")
-		text = strings.TrimSuffix(text, "```")
-		var fixes map[string]string
-		if jerr := json.Unmarshal([]byte(text), &fixes); jerr == nil {
-			for k, v := range fixes {
-				out[k] = v
+		batched := false
+		for _, c := range cands {
+			cctx, cancel := context.WithTimeout(ctx, 120*time.Second)
+			msg, _, _, err := c.prov.Complete(cctx, llm.CompletionRequest{
+				System:   []string{"你是安全修复专家，只输出 JSON。"},
+				Thinking: "disabled",
+				Messages: []llm.Message{llm.UserText(prompt)},
+			})
+			cancel()
+			if err != nil {
+				continue
+			}
+			text := strings.TrimSpace(msg.Text())
+			text = strings.TrimPrefix(text, "```json")
+			text = strings.TrimPrefix(text, "```")
+			text = strings.TrimSuffix(text, "```")
+			var fixes map[string]string
+			if jerr := json.Unmarshal([]byte(text), &fixes); jerr == nil && len(fixes) > 0 {
+				for k, v := range fixes {
+					out[k] = v
+				}
+				batched = true
+				break
 			}
 		}
+		_ = batched
 	}
 	return out
 }
