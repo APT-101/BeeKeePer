@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { api } from "@/lib/api";
+import { api, getToken } from "@/lib/api";
 import { copyText } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
@@ -116,6 +116,31 @@ export function ReportTab({ taskId }: { taskId: string }) {
     loadDocxList();
   }, [loadDocxList]);
 
+  // 带鉴权的 blob 下载（window.open 无法带 Authorization header——401 被前端
+  // 路由兜成 404 页）。复用 api 层 token。
+  const downloadDocx = async (reportId: number) => {
+    try {
+      const token = getToken();
+      const r = await fetch(`/api/report/docx/${reportId}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!r.ok) {
+        toast.error(`下载失败: HTTP ${r.status}`);
+        return;
+      }
+      const blob = await r.blob();
+      const cd = r.headers.get("Content-Disposition") || "";
+      const m = /filename="?([^";]+)"?/.exec(cd);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = decodeURIComponent(m?.[1] ?? `report-${reportId}.docx`);
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   const generateDocx = async () => {
     if (!docxTpl) {
       toast.error(t("请先上传报告模板（报告管理页 → 模板库）"));
@@ -135,7 +160,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
       });
       toast.success(t("docx 报告已生成") + `: ${r.title}`);
       loadDocxList();
-      window.open(r.download, "_blank");
+      downloadDocx(r.report_id);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -286,7 +311,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => window.open(`/api/report/docx/${rp.id}/download`, "_blank")}
+                    onClick={() => downloadDocx(rp.id)}
                   >
                     <DownloadIcon className="size-4" />
                   </Button>
