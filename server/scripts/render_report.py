@@ -79,10 +79,18 @@ def render(template_path, data_path, output_path):
                         replace_runs(p)
 
     # ② 表格数据填充（按序号——模板表格从 2 开始填数据：1=拟制表跳过）
-    tables_data = data.get('tables', {})
+    tables_data = data.get('tables', {}) or {}
     for idx_str, rows in tables_data.items():
+        # null 容错：无数据的表跳过（保持模板空行——不崩）
+        if rows is None:
+            print(f'  表 {idx_str}: 无数据（保持模板原样）')
+            continue
         idx = int(idx_str) - 1
         if idx < 0 or idx >= len(doc.tables):
+            continue
+        rows = [r if isinstance(r, (list, tuple)) else [str(r)] for r in rows]
+        if len(rows) == 0:
+            print(f'  表 {idx_str}: 空数据（保持模板原样）')
             continue
         tbl = doc.tables[idx]
         # 数据行追加：从模板行复制样式（取第 2 行为模板——首行是列头）

@@ -74,8 +74,11 @@ FROM exploration_nodes n WHERE n.kind='finding' AND n.exploration_id=$1 ORDER BY
 			pending = append(pending, []string{f.Name, f.Vulnclass, f.Severity, "待验证"})
 		}
 	}
-	// 遗留问题表：确认在前待验证在后
+	// 遗留问题表：确认在前待验证在后（nil 兜底——空任务渲染容错）
 	issues := append(confirmed, pending...)
+	if issues == nil {
+		issues = []interface{}{}
+	}
 
 	// 资产范围（测试对象表）
 	assetRows, err := s.m.pg.Query(`
@@ -84,7 +87,7 @@ FROM assets WHERE $1 = ANY(task_ids) ORDER BY type LIMIT 50`, taskID)
 	if err == nil {
 		defer assetRows.Close()
 	}
-	var targets []interface{}
+	var targets []interface{} = []interface{}{} // 空 slice 兜底（nil → JSON null 渲染崩）
 	seen := map[string]bool{}
 	if assetRows != nil {
 		for assetRows.Next() {
