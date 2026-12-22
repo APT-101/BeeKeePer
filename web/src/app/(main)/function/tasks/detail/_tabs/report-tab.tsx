@@ -349,40 +349,24 @@ export function ReportTab({ taskId }: { taskId: string }) {
   };
 
   const generateDocx = async () => {
-    // 模板守卫只对母版直填模式生效（智能模式走内置 MD 模板——不依赖上传模板）
-    if (!mdMode && !docxTpl) {
-      toast.error(t("请先上传报告模板（报告管理页 → 模板库）"));
-      return;
-    }
+    // 单一智能路线（母版直填已移除——用户决策 2026-12-22）
     setDocxBusy(true);
     try {
-      const r = mdMode
-        ? await api.reportMDGenerate({
-            task_id: Number(taskId),
-            company_id: docxCompany ? Number(docxCompany) : undefined,
-            params: {
-              project: docxProject.trim() || undefined,
-              product: docxProduct.trim() || undefined,
-              tester: docxTester.trim() || undefined,
-            },
-          }).then((rr) => {
-            setMdPreview(rr.markdown || "");
-            setMdReportId(rr.report_id);
-            return rr;
-          })
-        : await api.reportDocxGenerate({
-            task_id: Number(taskId),
-            template_id: Number(docxTpl),
-            company_id: docxCompany ? Number(docxCompany) : undefined,
-            params: {
-              project: docxProject.trim() || undefined,
-              product: docxProduct.trim() || undefined,
-              tester: docxTester.trim() || undefined,
-            },
-          });
-      toast.success((mdMode ? t("Markdown 报告已生成") : t("docx 报告已生成")) + `: ${r.title}`);
+      const r = await api.reportMDGenerate({
+        task_id: Number(taskId),
+        company_id: docxCompany ? Number(docxCompany) : undefined,
+        params: {
+          project: docxProject.trim() || undefined,
+          product: docxProduct.trim() || undefined,
+          tester: docxTester.trim() || undefined,
+        },
+      }).then((rr) => {
+        setMdPreview(rr.markdown || "");
+        setMdReportId(rr.report_id);
+        return rr;
+      });
+      toast.success(t("Markdown 报告已生成") + `: ${r.title}`);
       loadDocxList();
-      if (!mdMode) downloadDocx(r.report_id);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -468,45 +452,16 @@ export function ReportTab({ taskId }: { taskId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
-          <FileTextIcon className="size-4" /> Word 交付报告（docx）
+          <FileTextIcon className="size-4" /> {t("报告交付")}
         </CardTitle>
         <CardDescription>
-          {t("专业模板渲染（企业 logo/表格/页眉）——适合交付客户二次编辑。与在线 Markdown 报告并存。")}
+          {t("Markdown 内容 → 编辑确认 → Word 交付（自建专业样式/企业 logo 注入）。")}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
         {/* 阶段一：参数表单（有内容时收起——生成后内容主导） */}
         {!mdMode || !mdPreview ? (
           <>
-        <div className="grid gap-1.5">
-          <Label>{t("生成模式")}</Label>
-          <div className="flex gap-2 text-xs">
-            <label className="flex items-center gap-1.5 rounded-md border px-3 py-1.5">
-              <input type="radio" checked={mdMode} onChange={() => setMdMode(true)} />
-              {t("智能报告（LLM 撰写章节正文）")}
-            </label>
-            <label className="flex items-center gap-1.5 rounded-md border px-3 py-1.5">
-              <input type="radio" checked={!mdMode} onChange={() => setMdMode(false)} />
-              {t("母版直填（表格填充）")}
-            </label>
-          </div>
-        </div>
-        <div className="grid gap-1.5">
-          <Label>{t("报告模板")}</Label>
-          <Select value={docxTpl} onValueChange={setDocxTpl}>
-            <SelectTrigger>
-              <SelectValue placeholder={docxTemplates.length ? t("选择模板") : t("暂无模板（去报告管理页上传）")} />
-            </SelectTrigger>
-            <SelectContent>
-              {docxTemplates.map((tp) => (
-                <SelectItem key={tp.id} value={String(tp.id)}>
-                  {CATEGORY_LABELS[tp.category] ? `[${CATEGORY_LABELS[tp.category]}] ` : ""}
-                  {tp.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
         <div className="grid grid-cols-4 gap-2">
           <div className="grid gap-1.5">
             <Label>{t("项目名")}</Label>
@@ -536,8 +491,8 @@ export function ReportTab({ taskId }: { taskId: string }) {
             </Select>
           </div>
         </div>
-        <Button onClick={generateDocx} disabled={docxBusy || (!mdMode && !docxTpl)}>
-          {docxBusy ? t("生成中…") : mdMode ? t("生成 Markdown 报告") : t("生成 docx 报告")}
+        <Button onClick={generateDocx} disabled={docxBusy}>
+          {docxBusy ? t("生成中…") : t("生成报告（Markdown）")}
         </Button>
           </>
         ) : (
