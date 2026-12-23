@@ -913,7 +913,7 @@ export default function TasksPage() {
 
             {tasks.length === 0 ? (
               <div className="text-muted-foreground mx-4 flex items-center justify-center rounded-lg border border-dashed py-20 text-sm lg:mx-6">
-                暂无任务，点击右上角「新建任务」开始。
+                {t("暂无任务，点击右上角「新建任务」开始。")}
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-muted-foreground mx-4 flex items-center justify-center rounded-lg border border-dashed py-20 text-sm lg:mx-6">
@@ -1102,7 +1102,7 @@ function ConcurrencySettingsDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="ml-auto" aria-label={t("任务并发设置")}>
-          <SlidersHorizontalIcon /> 并发设置
+          <SlidersHorizontalIcon /> {t("并发设置")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
