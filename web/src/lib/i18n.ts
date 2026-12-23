@@ -421,4 +421,10 @@ const EN_DICT: Record<string, string> = {
   "待审批": "Pending approval",
   "暂无更详细来源说明": "No further source details",
 
+  // ---- 通用正则包装批词典 ----
+  "资产节点": "Asset Nodes",
+  "流量交互": "Traffic",
+  "捕获未开启": "Capture off",
+  "用量": "Usage",
+
 };

@@ -576,8 +576,7 @@ export default function DashboardPage() {
         <Card className="gap-1">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <TargetIcon className="size-3" /> 活跃任务
-            </div>
+              <TargetIcon className="size-3" /> {t("活跃任务")} </div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-2xl font-semibold tabular-nums">{tasksByStatus.running ?? 0}</span>
               <span className="text-xs text-muted-foreground">/ {tasks.length}</span>
@@ -595,8 +594,7 @@ export default function DashboardPage() {
         <Card className="gap-1">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <BugIcon className="size-3" /> 确认发现
-            </div>
+              <BugIcon className="size-3" /> {t("确认发现")} </div>
             <div className="text-2xl font-semibold tabular-nums">{findings.length}</div>
           </CardHeader>
           <CardContent className="grid gap-1">
@@ -664,8 +662,7 @@ export default function DashboardPage() {
         <Card className="gap-1">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <NetworkIcon className="size-3" /> 资产节点
-            </div>
+              <NetworkIcon className="size-3" /> {t("资产节点")} </div>
             <div className="text-2xl font-semibold tabular-nums">{totalAssets}</div>
           </CardHeader>
           <CardContent className="text-[10px] text-muted-foreground">{t("跨任务共享")}</CardContent>
@@ -675,8 +672,7 @@ export default function DashboardPage() {
         <Card className="gap-1">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <ActivityIcon className="size-3" /> 流量交互
-            </div>
+              <ActivityIcon className="size-3" /> {t("流量交互")} </div>
             <div className="text-2xl font-semibold tabular-nums">{traffic.length}</div>
           </CardHeader>
           <CardContent className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -758,9 +754,7 @@ export default function DashboardPage() {
                   ? "bg-foreground text-background"
                   : "bg-muted/30 text-muted-foreground hover:text-foreground",
               )}
-            >
-              全部
-            </button>
+            > {t("全部")} </button>
             {llmProfiles.map((p) => {
               const key = Number(p.id);
               const hasData = tokenByProfile.has(key) || (p.is_default && tokenByProfile.has(defaultProfileId));
@@ -787,9 +781,7 @@ export default function DashboardPage() {
                           ? "bg-background/20 text-background"
                           : "bg-emerald-500/20 text-emerald-400",
                       )}
-                    >
-                      默认
-                    </span>
+                    > {t("默认")} </span>
                   )}
                 </button>
               );
@@ -917,9 +909,7 @@ export default function DashboardPage() {
               <div
                 className="flex flex-1 items-center justify-center rounded-lg border bg-muted/10 text-xs text-muted-foreground"
                 style={{ minHeight: 180 }}
-              >
-                暂无数据
-              </div>
+              > {t("暂无数据")} </div>
             ) : (
               <ChartContainer config={dailyTrendConfig} className="h-[200px] w-full">
                 <BarChart data={dailyTokenData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} maxBarSize={40}>
@@ -972,9 +962,7 @@ export default function DashboardPage() {
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold">
-              <ActivityIcon className="size-3.5 text-muted-foreground" />
-              活动流
-            </div>
+              <ActivityIcon className="size-3.5 text-muted-foreground" /> {t("活动流")} </div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-muted-foreground">
                 {activity.filter((a) => a.kind !== "usage").length} 条事件
@@ -982,8 +970,7 @@ export default function DashboardPage() {
               <Link
                 href="/function/tasks"
                 className="flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-              >
-                查看任务 <ArrowUpRightIcon className="size-3" />
+              > {t("查看任务")} <ArrowUpRightIcon className="size-3" />
               </Link>
             </div>
           </div>
@@ -1034,14 +1021,11 @@ export default function DashboardPage() {
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold">
-              <BugIcon className="size-3.5 text-muted-foreground" />
-              发现
-            </div>
+              <BugIcon className="size-3.5 text-muted-foreground" /> {t("发现")} </div>
             <Link
               href="/function/findings"
               className="flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-            >
-              全部 <ArrowUpRightIcon className="size-3" />
+            > {t("全部")} <ArrowUpRightIcon className="size-3" />
             </Link>
           </div>
 
@@ -1079,16 +1063,13 @@ export default function DashboardPage() {
       <Card className="overflow-hidden p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div className="flex items-center gap-1.5 text-xs font-semibold">
-            <ClockIcon className="size-3.5 text-muted-foreground" />
-            任务
-          </div>
+            <ClockIcon className="size-3.5 text-muted-foreground" /> {t("任务")} </div>
           <div className="flex items-center gap-2">
             <span className="text-[10px] text-muted-foreground">{tasks.length} 个任务</span>
             <Link
               href="/function/tasks"
               className="flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-            >
-              全部 <ArrowUpRightIcon className="size-3" />
+            > {t("全部")} <ArrowUpRightIcon className="size-3" />
             </Link>
           </div>
         </div>
@@ -1108,9 +1089,7 @@ export default function DashboardPage() {
           <tbody>
             {sortedTasks.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-xs text-muted-foreground">
-                  暂无任务
-                </td>
+                <td colSpan={6} className="px-4 py-6 text-center text-xs text-muted-foreground"> {t("暂无任务")} </td>
               </tr>
             ) : (
               sortedTasks.map((t) => {
@@ -1167,9 +1146,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {/* 资产分布 */}
         <Card className="p-4">
-          <SectionTitle icon={NetworkIcon} sub="按类型">
-            资产分布
-          </SectionTitle>
+          <SectionTitle icon={NetworkIcon} sub="按类型"> {t("资产分布")} </SectionTitle>
 
           {assetByType.length === 0 ? (
             <div className="py-6 text-center text-xs text-muted-foreground">{t("暂无资产数据")}</div>
@@ -1197,9 +1174,7 @@ export default function DashboardPage() {
 
         {/* 流量状态码 */}
         <Card className="p-4">
-          <SectionTitle icon={ActivityIcon} sub={`${traffic.length} 次请求`}>
-            流量状态码
-          </SectionTitle>
+          <SectionTitle icon={ActivityIcon} sub={`${traffic.length} 次请求`}> {t("流量状态码")} </SectionTitle>
 
           {/* bar chart */}
           {trafficByCodes.length === 0 ? (
@@ -1327,9 +1302,7 @@ export default function DashboardPage() {
 
           {pendingCount === 0 && (
             <div className="mt-3 rounded-lg border bg-muted/10 px-3 py-3 text-center text-[10px] text-muted-foreground">
-              <ShieldCheckIcon className="mx-auto mb-1 size-4 text-emerald-500/50" />
-              无待审批拦截
-            </div>
+              <ShieldCheckIcon className="mx-auto mb-1 size-4 text-emerald-500/50" /> {t("无待审批拦截")} </div>
           )}
         </Card>
       </div>
