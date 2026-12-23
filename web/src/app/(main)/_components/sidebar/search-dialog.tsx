@@ -18,6 +18,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import type { NavMainItem } from "@/navigation/sidebar/sidebar-items";
+import { api } from "@/lib/api";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
 type SearchItem = {
@@ -81,6 +82,50 @@ export function SearchDialog() {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();
+  // P2-⑤ 实体搜索：查询 ≥2 字符时拉任务/发现（与导航组并行——真搜索需求）
+  const [entityItems, setEntityItems] = React.useState<SearchItem[]>([]);
+  const q = query.trim();
+  React.useEffect(() => {
+    if (!open || q.length < 2) {
+      setEntityItems([]);
+      return;
+    }
+    let alive = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const [tasks, findings] = await Promise.all([
+          api.tasks().catch(() => []),
+          api.findings().catch(() => []),
+        ]);
+        if (!alive) return;
+        const taskArr = (Array.isArray(tasks) ? tasks : (tasks as { tasks?: unknown[] }).tasks ?? []) as { id: number; name?: string; description?: string }[];
+        const findArr = (Array.isArray(findings) ? findings : (findings as { findings?: unknown[] }).findings ?? []) as { finding_id?: number; name?: string; vulnclass?: string; summary?: string }[];
+        const ql = q.toLowerCase();
+        const items: SearchItem[] = [];
+        for (const t of taskArr) {
+          const hay = `${t.name || ""} ${t.description || ""} ${t.id}`.toLowerCase();
+          if (hay.includes(ql)) {
+            items.push({ id: `task-${t.id}`, group: "任务", label: `${t.name || `任务#${t.id}`}`, url: `/function/tasks/detail/?id=${t.id}` });
+          }
+          if (items.length >= 6) break;
+        }
+        for (const f of findArr) {
+          const hay = `${f.name || ""} ${f.vulnclass || ""} ${f.summary || ""}`.toLowerCase();
+          if (hay.includes(ql) && f.finding_id) {
+            items.push({ id: `finding-${f.finding_id}`, group: "发现", label: `${f.name || f.vulnclass || `发现#${f.finding_id}`}`, url: `/function/findings/detail?id=${f.finding_id}` });
+          }
+          if (items.length >= 12) break;
+        }
+        setEntityItems(items);
+      } catch {
+        // 实体搜索尽力而为——失败不影响导航组
+      }
+    }, 300);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [q, open]);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -148,6 +193,7 @@ export function SearchDialog() {
           <CommandInput placeholder="Search dashboards, users, and more…" value={query} onValueChange={setQuery} />
           <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
+            {renderGroups(entityItems)}
             {query ? renderGroups(searchItems) : renderGroups(recommendations)}
           </CommandList>
         </Command>

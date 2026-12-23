@@ -222,6 +222,22 @@ export default function FindingsPage() {
     setPreferencesHydrated(true);
   }, []);
 
+  // URL 筛选参数（仪表盘/任务页钻取深链）——优先于本地偏好一次性应用
+  React.useEffect(() => {
+    if (!preferencesHydrated) return;
+    const params = new URLSearchParams(window.location.search);
+    const urlSev = params.get("severity");
+    if (urlSev && (urlSev === "all" || SEVERITIES.includes(urlSev as Severity))) {
+      setSeverity(urlSev as "all" | Severity);
+    }
+    const urlStatus = params.get("status");
+    if (urlStatus && (urlStatus === "all" || FINDING_STATUSES.includes(urlStatus as FindingStatus))) {
+      setStatus(urlStatus as "all" | FindingStatus);
+    }
+    const urlTask = params.get("task");
+    if (urlTask) setTask(urlTask);
+  }, [preferencesHydrated]);
+
   React.useEffect(() => {
     if (!preferencesHydrated) return;
     setLocalStorageValue(

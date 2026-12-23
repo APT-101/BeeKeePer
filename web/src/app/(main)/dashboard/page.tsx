@@ -572,8 +572,9 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        {/* 活跃任务 */}
-        <Card className="gap-1">
+        {/* 活跃任务（可点 → 任务列表） */}
+        <a href="/function/tasks" className="outline-none">
+        <Card className="gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <TargetIcon className="size-3" /> {t("活跃任务")} </div>
@@ -588,10 +589,11 @@ export default function DashboardPage() {
             {(tasksByStatus.done ?? 0) > 0 && <span className="text-emerald-400">{t("完成")} {tasksByStatus.done}</span>}
             {tasks.length === 0 && <span className="text-muted-foreground">{t("暂无任务")}</span>}
           </CardContent>
-        </Card>
-
-        {/* 确认发现 */}
-        <Card className="gap-1">
+        </Card></a>
+        
+        {/* 确认发现（可点 → 发现页） */}
+        <a href="/function/findings" className="outline-none">
+        <Card className="gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <BugIcon className="size-3" /> {t("确认发现")} </div>
@@ -607,8 +609,9 @@ export default function DashboardPage() {
                 { label: t("中危"), n: findingsBySev.medium, color: "bg-amber-400" },
                 { label: t("低危"), n: findingsBySev.low, color: "bg-slate-400" },
               ];
-              return rows.map((r) => (
-                <div key={r.label} className="flex items-center gap-2 text-[10px]">
+              const sevKeys = ["critical", "high", "medium", "low"];
+              return rows.map((r, ri) => (
+                <a key={r.label} href={"/function/findings?severity=" + sevKeys[ri]} className="flex items-center gap-2 text-[10px] outline-none hover:opacity-80">
                   <span className="w-7 shrink-0 text-muted-foreground">{r.label}</span>
                   <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
@@ -617,12 +620,12 @@ export default function DashboardPage() {
                     />
                   </div>
                   <span className="w-6 shrink-0 text-right tabular-nums">{r.n}</span>
-                </div>
+                </a>
               ));
             })()}
           </CardContent>
-        </Card>
-
+        </Card></a>
+        
         {/* 发现趋势（P1-B——近 30 天 sparkline） */}
         <Card className="gap-1 sm:col-span-2">
           <CardHeader className="pb-0">
@@ -658,18 +661,20 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* 资产节点 */}
-        <Card className="gap-1">
+        {/* 资产节点（可点 → 资产页） */}
+        <a href="/function/assets" className="outline-none">
+        <Card className="gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <NetworkIcon className="size-3" /> {t("资产节点")} </div>
             <div className="text-2xl font-semibold tabular-nums">{totalAssets}</div>
           </CardHeader>
           <CardContent className="text-[10px] text-muted-foreground">{t("跨任务共享")}</CardContent>
-        </Card>
-
-        {/* 流量交互 */}
-        <Card className="gap-1">
+        </Card></a>
+        
+        {/* 流量交互（可点 → 流量页） */}
+        <a href="/function/traffic" className="outline-none">
+        <Card className="gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <ActivityIcon className="size-3" /> {t("流量交互")} </div>
@@ -685,8 +690,8 @@ export default function DashboardPage() {
               <span>{t("捕获未开启")}</span>
             )}
           </CardContent>
-        </Card>
-
+        </Card></a>
+        
         {/* LLM 用量 */}
         <Card className="gap-1">
           <CardHeader className="pb-0">

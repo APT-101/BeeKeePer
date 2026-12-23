@@ -3240,6 +3240,9 @@ function CreateTaskSheet({
             </Field>
             <div className="grid gap-2">
               <Label htmlFor="description">{t("描述")}</Label>
+              <p className="text-muted-foreground text-xs">
+                {t("背景与范围（给 worker 的上下文）：目标资产、授权范围、注意事项等——写得越具体探索越准")}
+              </p>
               <Textarea
                 id="description"
                 className="min-h-32"
@@ -3275,6 +3278,9 @@ function CreateTaskSheet({
             </div>
             <div className="grid gap-2">
               <Label htmlFor="goal">{t("目标")}</Label>
+              <p className="text-muted-foreground text-xs">
+                {t("任务完成的判定依据（planner 按此分解意图）：可量化的成果——如「获得 admin 权限」而非「测试安全性」")}
+              </p>
               <Textarea
                 id="goal"
                 className="min-h-32"

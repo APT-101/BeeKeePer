@@ -23,6 +23,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { statusMeta } from "@/lib/status";
+import { copyText } from "@/lib/utils";
 import type { Finding, FindingStatus, Severity } from "@/lib/types";
 
 import { FindingLineageView } from "./lineage";
@@ -148,8 +149,23 @@ function FindingDetailInner() {
           <Separator orientation="vertical" className="mx-1 h-4" />
           <StatusBadge domain="severity" value={finding.severity} dot />
           <StatusBadge domain="finding" value={finding.status} dot />
+          {/* P0-② 所属任务直达（发现→任务上下文——审计溯源基本诉求） */}
+          {finding.task_id && (
+            <Link
+              href={`/function/tasks/detail/?id=${finding.task_id}`}
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+              title={t("在所属任务中查看（探索上下文/会话/报告）")}
+            >
+              {t("所属任务")} #{finding.task_id}
+            </Link>
+          )}
           {finding.inherited && finding.source_task_id && (
-            <Badge variant="outline">来源任务 #{finding.source_task_id} · 只读</Badge>
+            <Badge variant="outline">
+              <Link href={`/function/tasks/detail/?id=${finding.source_task_id}`} className="hover:text-primary">
+                {t("来源任务")} #{finding.source_task_id}
+              </Link>
+              {t(" · 只读")}
+            </Badge>
           )}
         </div>
         <TabsList>
@@ -321,6 +337,44 @@ function FindingDetailInner() {
                 <FieldRow label={t("发现时间")}>
                   <span className="tabular-nums">{fmtTime(finding.ts)}</span>
                 </FieldRow>
+
+                {/* P1-③ 操作条：单条 SARIF 复制 + 跳所属任务（就地治理聚合） */}
+                <div className="flex flex-wrap gap-2 pt-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      // 构造单条 SARIF 2.1.0 JSON（与全局导出同构）
+                      const sarif = {
+                        $schema: "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+                        version: "2.1.0",
+                        runs: [{
+                          tool: { driver: { name: "NS-5", version: "1.0.12" } },
+                          results: [{
+                            ruleId: finding.vulnclass || "unknown",
+                            level: finding.severity === "critical" ? "error" : finding.severity === "high" ? "error" : "warning",
+                            message: { text: finding.summary || finding.name || "" },
+                            properties: { finding_id: finding.id, severity: finding.severity, status: finding.status },
+                            locations: (finding.assets || []).map((a) => ({
+                              physicalLocation: { artifactLocation: { uri: a.label } },
+                            })),
+                          }],
+                        }],
+                      };
+                      const ok = await copyText(JSON.stringify(sarif, null, 2));
+                      if (ok) toast.success(t("已复制单条 SARIF JSON"));
+                      else toast.error(t("复制失败"));
+                    }}
+                    title={t("SARIF 2.1.0 单条 JSON——粘贴到 IDE/SOC 工单")}
+                  >
+                    {t("复制 SARIF")}
+                  </Button>
+                  {finding.task_id && (
+                    <Button asChild variant="outline" size="sm" title={t("在任务中查看探索上下文")}>
+                      <Link href={`/function/tasks/detail/?id=${finding.task_id}`}>{t("所属任务")}</Link>
+                    </Button>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>

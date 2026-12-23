@@ -125,7 +125,7 @@ function ReportsTab() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <FileTextIcon className="h-4 w-4" /> {t("历史报告")}
+          <FileTextIcon className="h-4 w-4" /> {t("报告中心 · 历史报告")}
         </CardTitle>
         <CardDescription>
           {t("跨任务报告归档——点击标题跳转任务报告页（编辑/导出 Word / HTML / PDF）")}

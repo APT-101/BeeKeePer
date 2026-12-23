@@ -89,17 +89,17 @@ export const sidebarItems: NavGroup[] = [
     label: t("目标资产"),
     items: [
       { id: "assets", title: t("资产"), url: "/function/assets", icon: Network },
-      { id: "assets-collect", title: t("资产收集"), url: "/function/assets/collect", icon: Globe, badge: "new" },
+      { id: "assets-collect", title: t("资产收集"), url: "/function/assets/collect", icon: Globe },
       { id: "sync", title: t("资产同步"), url: "/function/sync", icon: FolderSync },
       // 固件安全聚合页（组件+反编译双卡——比子菜单折叠更直观）
-      { id: "firmware", title: t("固件安全"), url: "/function/firmware", icon: Binary, badge: "new" },
+      { id: "firmware", title: t("固件安全"), url: "/function/firmware", icon: Binary },
     ],
   },
   {
     id: 4,
     label: t("知识库"),
     items: [
-      { id: "kb", title: t("知识条目"), url: "/function/kb", icon: BookOpen, badge: "new" },
+      { id: "kb", title: t("知识条目"), url: "/function/kb", icon: BookOpen },
     ],
   },
   {
