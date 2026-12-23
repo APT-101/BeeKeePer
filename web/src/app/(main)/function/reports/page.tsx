@@ -6,6 +6,7 @@ import { ArrowRightIcon, BuildingIcon, DownloadIcon, FileTextIcon, PlusIcon, Tra
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
+import { api, getToken } from "@/lib/api";
 import { t } from "@/lib/i18n";
 
 type ReportDocx = {
@@ -22,6 +23,8 @@ type ReportDocx = {
   title: string;
   file_path: string;
   created_at: string;
+  task_name?: string;
+  task_goal?: string;
 };
 
 type ReportTemplate = {
@@ -88,8 +91,34 @@ function ReportsTab() {
     load();
   }, [load]);
 
-  const download = (id: number) => {
-    window.open(`/api/report/docx/${id}/download`, "_blank");
+  // 按格式下载（blob 鉴权——复用任务报告页的 ?format= 通道）
+  const downloadByFormat = async (id: number, fmt: "md" | "word" | "html" | "pdf") => {
+    try {
+      const token = getToken();
+      const url = fmt === "md"
+        ? `/api/report/md/${id}/file`
+        : `/api/report/docx/${id}/download?format=${fmt}`;
+      const r = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!r.ok) {
+        toast.error(`${t("下载失败")}: HTTP ${r.status}`);
+        return;
+      }
+      const blob = await r.blob();
+      const cd = r.headers.get("Content-Disposition") || "";
+      const m8 = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+      const mA = /filename="?([^";]+)"?/i.exec(cd);
+      let name = `report-${id}.${fmt === "word" ? "docx" : fmt}`;
+      if (m8) {
+        try { name = decodeURIComponent(m8[1].trim()); } catch { name = m8[1].trim(); }
+      } else if (mA) { name = mA[1].trim(); }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
   };
 
   return (
@@ -99,7 +128,7 @@ function ReportsTab() {
           <FileTextIcon className="h-4 w-4" /> {t("历史报告")}
         </CardTitle>
         <CardDescription>
-          {t("任务详情「报告」页生成——此处为全量归档（可重复下载 .docx）")}
+          {t("跨任务报告归档——点击标题跳转任务报告页（编辑/导出 Word / HTML / PDF）")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -121,25 +150,69 @@ function ReportsTab() {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("标题")}</TableHead>
-                <TableHead className="w-24">任务</TableHead>
+                <TableHead className="w-52">{t("任务")}</TableHead>
+                <TableHead className="w-16">{t("格式")}</TableHead>
                 <TableHead className="w-40">{t("生成时间")}</TableHead>
-                <TableHead className="w-24">{t("操作")}</TableHead>
+                <TableHead className="w-20">{t("操作")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-medium">{r.title}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {r.task_id ? `#${r.task_id}` : "—"}
+                  <TableCell className="font-medium">
+                    {r.task_id ? (
+                      <a
+                        href={`/function/tasks/detail/?id=${r.task_id}&tab=report&report_id=${r.id}`}
+                        className="hover:text-primary hover:underline"
+                        title={t("在任务报告页打开（编辑/导出）")}
+                      >
+                        {r.title}
+                      </a>
+                    ) : (
+                      r.title
+                    )}
+                  </TableCell>
+                  <TableCell className="max-w-[16rem] text-xs">
+                    {r.task_id ? (
+                      <a
+                        href={`/function/tasks/detail/?id=${r.task_id}`}
+                        className="text-muted-foreground hover:text-primary hover:underline"
+                        title={r.task_goal || undefined}
+                      >
+                        <span className="truncate">{r.task_name || `#${r.task_id}`}</span>
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-[10px]">MD</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground text-xs">
                     {r.created_at ? new Date(r.created_at).toLocaleString() : ""}
                   </TableCell>
                   <TableCell>
-                    <Button variant="ghost" size="sm" onClick={() => download(r.id)}>
-                      <DownloadIcon className="h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" aria-label={t("下载")}>
+                          <DownloadIcon className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => downloadByFormat(r.id, "md")}>
+                          {t("下载 Markdown（.md）")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => downloadByFormat(r.id, "word")}>
+                          {t("下载 Word（.docx）")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => downloadByFormat(r.id, "html")}>
+                          {t("下载 HTML")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => downloadByFormat(r.id, "pdf")}>
+                          {t("下载 PDF")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}

@@ -212,7 +212,9 @@ function TaskDetailInner() {
   const [task, setTask] = React.useState<Task | null>(null);
   const [paused, setPaused] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
-  const [tab, setTab] = React.useState("sessions");
+  // 初始 Tab 支持 URL 参数（报告管理页跳转：?tab=report&report_id=N）
+  const initialTab = searchParams.get("tab") || "sessions";
+  const [tab, setTab] = React.useState(initialTab);
   const [interceptPendingCount, setInterceptPendingCount] = React.useState(0);
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [archiving, setArchiving] = React.useState(false);
@@ -451,7 +453,7 @@ function TaskDetailInner() {
           <InterceptTab taskId={id} />
         </TabsContent>
         <TabsContent value="report" className="mt-0">
-          <ReportTab taskId={id} />
+          <ReportTab taskId={id} initialReportId={Number(searchParams.get("report_id")) || undefined} />
         </TabsContent>
       </div>
     </Tabs>

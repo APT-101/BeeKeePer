@@ -27,7 +27,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 // A1 报告页签：任务探索图的 findings → 结构化报告（生成/列表/预览/导出/删除）。
-export function ReportTab({ taskId }: { taskId: string }) {
+export function ReportTab({ taskId, initialReportId }: { taskId: string; initialReportId?: number }) {
   const [coverage, setCoverage] = React.useState<import("@/lib/types").CoverageLedger | null>(null);
   const loadCoverage = React.useCallback(() => {
     api
@@ -38,6 +38,29 @@ export function ReportTab({ taskId }: { taskId: string }) {
   React.useEffect(() => {
     loadCoverage();
   }, [loadCoverage]);
+
+  // 报告管理页跳转进入（initialReportId）——自动载入该报告进编辑器
+  React.useEffect(() => {
+    if (!initialReportId) return;
+    (async () => {
+      try {
+        const token = getToken();
+        const r = await fetch(`/api/report/md/${initialReportId}/file`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (!r.ok) return; // 静默（列表态兜底——用户可从历史列表手动载入）
+        const md = await r.text();
+        if (md.startsWith("#") || md.includes("## ")) {
+          setMdMode(true);
+          setMdPreview(md);
+          setMdReportId(initialReportId);
+          setEditing(false);
+        }
+      } catch {
+        // 静默
+      }
+    })();
+  }, [initialReportId]);
 
   // ---- docx 交付报告（P2：模板+参数 → .docx 下载——Word 二次编辑友好）----
   const [docxTemplates, setDocxTemplates] = React.useState<

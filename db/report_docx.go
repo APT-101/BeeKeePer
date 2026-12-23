@@ -24,6 +24,7 @@ type ReportTemplate struct {
 }
 
 // ReportDocx docx 报告实例（区别于旧 markdown Report）。
+// TaskName/TaskGoal 由 ListReportDocx LEFT JOIN tasks 填充（全局归档视图用）。
 type ReportDocx struct {
 	ID         int64           `json:"id"`
 	TaskID     *int64          `json:"task_id,omitempty"`
@@ -34,6 +35,8 @@ type ReportDocx struct {
 	Params     json.RawMessage `json:"params,omitempty"`
 	CreatedBy  string          `json:"created_by,omitempty"`
 	CreatedAt  time.Time       `json:"created_at"`
+	TaskName   string          `json:"task_name,omitempty"`
+	TaskGoal   string          `json:"task_goal,omitempty"`
 }
 
 // ReportStore docx 交付域 Store。
@@ -123,15 +126,18 @@ VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
 }
 
 // ListReportDocx 报告列表（taskID 0=全部；limit 新在前）。
+// LEFT JOIN tasks 带任务名/目标（报告管理页全局归档视图——用户可读的任务标识）。
 func (s *ReportStore) ListReportDocx(ctx context.Context, taskID int64, limit int) ([]*ReportDocx, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
 	rows, err := s.db.QueryContext(ctx, `
-SELECT id, task_id, template_id, company_id, title, file_path, params, created_by, created_at
-FROM report_docx
-WHERE ($1 = 0 OR task_id = $1)
-ORDER BY id DESC LIMIT $2`, taskID, limit)
+SELECT r.id, r.task_id, r.template_id, r.company_id, r.title, r.file_path, r.params, r.created_by, r.created_at,
+       COALESCE(t.name, ''), COALESCE(t.goal, '')
+FROM report_docx r
+LEFT JOIN tasks t ON t.id = r.task_id
+WHERE ($1 = 0 OR r.task_id = $1)
+ORDER BY r.id DESC LIMIT $2`, taskID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +146,7 @@ ORDER BY id DESC LIMIT $2`, taskID, limit)
 	for rows.Next() {
 		r := &ReportDocx{}
 		var params []byte
-		if err := rows.Scan(&r.ID, &r.TaskID, &r.TemplateID, &r.CompanyID, &r.Title, &r.FilePath, &params, &r.CreatedBy, &r.CreatedAt); err != nil {
+		if err := rows.Scan(&r.ID, &r.TaskID, &r.TemplateID, &r.CompanyID, &r.Title, &r.FilePath, &params, &r.CreatedBy, &r.CreatedAt, &r.TaskName, &r.TaskGoal); err != nil {
 			return nil, err
 		}
 		if params != nil {
