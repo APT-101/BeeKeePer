@@ -79,7 +79,7 @@ function ReportsTab() {
 
   const load = React.useCallback(() => {
     setLoading(true);
-    api.reportDocxList(100).then((r) => {
+    api.reportDocxList(undefined, 100).then((r) => {
       const arr = Array.isArray(r) ? r : (r.reports ?? []);
       setItems(arr);
     })
