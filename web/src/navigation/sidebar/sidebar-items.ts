@@ -97,13 +97,6 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 4,
-    label: t("知识库"),
-    items: [
-      { id: "kb", title: t("知识条目"), url: "/function/kb", icon: BookOpen },
-    ],
-  },
-  {
-    id: 5,
     label: t("会话执行"),
     items: [
       { id: "chat", title: t("对话"), url: "/chat", icon: MessageSquare },
@@ -114,7 +107,7 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
   {
-    id: 6,
+    id: 5,
     label: t("AI 原生"),
     items: [
       { id: "llm", title: "LLM", url: "/agentic/llm", icon: Brain },
@@ -124,10 +117,11 @@ export const sidebarItems: NavGroup[] = [
     ],
   },
   {
-    id: 7,
+    id: 6,
     label: t("系统"),
     items: [
       { id: "tools", title: t("工具"), url: "/system/tools", icon: Wrench },
+      { id: "kb", title: t("知识条目"), url: "/system/kb", icon: BookOpen },
       { id: "vault", title: t("凭据管理"), url: "/system/vault", icon: KeyRound },
       { id: "intercept", title: t("拦截规则"), url: "/system/intercept", icon: ShieldAlert },
       { id: "logs", title: t("日志"), url: "/system/logs", icon: ScrollText },
