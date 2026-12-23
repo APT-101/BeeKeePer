@@ -725,8 +725,8 @@ export default function DashboardPage() {
                   onClick={() => setTokenVersion(v)}
                   title={
                     v === "new"
-                      ? "新版：来自 llm_usage 计量账本，逐次调用精确、含中断消耗；仅覆盖启用后的数据"
-                      : "旧版：来自 activity 统计（含历史任务），中断消耗不计、无法精确到模型"
+                      ? t("新版：来自 llm_usage 计量账本，逐次调用精确、含中断消耗；仅覆盖启用后的数据")
+                      : t("旧版：来自 activity 统计（含历史任务），中断消耗不计、无法精确到模型")
                   }
                   className={cn(
                     "rounded px-2 py-0.5 text-[9px] font-medium transition-colors",

@@ -481,4 +481,15 @@ const EN_DICT: Record<string, string> = {
   "入": "In",
   "出": "Out",
 
+  // ---- QA 批次（TABS/title 词典）----
+  "会话": "Sessions",
+  "探索链路": "Exploration Graph",
+  "复测": "Retests",
+  "测试资产": "Assets",
+  "资产覆盖图": "Asset Coverage",
+  "拦截审批": "Intercepts",
+  "报告": "Report",
+  "新版：来自 llm_usage 计量账本，逐次调用精确、含中断消耗；仅覆盖启用后的数据": "New: precise per-call metering from llm_usage (incl. interrupted calls); covers data since enablement only",
+  "旧版：来自 activity 统计（含历史任务），中断消耗不计、无法精确到模型": "Legacy: activity-based stats (incl. historical tasks); interrupted calls excluded, no per-model precision",
+
 };

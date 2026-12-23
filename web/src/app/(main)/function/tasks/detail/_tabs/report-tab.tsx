@@ -391,7 +391,9 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
     // 单一智能路线（母版直填已移除——用户决策 2026-12-22）
     setDocxBusy(true);
     try {
-      const r = await api.reportMDGenerate({
+      // 单一智能路线（母版直填已移除——用户决策 2026-12-22）
+      // QA-P1①：首个请求偶发 fetch 失败（冷启动 CORS preflight）——自动重试一次
+      const genOnce = () => api.reportMDGenerate({
         task_id: Number(taskId),
         company_id: docxCompany ? Number(docxCompany) : undefined,
         params: {
@@ -399,11 +401,18 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           product: docxProduct.trim() || undefined,
           tester: docxTester.trim() || undefined,
         },
-      }).then((rr) => {
-        setMdPreview(rr.markdown || "");
-        setMdReportId(rr.report_id);
-        return rr;
       });
+      let r;
+      try {
+        r = await genOnce();
+      } catch (firstErr) {
+        // 首请求失败（偶发网络/preflight）——静默重试一次
+        r = await genOnce().catch(() => {
+          throw firstErr;
+        });
+      }
+      setMdPreview(r.markdown || "");
+      setMdReportId(r.report_id);
       toast.success(t("Markdown 报告已生成") + `: ${r.title}`);
       loadDocxList();
     } catch (e) {
