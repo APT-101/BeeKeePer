@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { BuildingIcon, DownloadIcon, FileTextIcon, PlusIcon, TrashIcon, UploadIcon } from "lucide-react";
+import { ArrowRightIcon, BuildingIcon, DownloadIcon, FileTextIcon, PlusIcon, TrashIcon, UploadIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -106,9 +106,16 @@ function ReportsTab() {
         {loading ? (
           <p className="text-muted-foreground text-sm">{t("加载中")}</p>
         ) : items.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {t("暂无报告。到任务详情 →「报告」页生成（选模板 → 填参数 → 下载）。")}
-          </p>
+          <div className="flex flex-col items-center justify-center gap-3 rounded-md border border-dashed py-12 text-center">
+            <FileTextIcon className="size-8 text-muted-foreground/40" />
+            <div className="text-sm font-medium">{t("暂无报告")}</div>
+            <p className="max-w-sm text-xs text-muted-foreground">
+              {t("报告从任务生成：打开任意任务的「报告」页，填写项目信息后一键生成 Markdown，确认内容后可导出 Word / HTML / PDF 三种格式。")}
+            </p>
+            <Button asChild size="sm" variant="outline">
+              <a href="/function/tasks">{t("前往任务列表")}<ArrowRightIcon className="size-4" /></a>
+            </Button>
+          </div>
         ) : (
           <Table>
             <TableHeader>

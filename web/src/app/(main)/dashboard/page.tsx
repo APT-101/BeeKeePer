@@ -271,6 +271,24 @@ export default function DashboardPage() {
     return m;
   }, [findings]);
 
+  // 近 30 天发现趋势（P1-B——按日聚合 sparkline 数据）
+  const findingsTrend = React.useMemo(() => {
+    const days: { day: string; n: number }[] = [];
+    const now = new Date();
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      days.push({ day: d.toISOString().slice(0, 10), n: 0 });
+    }
+    const idx = new Map(days.map((d, i) => [d.day, i]));
+    for (const f of findings) {
+      const key = new Date(f.ts).toISOString().slice(0, 10);
+      const i = idx.get(key);
+      if (i != null) days[i].n++;
+    }
+    return days;
+  }, [findings]);
+
   const sortedTasks = React.useMemo(
     () =>
       [...tasks]
@@ -504,6 +522,56 @@ export default function DashboardPage() {
 
       {/* ── Row 1: 5 stat cards ── */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {/* 首登引导（P2——无任务时三步上手） */}
+        {tasks.length === 0 && (
+          <Card className="border-dashed sm:col-span-2 lg:col-span-4">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">{t("欢迎使用 NS-5 —— 三步开始你的第一次评估")}</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-3">
+              {[
+                {
+                  step: "1",
+                  title: t("新建评估任务"),
+                  desc: t("选择评估模板（Web 渗透 / 代码审计 / 移动 / 固件 / Windows / AI 原生），填入目标资产"),
+                  href: "/function/tasks",
+                  cta: t("创建任务"),
+                },
+                {
+                  step: "2",
+                  title: t("观察自主探索"),
+                  desc: t("planner 自主分解目标并派发 worker 并行执行——在「会话」页实时查看每个工具调用"),
+                  href: "/function/tasks",
+                  cta: t("了解执行过程"),
+                },
+                {
+                  step: "3",
+                  title: t("生成交付报告"),
+                  desc: t("任务完成后在「报告」页一键生成 Markdown 智能报告，导出 Word / HTML / PDF"),
+                  href: "/function/reports",
+                  cta: t("看看报告长什么样"),
+                },
+              ].map((s) => (
+                <div key={s.step} className="flex flex-col gap-1.5 rounded-md border p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                      {s.step}
+                    </span>
+                    <span className="text-xs font-medium">{s.title}</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">{s.desc}</p>
+                  <a
+                    href={s.href}
+                    className="mt-auto text-[11px] font-medium text-primary hover:underline"
+                  >
+                    {s.cta} →
+                  </a>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
         {/* 活跃任务 */}
         <Card className="gap-1">
           <CardHeader className="pb-0">
@@ -531,11 +599,64 @@ export default function DashboardPage() {
             </div>
             <div className="text-2xl font-semibold tabular-nums">{findings.length}</div>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-2.5 text-[10px]">
-            <span className="text-rose-500">严重 {findingsBySev.critical}</span>
-            <span className="text-red-400">高危 {findingsBySev.high}</span>
-            <span className="text-amber-400">中危 {findingsBySev.medium}</span>
-            <span className="text-slate-400">低危 {findingsBySev.low}</span>
+          <CardContent className="grid gap-1">
+            {/* 严重度分布横条（P1-B——安全负责人第一眼要的图） */}
+            {(() => {
+              const sevTotal = findingsBySev.critical + findingsBySev.high + findingsBySev.medium + findingsBySev.low;
+              const rows = [
+                { label: "严重", n: findingsBySev.critical, color: "bg-rose-500" },
+                { label: "高危", n: findingsBySev.high, color: "bg-red-400" },
+                { label: "中危", n: findingsBySev.medium, color: "bg-amber-400" },
+                { label: "低危", n: findingsBySev.low, color: "bg-slate-400" },
+              ];
+              return rows.map((r) => (
+                <div key={r.label} className="flex items-center gap-2 text-[10px]">
+                  <span className="w-7 shrink-0 text-muted-foreground">{r.label}</span>
+                  <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={`h-full rounded-full ${r.color}`}
+                      style={{ width: sevTotal > 0 ? `${(r.n / sevTotal) * 100}%` : "0%" }}
+                    />
+                  </div>
+                  <span className="w-6 shrink-0 text-right tabular-nums">{r.n}</span>
+                </div>
+              ));
+            })()}
+          </CardContent>
+        </Card>
+
+        {/* 发现趋势（P1-B——近 30 天 sparkline） */}
+        <Card className="gap-1 sm:col-span-2">
+          <CardHeader className="pb-0">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <BugIcon className="size-3" /> {t("近 30 天发现趋势")}
+              </div>
+              <span className="text-[10px] text-muted-foreground">
+                {t("累计")} {findings.length}
+              </span>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {findings.length === 0 ? (
+              <p className="py-2 text-center text-[10px] text-muted-foreground">
+                {t("暂无发现——运行评估任务后此处展示每日新增")}
+              </p>
+            ) : (() => {
+              const max = Math.max(...findingsTrend.map((d) => d.n), 1);
+              return (
+                <div className="flex h-12 items-end gap-[2px]">
+                  {findingsTrend.map((d) => (
+                    <div
+                      key={d.day}
+                      className="flex-1 rounded-t-sm bg-primary/70"
+                      style={{ height: `${Math.max((d.n / max) * 100, d.n > 0 ? 8 : 2)}%`, opacity: d.n > 0 ? 1 : 0.25 }}
+                      title={`${d.day}：${d.n} 项`}
+                    />
+                  ))}
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
 
@@ -1082,7 +1203,12 @@ export default function DashboardPage() {
 
           {/* bar chart */}
           {trafficByCodes.length === 0 ? (
-            <div className="py-6 text-center text-xs text-muted-foreground">{t("暂无流量数据")}</div>
+            <div className="flex flex-col items-center justify-center gap-1 py-6 text-center text-xs text-muted-foreground">
+              {t("暂无流量数据")}
+              <span className="text-[11px] text-muted-foreground/70">
+                {t("任务探索过程中的 HTTP 请求/响应会录制在此——先运行一个评估任务试试")}
+              </span>
+            </div>
           ) : (
             <>
               <div className="mb-3 flex items-end gap-2" style={{ height: 52 }}>

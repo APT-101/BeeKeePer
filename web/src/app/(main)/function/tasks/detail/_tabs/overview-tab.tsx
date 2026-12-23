@@ -949,7 +949,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <span className="min-w-0 flex-1 truncate">{i.payload}</span>
               </div>
             ))}
-            {running.length === 0 && <p className="text-sm text-muted-foreground">{t("暂无进行中意图")}</p>}
+            {running.length === 0 && <p className="text-sm text-muted-foreground">{task?.status === "done" ? t("全部规划步骤已完成——评估执行完毕。") : t("规划者正在思考下一步……（规划间隙，稍候自动派发）")}</p>}
           </CardContent>
         </Card>
 

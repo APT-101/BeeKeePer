@@ -1105,6 +1105,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/report/company-logo", s.handleCompanyLogoUpload)
 	// 报告 MD 路线（P3——MD 模板 + LLM 叙述 + Word 导出）
 	mux.HandleFunc("POST /api/report/md/generate", s.handleMDReportGenerate)
+	mux.HandleFunc("GET /api/report/md/progress", s.handleMDReportProgress)
 	mux.HandleFunc("GET /api/report/md/{id}/file", s.handleMDReportFile)
 	mux.HandleFunc("PUT /api/report/md/{id}", s.handleMDReportUpdate)
 	mux.HandleFunc("DELETE /api/report/md/{id}", s.handleMDReportDelete)

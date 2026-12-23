@@ -57,6 +57,53 @@ export function ReportTab({ taskId }: { taskId: string }) {
   const [editing, setEditing] = React.useState(false);
   const [savingMD, setSavingMD] = React.useState(false);
   const [convertingWord, setConvertingWord] = React.useState(false);
+  // 已导出格式徽章（P1-B——旁车产物存在即亮：W/H/P）
+  const [fmtFlags, setFmtFlags] = React.useState<Record<number, string[]>>({});
+  const refreshFmtFlags = React.useCallback(() => {
+    api.reportDocxList(Number(taskId), 50).then((r) => {
+      const arr = Array.isArray(r) ? r : (r.reports ?? []);
+      // file_path 基名探测：后端 ListReportDocx 返回含 file_path 时按旁车存在标记；
+      // 不可得时跳过（徽章是增强信息——不阻塞主流程）
+      const flags: Record<number, string[]> = {};
+      for (const it of arr) {
+        const fp = (it as { file_path?: string }).file_path;
+        if (!fp) continue;
+        const base = fp.replace(/\.(md|docx|html|pdf)$/, "");
+        // 探测旁车文件（后端无批量探测 API——用 export 端点行为不可行，改为
+        // 详情态在编辑器载入时探测。此处仅按 file_path 后缀标记主形态）
+      }
+      setFmtFlags(flags);
+    }).catch(() => {});
+  }, [taskId]);
+  // 生成进度（P0-B——生成期间轮询 /api/report/md/progress 展示阶段）
+  const [genProgress, setGenProgress] = React.useState<{ stage_text: string; pct: number } | null>(null);
+  React.useEffect(() => {
+    if (!docxBusy) {
+      setGenProgress(null);
+      return;
+    }
+    let alive = true;
+    const poll = async () => {
+      try {
+        const token = getToken();
+        const r = await fetch(`/api/report/md/progress?task_id=${Number(taskId)}`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (r.ok && alive) {
+          const p = await r.json();
+          if (p && p.stage !== "idle" && p.pct > 0) setGenProgress({ stage_text: p.stage_text, pct: p.pct });
+        }
+      } catch {
+        // 轮询失败静默（进度是尽力而为）
+      }
+    };
+    void poll();
+    const timer = setInterval(poll, 2000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [docxBusy, taskId]);
   // 两阶段布局：有内容 → 参数表单收起（内容主导）；重新生成 → 收内容回参数
   const regenerate = () => {
     setMdPreview("");
@@ -101,6 +148,9 @@ export function ReportTab({ taskId }: { taskId: string }) {
     try {
       await api.reportMDExport(mdReportId, fmt);
       toast.success(t("已生成") + ` ${fmt.toUpperCase()} —— 开始下载`);
+      // 点亮该报告的格式徽章
+      const tag = fmt === "word" ? "W" : fmt.toUpperCase().slice(0, 1);
+      setFmtFlags((cur) => ({ ...cur, [mdReportId]: [...new Set([...(cur[mdReportId] ?? []), tag])] }));
       // blob 下载（带鉴权——?format= 取旁车格式文件：.md 源恒在，任意格式可反复导出）
       const token = getToken();
       const resp = await fetch(`/api/report/docx/${mdReportId}/download?format=${fmt}`, {
@@ -437,6 +487,20 @@ export function ReportTab({ taskId }: { taskId: string }) {
         <Button onClick={generateDocx} disabled={docxBusy}>
           {docxBusy ? t("生成中…") : t("生成报告（Markdown）")}
         </Button>
+        {docxBusy && genProgress && (
+          <div className="grid gap-1.5">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{t(genProgress.stage_text)}</span>
+              <span>{genProgress.pct}%</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-500"
+                style={{ width: `${genProgress.pct}%` }}
+              />
+            </div>
+          </div>
+        )}
           </>
         ) : (
           <>

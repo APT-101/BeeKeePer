@@ -153,11 +153,12 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 		category = "web" // 默认（任务分类→模板域映射后续细化）
 	}
 	tmplPath := s.mdReportTemplatePath(category)
+	setReportProgress(req.TaskID, "collect")
 
 	// ① 收集数据（复用 docx 收集逻辑——findings/资产/时间线）
 	data, err := s.collectTaskReportData(req.TaskID, req.Params)
 	if err != nil {
-		writeErr(w, 400, err.Error())
+		writeErr(w, 400, friendlyReportError(err.Error()))
 		return
 	}
 	// meta 转 map[string]string（collectTaskReportData 返回 map[string]any）
@@ -269,6 +270,7 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	// 重建 data.tables（MD 命名表 + 原 docx 编号表并存）
 	data["tables"] = mdTables
 
+	setReportProgress(req.TaskID, "llm")
 	// ② LLM 叙述章节
 	sections := s.generateLLMSections(r.Context(), req.TaskID, findingsList(s.m, req.TaskID), req.Params)
 	data["llm_sections"] = sections
@@ -278,6 +280,7 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 		data["finding_count"] = findingsCount(s.m, req.TaskID)
 	}
 
+	setReportProgress(req.TaskID, "vuln")
 	// ②-b 漏洞详情章节（4.2——逐漏洞五要素：名称/描述/CVSS/修复建议/PoC）
 	fs2 := findingsList(s.m, req.TaskID)
 	if vulnMd, ok := s.buildVulnDetails(r.Context(), req.TaskID, fs2); ok {
@@ -289,6 +292,7 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	}
 
 	// ③ MD 渲染
+	setReportProgress(req.TaskID, "render")
 	reportDir := filepath.Join(s.dataDir(), "reports")
 	os.MkdirAll(reportDir, 0o755)
 	dataPath := filepath.Join(reportDir, fmt.Sprintf("task-%d-md-data.json", req.TaskID))
@@ -320,6 +324,7 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 	}
 	rid, err := rs.CreateReportDocx(r.Context(), rep)
 	_ = err
+	setReportProgress(req.TaskID, "done")
 	writeJSON(w, 200, map[string]any{
 		"report_id": rid, "title": title,
 		"markdown":  string(mdContent),
