@@ -454,4 +454,21 @@ const EN_DICT: Record<string, string> = {
   "观测": "Observed",
   "废弃": "Discarded",
 
+  // ---- 用量区/通用小词典（终批）----
+  "跨任务共享": "Shared across tasks",
+  "含缓存": "incl. cache",
+  "消耗": "Consumed",
+  "旧版": "Legacy",
+  "新版": "New",
+  "默认": "Default",
+  "合计": "Total",
+  "未命中": "Misses",
+  "缓存命中": "Cache hits",
+  "个任务": "tasks",
+  "返回": "Back",
+  "查看详情": "View details",
+  "详情": "Details",
+  "结果": "Result",
+  "说明": "Description",
+
 };
