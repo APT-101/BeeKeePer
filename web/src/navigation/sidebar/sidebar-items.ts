@@ -90,9 +90,18 @@ export const sidebarItems: NavGroup[] = [
     items: [
       { id: "assets", title: t("资产"), url: "/function/assets", icon: Network },
       { id: "assets-collect", title: t("资产收集"), url: "/function/assets/collect", icon: Globe, badge: "new" },
-      { id: "sync", title: t("资产同步"), url: "/function/sync", icon: FolderSync },
-      { id: "components", title: t("固件组件"), url: "/function/components", icon: Package, badge: "new" },
-      { id: "decompile", title: t("固件反编译"), url: "/function/decompile", icon: Binary, badge: "new" },
+      // 固件三项折叠（P2 导航重组保守版——降低一级条目密度）：
+      // 资产同步/固件组件/固件反编译 → 固件安全父项子菜单
+      {
+        id: "firmware",
+        title: t("固件安全"),
+        icon: Binary,
+        subItems: [
+          { id: "sync", title: t("资产同步"), url: "/function/sync", icon: FolderSync },
+          { id: "components", title: t("固件组件"), url: "/function/components", icon: Package, badge: "new" },
+          { id: "decompile", title: t("固件反编译"), url: "/function/decompile", icon: Binary, badge: "new" },
+        ],
+      },
     ],
   },
   {
