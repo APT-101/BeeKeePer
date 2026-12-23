@@ -471,4 +471,8 @@ const EN_DICT: Record<string, string> = {
   "结果": "Result",
   "说明": "Description",
 
+  // ---- 用量区图表词典 ----
+  "输入(未命中)": "Input (misses)",
+  "前": "ago",
+
 };
