@@ -584,9 +584,9 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
-            {(tasksByStatus.running ?? 0) > 0 && <span className="text-blue-400">探索 {tasksByStatus.running}</span>}
-            {(tasksByStatus.paused ?? 0) > 0 && <span className="text-amber-400">暂停 {tasksByStatus.paused}</span>}
-            {(tasksByStatus.done ?? 0) > 0 && <span className="text-emerald-400">完成 {tasksByStatus.done}</span>}
+            {(tasksByStatus.running ?? 0) > 0 && <span className="text-blue-400">{t("探索")} {tasksByStatus.running}</span>}
+            {(tasksByStatus.paused ?? 0) > 0 && <span className="text-amber-400">{t("暂停")} {tasksByStatus.paused}</span>}
+            {(tasksByStatus.done ?? 0) > 0 && <span className="text-emerald-400">{t("完成")} {tasksByStatus.done}</span>}
             {tasks.length === 0 && <span className="text-muted-foreground">{t("暂无任务")}</span>}
           </CardContent>
         </Card>
@@ -604,10 +604,10 @@ export default function DashboardPage() {
             {(() => {
               const sevTotal = findingsBySev.critical + findingsBySev.high + findingsBySev.medium + findingsBySev.low;
               const rows = [
-                { label: "严重", n: findingsBySev.critical, color: "bg-rose-500" },
-                { label: "高危", n: findingsBySev.high, color: "bg-red-400" },
-                { label: "中危", n: findingsBySev.medium, color: "bg-amber-400" },
-                { label: "低危", n: findingsBySev.low, color: "bg-slate-400" },
+                { label: t("严重"), n: findingsBySev.critical, color: "bg-rose-500" },
+                { label: t("高危"), n: findingsBySev.high, color: "bg-red-400" },
+                { label: t("中危"), n: findingsBySev.medium, color: "bg-amber-400" },
+                { label: t("低危"), n: findingsBySev.low, color: "bg-slate-400" },
               ];
               return rows.map((r) => (
                 <div key={r.label} className="flex items-center gap-2 text-[10px]">
@@ -1298,7 +1298,7 @@ export default function DashboardPage() {
           {/* pending approvals */}
           {pendingCount > 0 && (
             <div className="mt-3">
-              <div className="mb-1.5 text-[10px] font-medium text-amber-400">待审批 ({pendingCount})</div>
+              <div className="mb-1.5 text-[10px] font-medium text-amber-400">{t("待审批")} ({pendingCount})</div>
               <div className="flex flex-col gap-1.5">
                 {pending.slice(0, 3).map((p) => (
                   <Link

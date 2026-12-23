@@ -415,4 +415,10 @@ const EN_DICT: Record<string, string> = {
   "解包": "unpack",
   "组件资产自动登记": "component assets are registered automatically",
 
+  // ---- 包装批词典补充 ----
+  "探索": "Running",
+  "暂停": "Paused",
+  "待审批": "Pending approval",
+  "暂无更详细来源说明": "No further source details",
+
 };

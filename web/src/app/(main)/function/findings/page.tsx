@@ -753,7 +753,7 @@ export default function FindingsPage() {
   }
 
   const statCards = [
-    { label: "发现总数", value: stats.total, icon: BugIcon },
+    { label: t("发现总数"), value: stats.total, icon: BugIcon },
     { label: "待处理", value: stats.pending, tone: "text-amber-500", icon: ClockIcon },
     { label: "严重", value: stats.critical, tone: "text-rose-600", icon: ShieldAlertIcon },
     { label: "高危", value: stats.high, tone: "text-red-500", icon: TriangleAlertIcon },
