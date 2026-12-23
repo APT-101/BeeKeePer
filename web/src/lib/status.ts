@@ -1,5 +1,8 @@
 // Centralised status → color/label semantics, reused across the whole app.
 // Spec §8.3: 意图 / 覆盖 / 任务 / 严重度 each have a consistent color set.
+// i18n：label 经 t() 输出（status.ts 是全站徽章唯一文案源——此处包装后
+// 严重/高危/待处理等所有 StatusBadge 在英文模式统一翻译）。
+import { t } from "@/lib/i18n";
 
 export type Tone =
   | "neutral"
@@ -124,5 +127,7 @@ const maps = {
 export type StatusDomain = keyof typeof maps;
 
 export function statusMeta(domain: StatusDomain, key: string): StatusMeta {
-  return maps[domain][key] ?? { label: key, tone: "neutral" };
+  const meta = maps[domain][key] ?? { label: key, tone: "neutral" };
+  // i18n 出口包装（全站 StatusBadge 的 label 都经 statusMeta——一处翻译全覆盖）
+  return { ...meta, label: t(meta.label) };
 }
