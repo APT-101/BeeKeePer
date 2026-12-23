@@ -53,17 +53,17 @@ import { SessionsTab } from "./_tabs/sessions-tab";
 import { t } from "@/lib/i18n";
 
 const TABS = [
-  { value: "sessions", label: "会话" },
-  { value: "overview", label: "总览" },
-  { value: "graph", label: "探索链路" },
-  { value: "findings", label: "发现" },
-  { value: "retests", label: "复测" },
-  { value: "assets", label: "测试资产" },
-  { value: "components", label: "固件组件" },
-  { value: "decompile", label: "固件反编译" },
-  { value: "coverage", label: "资产覆盖图" },
-  { value: "intercept", label: "拦截审批" },
-  { value: "report", label: "报告" },
+  { value: "sessions", label: t("会话") },
+  { value: "overview", label: t("总览") },
+  { value: "graph", label: t("探索链路") },
+  { value: "findings", label: t("发现") },
+  { value: "retests", label: t("复测") },
+  { value: "assets", label: t("测试资产") },
+  { value: "components", label: t("固件组件") },
+  { value: "decompile", label: t("固件反编译") },
+  { value: "coverage", label: t("资产覆盖图") },
+  { value: "intercept", label: t("拦截审批") },
+  { value: "report", label: t("报告") },
 ];
 
 function taskProfileIDs(task: Task): string[] {
