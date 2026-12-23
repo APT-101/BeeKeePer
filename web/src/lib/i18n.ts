@@ -475,4 +475,10 @@ const EN_DICT: Record<string, string> = {
   "输入(未命中)": "Input (misses)",
   "前": "ago",
 
+  // ---- 用量卡片区词典 ----
+  "Token 用量": "Token Usage",
+  "LLM Token 消耗": "LLM Token Consumption",
+  "入": "In",
+  "出": "Out",
+
 };
