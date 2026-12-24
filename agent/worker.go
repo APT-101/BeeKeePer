@@ -586,6 +586,10 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 	}
 
 	// 实验功能:开启后由 noa 接管上下文压缩(归档集中在 <workDir>/noa/<SessionID> 下,持久)。
+	// M4-4 上下文组成观测（DeerFlow 借鉴）：每次 run 前记一条 kind=context 活动。
+	emitWrap(contextActivity(len(system), len(tools), len(input), map[string]any{
+		"intent_id": intent.ID, "overview_chars": len(overview),
+	}))
 	noaSession := WorkerSessionID(ts.ID(), intent.ID)
 	enableNoa(&opts, w.noaEnabledFn, w.workDir, noaSession, noaWarn(noaSession))
 	ctx = attachSideCapture(ctx, &opts)

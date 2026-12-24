@@ -94,6 +94,10 @@ function groupSteps(steps: Activity[], chat: boolean): Group[] {
       out.push({ type: "round", key: s.seq, label: s.summary || "新一轮" }); // planner round boundary
       continue;
     }
+    if (s.kind === "context") {
+      out.push({ type: "round", key: s.seq, label: s.summary || "上下文组成" }); // context composition marker
+      continue;
+    }
     if (s.kind === "intercept_request") {
       out.push({ type: "intercept", key: s.seq, step: s });
       continue;

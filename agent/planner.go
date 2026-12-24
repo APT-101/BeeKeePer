@@ -510,6 +510,16 @@ func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts 
 		}
 	}
 	input += composePlannerManifest(situational, todoText, lessonText, digestCount, covered)
+	// M4-4 上下文组成观测（DeerFlow 借鉴）：把本轮上下文的构成记一条 kind=context 活动，
+	// 让"模型看到了多大上下文、装了什么"可观测。
+	if emit != nil {
+		a := contextActivity(len(system), len(tools), len(input), map[string]any{
+			"todos": len(todoItems), "lessons_chars": len(lessonText),
+			"digests": digestCount,
+		})
+		a.Worker = "planner"
+		emit(a)
+	}
 	// MaxDuration 现在会在墙钟到点打断在跑工具并就地进收尾(在活 ctx 上),单轮卡死不再
 	// 绕过收尾,无需外部硬 ctx 兜底。ctx 只承载 pause / kill / shutdown。
 	_, _, err = captureRun(ctx, opts, input,
