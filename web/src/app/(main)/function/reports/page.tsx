@@ -303,6 +303,9 @@ function TemplatesTab() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t("可用占位符：{{project}} {{product}} {{version}} {{company}} {{date}} {{testers}} {{reviewer}} {{start_time}} {{end_time}} {{finding_count}}；章节 {{LLM:slot}}（product_intro / test_env / test_analysis / special_analysis / summary / vuln_details）；表格 {{TABLE:name}}（targets / cases / severity_stats / conclusions / issues / appendix_scan）")}
+          </p>
           <div className="grid gap-1.5">
             <Label htmlFor="tpl-name">{t("模板名")}</Label>
             <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Web 渗透测试报告模板" />

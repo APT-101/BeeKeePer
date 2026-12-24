@@ -541,6 +541,7 @@ export const api = {
   // MD 智能报告（LLM 叙述章节 + MD→Word 导出——返回 markdown 可预览）
   reportMDGenerate: (input: {
     task_id: number;
+    template_id?: number;
     category?: string;
     company_id?: number;
     params: { project?: string; product?: string; version?: string; tester?: string; reviewer?: string };

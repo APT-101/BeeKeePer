@@ -136,10 +136,11 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	var req struct {
-		TaskID    int64            `json:"task_id"`
-		Category  string           `json:"category"`
-		CompanyID int64            `json:"company_id"`
-		Params    reportDataParams `json:"params"`
+		TaskID     int64            `json:"task_id"`
+		TemplateID int64            `json:"template_id"`
+		Category   string           `json:"category"`
+		CompanyID  int64            `json:"company_id"`
+		Params     reportDataParams `json:"params"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.TaskID <= 0 {
 		writeErr(w, 400, "task_id 必填")
@@ -152,7 +153,26 @@ func (s *Server) handleMDReportGenerate(w http.ResponseWriter, r *http.Request) 
 		s.m.pg.QueryRow(`SELECT COALESCE(category_id::text,'') FROM tasks WHERE id=$1`, req.TaskID).Scan(&taskCategory)
 		category = "web" // 默认（任务分类→模板域映射后续细化）
 	}
-	tmplPath := s.mdReportTemplatePath(category)
+	// 模板：显式 template_id → 模板库的自定义 .md 模板；否则按分类用内置模板。
+	tmplPath := ""
+	if req.TemplateID > 0 {
+		tpl, terr := rs.GetReportTemplate(r.Context(), req.TemplateID)
+		if terr != nil {
+			writeErr(w, 404, "模板不存在: "+terr.Error())
+			return
+		}
+		if !strings.HasSuffix(strings.ToLower(tpl.FilePath), ".md") {
+			writeErr(w, 400, "模板须为 .md（Markdown）文件")
+			return
+		}
+		if _, serr := os.Stat(tpl.FilePath); serr != nil {
+			writeErr(w, 404, "模板文件缺失: "+tpl.FilePath)
+			return
+		}
+		tmplPath = tpl.FilePath
+	} else {
+		tmplPath = s.mdReportTemplatePath(category)
+	}
 	setReportProgress(req.TaskID, "collect")
 
 	// ① 收集数据（复用 docx 收集逻辑——findings/资产/时间线）

@@ -66,7 +66,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
   const [docxTemplates, setDocxTemplates] = React.useState<
     { id: number; name: string; category: string; description: string }[]
   >([]);
-  const [docxTpl, setDocxTpl] = React.useState<string>("");
+  const [docxTpl, setDocxTpl] = React.useState<string>("builtin");
   const [docxProject, setDocxProject] = React.useState("");
   const [docxProduct, setDocxProduct] = React.useState("");
   const [docxTester, setDocxTester] = React.useState("");
@@ -248,7 +248,6 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
     api.reportTemplateList().then((r) => {
       const arr = Array.isArray(r) ? r : (r.templates ?? []);
       setDocxTemplates(arr);
-      if (arr.length > 0) setDocxTpl(String(arr[0].id));
     }).catch(() => {});
     api.companies().then((arr) => {
       setCompanies(Array.isArray(arr) ? arr : []);
@@ -395,6 +394,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
       // QA-P1①：首个请求偶发 fetch 失败（冷启动 CORS preflight）——自动重试一次
       const genOnce = () => api.reportMDGenerate({
         task_id: Number(taskId),
+        template_id: docxTpl && docxTpl !== "builtin" ? Number(docxTpl) : undefined,
         company_id: docxCompany ? Number(docxCompany) : undefined,
         params: {
           project: docxProject.trim() || undefined,
@@ -515,6 +515,25 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
               </SelectContent>
             </Select>
           </div>
+        </div>
+        <div className="grid gap-1.5">
+          <Label>{t("报告模板")}</Label>
+          <Select value={docxTpl} onValueChange={setDocxTpl}>
+            <SelectTrigger className="w-full sm:w-96">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="builtin">{t("内置模板（按分类）")}</SelectItem>
+              {docxTemplates.map((tpl) => (
+                <SelectItem key={tpl.id} value={String(tpl.id)}>
+                  {tpl.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            {t("自定义模板来自「报告管理 → 模板库」上传的 .md 文件；默认使用内置模板")}
+          </p>
         </div>
         <Button onClick={generateDocx} disabled={docxBusy}>
           {docxBusy ? t("生成中…") : t("生成报告（Markdown）")}

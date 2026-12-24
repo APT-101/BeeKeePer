@@ -503,5 +503,9 @@ const EN_DICT: Record<string, string> = {
   "仅支持 Markdown（.md）模板文件——其他格式一律拒绝": "Markdown (.md) template files only — other formats are rejected",
   "模板名与 .md 文件必填": "Template name and .md file are required",
   "仅支持 .md 模板文件": "Only .md template files are supported",
+  "报告模板": "Report Template",
+  "内置模板（按分类）": "Built-in template (by category)",
+  "自定义模板来自「报告管理 → 模板库」上传的 .md 文件；默认使用内置模板": "Custom templates are .md files uploaded under Reports → Templates; the built-in template is used by default",
+  "可用占位符：{{project}} {{product}} {{version}} {{company}} {{date}} {{testers}} {{reviewer}} {{start_time}} {{end_time}} {{finding_count}}；章节 {{LLM:slot}}（product_intro / test_env / test_analysis / special_analysis / summary / vuln_details）；表格 {{TABLE:name}}（targets / cases / severity_stats / conclusions / issues / appendix_scan）": "Available placeholders: {{project}} {{product}} {{version}} {{company}} {{date}} {{testers}} {{reviewer}} {{start_time}} {{end_time}} {{finding_count}}; sections {{LLM:slot}} (product_intro / test_env / test_analysis / special_analysis / summary / vuln_details); tables {{TABLE:name}} (targets / cases / severity_stats / conclusions / issues / appendix_scan)",
 
 };
