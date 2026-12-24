@@ -583,7 +583,7 @@ export default function DashboardPage() {
               <span className="text-xs text-muted-foreground">/ {tasks.length}</span>
             </div>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
+          <CardContent className="mt-auto flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
             {(tasksByStatus.running ?? 0) > 0 && <span className="text-blue-400">{t("探索")} {tasksByStatus.running}</span>}
             {(tasksByStatus.paused ?? 0) > 0 && <span className="text-amber-400">{t("暂停")} {tasksByStatus.paused}</span>}
             {(tasksByStatus.done ?? 0) > 0 && <span className="text-emerald-400">{t("完成")} {tasksByStatus.done}</span>}
@@ -664,7 +664,7 @@ export default function DashboardPage() {
               <NetworkIcon className="size-3" /> {t("资产节点")} </div>
             <div className="text-2xl font-semibold tabular-nums">{totalAssets}</div>
           </CardHeader>
-          <CardContent className="text-[10px] text-muted-foreground">{t("跨任务共享")}</CardContent>
+          <CardContent className="mt-auto text-[10px] text-muted-foreground">{t("跨任务共享")}</CardContent>
         </Card></a>
 
         {/* 流量交互（可点 → 流量页） */}
@@ -675,7 +675,7 @@ export default function DashboardPage() {
               <ActivityIcon className="size-3" /> {t("流量交互")} </div>
             <div className="text-2xl font-semibold tabular-nums">{traffic.length}</div>
           </CardHeader>
-          <CardContent className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <CardContent className="mt-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
             {settings?.traffic_capture ? (
               <>
                 <LiveDot />
