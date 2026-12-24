@@ -385,13 +385,16 @@ export default function DashboardPage() {
         cacheWrite += v.cacheWrite;
         taskCount += v.taskCount;
       }
+      // 全局任务数用去重口径（后端 task_count）——跨 profile 相加会把用过多个
+      // profile 的任务重复计数，也会把会话/已删任务的 ledger id 算进来。
+      if (typeof usageStats?.task_count === "number") taskCount = usageStats.task_count;
       return { input, output, cacheRead, cacheWrite, taskCount };
     }
     const v = tokenByProfile.get(tokenTab as number | null);
     return v
       ? { input: v.input, output: v.output, cacheRead: v.cacheRead, cacheWrite: v.cacheWrite, taskCount: v.taskCount }
       : { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, taskCount: 0 };
-  }, [tokenTab, tokenByProfile]);
+  }, [tokenTab, tokenByProfile, usageStats]);
 
   // 每日消耗：来自 llm_usage 的真实每日（ts 是实际调用时刻）。
   const dailyTokenData = React.useMemo(() => {

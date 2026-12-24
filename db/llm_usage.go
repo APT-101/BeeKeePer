@@ -182,6 +182,20 @@ ORDER BY SUM(input_tokens) + SUM(output_tokens) DESC`)
 	return out, nil
 }
 
+// UsageTaskCount counts ledger task ids that still resolve to a current task
+// (excludes chat/conversation ids and historical ids of deleted tasks). Used for
+// the dashboard's "N 个任务" label — a plain distinct count, not a per-profile
+// sum (a task that used two profiles was previously counted twice).
+func (d *DB) UsageTaskCount() (int, error) {
+	var n int
+	err := d.QueryRow(`
+SELECT COUNT(DISTINCT u.task_id)
+FROM llm_usage u
+JOIN tasks t ON t.id::text = u.task_id
+WHERE u.task_id <> ''`).Scan(&n)
+	return n, err
+}
+
 // ProfileDayUsage is one (profile, UTC calendar day) token bucket for the daily
 // chart. Unlike the activity-based chart, ts is the real call time, so this is
 // actual per-day consumption rather than tokens bucketed by task creation date.

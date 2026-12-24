@@ -848,6 +848,8 @@ export interface ProfileDayUsage {
 export interface UsageStats {
   by_profile: ProfileUsage[];
   daily: ProfileDayUsage[];
+  /** distinct ledger task ids that still exist as tasks (global "N 个任务" label) */
+  task_count?: number;
 }
 
 // Per-model token usage for one task (GET /api/llm/records/by-model), from the
