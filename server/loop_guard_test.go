@@ -81,3 +81,31 @@ func TestLoopGuardWindowEviction(t *testing.T) {
 		t.Fatal("window eviction should clear the old count")
 	}
 }
+
+func TestLoopGuardPingPong(t *testing.T) {
+	g := newLoopGuard(20, 3, 5)
+	aIn := []byte(`{"id":1}`)
+	bIn := []byte(`{"id":2}`)
+	ra := []byte("same-a")
+	rb := []byte("same-b")
+	g.record("Read", aIn, ra, false)
+	g.record("Bash", bIn, rb, false)
+	g.record("Read", aIn, ra, false)
+	g.record("Bash", bIn, rb, false)
+	blocked, msg := g.check("Read", aIn)
+	if !blocked {
+		t.Fatal("expected ping-pong block")
+	}
+	if !strings.Contains(msg, "乒乓") {
+		t.Fatalf("unexpected message: %s", msg)
+	}
+	// different results → not a ping-pong loop
+	g2 := newLoopGuard(20, 3, 5)
+	g2.record("Read", aIn, ra, false)
+	g2.record("Bash", bIn, []byte("r1"), false)
+	g2.record("Read", []byte(`{"id":3}`), ra, false)
+	g2.record("Bash", []byte(`{"id":4}`), []byte("r2"), false)
+	if blocked, _ := g2.check("Read", aIn); blocked {
+		t.Fatal("different args/results must not be flagged as ping-pong")
+	}
+}

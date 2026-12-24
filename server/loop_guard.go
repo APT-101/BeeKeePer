@@ -27,6 +27,7 @@ const (
 )
 
 type loopCall struct {
+	tool string
 	fp  string
 	res string
 }
@@ -104,8 +105,30 @@ func (g *loopGuard) check(name string, input []byte) (bool, string) {
 	if count >= g.warn {
 		hard = count >= g.hard
 	}
+	ppA, ppB := "", ""
+	if count < g.warn && len(g.calls) >= 3 {
+		n := len(g.calls)
+		a, b, a2 := g.calls[n-3], g.calls[n-2], g.calls[n-1]
+		// A,B,A 且当前又是 B，且两次 A 的结果相同 → 乒乓循环。
+		if a.fp == a2.fp && a.fp != b.fp && fp == b.fp && a.res == a2.res {
+			// 窗口里还要有一次更早的 B（同结果）才算完整两轮。
+			for i := n - 4; i >= 0; i-- {
+				if g.calls[i].fp == b.fp && g.calls[i].res == b.res {
+					ppA, ppB = a.tool, b.tool
+					break
+				}
+			}
+		}
+	}
 	g.mu.Unlock()
 
+	if ppA != "" {
+		cb := g.onBlock
+		if cb != nil {
+			cb(name, 2, false)
+		}
+		return true, fmt.Sprintf("【重复调用防护·乒乓】检测到你在 %s ↔ %s 之间来回循环（参数与结果均相同）：本次调用被拦截未执行。请换一种做法，或把已有结论收尾（report_finding / 结束该意图）。", ppA, ppB)
+	}
 	if count < g.warn {
 		return false, ""
 	}
@@ -124,7 +147,7 @@ func (g *loopGuard) record(name string, input, result []byte, isErr bool) {
 	if g == nil {
 		return
 	}
-	c := loopCall{fp: loopFingerprint(name, input), res: resultFingerprint(result, isErr)}
+	c := loopCall{tool: name, fp: loopFingerprint(name, input), res: resultFingerprint(result, isErr)}
 	g.mu.Lock()
 	g.calls = append(g.calls, c)
 	if len(g.calls) > g.window {
