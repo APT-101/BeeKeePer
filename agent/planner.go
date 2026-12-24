@@ -513,7 +513,11 @@ func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts 
 	// M4-4 上下文组成观测（DeerFlow 借鉴）：把本轮上下文的构成记一条 kind=context 活动，
 	// 让"模型看到了多大上下文、装了什么"可观测。
 	if emit != nil {
-		a := contextActivity(len(system), len(tools), len(input), map[string]any{
+		sysChars := 0
+		for _, blk := range system {
+			sysChars += len(blk)
+		}
+		a := contextActivity(sysChars, len(tools), len(input), map[string]any{
 			"todos": len(todoItems), "lessons_chars": len(lessonText),
 			"digests": digestCount,
 		})
