@@ -520,8 +520,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Row 1: 5 stat cards ── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {/* ── Row 1: 4 stat cards（方案 C：4 列等高单行——发现卡并入严重度分布 + 30 天趋势；Token 卡去重） ── */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* 首登引导（P2——无任务时三步上手） */}
         {tasks.length === 0 && (
           <Card className="border-dashed sm:col-span-2 lg:col-span-4">
@@ -573,8 +573,8 @@ export default function DashboardPage() {
         )}
 
         {/* 活跃任务（可点 → 任务列表） */}
-        <a href="/function/tasks" className="outline-none">
-        <Card className="gap-1 transition-colors hover:border-primary/50">
+        <a href="/function/tasks" className="block h-full outline-none">
+        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <TargetIcon className="size-3" /> {t("活跃任务")} </div>
@@ -590,16 +590,23 @@ export default function DashboardPage() {
             {tasks.length === 0 && <span className="text-muted-foreground">{t("暂无任务")}</span>}
           </CardContent>
         </Card></a>
-        
-        {/* 确认发现（可点 → 发现页） */}
-        <a href="/function/findings" className="outline-none">
-        <Card className="gap-1 transition-colors hover:border-primary/50">
+
+        {/* 确认发现：总数 + 严重度分布 + 近 30 天趋势（原独立趋势卡并入——发现态势一卡看完） */}
+        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <BugIcon className="size-3" /> {t("确认发现")} </div>
-            <div className="text-2xl font-semibold tabular-nums">{findings.length}</div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <BugIcon className="size-3" /> {t("确认发现")}
+              </div>
+              <Link href="/function/findings" className="text-[10px] text-muted-foreground hover:text-foreground">
+                {t("全部")} →
+              </Link>
+            </div>
+            <div className="text-2xl font-semibold tabular-nums">
+              <Link href="/function/findings" className="hover:text-primary">{findings.length}</Link>
+            </div>
           </CardHeader>
-          <CardContent className="grid gap-1">
+          <CardContent className="flex flex-1 flex-col gap-1">
             {/* 严重度分布横条（P1-B——安全负责人第一眼要的图） */}
             {(() => {
               const sevTotal = findingsBySev.critical + findingsBySev.high + findingsBySev.medium + findingsBySev.low;
@@ -623,47 +630,35 @@ export default function DashboardPage() {
                 </a>
               ));
             })()}
-          </CardContent>
-        </Card></a>
-        
-        {/* 发现趋势（P1-B——近 30 天 sparkline） */}
-        <Card className="gap-1 sm:col-span-2">
-          <CardHeader className="pb-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <BugIcon className="size-3" /> {t("近 30 天发现趋势")}
-              </div>
-              <span className="text-[10px] text-muted-foreground">
-                {t("累计")} {findings.length}
-              </span>
+            {/* 近 30 天迷你趋势（并入——发现态势一卡看完） */}
+            <div className="mt-auto border-t pt-2">
+              <div className="mb-1 text-[10px] text-muted-foreground">{t("近 30 天发现趋势")}</div>
+              {findings.length === 0 ? (
+                <p className="py-1 text-center text-[10px] text-muted-foreground">
+                  {t("暂无发现——运行评估任务后此处展示每日新增")}
+                </p>
+              ) : (() => {
+                const max = Math.max(...findingsTrend.map((d) => d.n), 1);
+                return (
+                  <div className="flex h-10 items-end gap-[2px]">
+                    {findingsTrend.map((d) => (
+                      <div
+                        key={d.day}
+                        className="flex-1 rounded-t-sm bg-primary/70"
+                        style={{ height: `${Math.max((d.n / max) * 100, d.n > 0 ? 8 : 2)}%`, opacity: d.n > 0 ? 1 : 0.25 }}
+                        title={`${d.day}：${d.n} 项`}
+                      />
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
-          </CardHeader>
-          <CardContent>
-            {findings.length === 0 ? (
-              <p className="py-2 text-center text-[10px] text-muted-foreground">
-                {t("暂无发现——运行评估任务后此处展示每日新增")}
-              </p>
-            ) : (() => {
-              const max = Math.max(...findingsTrend.map((d) => d.n), 1);
-              return (
-                <div className="flex h-12 items-end gap-[2px]">
-                  {findingsTrend.map((d) => (
-                    <div
-                      key={d.day}
-                      className="flex-1 rounded-t-sm bg-primary/70"
-                      style={{ height: `${Math.max((d.n / max) * 100, d.n > 0 ? 8 : 2)}%`, opacity: d.n > 0 ? 1 : 0.25 }}
-                      title={`${d.day}：${d.n} 项`}
-                    />
-                  ))}
-                </div>
-              );
-            })()}
           </CardContent>
         </Card>
 
         {/* 资产节点（可点 → 资产页） */}
-        <a href="/function/assets" className="outline-none">
-        <Card className="gap-1 transition-colors hover:border-primary/50">
+        <a href="/function/assets" className="block h-full outline-none">
+        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <NetworkIcon className="size-3" /> {t("资产节点")} </div>
@@ -671,10 +666,10 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="text-[10px] text-muted-foreground">{t("跨任务共享")}</CardContent>
         </Card></a>
-        
+
         {/* 流量交互（可点 → 流量页） */}
-        <a href="/function/traffic" className="outline-none">
-        <Card className="gap-1 transition-colors hover:border-primary/50">
+        <a href="/function/traffic" className="block h-full outline-none">
+        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
           <CardHeader className="pb-0">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
               <ActivityIcon className="size-3" /> {t("流量交互")} </div>
@@ -691,22 +686,6 @@ export default function DashboardPage() {
             )}
           </CardContent>
         </Card></a>
-        
-        {/* LLM 用量 */}
-        <Card className="gap-1">
-          <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <ZapIcon className="size-3" /> {t("Token 用量")}
-            </div>
-            <div className="text-2xl font-semibold tabular-nums">
-              {fmtTokens(displayedTokens.input + displayedTokens.output) || "—"}
-            </div>
-          </CardHeader>
-          <CardContent className="text-[10px] text-muted-foreground">
-            {t("入")} {fmtTokens(displayedTokens.input)}（{t("含缓存")} {fmtTokens(displayedTokens.cacheRead)}）· {t("出")}{" "}
-            {fmtTokens(displayedTokens.output)}
-          </CardContent>
-        </Card>
       </div>
 
       {/* ── Row 2: LLM Token 消耗 ── */}
@@ -801,7 +780,7 @@ export default function DashboardPage() {
             {/* Total */}
             <div>
               <div className="text-[10px] text-muted-foreground">{t("合计 (输入+输出)")}</div>
-              <div className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight">
+              <div className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight">
                 {fmtTokens(displayedTokens.input + displayedTokens.output) || "—"}
               </div>
               <div className="mt-0.5 text-[10px] text-muted-foreground">{displayedTokens.taskCount} 个任务</div>
