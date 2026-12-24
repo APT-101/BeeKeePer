@@ -511,4 +511,13 @@ const EN_DICT: Record<string, string> = {
   "先下载样例，按需修改占位符/结构后再上传": "Download the sample, adjust placeholders/structure as needed, then upload",
   "下载失败": "Download failed",
 
+  // ---- Harness 增强（DeerFlow 借鉴）----
+  "通过": "Pass",
+  "缺口": "Gaps",
+  "完成判定外部评估": "External completion review",
+  "结算前证据验收": "Pre-completion evidence check",
+  "重复调用防护": "Repeated-call guard",
+  "完成评估（GoalJudge）": "Completion review (GoalJudge)",
+  "每次宣布目标达成时由独立模型对照证据复核；驳回会重开目标并继续探索。": "Each completion claim is reviewed by an independent model against evidence; rejections reopen goals and continue exploring.",
+
 };

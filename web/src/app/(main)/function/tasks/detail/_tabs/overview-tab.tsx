@@ -126,6 +126,10 @@ export function OverviewTab({ taskId }: { taskId: string }) {
   const [modelTokens, setModelTokens] = React.useState<ModelTokenStat[]>([]);
   // 目标管理：目标列表 + 新增表单 + 行内编辑状态。
   const [goals, setGoals] = React.useState<TaskGoal[]>([]);
+  // GoalJudge 完成评估记录（新→旧）。
+  const [goalEvals, setGoalEvals] = React.useState<
+    { id: number; round: number; satisfied: boolean; blocker: string; reason: string; missing: string[]; source: string; created_at: string }[]
+  >([]);
   const [goalText, setGoalText] = React.useState("");
   const [goalVuln, setGoalVuln] = React.useState("");
   const [goalBusy, setGoalBusy] = React.useState(false);
@@ -165,6 +169,15 @@ export function OverviewTab({ taskId }: { taskId: string }) {
     try {
       const resp = await api.taskGoals(taskId);
       setGoals(resp.goals);
+    } catch {
+      // 忽略：瞬时错误，下次轮询重试
+    }
+  }, [taskId]);
+
+  const loadGoalEvals = React.useCallback(async () => {
+    try {
+      const resp = await api.taskGoalEvals(taskId);
+      setGoalEvals(resp.evals);
     } catch {
       // 忽略：瞬时错误，下次轮询重试
     }
@@ -398,17 +411,19 @@ export function OverviewTab({ taskId }: { taskId: string }) {
     void loadTokens();
     void loadGoals();
     void loadConstraints();
+    void loadGoalEvals();
     const timer = setInterval(() => {
       void load();
       void loadTokens();
       void loadGoals();
       void loadConstraints();
+      void loadGoalEvals();
     }, 3000);
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [taskId, loadScope, loadTokens, loadGoals, loadConstraints]);
+  }, [taskId, loadScope, loadTokens, loadGoals, loadConstraints, loadGoalEvals]);
 
   const running = intents.filter((i) => i.state === "running");
   const open = intents.filter((i) => i.state === "open");
@@ -1033,6 +1048,45 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 仅显示前 20 条，点「全部重跑」处理剩余 {blocked.length - 20} 条。
               </p>
             )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* GoalJudge：完成判定外部评估记录（新→旧） */}
+      {goalEvals.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <ShieldCheckIcon className="size-4" /> {t("完成评估（GoalJudge）")}
+            </CardTitle>
+            <CardDescription>
+              {t("每次宣布目标达成时由独立模型对照证据复核；驳回会重开目标并继续探索。")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {goalEvals.map((ev) => (
+              <div key={ev.id} className="flex items-start gap-2 text-sm">
+                <span
+                  className={
+                    ev.satisfied
+                      ? "inline-flex shrink-0 items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-500"
+                      : "inline-flex shrink-0 items-center gap-1 rounded border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[10px] text-red-500"
+                  }
+                >
+                  {ev.satisfied ? <CheckIcon className="size-3" /> : <XIcon className="size-3" />}
+                  {ev.satisfied ? t("通过") : t("驳回")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs text-muted-foreground">
+                    #{ev.round} · {ev.source} · {ev.created_at ? new Date(ev.created_at).toLocaleString() : ""}
+                  </div>
+                  <div className="truncate" title={ev.reason}>{ev.reason}</div>
+                  {ev.missing && ev.missing.length > 0 && (
+                    <div className="text-xs text-muted-foreground">{t("缺口")}：{ev.missing.join("；")}</div>
+                  )}
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}

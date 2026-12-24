@@ -484,6 +484,11 @@ export const api = {
   // 本任务全部目标（text/vulnclass/state）。
   taskGoals: (id: string) =>
     get<{ goals: TaskGoal[] | null }>(`/tasks/${id}/goals`).then((response) => ({ goals: arr(response.goals) })),
+  // GoalJudge 完成评估记录（任务总览页"完成评估"卡片）。
+  taskGoalEvals: (id: string) =>
+    get<{ evals: { id: number; round: number; satisfied: boolean; blocker: string; reason: string; missing: string[]; source: string; created_at: string }[] | null }>(
+      `/tasks/${id}/goal-evals`,
+    ).then((response) => ({ evals: arr(response.evals) })),
   // 人工新增目标：写入图谱并通知 planner、复活任务。
   addGoal: (id: string, text: string, vulnclass?: string) =>
     post<TaskGoal>(`/tasks/${id}/goals`, { text, vulnclass: vulnclass ?? "" }),

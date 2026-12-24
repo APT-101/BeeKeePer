@@ -45,6 +45,10 @@ export default function SystemSettingsPage() {
   const [injectWorker, setInjectWorker] = React.useState(true);
   // 实验功能:noa 上下文压缩(默认关)。
   const [noaCompaction, setNoaCompaction] = React.useState(false);
+  // DeerFlow 借鉴 harness 增强（默认开）——完成判定外部评估 / 结算前验收 / 重复调用防护。
+  const [goalJudge, setGoalJudge] = React.useState(true);
+  const [resultVerify, setResultVerify] = React.useState(true);
+  const [loopGuard, setLoopGuard] = React.useState(true);
   // IoT 固件反编译（IDA 无头导出）：idat 位置与限额。
   const [decompIdaDir, setDecompIdaDir] = React.useState("");
   const [decompPlugin, setDecompPlugin] = React.useState("");
@@ -70,6 +74,9 @@ export default function SystemSettingsPage() {
     setInjectPlanner(s.constraints_inject_planner !== false);
     setInjectWorker(s.constraints_inject_worker !== false);
     setNoaCompaction(!!s.noa_compaction);
+    setGoalJudge(s.goal_judge_enabled !== false);
+    setResultVerify(s.result_verify_enabled !== false);
+    setLoopGuard(s.loop_guard_enabled !== false);
     setDecompIdaDir(s.decompile_ida_install_dir ?? "");
     setDecompPlugin(s.decompile_idat_plugin_path ?? "");
     setDecompTimeout(String(s.decompile_status?.timeout_seconds ?? s.decompile_timeout_seconds ?? 1800));
@@ -208,6 +215,39 @@ export default function SystemSettingsPage() {
       })
       .catch((e) => {
         setNoaCompaction(!v); // revert on failure
+        toast.error(`保存失败：${(e as Error).message}`);
+      });
+  };
+
+  const toggleGoalJudge = (v: boolean) => {
+    setGoalJudge(v);
+    api
+      .setSettings({ goal_judge_enabled: v })
+      .then(apply)
+      .catch((e) => {
+        setGoalJudge(!v);
+        toast.error(`保存失败：${(e as Error).message}`);
+      });
+  };
+
+  const toggleResultVerify = (v: boolean) => {
+    setResultVerify(v);
+    api
+      .setSettings({ result_verify_enabled: v })
+      .then(apply)
+      .catch((e) => {
+        setResultVerify(!v);
+        toast.error(`保存失败：${(e as Error).message}`);
+      });
+  };
+
+  const toggleLoopGuard = (v: boolean) => {
+    setLoopGuard(v);
+    api
+      .setSettings({ loop_guard_enabled: v })
+      .then(apply)
+      .catch((e) => {
+        setLoopGuard(!v);
         toast.error(`保存失败：${(e as Error).message}`);
       });
   };
@@ -851,6 +891,46 @@ export default function SystemSettingsPage() {
               disabled={!loaded}
               onCheckedChange={toggleNoaCompaction}
             />
+          </CardContent>
+        </Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ShieldAlertIcon className="size-4" />
+              Harness 增强（DeerFlow 借鉴）
+            </CardTitle>
+            <CardDescription>
+              为 Agent 循环加确定性兜底（默认开启，即时生效；关闭后行为与旧版一致）：
+              <br />
+              <b>{t("完成判定外部评估")}</b>：planner 宣布目标达成后，由独立模型对照证据复核；驳回会重开目标并继续探索。
+              <br />
+              <b>{t("结算前证据验收")}</b>：任务完成前校验中高危 finding 是否有结构化 PoC；缺证据的标记 needs_validation（不阻塞完成）。
+              <br />
+              <b>{t("重复调用防护")}</b>：同一工具+参数+相同结果反复出现时拦截并提示换方法（不误伤结果有变化的轮询）。
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="goal-judge" className="text-sm font-normal text-muted-foreground">
+                {t("完成判定外部评估")}
+                {goalJudge ? " · 已开启" : " · 已关闭"}
+              </Label>
+              <Switch id="goal-judge" checked={goalJudge} disabled={!loaded} onCheckedChange={toggleGoalJudge} />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="result-verify" className="text-sm font-normal text-muted-foreground">
+                {t("结算前证据验收")}
+                {resultVerify ? " · 已开启" : " · 已关闭"}
+              </Label>
+              <Switch id="result-verify" checked={resultVerify} disabled={!loaded} onCheckedChange={toggleResultVerify} />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="loop-guard" className="text-sm font-normal text-muted-foreground">
+                {t("重复调用防护")}
+                {loopGuard ? " · 已开启" : " · 已关闭"}
+              </Label>
+              <Switch id="loop-guard" checked={loopGuard} disabled={!loaded} onCheckedChange={toggleLoopGuard} />
+            </div>
           </CardContent>
         </Card>
         </div>
