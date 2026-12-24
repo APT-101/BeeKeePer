@@ -164,6 +164,14 @@ type Engine struct {
 	// bus is the M0 platform event bus (observational; nil disables events).
 	bus *events.Bus
 
+	// goalJudge 完成外部评估（GoalJudge）——planner 宣布目标达成后、落 done 前的旁路。
+	// nil = 不启用（旧行为）。返回 true 允许落 done；false 已驳回（重开 goal + 写 hint）。
+	goalJudge func(ctx context.Context, t *Task, source string) bool
+
+	// doneVerify 结算前确定性验收（ResultVerifier）：落 done 前对全部 finding 做
+	// 证据完整性检查（不达标→needs_validation，不阻塞完成）。nil = 不启用。
+	doneVerify func(t *Task) int
+
 	// 任务级超时(见 docs/任务级超时与收尾设计.md):
 	settling     sync.Map // taskID -> bool, 任务已进入收尾时序(停止派/领新意图)
 	deadline     sync.Map // taskID -> int64 unix, 绝对截止时刻(首次运行时盖章;0/缺省=不限)
@@ -564,6 +572,8 @@ type steerHooks struct {
 	limit int
 	// label 形如 "worker-1 · #42"，只用于日志。
 	label string
+	// loop 是重复/停滞调用治理（LoopGuard，DeerFlow 借鉴）——nil = 关闭。
+	loop *loopGuard
 }
 
 // 空转回合(只有思考、既无正文也无工具调用)续跑次数的默认值，与 SDK 空响应重试的
@@ -605,6 +615,11 @@ func (h steerHooks) PreToolUse(ctx context.Context, name string, input []byte) (
 		return true, "【规划者实时纠偏】" + msg +
 			"\n（这是规划者对本意图的即时指令；本次工具调用未执行，请据此调整下一步。若与你当前打算冲突，以此为准。）", nil
 	}
+	if h.loop != nil {
+		if blocked, msg := h.loop.check(name, input); blocked {
+			return true, msg, nil
+		}
+	}
 	if h.inner != nil {
 		return h.inner.PreToolUse(ctx, name, input)
 	}
@@ -612,6 +627,9 @@ func (h steerHooks) PreToolUse(ctx context.Context, name string, input []byte) (
 }
 
 func (h steerHooks) PostToolUse(ctx context.Context, name string, input, result []byte, isErr bool) {
+	if h.loop != nil {
+		h.loop.record(name, input, result, isErr)
+	}
 	if h.inner != nil {
 		h.inner.PostToolUse(ctx, name, input, result, isErr)
 	}
@@ -663,6 +681,15 @@ func (e *Engine) Broadcaster() *Broadcaster { return e.bc }
 // SetBus wires the M0 platform event bus. Passing nil disables event emission;
 // all emit calls are nil-safe no-ops.
 func (e *Engine) SetBus(b *events.Bus) { e.bus = b }
+
+// SetGoalJudge installs the external completion gate (GoalJudge). nil disables it.
+func (e *Engine) SetGoalJudge(fn func(ctx context.Context, t *Task, source string) bool) {
+	e.goalJudge = fn
+}
+
+// SetDoneVerify installs the deterministic result verifier run before a task is
+// marked done. nil disables it.
+func (e *Engine) SetDoneVerify(fn func(t *Task) int) { e.doneVerify = fn }
 
 // emit publishes an event via the wired bus (never blocks, never fails).
 func (e *Engine) emit(ev events.Event) {
@@ -942,6 +969,17 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 		case err != nil && ectx.Err() == nil:
 			log.Printf("[planner] task %s 规划出错: %v", t.ID, err)
 		case met:
+			// GoalJudge（P0-2）：planner 宣布目标达成后、落 done 前做外部完成评估。
+			// 驳回时重开 goal + 写 hint 并继续（不落 done），由主管线下一轮处理。
+			if e.goalJudge != nil && !e.goalJudge(ectx, t, "planner_met") {
+				log.Printf("[planner] task %s 完成判定被外部评估驳回——继续保持运行并唤醒 planner", t.ID)
+				e.touch(t.ID)
+				t.Notify()
+				break
+			}
+			if e.doneVerify != nil {
+				_ = e.doneVerify(t) // ResultVerifier：结算前确定性验收（不阻塞完成）
+			}
 			log.Printf("[planner] task %s 判定目标达成: %s", t.ID, reason)
 			// 所有目标达成 → 持久化任务状态为 done（前端 DTO 会优先展示该终态）。
 			if err := e.m.SetTaskStatus(t.ID, "done"); err != nil {
@@ -1077,6 +1115,18 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 		nudges: &atomic.Int64{},
 		limit:  e.emptyTurnNudgeLimit(),
 		label:  label,
+	}
+	if lg := e.loopGuardFromSettings(); lg != nil {
+		lg.onBlock = func(tool string, count int, hard bool) {
+			level := "警告"
+			if hard {
+				level = "硬停"
+			}
+			log.Printf("[loop-guard] %s 重复调用拦截(%s): %s ×%d", label, level, tool, count)
+			e.emitActivity(t, db.Activity{Worker: name, Kind: "guard",
+				Summary: fmt.Sprintf("重复调用防护[%s] %s ×%d（已拦截，已提示换法）", level, tool, count)})
+		}
+		hooks.loop = lg
 	}
 	wTaskID, _ := strconv.ParseInt(t.ID, 10, 64)
 	e.BeginLLMCall(t.ID)

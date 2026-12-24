@@ -212,6 +212,8 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	s.metrics = metrics.NewRegistry()
 	m.bus = s.bus // task guards publish through the manager
 	s.engine.SetBus(s.bus)
+	s.engine.SetGoalJudge(s.goalJudgeGate) // GoalJudge：完成判定外部评估（可在运行期以 settings 开关）
+	s.engine.SetDoneVerify(s.resultVerifyAtDone) // ResultVerifier：结算前确定性验收（不阻塞完成）
 	s.bus.Subscribe(nil, 0, s.metricsSink) // count every event by kind
 	if m.pg != nil {
 		// Config changes land in config_audit_log (M0-2). The sink is best
@@ -4061,6 +4063,12 @@ func (s *Server) maybeAutoCompleteTask(taskID string) {
 		}
 	}
 	// 图已结算 → 落终态 done（guarded：不覆盖已有终态）
+	if !s.goalJudgeGate(context.Background(), t, "autodone") {
+		log.Printf("[autodone] task %s 完成判定被外部评估驳回——不落 done，唤醒 planner 继续", taskID)
+		t.Notify()
+		return
+	}
+	s.resultVerifyAtDone(t)
 	if won, err := s.m.SetTaskStatusGuarded(t.ID, "done"); err != nil {
 		log.Printf("[autodone] task %s 落终态失败: %v", taskID, err)
 	} else if won {

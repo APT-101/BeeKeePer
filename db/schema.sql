@@ -1488,3 +1488,18 @@ CREATE INDEX IF NOT EXISTS idx_report_docx_task ON report_docx (task_id, created
 -- 企业报告扩展（logo 已有 companies.logo 列——报告元信息）
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS report_meta JSONB NOT NULL DEFAULT '{}';
 
+-- 任务完成外部评估记录（GoalJudge——DeerFlow 借鉴）：每次在落 done 前独立判定的留档
+CREATE TABLE IF NOT EXISTS task_goal_evals (
+    id              BIGSERIAL PRIMARY KEY,
+    task_id         BIGINT NOT NULL,
+    round           INTEGER NOT NULL DEFAULT 1,
+    satisfied       BOOLEAN NOT NULL,
+    blocker         TEXT NOT NULL DEFAULT '',
+    reason          TEXT NOT NULL DEFAULT '',
+    missing         JSONB NOT NULL DEFAULT '[]',
+    evidence_digest TEXT NOT NULL DEFAULT '',
+    source          TEXT NOT NULL DEFAULT '',
+    payload         JSONB NOT NULL DEFAULT '{}',
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_task_goal_evals_task ON task_goal_evals (task_id, id DESC);
