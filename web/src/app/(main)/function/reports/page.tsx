@@ -256,6 +256,28 @@ function TemplatesTab() {
     [items, catFilter],
   );
 
+  // 下载内置模板样例（.md）——用户按需修改后上传为自定义模板
+  const downloadSample = async () => {
+    try {
+      const token = getToken();
+      const r = await fetch("/api/report/templates/sample", {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!r.ok) {
+        toast.error(`${t("下载失败")}: HTTP ${r.status}`);
+        return;
+      }
+      const blob = await r.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "report-template-sample.md";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   const upload = async () => {
     if (!name.trim() || !file) {
       toast.error(t("模板名与 .md 文件必填"));
@@ -306,6 +328,14 @@ function TemplatesTab() {
           <p className="text-xs leading-relaxed text-muted-foreground">
             {t("可用占位符：{{project}} {{product}} {{version}} {{company}} {{date}} {{testers}} {{reviewer}} {{start_time}} {{end_time}} {{finding_count}}；章节 {{LLM:slot}}（product_intro / test_env / test_analysis / special_analysis / summary / vuln_details）；表格 {{TABLE:name}}（targets / cases / severity_stats / conclusions / issues / appendix_scan）")}
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={downloadSample}>
+              <DownloadIcon className="h-4 w-4" /> {t("下载示例模板（.md）")}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {t("先下载样例，按需修改占位符/结构后再上传")}
+            </span>
+          </div>
           <div className="grid gap-1.5">
             <Label htmlFor="tpl-name">{t("模板名")}</Label>
             <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Web 渗透测试报告模板" />

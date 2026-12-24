@@ -507,5 +507,8 @@ const EN_DICT: Record<string, string> = {
   "内置模板（按分类）": "Built-in template (by category)",
   "自定义模板来自「报告管理 → 模板库」上传的 .md 文件；默认使用内置模板": "Custom templates are .md files uploaded under Reports → Templates; the built-in template is used by default",
   "可用占位符：{{project}} {{product}} {{version}} {{company}} {{date}} {{testers}} {{reviewer}} {{start_time}} {{end_time}} {{finding_count}}；章节 {{LLM:slot}}（product_intro / test_env / test_analysis / special_analysis / summary / vuln_details）；表格 {{TABLE:name}}（targets / cases / severity_stats / conclusions / issues / appendix_scan）": "Available placeholders: {{project}} {{product}} {{version}} {{company}} {{date}} {{testers}} {{reviewer}} {{start_time}} {{end_time}} {{finding_count}}; sections {{LLM:slot}} (product_intro / test_env / test_analysis / special_analysis / summary / vuln_details); tables {{TABLE:name}} (targets / cases / severity_stats / conclusions / issues / appendix_scan)",
+  "下载示例模板（.md）": "Download sample template (.md)",
+  "先下载样例，按需修改占位符/结构后再上传": "Download the sample, adjust placeholders/structure as needed, then upload",
+  "下载失败": "Download failed",
 
 };

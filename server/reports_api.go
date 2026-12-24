@@ -408,6 +408,21 @@ func (s *Server) handleReportTemplateUpload(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, 200, map[string]any{"template_id": tid, "file_path": fpath})
 }
 
+// handleReportTemplateSample GET /api/report/templates/sample
+// 下载内置报告模板样例（.md）——用户可基于它修改后上传为自定义模板。
+func (s *Server) handleReportTemplateSample(w http.ResponseWriter, r *http.Request) {
+	p := s.mdReportTemplatePath("web")
+	b, err := os.ReadFile(p)
+	if err != nil {
+		writeErr(w, 404, "示例模板缺失: "+err.Error())
+		return
+	}
+	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="report-template-sample.md"`)
+	w.WriteHeader(200)
+	_, _ = w.Write(b)
+}
+
 // handleReportCompanyMeta PUT /api/report/company-meta（企业报告元信息+logo 路径）
 func (s *Server) handleReportCompanyMeta(w http.ResponseWriter, r *http.Request) {
 	rs := s.m.pg.Reports()

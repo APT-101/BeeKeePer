@@ -1101,6 +1101,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/report/docx/{id}/download", s.handleReportDownload)
 	mux.HandleFunc("GET /api/report/templates", s.handleReportTemplateList)
 	mux.HandleFunc("POST /api/report/templates", s.handleReportTemplateUpload)
+	mux.HandleFunc("GET /api/report/templates/sample", s.handleReportTemplateSample)
 	mux.HandleFunc("PUT /api/report/company-meta", s.handleReportCompanyMeta)
 	mux.HandleFunc("POST /api/report/company-logo", s.handleCompanyLogoUpload)
 	// 报告 MD 路线（P3——MD 模板 + LLM 叙述 + Word 导出）
