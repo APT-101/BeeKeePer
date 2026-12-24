@@ -875,7 +875,7 @@ export default function SystemSettingsPage() {
             <CardDescription>
               尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。
               <br />
-              <b>{t("noa 上下文压缩")}</b>：由模型主动压缩长对话历史（norma v0.4.0）。开启后平台接入的四类 Agent（
+              <b>{t("noa 上下文压缩")}</b>：由模型主动压缩长对话历史（norma v0.4.4）。开启后平台接入的四类 Agent（
               <b>{t("规划者 / 执行者 / 主 Agent / 对话")}</b>）改用 noa 接管上下文，取代内置压缩，
               压缩原文会归档到任务工作目录下便于回溯。切换即时生效（对之后启动的运行生效），无需重建 Agent；
               关闭后立即恢复内置压缩。
