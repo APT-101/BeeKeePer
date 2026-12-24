@@ -52,7 +52,8 @@ const goalJudgeSystemPrompt = `你是资深安全测试质量审核员。你只�
 const goalJudgePromptTail = `输出 JSON（仅此对象）：{"satisfied": true|false, "blocker": "none|missing_evidence|needs_user_input|run_failed|external_wait|goal_not_met_yet", "reason": "简短原因", "missing": ["缺口1", "缺口2"]}
 
 判定规则：
-- satisfied=true 必须能从 findings（及 goals 状态）看到目标所需的有力证据：每条关键 finding 的 summary/证据应体现"实测到的结果"，而不是计划/猜测。
+- 证据可能是 findings（漏洞）或 facts（事实：探测结果/测得的字段值等）；按目标判断该看哪类——目标要"记录事实"时 facts 就够了，不要求 findings。
+- satisfied=true 必须能从 findings/facts（及 goals 状态）看到目标所需的有力证据：关键条目的 summary 应体现"实测到的结果"，而不是计划/猜测。
 - 目标含可量化条件（覆盖度、数量、获得某权限等）时，必须用 counts/intents 等客观值核对，未达标禁止 satisfied=true。
 - 不能因为"证据里没有反证"或"agent 自称完成"就判达成。
 - 只有目标确实依赖用户输入或外部条件不可得时，才用 needs_user_input / external_wait。
@@ -209,6 +210,26 @@ func (s *Server) goalJudgeEvidence(t *Task, goals []*db.Node) ([]byte, string) {
 		fs = fs[:30]
 	}
 
+	// facts：证明 goal 的证据不一定是 finding（prove_goal 接受 fact 或 finding）。
+	// 缺了 facts 会让"只取证不产漏洞"的目标被误判 missing_evidence。
+	type factItem struct {
+		ID      int64  `json:"id"`
+		State   string `json:"state,omitempty"`
+		Summary string `json:"summary,omitempty"`
+	}
+	factNodes, _ := t.Store.ListByKind(db.KindFact, 2000)
+	facts := make([]factItem, 0, len(factNodes))
+	for _, n := range factNodes {
+		var p map[string]any
+		_ = json.Unmarshal(n.Payload, &p)
+		facts = append(facts, factItem{ID: n.ID, State: n.State,
+			Summary: truncateStr(stringOf(p["summary"]), 220)})
+	}
+	if len(facts) > 30 {
+		facts = facts[len(facts)-30:] // 最近的 facts
+	}
+	counts["facts"] = len(factNodes)
+
 	intentNodes, _ := t.Store.ListByKind(db.KindIntent, 5000)
 	intents := map[string]int{}
 	for _, n := range intentNodes {
@@ -237,6 +258,7 @@ FROM activity WHERE exploration_id=$1 ORDER BY id DESC LIMIT 15`, t.Store.ID());
 		},
 		"goals":           gs,
 		"findings":        fs,
+		"facts":           facts,
 		"counts":          counts,
 		"intents":         intents,
 		"recent_activity": recent,
