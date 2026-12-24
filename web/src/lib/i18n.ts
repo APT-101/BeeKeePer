@@ -492,4 +492,16 @@ const EN_DICT: Record<string, string> = {
   "新版：来自 llm_usage 计量账本，逐次调用精确、含中断消耗；仅覆盖启用后的数据": "New: precise per-call metering from llm_usage (incl. interrupted calls); covers data since enablement only",
   "旧版：来自 activity 统计（含历史任务），中断消耗不计、无法精确到模型": "Legacy: activity-based stats (incl. historical tasks); interrupted calls excluded, no per-model precision",
 
+  // ---- 模板导入（仅 .md）----
+  "上传模板": "Upload Template",
+  "模板名": "Template Name",
+  "描述（可选）": "Description (optional)",
+  "模板列表": "Template List",
+  "暂无模板": "No templates yet",
+  "模板已上传": "Template uploaded",
+  "模板文件（.md）": "Template File (.md)",
+  "仅支持 Markdown（.md）模板文件——其他格式一律拒绝": "Markdown (.md) template files only — other formats are rejected",
+  "模板名与 .md 文件必填": "Template name and .md file are required",
+  "仅支持 .md 模板文件": "Only .md template files are supported",
+
 };

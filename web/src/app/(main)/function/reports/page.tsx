@@ -258,7 +258,11 @@ function TemplatesTab() {
 
   const upload = async () => {
     if (!name.trim() || !file) {
-      toast.error(t("模板名与 .docx 文件必填"));
+      toast.error(t("模板名与 .md 文件必填"));
+      return;
+    }
+    if (!file.name.toLowerCase().endsWith(".md")) {
+      toast.error(t("仅支持 .md 模板文件"));
       return;
     }
     setUploading(true);
@@ -295,7 +299,7 @@ function TemplatesTab() {
             <PlusIcon className="h-4 w-4" /> {t("上传模板")}
           </CardTitle>
           <CardDescription>
-            {t("docx 母版（占位符 XX项目/XX产品/XXX 将在生成时替换）——分类对应六评估域")}
+            {t("仅支持 Markdown（.md）模板文件——其他格式一律拒绝")}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -323,13 +327,22 @@ function TemplatesTab() {
             <Input id="tpl-desc" value={desc} onChange={(e) => setDesc(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="tpl-file">{t("母版文件（.docx）")}</Label>
+            <Label htmlFor="tpl-file">{t("模板文件（.md）")}</Label>
             <input
               ref={fileRef}
               id="tpl-file"
               type="file"
-              accept=".docx"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              accept=".md"
+              onChange={(e) => {
+                const picked = e.target.files?.[0] ?? null;
+                if (picked && !picked.name.toLowerCase().endsWith(".md")) {
+                  toast.error(t("仅支持 .md 模板文件"));
+                  e.target.value = "";
+                  setFile(null);
+                  return;
+                }
+                setFile(picked);
+              }}
               className="text-sm"
             />
           </div>

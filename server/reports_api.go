@@ -365,18 +365,23 @@ func (s *Server) handleReportTemplateUpload(w http.ResponseWriter, r *http.Reque
 		writeErr(w, 400, "category 须是 web/code/mobile/firmware/ai/windows/other")
 		return
 	}
-	f, _, err := r.FormFile("file")
+	f, fh, err := r.FormFile("file")
 	if err != nil {
-		writeErr(w, 400, "file 必填（.docx 母版）")
+		writeErr(w, 400, "file 必填（.md 模板）")
 		return
 	}
 	defer f.Close()
+	// 模板导入仅接受 Markdown（.md）——其他格式一律拒绝。
+	if strings.ToLower(filepath.Ext(fh.Filename)) != ".md" {
+		writeErr(w, 400, "仅支持 .md 模板文件，其他格式不接受")
+		return
+	}
 
 	// 落盘
 	tmplDir := filepath.Join(s.dataDir(), "report-templates")
 	os.MkdirAll(tmplDir, 0o755)
 	safeName := strings.ReplaceAll(strings.ReplaceAll(name, "/", "-"), "\\", "-")
-	fpath := filepath.Join(tmplDir, fmt.Sprintf("%s-%s.docx", category, safeName))
+	fpath := filepath.Join(tmplDir, fmt.Sprintf("%s-%s.md", category, safeName))
 	out, err := os.Create(fpath)
 	if err != nil {
 		writeErr(w, 500, "模板文件写入失败: "+err.Error())
