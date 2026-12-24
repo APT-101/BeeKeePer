@@ -705,6 +705,19 @@ export const api = {
   // ---- exploration (per task) ----
   frontier: (task?: string) => get<TaskNode[]>(`/exploration/frontier${tq(task)}`).then(arr),
   findings: (task?: string) => get<Finding[]>(`/exploration/findings${tq(task)}`).then(arr),
+  // 仪表盘聚合摘要：总数 / 严重度分布 / 近 30 天趋势 / 最近 8 条（SQL 聚合，不受裸数组 500 条上限影响）。
+  findingsSummary: () =>
+    get<{
+      total: number;
+      by_severity: Record<string, number> | null;
+      trend: { day: string; n: number }[] | null;
+      recent: Finding[] | null;
+    }>(`/exploration/findings/summary`).then((r) => ({
+      total: r.total ?? 0,
+      by_severity: r.by_severity ?? {},
+      trend: arr(r.trend),
+      recent: arr(r.recent),
+    })),
   findingsPage: (q: FindingQuery) => {
     const p = findingFilterParams(q);
     p.set("page", String(q.page));

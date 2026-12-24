@@ -788,3 +788,69 @@ func (d *DB) FindingMetaByNodeID(taskID int64) (map[int64]FindingMeta, error) {
 	}
 	return out, rows.Err()
 }
+
+// FindingDayCount 是近 30 天趋势里的一天（服务器本地日期 YYYY-MM-DD）。
+type FindingDayCount struct {
+	Day string `json:"day"`
+	N   int    `json:"n"`
+}
+
+// FindingSummary 是发现聚合摘要（仪表盘用）——总数/严重度分布/近 N 天每日新增。
+// 走 SQL 聚合，不受裸数组 ListFindings(500) 的硬上限影响。
+type FindingSummary struct {
+	Total      int               `json:"total"`
+	BySeverity map[string]int    `json:"by_severity"`
+	Trend      []FindingDayCount `json:"trend"`
+}
+
+// FindingSummary 聚合 findings 表：总数、严重度分布、近 days 天（含今天）每日新增。
+func (d *DB) FindingSummary(days int) (*FindingSummary, error) {
+	if days <= 0 {
+		days = 30
+	}
+	out := &FindingSummary{BySeverity: map[string]int{}}
+	if err := d.QueryRow(`SELECT COUNT(*) FROM findings`).Scan(&out.Total); err != nil {
+		return nil, err
+	}
+	srows, err := d.Query(`SELECT COALESCE(severity,''), COUNT(*) FROM findings GROUP BY 1`)
+	if err != nil {
+		return nil, err
+	}
+	for srows.Next() {
+		var sev string
+		var n int
+		if err := srows.Scan(&sev, &n); err != nil {
+			srows.Close()
+			return nil, err
+		}
+		if sev != "" {
+			out.BySeverity[sev] = n
+		}
+	}
+	srows.Close()
+	// 近 N 天趋势：按服务器本地日期分桶（客户端同区，展示一致）。
+	now := time.Now()
+	startDay := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).AddDate(0, 0, -(days - 1))
+	out.Trend = make([]FindingDayCount, days)
+	idx := make(map[string]int, days)
+	for i := 0; i < days; i++ {
+		day := startDay.AddDate(0, 0, i).Format("2006-01-02")
+		out.Trend[i] = FindingDayCount{Day: day}
+		idx[day] = i
+	}
+	trows, err := d.Query(`SELECT created_at FROM findings WHERE created_at >= $1`, startDay)
+	if err != nil {
+		return nil, err
+	}
+	for trows.Next() {
+		var ts time.Time
+		if err := trows.Scan(&ts); err != nil {
+			continue
+		}
+		if i, ok := idx[ts.In(now.Location()).Format("2006-01-02")]; ok {
+			out.Trend[i].N++
+		}
+	}
+	trows.Close()
+	return out, trows.Err()
+}

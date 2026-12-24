@@ -131,7 +131,13 @@ function SectionTitle({
 export default function DashboardPage() {
   // data state
   const [tasks, setTasks] = React.useState<Task[]>([]);
-  const [findings, setFindings] = React.useState<Finding[]>([]);
+  // 仪表盘发现聚合（SQL 聚合，不受裸数组 500 条上限影响；以前用 findings.length 会卡在 500）
+  const [findingsSummary, setFindingsSummary] = React.useState<{
+    total: number;
+    by_severity: Record<string, number>;
+    trend: { day: string; n: number }[];
+    recent: Finding[];
+  }>({ total: 0, by_severity: {}, trend: [], recent: [] });
   const [stats, setStats] = React.useState<Stats | null>(null);
   const [settings, setSettings] = React.useState<Settings | null>(null);
   const [pending, setPending] = React.useState<InterceptPending[]>([]);
@@ -184,15 +190,15 @@ export default function DashboardPage() {
       if (loading) return;
       loading = true;
       try {
-        const [findings, stats, settings, pending, activity] = await Promise.all([
-          api.findings(),
+        const [summary, stats, settings, pending, activity] = await Promise.all([
+          api.findingsSummary(),
           api.stats(),
           api.settings(),
           api.interceptPending(),
           api.activity(undefined, { limit: 30 }),
         ]);
         if (!alive) return;
-        setFindings(findings);
+        setFindingsSummary(summary);
         setStats(stats);
         setSettings(settings);
         setPending(pending);
@@ -257,29 +263,14 @@ export default function DashboardPage() {
 
   const findingsBySev = React.useMemo(() => {
     const m = { critical: 0, high: 0, medium: 0, low: 0 };
-    for (const f of findings) {
-      if (f.severity in m) m[f.severity as keyof typeof m]++;
+    for (const [sev, n] of Object.entries(findingsSummary.by_severity)) {
+      if (sev in m) m[sev as keyof typeof m] = n;
     }
     return m;
-  }, [findings]);
+  }, [findingsSummary]);
 
-  // 近 30 天发现趋势（P1-B——按日聚合 sparkline 数据）
-  const findingsTrend = React.useMemo(() => {
-    const days: { day: string; n: number }[] = [];
-    const now = new Date();
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(now.getDate() - i);
-      days.push({ day: d.toISOString().slice(0, 10), n: 0 });
-    }
-    const idx = new Map(days.map((d, i) => [d.day, i]));
-    for (const f of findings) {
-      const key = new Date(f.ts).toISOString().slice(0, 10);
-      const i = idx.get(key);
-      if (i != null) days[i].n++;
-    }
-    return days;
-  }, [findings]);
+  // 近 30 天发现趋势（P1-B——服务端 SQL 聚合的按日新增；不再受 500 条数组上限影响）
+  const findingsTrend = React.useMemo(() => findingsSummary.trend, [findingsSummary]);
 
   const sortedTasks = React.useMemo(
     () =>
@@ -289,10 +280,7 @@ export default function DashboardPage() {
     [tasks],
   );
 
-  const recentFindings = React.useMemo(
-    () => [...findings].sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts)).slice(0, 8),
-    [findings],
-  );
+  const recentFindings = React.useMemo(() => findingsSummary.recent.slice(0, 8), [findingsSummary]);
 
   const recentActivity = React.useMemo(
     () =>
@@ -529,7 +517,7 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="text-2xl font-semibold tabular-nums">
-              <Link href="/function/findings" className="hover:text-primary">{findings.length}</Link>
+              <Link href="/function/findings" className="hover:text-primary">{findingsSummary.total}</Link>
             </div>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col gap-1">
@@ -559,7 +547,7 @@ export default function DashboardPage() {
             {/* 近 30 天迷你趋势（并入——发现态势一卡看完） */}
             <div className="mt-auto border-t pt-2">
               <div className="mb-1 text-[10px] text-muted-foreground">{t("近 30 天发现趋势")}</div>
-              {findings.length === 0 ? (
+              {findingsSummary.total === 0 ? (
                 <p className="py-1 text-center text-[10px] text-muted-foreground">
                   {t("暂无发现——运行评估任务后此处展示每日新增")}
                 </p>
