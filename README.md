@@ -4,7 +4,7 @@
 
 **AI 自主渗透测试系统** —— LLM 驱动的多域安全评估平台（Go 后端 + Next.js 前端）
 
-![Version](https://img.shields.io/badge/version-v1.0.12-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
+![Version](https://img.shields.io/badge/version-v1.0.13-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
 
 **在线 Demo**：[https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
 
@@ -48,6 +48,8 @@ deception_check 9 类信号三级评分 → 机制代登记 → 判定即终止 
 ### 报告交付中心（Markdown 智能报告 → 多格式交付）
 
 **Markdown 智能报告**（六域模板 → LLM 章节撰写——findings 事实约束防幻觉 + 多 profile 故障转移）→ **逐漏洞七要素**（名称 / 风险等级+CVSS / 类别 / 参考标准（OWASP Top 10:2025 + CWE MITRE 双官方链接——六域映射含 Windows/IoT/移动/LLM）/ 风险描述 / PoC 复现步骤 / 修复建议）→ **两步走编辑器**（预览 → 左右分栏 VSCode 式编辑 → 保存确认）→ **多格式导出**：Word（python-docx 自建专业样式：表头深青/斑马纹/黑体阶梯/企业 logo）/ HTML（内联 CSS 自包含单文件：CVSS 等级着色/代码高亮/logo 内嵌/打印友好）/ PDF（weasyprint 渲染——与 HTML 版式同源 + chromium/fpdf2 三级引擎）/ SARIF 2.1.0。**md 源单一真相架构**：任意次任意格式重复导出（旁车产物+按需现转+历史自愈）。
+
+**自定义报告模板**：模板库仅接受 `.md` 导入（其他格式一律拒绝）→ 下载内置示例模板、修改后上传 → 生成报告时可选择任一自定义模板渲染（占位符体系：meta / LLM 章节 / 表格；未选则按分类用内置模板）。
 
 ### 治理体系
 
@@ -247,7 +249,7 @@ docker compose pull artex && docker compose up -d artex   # 换新镜像重启�
 
 **架构**：Markdown 源恒为单一真相（登记不变）——导出产物为旁车文件，比源新则复用、缺则按需现转；任意格式可任意次重复导出，历史报告可重新载入编辑。
 
-**报告管理页**：报告列表 / 六域模板库 / 企业档案（logo 上传）。
+**报告管理页**：历史报告（点击标题直达任务报告页——自动载入编辑器）/ 模板库（仅 .md 导入 + 示例模板下载，上传后可用于生成）/ 企业档案（logo 上传）。
 
 ### IoT 固件安全评估
 
@@ -325,6 +327,7 @@ planner 多轮规划（goal 分解 → intent 派发）
 
 | 版本 | 核心 |
 |---|---|
+| **v1.0.13** | 产品体验与模板体系：自定义 .md 报告模板参与生成（模板导入仅 .md / 示例模板下载 / 生成时可选）；历史报告跳转链；总览 4 卡等高单行 + Token 计量账本统一；仪表盘钻取/发现操作条/实体搜索；全站英文 i18n 清扫 + 导航重组（知识条目归系统组）|
 | **v1.0.12** | 报告交付中心：MD 智能报告（LLM 章节防幻觉+七要素逐漏洞+OWASP 2025/CWE 链接）→ 两步走编辑器（左右分栏）→ 多格式导出 Word/HTML/PDF/SARIF（weasyprint 同源版式/md 源单一真相架构）|
 | **v1.0.11** | 品牌重塑 NS-5 + 资产收集中心（四通道/云三平台/企业归因/级联清理/凭据闭环）+ AI 原生本地引擎（ai_native_scan 三模式 + OWASP 用例库）+ 知识库三通道沉淀 |
 | **v1.0.10** | README 全面重写（系统能力总览）+ 评审操作落地 + 种子部署修复 |

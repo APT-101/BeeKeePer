@@ -349,7 +349,7 @@ function FindingDetailInner() {
                         $schema: "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
                         version: "2.1.0",
                         runs: [{
-                          tool: { driver: { name: "NS-5", version: "1.0.12" } },
+                            tool: { driver: { name: "NS-5", version: "1.0.13" } },
                           results: [{
                             ruleId: finding.vulnclass || "unknown",
                             level: finding.severity === "critical" ? "error" : finding.severity === "high" ? "error" : "warning",
