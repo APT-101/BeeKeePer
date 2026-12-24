@@ -93,13 +93,19 @@ export function SearchDialog() {
     let alive = true;
     const timer = window.setTimeout(async () => {
       try {
-        const [tasks, findings] = await Promise.all([
-          api.tasks().catch(() => []),
-          api.findings().catch(() => []),
+        // 发现走服务端分页搜索（按 q 过滤）——裸数组只返回最新 500 条，会漏掉更早的发现。
+        const [tasks, findingsPage] = await Promise.all([
+          api.tasks().catch(() => ({ tasks: [], active: "" })),
+          api.findingsPage({ page: 1, pageSize: 20, query: q, sort: "time" }).catch(() => ({
+            items: [],
+            total: 0,
+            page: 1,
+            page_size: 0,
+          })),
         ]);
         if (!alive) return;
         const taskArr = (Array.isArray(tasks) ? tasks : (tasks as { tasks?: unknown[] }).tasks ?? []) as { id: number; name?: string; description?: string }[];
-        const findArr = (Array.isArray(findings) ? findings : (findings as { findings?: unknown[] }).findings ?? []) as { finding_id?: number; name?: string; vulnclass?: string; summary?: string }[];
+        const findArr = findingsPage.items as { finding_id?: number; name?: string; vulnclass?: string; summary?: string }[];
         const ql = q.toLowerCase();
         const items: SearchItem[] = [];
         for (const t of taskArr) {
