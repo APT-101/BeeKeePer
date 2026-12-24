@@ -3518,6 +3518,10 @@ func (s *Server) settingsPayload() map[string]any {
 		// 实验功能:noa 模型驱动上下文压缩(默认关)。开启后平台接入的四类 agent 由 noa
 		// 接管上下文压缩,取代内置 compaction;每 run 读一次,对之后启动的 run 生效。
 		"noa_compaction": s.m.NoaCompactionEnabled(),
+		// DeerFlow 借鉴 harness 增强（默认开）：完成判定外部评估 / 结算前验收 / 重复调用防护
+		"goal_judge_enabled":    s.m.pg.GetBool(settingGoalJudgeEnabled, true),
+		"result_verify_enabled": s.m.pg.GetBool(settingResultVerifyEnabled, true),
+		"loop_guard_enabled":    s.m.pg.GetBool(settingLoopGuardEnabled, true),
 		// IoT 固件反编译（IDA 无头导出）。路径空=未配置，后端依次回退 ARTEX_IDA_DIR → PATH 里的 idat。
 		"decompile_ida_install_dir":  strings.TrimSpace(s.m.pg.GetString(settingDecompileIDA, "")),
 		"decompile_idat_plugin_path": strings.TrimSpace(s.m.pg.GetString(settingDecompilePlugin, "")),
@@ -3590,6 +3594,10 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		ConstraintsInjectWorker  *bool `json:"constraints_inject_worker"`
 		// 实验功能:noa 上下文压缩开关(默认关);每 run 读,对之后启动的 run 生效,无需重建 agent。
 		NoaCompaction *bool `json:"noa_compaction"`
+		// DeerFlow 借鉴 harness 增强开关（默认开；即时生效，每次判定/运行读库）
+		GoalJudgeEnabled    *bool `json:"goal_judge_enabled"`
+		ResultVerifyEnabled *bool `json:"result_verify_enabled"`
+		LoopGuardEnabled    *bool `json:"loop_guard_enabled"`
 		// 反编译（IDA 无头导出）配置。路径传空字符串=清空（依次回退 ARTEX_IDA_DIR → PATH）。
 		DecompileIDADir   *string `json:"decompile_ida_install_dir"`
 		DecompilePlugin   *string `json:"decompile_idat_plugin_path"`
@@ -3619,6 +3627,23 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	if req.NoaCompaction != nil {
 		// 每 run 读的解析器,切换即时对之后启动的 run 生效,无需 applyLLM 重建。
 		if err := s.m.SetNoaCompaction(*req.NoaCompaction); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	// DeerFlow 借鉴 harness 增强开关——每 run/每次判定读库，即时生效。
+	for _, kv := range []struct {
+		key string
+		val *bool
+	}{
+		{settingGoalJudgeEnabled, req.GoalJudgeEnabled},
+		{settingResultVerifyEnabled, req.ResultVerifyEnabled},
+		{settingLoopGuardEnabled, req.LoopGuardEnabled},
+	} {
+		if kv.val == nil {
+			continue
+		}
+		if err := s.m.pg.SetBool(kv.key, *kv.val); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}
