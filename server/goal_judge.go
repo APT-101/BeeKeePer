@@ -206,8 +206,8 @@ func (s *Server) goalJudgeEvidence(t *Task, goals []*db.Node) ([]byte, string) {
 		}
 		return fs[i].ID > fs[j].ID
 	})
-	if len(fs) > 30 {
-		fs = fs[:30]
+	if len(fs) > 50 {
+		fs = fs[:50]
 	}
 
 	// facts：证明 goal 的证据不一定是 finding（prove_goal 接受 fact 或 finding）。
@@ -225,8 +225,8 @@ func (s *Server) goalJudgeEvidence(t *Task, goals []*db.Node) ([]byte, string) {
 		facts = append(facts, factItem{ID: n.ID, State: n.State,
 			Summary: truncateStr(stringOf(p["summary"]), 220)})
 	}
-	if len(facts) > 30 {
-		facts = facts[len(facts)-30:] // 最近的 facts
+	if len(facts) > 50 {
+		facts = facts[len(facts)-50:] // 最近的 facts
 	}
 	counts["facts"] = len(factNodes)
 

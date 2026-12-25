@@ -205,6 +205,8 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		s.wireAINativeScan() // P2：本地 AI 原生扫描引擎（ai_native_scan 工具接线）
 	}
 	s.decomp.start()
+	// noa 压缩归档清理：启动 + 每日删 30 天无写入的会话归档（未启用过 noa 时直接跳过）。
+	s.StartNoaArchiveCleanup(ctx)
 	// M0 platform observability: one in-process bus + one metrics registry. The
 	// bus is strictly observational (publish is fire-and-forget), so wiring it
 	// cannot change any enforcement behavior.
@@ -2300,7 +2302,7 @@ func (s *Server) findings(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, []any{})
 		return
 	}
-	f, err := t.Store.ListByKind(db.KindFinding, 200)
+	f, err := t.Store.ListByKind(db.KindFinding, 2000)
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
@@ -2325,7 +2327,7 @@ func (s *Server) findings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, source := range sources {
-		nodes, listErr := source.Store.ListByKind(db.KindFinding, 200)
+		nodes, listErr := source.Store.ListByKind(db.KindFinding, 2000)
 		if listErr != nil {
 			writeErr(w, 500, listErr.Error())
 			return
