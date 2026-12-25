@@ -4,7 +4,11 @@ package server
 //
 // 用代码验，不让子代理自述通过：NS-5 的 worker 直接写探索图，所以验收对象是 finding 节点的证据。
 // v1 只做可判定的 C1：中危及以上的 finding 必须有结构化 evidence.poc；不达标 →
-// 将节点 state 置 needs_validation（不阻塞任务终态——与三态裁决模型一致）。
+// 将该 finding 的三态（payload.state）置 needs_validation（不阻塞任务终态——与三态裁决模型一致）。
+//
+// 注意：finding 的三态（needs_validation/confirmed/rejected）存在 payload.state 里；节点
+// exploration_nodes.state 受 ck_node_state 约束（finding 只能是 confirmed/dismissed），
+// 不能写 needs_validation。
 
 import (
 	"encoding/json"
@@ -35,13 +39,20 @@ func (s *Server) resultVerifyAtDone(t *Task) int {
 	}
 	flagged := 0
 	for _, n := range nodes {
-		if n.State == "rejected" || n.State == "needs_validation" {
+		if n.State == "dismissed" {
+			continue
+		}
+		st := findingPayloadState(n.Payload)
+		if st == "rejected" || st == "needs_validation" {
 			continue
 		}
 		if !findingNeedsEvidence(n.Payload) {
 			continue
 		}
-		if err := t.Store.SetNodeState(n.ID, "needs_validation"); err == nil {
+		if err := t.Store.UpdateNodePayload(n.ID, map[string]any{
+			"state":        "needs_validation",
+			"state_reason": "结算前证据验收：缺结构化 evidence.poc（ResultVerifier）",
+		}); err == nil {
 			flagged++
 		}
 	}
@@ -55,6 +66,15 @@ func (s *Server) resultVerifyAtDone(t *Task) int {
 		}
 	}
 	return flagged
+}
+
+// findingPayloadState 读取 finding 三态（needs_validation/confirmed/rejected；旧记录可能为空）。
+func findingPayloadState(payload []byte) string {
+	var p struct {
+		State string `json:"state"`
+	}
+	_ = json.Unmarshal(payload, &p)
+	return strings.ToLower(strings.TrimSpace(p.State))
 }
 
 // findingNeedsEvidence 可判定的 C1：中危及以上 finding 必须有结构化 evidence.poc 文本。

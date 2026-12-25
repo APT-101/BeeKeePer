@@ -23,3 +23,21 @@ func TestFindingNeedsEvidence(t *testing.T) {
 		}
 	}
 }
+
+func TestFindingPayloadState(t *testing.T) {
+	cases := []struct {
+		payload string
+		want    string
+	}{
+		{`{"state":"needs_validation"}`, "needs_validation"},
+		{`{"state":"Confirmed"}`, "confirmed"},
+		{`{"state":" rejected "}`, "rejected"},
+		{`{"name":"x"}`, ""},
+		{`not json`, ""},
+	}
+	for _, c := range cases {
+		if got := findingPayloadState([]byte(c.payload)); got != c.want {
+			t.Fatalf("payload=%s got %q want %q", c.payload, got, c.want)
+		}
+	}
+}

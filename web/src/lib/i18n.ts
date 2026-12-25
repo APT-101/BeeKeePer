@@ -519,5 +519,12 @@ const EN_DICT: Record<string, string> = {
   "重复调用防护": "Repeated-call guard",
   "完成评估（GoalJudge）": "Completion review (GoalJudge)",
   "每次宣布目标达成时由独立模型对照证据复核；驳回会重开目标并继续探索。": "Each completion claim is reviewed by an independent model against evidence; rejections reopen goals and continue exploring.",
+  "阈值（即时生效）": "Thresholds (effective immediately)",
+  "重复警告次数": "Warn threshold",
+  "重复硬停次数": "Hard-stop threshold",
+  "检测窗口": "Detection window",
+  "判定续跑上限": "Max continuation rounds",
+  "无进展熔断": "No-progress breaker",
+  "保存阈值": "Save thresholds",
 
 };

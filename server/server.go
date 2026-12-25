@@ -3524,6 +3524,12 @@ func (s *Server) settingsPayload() map[string]any {
 		"goal_judge_enabled":    s.m.pg.GetBool(settingGoalJudgeEnabled, true),
 		"result_verify_enabled": s.m.pg.GetBool(settingResultVerifyEnabled, true),
 		"loop_guard_enabled":    s.m.pg.GetBool(settingLoopGuardEnabled, true),
+		// harness 增强阈值（数值阈值；缺省时回退默认）
+		"loop_guard_warn":              atoiDefault(s.m.pg.GetString(settingLoopGuardWarn, ""), 3),
+		"loop_guard_hard":              atoiDefault(s.m.pg.GetString(settingLoopGuardHard, ""), 5),
+		"loop_guard_window":            atoiDefault(s.m.pg.GetString(settingLoopGuardWindow, ""), 20),
+		"goal_judge_max_continue":      atoiDefault(s.m.pg.GetString(settingGoalJudgeMaxCont, ""), 3),
+		"goal_judge_no_progress_stop":  atoiDefault(s.m.pg.GetString(settingGoalJudgeNoProg, ""), 2),
 		// IoT 固件反编译（IDA 无头导出）。路径空=未配置，后端依次回退 ARTEX_IDA_DIR → PATH 里的 idat。
 		"decompile_ida_install_dir":  strings.TrimSpace(s.m.pg.GetString(settingDecompileIDA, "")),
 		"decompile_idat_plugin_path": strings.TrimSpace(s.m.pg.GetString(settingDecompilePlugin, "")),
@@ -3600,6 +3606,12 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		GoalJudgeEnabled    *bool `json:"goal_judge_enabled"`
 		ResultVerifyEnabled *bool `json:"result_verify_enabled"`
 		LoopGuardEnabled    *bool `json:"loop_guard_enabled"`
+		// harness 增强阈值（即时生效；只有显式传非空才改）
+		LoopGuardWarn          *int `json:"loop_guard_warn"`
+		LoopGuardHard          *int `json:"loop_guard_hard"`
+		LoopGuardWindow        *int `json:"loop_guard_window"`
+		GoalJudgeMaxContinue   *int `json:"goal_judge_max_continue"`
+		GoalJudgeNoProgressStop *int `json:"goal_judge_no_progress_stop"`
 		// 反编译（IDA 无头导出）配置。路径传空字符串=清空（依次回退 ARTEX_IDA_DIR → PATH）。
 		DecompileIDADir   *string `json:"decompile_ida_install_dir"`
 		DecompilePlugin   *string `json:"decompile_idat_plugin_path"`
@@ -3646,6 +3658,44 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		if err := s.m.pg.SetBool(kv.key, *kv.val); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	// harness 增强阈值（数字）：先做 hard>warn 的交叉校验，再逐项范围校验后落库。
+	{
+		warn := atoiDefault(s.m.pg.GetString(settingLoopGuardWarn, ""), 3)
+		hard := atoiDefault(s.m.pg.GetString(settingLoopGuardHard, ""), 5)
+		if req.LoopGuardWarn != nil {
+			warn = *req.LoopGuardWarn
+		}
+		if req.LoopGuardHard != nil {
+			hard = *req.LoopGuardHard
+		}
+		if hard <= warn {
+			writeErr(w, 400, "loop_guard_hard 必须大于 loop_guard_warn")
+			return
+		}
+	}
+	for _, kv := range []struct {
+		key      string
+		val      *int
+		min, max int
+	}{
+		{settingLoopGuardWarn, req.LoopGuardWarn, 2, 50},
+		{settingLoopGuardHard, req.LoopGuardHard, 3, 100},
+		{settingLoopGuardWindow, req.LoopGuardWindow, 5, 500},
+		{settingGoalJudgeMaxCont, req.GoalJudgeMaxContinue, 1, 20},
+		{settingGoalJudgeNoProg, req.GoalJudgeNoProgressStop, 1, 20},
+	} {
+		if kv.val == nil {
+			continue
+		}
+		if *kv.val < kv.min || *kv.val > kv.max {
+			writeErr(w, 400, fmt.Sprintf("%s 需在 %d–%d 之间", kv.key, kv.min, kv.max))
+			return
+		}
+		if err := s.m.pg.SetSetting(kv.key, strconv.Itoa(*kv.val)); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}

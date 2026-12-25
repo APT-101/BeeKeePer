@@ -49,6 +49,13 @@ export default function SystemSettingsPage() {
   const [goalJudge, setGoalJudge] = React.useState(true);
   const [resultVerify, setResultVerify] = React.useState(true);
   const [loopGuard, setLoopGuard] = React.useState(true);
+  // harness 增强阈值（数字，即时生效）
+  const [loopGuardWarn, setLoopGuardWarn] = React.useState("3");
+  const [loopGuardHard, setLoopGuardHard] = React.useState("5");
+  const [loopGuardWindow, setLoopGuardWindow] = React.useState("20");
+  const [goalJudgeMaxContinue, setGoalJudgeMaxContinue] = React.useState("3");
+  const [goalJudgeNoProgress, setGoalJudgeNoProgress] = React.useState("2");
+  const [savingHarness, setSavingHarness] = React.useState(false);
   // IoT 固件反编译（IDA 无头导出）：idat 位置与限额。
   const [decompIdaDir, setDecompIdaDir] = React.useState("");
   const [decompPlugin, setDecompPlugin] = React.useState("");
@@ -77,6 +84,11 @@ export default function SystemSettingsPage() {
     setGoalJudge(s.goal_judge_enabled !== false);
     setResultVerify(s.result_verify_enabled !== false);
     setLoopGuard(s.loop_guard_enabled !== false);
+    setLoopGuardWarn(String(s.loop_guard_warn ?? 3));
+    setLoopGuardHard(String(s.loop_guard_hard ?? 5));
+    setLoopGuardWindow(String(s.loop_guard_window ?? 20));
+    setGoalJudgeMaxContinue(String(s.goal_judge_max_continue ?? 3));
+    setGoalJudgeNoProgress(String(s.goal_judge_no_progress_stop ?? 2));
     setDecompIdaDir(s.decompile_ida_install_dir ?? "");
     setDecompPlugin(s.decompile_idat_plugin_path ?? "");
     setDecompTimeout(String(s.decompile_status?.timeout_seconds ?? s.decompile_timeout_seconds ?? 1800));
@@ -250,6 +262,38 @@ export default function SystemSettingsPage() {
         setLoopGuard(!v);
         toast.error(`保存失败：${(e as Error).message}`);
       });
+  };
+
+  const saveHarnessThresholds = () => {
+    const nums = [loopGuardWarn, loopGuardHard, loopGuardWindow, goalJudgeMaxContinue, goalJudgeNoProgress].map((v) => Number(v));
+    if (nums.some((n) => !Number.isInteger(n) || n <= 0)) {
+      toast.error("阈值必须是正整数");
+      return;
+    }
+    const [warn, hard, win, maxCont, noProg] = nums;
+    if (hard <= warn) {
+      toast.error("硬停阈值必须大于警告阈值");
+      return;
+    }
+    if (win < 5 || win > 500) {
+      toast.error("重复检测窗口需在 5–500 之间");
+      return;
+    }
+    setSavingHarness(true);
+    api
+      .setSettings({
+        loop_guard_warn: warn,
+        loop_guard_hard: hard,
+        loop_guard_window: win,
+        goal_judge_max_continue: maxCont,
+        goal_judge_no_progress_stop: noProg,
+      })
+      .then((s2) => {
+        apply(s2);
+        toast.success("阈值已保存");
+      })
+      .catch((e) => toast.error(`保存失败：${(e as Error).message}`))
+      .finally(() => setSavingHarness(false));
   };
 
   // Persist a web-search patch (enable and/or backend). Optimistic with refetch.
@@ -928,6 +972,36 @@ export default function SystemSettingsPage() {
                 {loopGuard ? " · 已开启" : " · 已关闭"}
               </Label>
               <Switch id="loop-guard" checked={loopGuard} disabled={!loaded} onCheckedChange={toggleLoopGuard} />
+            </div>
+            <div className="mt-2 border-t pt-4">
+              <div className="mb-2 text-xs text-muted-foreground">{t("阈值（即时生效）")}</div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div>
+                  <Label htmlFor="lg-warn" className="text-[11px] font-normal text-muted-foreground">{t("重复警告次数")}</Label>
+                  <Input id="lg-warn" type="number" min={2} max={50} value={loopGuardWarn} onChange={(e) => setLoopGuardWarn(e.target.value)} className="mt-1 h-8 text-xs" disabled={!loaded} />
+                </div>
+                <div>
+                  <Label htmlFor="lg-hard" className="text-[11px] font-normal text-muted-foreground">{t("重复硬停次数")}</Label>
+                  <Input id="lg-hard" type="number" min={3} max={100} value={loopGuardHard} onChange={(e) => setLoopGuardHard(e.target.value)} className="mt-1 h-8 text-xs" disabled={!loaded} />
+                </div>
+                <div>
+                  <Label htmlFor="lg-window" className="text-[11px] font-normal text-muted-foreground">{t("检测窗口")}</Label>
+                  <Input id="lg-window" type="number" min={5} max={500} value={loopGuardWindow} onChange={(e) => setLoopGuardWindow(e.target.value)} className="mt-1 h-8 text-xs" disabled={!loaded} />
+                </div>
+                <div>
+                  <Label htmlFor="gj-max-cont" className="text-[11px] font-normal text-muted-foreground">{t("判定续跑上限")}</Label>
+                  <Input id="gj-max-cont" type="number" min={1} max={20} value={goalJudgeMaxContinue} onChange={(e) => setGoalJudgeMaxContinue(e.target.value)} className="mt-1 h-8 text-xs" disabled={!loaded} />
+                </div>
+                <div>
+                  <Label htmlFor="gj-noprog" className="text-[11px] font-normal text-muted-foreground">{t("无进展熔断")}</Label>
+                  <Input id="gj-noprog" type="number" min={1} max={20} value={goalJudgeNoProgress} onChange={(e) => setGoalJudgeNoProgress(e.target.value)} className="mt-1 h-8 text-xs" disabled={!loaded} />
+                </div>
+              </div>
+              <div className="mt-2 flex justify-end">
+                <Button size="sm" variant="outline" disabled={!loaded || savingHarness} onClick={saveHarnessThresholds}>
+                  {t("保存阈值")}
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

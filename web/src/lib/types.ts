@@ -968,6 +968,12 @@ export interface Settings {
   goal_judge_enabled?: boolean;
   result_verify_enabled?: boolean;
   loop_guard_enabled?: boolean;
+  // harness 增强数值阈值（即时生效）
+  loop_guard_warn?: number;
+  loop_guard_hard?: number;
+  loop_guard_window?: number;
+  goal_judge_max_continue?: number;
+  goal_judge_no_progress_stop?: number;
   // 反编译（IDA 无头导出）。路径空=未配置，后端依次回退 ARTEX_IDA_DIR → PATH 里的 idat。
   decompile_ida_install_dir?: string;
   decompile_idat_plugin_path?: string;
