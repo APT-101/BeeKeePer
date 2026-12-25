@@ -875,10 +875,14 @@ export default function SystemSettingsPage() {
             <CardDescription>
               尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。
               <br />
-              <b>{t("noa 上下文压缩")}</b>：由模型主动压缩长对话历史（norma v0.4.4）。开启后平台接入的四类 Agent（
-              <b>{t("规划者 / 执行者 / 主 Agent / 对话")}</b>）改用 noa 接管上下文，取代内置压缩，
-              压缩原文会归档到任务工作目录下便于回溯。切换即时生效（对之后启动的运行生效），无需重建 Agent；
-              关闭后立即恢复内置压缩。
+              <b>{t("noa 上下文压缩")}</b>（norma v0.4.4，实验功能）：决定「对话历史由谁压缩」——开启后由 Agent 模型自己决定，关闭则由系统按规则决定。
+              <br />
+              <b>关闭（默认）＝系统规则驱动</b>：系统按上下文窗口阈值自动压缩——清理过期工具结果（MicroCompact）→ 把压缩边界之前的旧历史摘要成一段（AutoCompact；摘要正文由模型生成，但「何时压、压哪段」由系统算法决定）→ 遇到上下文超长错误再强制压缩重试（Reactive）。Agent 本身不参与压缩决策。
+              <br />
+              <b>开启＝模型驱动</b>：Agent 通过 Compress 工具主动选择要压缩的历史消息（何时压、压哪段由模型决定），系统只负责执行、校验范围与归档。开启后内置压缩停用（两者互斥，不能并存）。
+              <br />
+              开启时被压缩的原始消息归档到 &lt;数据目录&gt;/noa/&lt;会话ID&gt;/tierN/&lt;block&gt;.md（state.json 记录各 block），可回溯；归档会随运行累积占用磁盘。
+              切换对之后启动的运行生效，无需重建 Agent；接入失败会自动回退内置压缩，不中断任务。
             </CardDescription>
           </CardHeader>
           <CardContent className="flex items-center justify-between gap-4">
