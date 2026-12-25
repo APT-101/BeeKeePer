@@ -274,7 +274,7 @@ func workerTrafficBlock(recording bool) string {
 	if !recording {
 		return ""
 	}
-	return "\n\n**流量工具**：\n- traffic_search / traffic_get / traffic_blob：回看响应、找已访问过的资源，**先查流量、不要重复 curl 同一 URL**。traffic_search **必须指定 host**、默认只回 3 条极轻量索引(id/method/url/status/resp_len，无响应内容)，需要更多显式调大 limit；可用 body_contains 在请求/响应正文里做全文搜索(至少 3 字符，支持子串和中文，如找密码/密钥/报错/内网地址)；要看某条原文用 traffic_get(id)，其中超大正文显示为 @blob sha256:<hash>，用 traffic_blob(hash) 分段取全文。"
+	return "\n\n**流量工具**：\n- traffic_search / traffic_get / traffic_blob：回看响应、找已访问过的资源，**先查流量、不要重复 curl 同一 URL**。traffic_search **必须指定 host**、默认只回 3 条极轻量索引(id/method/url/status/resp_len，无响应内容)，需要更多显式调大 limit；可用 body_contains 在请求/响应正文里做全文搜索(至少 3 字符，支持子串和中文，如找密码/密钥/报错/内网地址)；要看某条原文用 traffic_get(id)，其中超大正文显示为 @blob sha256:<hash>，用 traffic_blob(hash) 分段取全文。\n- **流量录制已开启：目标 HTTP(S) 请求必须走记录代理**（HTTP_PROXY/HTTPS_PROXY/CURL_CA_BUNDLE 已自动配好，curl/requests/urllib 默认就会走代理，无需 -x/-k）。**不要绕过代理**：不要加 `--noproxy`、不要 unset HTTP_PROXY/HTTPS_PROXY、Python 不要 `trust_env=False` 或 `ProxyHandler({})`——否则请求不会被录制，`traffic_search` 查不到你自己的请求，漏洞也无法自动关联流量证据（只能人工绑定）。若某个库默认不读环境变量，请显式用 `proxies={'http':os.environ['HTTP_PROXY'],'https':os.environ['HTTPS_PROXY']}`。"
 }
 
 // artifactSpec is 段 [C]: the code-owned, non-editable tail appended to every
