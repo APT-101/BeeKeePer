@@ -4,7 +4,7 @@
 
 **AI 自主渗透测试系统** —— LLM 驱动的多域安全评估平台（Go 后端 + Next.js 前端）
 
-![Version](https://img.shields.io/badge/version-v1.0.13-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
+![Version](https://img.shields.io/badge/version-v1.0.14-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
 
 **在线 Demo**：[https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
 
@@ -58,6 +58,10 @@ deception_check 9 类信号三级评分 → 机制代登记 → 判定即终止 
 ### 沙箱与编排
 
 容器沙箱（L4 出站白名单 / 只读根 fs / cap drop / 资源限额 / canary 归因）· B1 清单驱动切片并行（大仓库 ~8 路由/切片）· 多 intent 并行 worker 池 · Graph 上下文注入（1-hop 相关节点 + 知识库参考）· Device Worker 双轨（Android 真机 / Windows VM）
+
+### Harness 增强（默认开启，系统配置可关）
+
+**完成判定外部评估**（planner 宣布目标达成后，独立模型对照证据复核；驳回重开 goal + hint 续跑，3 次上限 + 无进展熔断，评估不可用 fail-open）· **结算前证据验收**（中高危 finding 缺结构化 PoC → needs_validation，不阻塞完成）· **重复调用防护**（同工具 + 同参数 + 同结果指纹滑窗，warn 3 / hard 5 + ping-pong，拦截并提示换法）· **上下文组成观测**（每轮 planner / 每次 worker run 记 `kind=context` 活动：system 字符数 / 工具数 / 输入字符数）
 
 ---
 
@@ -327,6 +331,7 @@ planner 多轮规划（goal 分解 → intent 派发）
 
 | 版本 | 核心 |
 |---|---|
+| **v1.0.14** | Harness 增强三件套：GoalJudge 完成判定外部评估 / ResultVerifier 结算前证据验收 / LoopGuard 重复调用防护（+ ping-pong）；上下文组成观测（kind=context）；norma v0.4.4 升级；修复仪表盘与 ⌘J 搜索 500 条截断；⌘J「查看全部」深链 |
 | **v1.0.13** | 产品体验与模板体系：自定义 .md 报告模板参与生成（模板导入仅 .md / 示例模板下载 / 生成时可选）；历史报告跳转链；总览 4 卡等高单行 + Token 计量账本统一；仪表盘钻取/发现操作条/实体搜索；全站英文 i18n 清扫 + 导航重组（知识条目归系统组）|
 | **v1.0.12** | 报告交付中心：MD 智能报告（LLM 章节防幻觉+七要素逐漏洞+OWASP 2025/CWE 链接）→ 两步走编辑器（左右分栏）→ 多格式导出 Word/HTML/PDF/SARIF（weasyprint 同源版式/md 源单一真相架构）|
 | **v1.0.11** | 品牌重塑 NS-5 + 资产收集中心（四通道/云三平台/企业归因/级联清理/凭据闭环）+ AI 原生本地引擎（ai_native_scan 三模式 + OWASP 用例库）+ 知识库三通道沉淀 |

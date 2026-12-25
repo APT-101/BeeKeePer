@@ -2,6 +2,29 @@
 
 本项目的重要变更记录在此文件中，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.0.14] - 2026-12-25
+
+### Harness 增强（新增，默认开启）
+- **完成判定外部评估（GoalJudge）**：planner 落 done 与 autodone 两条出口前由独立低配模型对照证据复核（thinking disabled、typed blocker）；驳回则重开 goal + 写 hint + 唤醒 planner 续跑（上限 3 次、无进展熔断 2 次）；评估不可用 fail-open；记录 `task_goal_evals` 表
+- **结算前证据验收（ResultVerifier）**：中危及以上 finding 缺结构化 `evidence.poc` → 标记 `needs_validation`；info/low 豁免；不阻塞任务终态
+- **重复调用防护（LoopGuard）**：同工具 + 同参数 + 同结果指纹滑窗（warn 3 / hard 5 / window 20）拦截并回警告；结果变化不计数；ping-pong（A↔B 两轮）检测；activity `kind=guard`
+- 系统配置 →「Harness 增强」三个开关（`goal_judge_enabled` / `result_verify_enabled` / `loop_guard_enabled`，经 settings API 即时落库）+ 任务总览「完成评估（GoalJudge）」记录卡 + `GET /api/tasks/{id}/goal-evals`
+
+### 上下文组成观测
+- 每轮 planner / 每次 worker run 记一条 `kind=context` 活动（system 字符数 / 工具数 / 本轮输入字符数 + 待办 / 经验 / 摘要），会话页渲染成分隔条
+
+### 依赖升级
+- `norma v0.4.0 → v0.4.4`：工具输出全局兜底截断、UTF-8 对齐截断、溢出指针绝对路径、noa 上下文用量按投影视图计量、noa 压缩投影保完整回合、Gemini thought_signature 透传、usage 回收
+
+### 修复
+- 仪表盘「确认发现」卡不再卡在 500：新增 `GET /api/exploration/findings/summary`（SQL 聚合总数 / 严重度分布 / 近 30 天趋势 / 最近 8 条），仪表盘改走 summary
+- ⌘J 全局实体搜索只搜最新 500 条 → 改走服务端分页 `q` 过滤；加「查看全部 N 条发现」入口；发现页支持 `?q=` 深链；cmdk 二次过滤需 label 带检索词
+- 上下文组成观测 `system_chars` 统计按 system 各块长度求和（deferredSystem 返回 []string，初版误用 len 得 1）
+
+### 文档
+- 系统配置 noa 说明重写并精简为一句（开启=模型决定压哪段 / 关闭=系统自动压缩；两者互斥）
+- 设置页「Harness 增强」卡标题与相关注释去掉外部参考字样
+
 ## [1.0.13] - 2026-12-24
 
 ### 报告管理与自定义模板
