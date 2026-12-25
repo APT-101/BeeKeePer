@@ -236,6 +236,9 @@ export default function FindingsPage() {
     }
     const urlTask = params.get("task");
     if (urlTask) setTask(urlTask);
+    // ⌘J 搜索的"查看全部"深链：带 ?q= 检索词
+    const urlQ = params.get("q");
+    if (urlQ) setSearch(urlQ);
   }, [preferencesHydrated]);
 
   React.useEffect(() => {

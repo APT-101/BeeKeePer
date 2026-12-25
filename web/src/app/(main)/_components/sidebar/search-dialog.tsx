@@ -122,6 +122,18 @@ export function SearchDialog() {
           }
           if (items.length >= 12) break;
         }
+        // 搜索结果超过当前展示条数时给一个"查看全部"入口（发现页支持 ?q= 检索词）。
+        if (findingsPage.total > 0) {
+          const shown = items.filter((it) => it.id.startsWith("finding-")).length;
+          if (findingsPage.total > shown) {
+            items.push({
+              id: "findings-more",
+              group: "发现",
+              label: `查看全部 ${findingsPage.total} 条发现`,
+              url: `/function/findings?q=${encodeURIComponent(q)}`,
+            });
+          }
+        }
         setEntityItems(items);
       } catch {
         // 实体搜索尽力而为——失败不影响导航组
