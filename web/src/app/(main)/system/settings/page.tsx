@@ -45,7 +45,7 @@ export default function SystemSettingsPage() {
   const [injectWorker, setInjectWorker] = React.useState(true);
   // 实验功能:noa 上下文压缩(默认关)。
   const [noaCompaction, setNoaCompaction] = React.useState(false);
-  // DeerFlow 借鉴 harness 增强（默认开）——完成判定外部评估 / 结算前验收 / 重复调用防护。
+  // harness 增强（默认开）——完成判定外部评估 / 结算前验收 / 重复调用防护。
   const [goalJudge, setGoalJudge] = React.useState(true);
   const [resultVerify, setResultVerify] = React.useState(true);
   const [loopGuard, setLoopGuard] = React.useState(true);
@@ -895,7 +895,7 @@ export default function SystemSettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
-              Harness 增强（DeerFlow 借鉴）
+              Harness 增强
             </CardTitle>
             <CardDescription>
               为 Agent 循环加确定性兜底（默认开启，即时生效；关闭后行为与旧版一致）：

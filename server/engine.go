@@ -572,7 +572,7 @@ type steerHooks struct {
 	limit int
 	// label 形如 "worker-1 · #42"，只用于日志。
 	label string
-	// loop 是重复/停滞调用治理（LoopGuard，DeerFlow 借鉴）——nil = 关闭。
+	// loop 是重复/停滞调用治理（LoopGuard）——nil = 关闭。
 	loop *loopGuard
 }
 

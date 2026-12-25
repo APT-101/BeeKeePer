@@ -1,8 +1,8 @@
 package server
 
-// LoopGuard —— 重复/停滞工具调用治理（DeerFlow 借鉴 P0-1）。
+// LoopGuard —— 重复/停滞工具调用治理。
 //
-// 借鉴 DeerFlow LoopDetectionMiddleware：以 (tool + args + result) 指纹做滑动窗，
+// 以 (tool + args + result) 指纹做滑动窗，
 // 同指纹出现 >= warn 次 → 拦截本次调用并把警告作为 tool_result 回给模型；
 // >= hard 次 → 更强的"立即停止重复"文案。只统计"结果也完全相同"的重复——
 // 结果有变化的轮询属于正常行为，不计数。

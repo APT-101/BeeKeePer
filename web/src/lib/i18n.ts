@@ -511,7 +511,7 @@ const EN_DICT: Record<string, string> = {
   "先下载样例，按需修改占位符/结构后再上传": "Download the sample, adjust placeholders/structure as needed, then upload",
   "下载失败": "Download failed",
 
-  // ---- Harness 增强（DeerFlow 借鉴）----
+  // ---- Harness 增强 ----
   "通过": "Pass",
   "缺口": "Gaps",
   "完成判定外部评估": "External completion review",

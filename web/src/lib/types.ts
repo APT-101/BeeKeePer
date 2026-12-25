@@ -963,7 +963,7 @@ export interface Settings {
   // worker/主 agent/对话)由 noa 接管上下文压缩,取代内置 compaction;每 run 读一次,对
   // 之后启动的 run 生效。
   noa_compaction?: boolean;
-  // DeerFlow 借鉴 harness 增强（默认开；即时生效）：
+  // harness 增强（默认开；即时生效）：
   // 完成判定外部评估 / 结算前确定性验收 / 重复调用防护
   goal_judge_enabled?: boolean;
   result_verify_enabled?: boolean;

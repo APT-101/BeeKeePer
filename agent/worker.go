@@ -586,7 +586,7 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 	}
 
 	// 实验功能:开启后由 noa 接管上下文压缩(归档集中在 <workDir>/noa/<SessionID> 下,持久)。
-	// M4-4 上下文组成观测（DeerFlow 借鉴）：每次 run 前记一条 kind=context 活动。
+	// M4-4 上下文组成观测：每次 run 前记一条 kind=context 活动。
 	sysChars := 0
 	for _, blk := range system {
 		sysChars += len(blk)

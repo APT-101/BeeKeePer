@@ -1,6 +1,6 @@
 package server
 
-// GoalJudge —— 任务完成的外部评估（DeerFlow 借鉴 P0-2）。
+// GoalJudge —— 任务完成的外部评估。
 //
 // 现状：planner 通过 prove_goal 自己把 goal 标 met，全部 met 即由引擎落 done
 // （server/engine.go:944-953）；另一条 done 路径是 maybeAutoCompleteTask

@@ -1,9 +1,8 @@
 package server
 
-// ResultVerifier —— 任务结算前的确定性验收（DeerFlow 借鉴 P1-1）。
+// ResultVerifier —— 任务结算前的确定性验收。
 //
-// 与 DeerFlow acceptance_checks（文件存在/JSON 合法/CSV 列头…用代码验，不让子代理
-// 自述通过）等价：NS-5 的 worker 直接写探索图，所以验收对象是 finding 节点的证据。
+// 用代码验，不让子代理自述通过：NS-5 的 worker 直接写探索图，所以验收对象是 finding 节点的证据。
 // v1 只做可判定的 C1：中危及以上的 finding 必须有结构化 evidence.poc；不达标 →
 // 将节点 state 置 needs_validation（不阻塞任务终态——与三态裁决模型一致）。
 
