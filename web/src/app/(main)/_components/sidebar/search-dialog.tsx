@@ -129,7 +129,8 @@ export function SearchDialog() {
             items.push({
               id: "findings-more",
               group: "发现",
-              label: `查看全部 ${findingsPage.total} 条发现`,
+              // 标签里带检索词——cmdk 会按 label 二次过滤，不带 q 会被过滤掉不显示
+              label: `查看全部 ${findingsPage.total} 条发现 · ${q}`,
               url: `/function/findings?q=${encodeURIComponent(q)}`,
             });
           }
