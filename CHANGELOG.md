@@ -2,6 +2,21 @@
 
 本项目的重要变更记录在此文件中，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.0.15] - 2026-12-25
+
+### 修复
+- **ResultVerifier 一直没生效**：finding 三态（needs_validation/confirmed/rejected）在 `payload.state`；`exploration_nodes.state` 受 `ck_node_state` 约束（finding 只能是 confirmed/dismissed），原先 `SetNodeState(needs_validation)` 每次失败且静默吞错（flagged 恒 0）→ 改 `UpdateNodePayload` 写 `payload.state` + `state_reason`；新增 `findingPayloadState` + 测试；历史回填：缺结构化 PoC 的 26 条中高危 finding 里 14 条 (null)→needs_validation（另 12 条已是）
+- **worker 绕过录制代理导致流量关联为空**：任务 364 中 759 条 Bash 有 90 条 `--noproxy` / urllib `ProxyHandler({})` / unset proxy → 请求未录制、reporter 查不到流量 → 无法自动绑定（13 条 finding 7 有绑定 6 空）。workerTrafficBlock（段 B）补充：录制开启时目标 HTTP(S) 必须走记录代理，禁止 `--noproxy` / unset HTTP(S)_PROXY / `trust_env=False` / `ProxyHandler({})`。回归 task 366：**3/3 finding 自动绑定**（基线 task 360 为 6/12），noproxy 1/18（基线 114/226）
+- 任务详情 finding 列表上限 200 → 2000（与仪表盘/搜索同类隐性截断）
+- GoalJudge 证据包：findings 30 → 50、facts 30 → 50
+
+### 新增
+- **Harness 增强阈值可配**：`PUT /api/settings` 新增 `loop_guard_warn/hard/window`、`goal_judge_max_continue/no_progress_stop`（范围校验 + hard>warn 交叉校验，越界 400）；设置页「Harness 增强」卡新增 5 个阈值输入 + 保存阈值；i18n 补 7 条
+- **noa 归档自动清理**：启动 + 每日扫描 `<dataDir>/noa/`，删除 30 天无写入的会话归档目录（`server/noa_cleanup.go` + 单测）
+
+### 优化
+- **M4-1 worker 缓存前缀**：system 拆成「静态前缀（workerSystem + 操作约束 + deferred 工具块）」+「per-intent 动态段（意图/资产/启动指令）」，`DynamicBoundary` 只覆盖静态前缀 → prompt cache 跨意图可命中；动态段仍在 system 内（compaction 压不掉，durable），只是不参与缓存；新增 `buildWorkerSystem` + 测试
+
 ## [1.0.14] - 2026-12-25
 
 ### Harness 增强（新增，默认开启）
