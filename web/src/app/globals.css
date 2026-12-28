@@ -477,3 +477,12 @@ html.dark{
 /* ===== unified page header (position/scale) ===== */
 .hz-ribbon{margin-bottom:16px}
 h1.text-xl,.dark h1.text-xl{font-size:20px!important;font-weight:700!important;letter-spacing:-.01em}
+
+
+/* ===== Horizon3 Skin B (deep sea blue) for findings module (dark) ===== */
+.dark .hz-skin-b{--background:#080D18;--card:#0D1B2B;--popover:#0D1B2B;--foreground:#B0D1FF;--card-foreground:#B0D1FF;--popover-foreground:#B0D1FF;--muted:#15253F;--muted-foreground:#93A9C7;--border:#1C3658;--input:#15253F;--accent:#15253F;--accent-foreground:#B0D1FF;--secondary:#15253F;--secondary-foreground:#B0D1FF;background-image:linear-gradient(90deg,#080D18,#060B13 45%,#02060C)}
+.dark .hz-skin-b header.sticky.top-0{background:linear-gradient(90deg,#08121C 0,#0C1929 25%,#152640 50%,#182D4A 62%)!important;border-bottom-color:#1C3658!important}
+.dark .hz-skin-b [data-slot="table-header"],.dark .hz-skin-b [data-slot="table-head"]{background:#1C3658}
+.dark .hz-skin-b [data-slot="table-head"]{color:#B0D1FF!important}
+.dark .hz-skin-b a[class*="text-primary"]{color:#94F3F8!important}
+.dark .hz-skin-b [data-slot="card"]{border-radius:8px}

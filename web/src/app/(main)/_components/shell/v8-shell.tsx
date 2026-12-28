@@ -58,8 +58,10 @@ export function V8Shell({ children }: { children: ReactNode }) {
   const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath || "/";
   const full = isFullBleed(pathname);
   const group = GROUP_RIBBONS.find((g) => g.match(pathname));
+  // 弱点/发现模块暗色下走 Horizon3 皮肤 B（深海蓝）
+  const skinB = pathname === "/function/findings" || pathname.startsWith("/function/findings/");
   return (
-    <div className="flex min-h-svh flex-col bg-background text-foreground">
+    <div className={cn("flex min-h-svh flex-col bg-background text-foreground", skinB && "hz-skin-b")}>
       <TopNav />
       <div
         className={cn(
