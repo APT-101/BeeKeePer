@@ -301,6 +301,56 @@ function compareTasks(left: Task, right: Task, field: TaskSortField, direction: 
   return -compareTaskIDs(left.id, right.id);
 }
 
+type V8Bar = { label: string; value: number; color: string; onClick?: () => void };
+
+function V8BarCard({ title, rows }: { title: string; rows: V8Bar[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 text-[12px] font-medium text-foreground">{title}</div>
+      <div className="space-y-0.5">
+        {rows.map((row) => {
+          const width = max > 0 ? Math.max(row.value > 0 ? 4 : 0, Math.round((row.value / max) * 100)) : 0;
+          const content = (
+            <>
+              <span className="w-[110px] shrink-0 truncate text-[11.5px] text-muted-foreground" title={row.label}>
+                {row.label}
+              </span>
+              <span className="relative h-3.5 flex-1 overflow-hidden rounded-[6px] bg-muted">
+                <span
+                  className="absolute inset-y-0 left-0 rounded-[6px]"
+                  style={{
+                    width: `${width}%`,
+                    background: `linear-gradient(90deg, color-mix(in srgb, ${row.color}, #000 26%), ${row.color} 60%, color-mix(in srgb, ${row.color}, #fff 14%))`,
+                    boxShadow: `0 0 12px -2px ${row.color}`,
+                  }}
+                />
+                <span className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[3px] bg-[rgba(8,12,20,.55)] px-1 text-[9.5px] font-semibold leading-[1.4] text-white">
+                  {row.value}
+                </span>
+              </span>
+            </>
+          );
+          return row.onClick ? (
+            <button
+              key={row.label}
+              type="button"
+              onClick={row.onClick}
+              className="-mx-1 flex w-full items-center gap-3 rounded-[6px] px-1 py-[3px] text-left hover:bg-muted/60"
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={row.label} className="-mx-1 flex items-center gap-3 rounded-[6px] px-1 py-[3px]">
+              {content}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function TasksPage() {
   const [activeTab, setActiveTab] = React.useState("current");
   const [tasks, setTasks] = React.useState<Task[]>([]);
@@ -776,8 +826,124 @@ export default function TasksPage() {
     [movingCategory, refreshCategoriesAndTasks, selectedIds],
   );
 
+  const statusCounts = React.useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const tk of tasks) m[tk.status] = (m[tk.status] ?? 0) + 1;
+    return m;
+  }, [tasks]);
+  const catCounts = React.useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const tk of tasks) {
+      const name = tk.category_name || t("未分类");
+      m[name] = (m[name] ?? 0) + 1;
+    }
+    return Object.entries(m)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4);
+  }, [tasks]);
+  const progressBuckets = React.useMemo(() => {
+    let done = 0;
+    let partial = 0;
+    let none = 0;
+    for (const tk of tasks) {
+      const total = tk.goals_total ?? 0;
+      const met = tk.goals_met ?? 0;
+      if (total === 0) none += 1;
+      else if (met >= total) done += 1;
+      else partial += 1;
+    }
+    return [
+      { label: "目标全部达成", value: done, color: "#2FE0C0" },
+      { label: "进行中", value: partial, color: "#38BDF8" },
+      { label: "无目标", value: none, color: "#7B5CF0" },
+    ];
+  }, [tasks]);
+  const statusColor = (s: string) =>
+    s === "running" ? "#38BDF8" : s === "done" ? "#2FE0C0" : s === "timeout" ? "#EAB308" : s === "failed" ? "#E02A3C" : "#7B5CF0";
+  const statusRows: V8Bar[] = ["running", "done", "timeout", "failed"].map((s) => ({
+    label: STATUS_OPTIONS.find((o) => o.value === s)?.label ?? s,
+    value: statusCounts[s] ?? 0,
+    color: statusColor(s),
+    onClick: () => setStatusFilter(s as TaskStatus),
+  }));
+
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
+    <>
+      <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 pb-3 md:-mx-6 md:px-6">
+        <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+          Summary
+        </span>
+        {(
+          [
+            { key: "all" as const, label: t("全部"), value: tasks.length },
+            { key: "running" as const, label: t("进行中"), value: statusCounts.running ?? 0 },
+            { key: "done" as const, label: t("已完成"), value: statusCounts.done ?? 0 },
+            { key: "timeout" as const, label: t("超时"), value: statusCounts.timeout ?? 0 },
+          ] as const
+        ).map((chip) => {
+          const active = statusFilter === chip.key;
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => setStatusFilter(chip.key)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+              )}
+            >
+              {chip.label}
+              <b className={cn("font-semibold", active ? "text-primary-foreground" : "text-foreground")}>{chip.value}</b>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-[20px] font-semibold tracking-tight">{t("任务")}</h1>
+          <p className="mt-1 text-[11.5px] text-muted-foreground">
+            {t("全部评估任务 · 进行中")} {statusCounts.running ?? 0} / {t("完成")} {statusCounts.done ?? 0} / {t("超时")}{" "}
+            {statusCounts.timeout ?? 0}
+          </p>
+        </div>
+      </div>
+
+      <section
+        className="mt-4 mb-4 rounded-[12px] border border-border bg-card p-4 md:p-5"
+        style={{ boxShadow: "var(--v8-card-shadow)" }}
+      >
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,260px)_1fr]">
+          <div className="flex gap-8">
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("任务")}</div>
+              <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight">{tasks.length}</div>
+              <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
+                {`${t("进行中")} ${statusCounts.running ?? 0}`}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("已完成")}</div>
+              <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight">{statusCounts.done ?? 0}</div>
+              <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
+                {`${t("超时")} ${statusCounts.timeout ?? 0}`}
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3 xl:border-l xl:border-border xl:pl-6">
+            <V8BarCard title={t("按状态")} rows={statusRows} />
+            <V8BarCard
+              title={t("按分类")}
+              rows={catCounts.map(([name, n]) => ({ label: name, value: n, color: "#7B5CF0" }))}
+            />
+            <V8BarCard title={t("按目标进度")} rows={progressBuckets} />
+          </div>
+        </div>
+      </section>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
       <TabsList className="mx-4 lg:mx-6">
         <TabsTrigger value="current">{t("当前任务")}</TabsTrigger>
         <TabsTrigger value="archived">{t("已归档")}</TabsTrigger>
@@ -1009,6 +1175,7 @@ export default function TasksPage() {
         <TaskArchivesPanel onChanged={load} />
       </TabsContent>
     </Tabs>
+    </>
   );
 }
 

@@ -129,6 +129,57 @@ const EMPTY_STATS: FindingStats = {
   tasks: [],
 };
 
+type V8Bar = { label: string; value: number; color: string; onClick?: () => void };
+
+function V8BarCard({ title, rows }: { title: string; rows: V8Bar[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 text-[12px] font-medium text-foreground">{title}</div>
+      <div className="space-y-0.5">
+        {rows.length === 0 && <div className="text-[11px] text-muted-foreground">—</div>}
+        {rows.map((row) => {
+          const width = max > 0 ? Math.max(row.value > 0 ? 4 : 0, Math.round((row.value / max) * 100)) : 0;
+          const content = (
+            <>
+              <span className="w-[110px] shrink-0 truncate text-[11.5px] text-muted-foreground" title={row.label}>
+                {row.label}
+              </span>
+              <span className="relative h-3.5 flex-1 overflow-hidden rounded-[6px] bg-muted">
+                <span
+                  className="absolute inset-y-0 left-0 rounded-[6px]"
+                  style={{
+                    width: `${width}%`,
+                    background: `linear-gradient(90deg, color-mix(in srgb, ${row.color}, #000 26%), ${row.color} 60%, color-mix(in srgb, ${row.color}, #fff 14%))`,
+                    boxShadow: `0 0 12px -2px ${row.color}`,
+                  }}
+                />
+                <span className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[3px] bg-[rgba(8,12,20,.55)] px-1 text-[9.5px] font-semibold leading-[1.4] text-white">
+                  {row.value}
+                </span>
+              </span>
+            </>
+          );
+          return row.onClick ? (
+            <button
+              key={row.label}
+              type="button"
+              onClick={row.onClick}
+              className="-mx-1 flex w-full items-center gap-3 rounded-[6px] px-1 py-[3px] text-left hover:bg-muted/60"
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={row.label} className="-mx-1 flex items-center gap-3 rounded-[6px] px-1 py-[3px]">
+              {content}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function FindingsPage() {
   const [view, setView] = React.useState<FindingView>("flat");
   const [severity, setSeverity] = React.useState<"all" | Severity>("all");
@@ -151,6 +202,10 @@ export default function FindingsPage() {
   const [total, setTotal] = React.useState(0);
   const [stats, setStats] = React.useState<FindingStats>(EMPTY_STATS);
   const [statsLoaded, setStatsLoaded] = React.useState(false);
+  const [summary, setSummary] = React.useState<{
+    by_category: Record<string, number>;
+    by_state: Record<string, number>;
+  } | null>(null);
   const [preferencesHydrated, setPreferencesHydrated] = React.useState(false);
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
@@ -598,6 +653,14 @@ export default function FindingsPage() {
         .catch(() => {
           // Keep the previous aggregate snapshot until the next poll.
         });
+      api
+        .findingsSummary()
+        .then((sm) => {
+          if (alive) setSummary({ by_category: sm.by_category, by_state: sm.by_state });
+        })
+        .catch(() => {
+          // 聚合摘要尽力而为
+        });
     };
     load();
     const t = setInterval(load, 5000);
@@ -771,14 +834,38 @@ export default function FindingsPage() {
     }
   }
 
-  const statCards = [
-    { label: t("发现总数"), value: stats.total, icon: BugIcon },
-    { label: "待处理", value: stats.pending, tone: "text-amber-500", icon: ClockIcon },
-    { label: "严重", value: stats.critical, tone: "text-rose-600", icon: ShieldAlertIcon },
-    { label: "高危", value: stats.high, tone: "text-red-500", icon: TriangleAlertIcon },
-    { label: "中危", value: stats.medium, tone: "text-amber-500", icon: TriangleAlertIcon },
-    { label: "低危", value: stats.low, tone: "text-slate-500", icon: InfoIcon },
+  const sevColor = (sev: string) =>
+    sev === "critical" ? "#E02A3C" : sev === "high" ? "#F97316" : sev === "medium" ? "#EAB308" : "#38BDF8";
+  const sevBarRows: V8Bar[] = [
+    { label: "严重", value: stats.critical, color: sevColor("critical"), onClick: () => setSeverity("critical") },
+    { label: "高危", value: stats.high, color: sevColor("high"), onClick: () => setSeverity("high") },
+    { label: "中危", value: stats.medium, color: sevColor("medium"), onClick: () => setSeverity("medium") },
+    { label: "低危", value: stats.low, color: sevColor("low"), onClick: () => setSeverity("low") },
   ];
+  const categoryBarRows: V8Bar[] = Object.entries(summary?.by_category ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name, n]) => ({
+      label: name,
+      value: n,
+      color: "#7B5CF0",
+      onClick: stats.vulnclasses.includes(name) ? () => setVulnclass(name) : undefined,
+    }));
+  const taskBarRows: V8Bar[] = (stats.tasks ?? []).slice(0, 4).map((tk) => ({
+    label: tk.name || tk.description || `#${tk.id}`,
+    value: tk.count,
+    color: "#38BDF8",
+    onClick: () => setTask(String(tk.id)),
+  }));
+  const stateBarRows: V8Bar[] = Object.entries(summary?.by_state ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name, n]) => ({
+      label: name,
+      value: n,
+      color: "#2FE0C0",
+      onClick: FINDING_STATUSES.includes(name as FindingStatus) ? () => setStatus(name as FindingStatus) : undefined,
+    }));
 
   // 导出弹窗里「当前筛选」的条数:两个视图的筛选一致,只是统计口径来源不同。
   // 平铺与资产视图共用 flat 列表状态,分组视图的口径来自组接口的 finding_total。
@@ -836,10 +923,60 @@ export default function FindingsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
+      {/* ribbon：快捷筛选（v8） */}
+      <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 pb-3 md:-mx-6 md:px-6">
+        <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+          Summary
+        </span>
+        {(
+          [
+            { key: "all", label: t("全部发现"), value: stats.total },
+            { key: "critical", label: "严重", value: stats.critical },
+            { key: "high", label: "高危", value: stats.high },
+            { key: "medium", label: "中危", value: stats.medium },
+            { key: "low", label: "低危", value: stats.low },
+          ] as const
+        ).map((chip) => {
+          const active = severity === chip.key;
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => setSeverity(chip.key)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+              )}
+            >
+              {chip.label}
+              <b className={cn("font-semibold", active ? "text-primary-foreground" : "text-foreground")}>
+                {chip.value}
+              </b>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setStatus(status === "pending" ? "all" : "pending")}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
+            status === "pending"
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+          )}
+        >
+          待处理
+          <b className={cn("font-semibold", status === "pending" ? "text-primary-foreground" : "text-foreground")}>
+            {stats.pending}
+          </b>
+        </button>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("发现")}</h1>
-          <p className="text-muted-foreground text-sm">{t("跨任务漏洞汇总")}</p>
+          <h1 className="text-[20px] font-semibold tracking-tight">{t("发现")}</h1>
+          <p className="mt-1 text-[11.5px] text-muted-foreground">{t("跨任务漏洞汇总")}</p>
         </div>
         <Tabs value={view} onValueChange={(v) => setView(v as FindingView)}>
           <TabsList>
@@ -850,22 +987,35 @@ export default function FindingsPage() {
         </Tabs>
       </div>
       <div className="flex flex-1 flex-col gap-4 md:gap-6">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {statCards.map((stat) => {
-            const StatIcon = stat.icon;
-            return (
-              <Card key={stat.label} className="gap-1 py-4">
-                <CardHeader className="px-4">
-                  <CardDescription>{stat.label}</CardDescription>
-                  <CardTitle className={cn("flex items-center gap-2 text-2xl tabular-nums", stat.tone)}>
-                    <StatIcon className="size-5" aria-hidden="true" />
-                    {stat.value}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            );
-          })}
-        </div>
+        <section
+          className="rounded-[12px] border border-border bg-card p-4 md:p-5"
+          style={{ boxShadow: "var(--v8-card-shadow)" }}
+        >
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,260px)_1fr]">
+            <div className="flex gap-8">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("发现")}</div>
+                <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight">{stats.total}</div>
+                <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
+                  {`严重 ${stats.critical} · 高危 ${stats.high}`}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">待处理</div>
+                <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight">{stats.pending}</div>
+                <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
+                  {`中危 ${stats.medium} · 低危 ${stats.low}`}
+                </div>
+              </div>
+            </div>
+            <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4 xl:border-l xl:border-border xl:pl-6">
+              <V8BarCard title={t("按严重度")} rows={sevBarRows} />
+              <V8BarCard title={t("按类型")} rows={categoryBarRows} />
+              <V8BarCard title={t("按任务")} rows={taskBarRows} />
+              <V8BarCard title={t("按状态")} rows={stateBarRows} />
+            </div>
+          </div>
+        </section>
 
         <div className="flex flex-wrap items-center gap-2">
           <InputGroup className="w-full sm:w-72">
