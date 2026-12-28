@@ -71,7 +71,7 @@ export function V8Shell({ children }: { children: ReactNode }) {
       >
         {group && (
           <div className="hz-ribbon -mx-4 mb-4 md:-mx-6 md:px-6">
-            <span className="hz-chip on">Summary</span>
+            <span className="hz-chip">Summary</span>
             {group.items.map((it) => (
               <Link
                 key={it.url}

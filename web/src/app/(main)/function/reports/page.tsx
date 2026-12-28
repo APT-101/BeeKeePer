@@ -56,9 +56,8 @@ export default function ReportManagePage() {
   return (
     <div>
       <div className="hz-ribbon -mx-4 md:-mx-6">
-        <span className="hz-chip on">
-          Summary
-        </span>
+        <span className="hz-chip">
+          Summary</span>
         {chips.map((c) => {
           const active = tab === c.key;
           return (

@@ -874,9 +874,8 @@ export default function TasksPage() {
   return (
     <>
       <div className="hz-ribbon -mx-4 md:-mx-6">
-        <span className="hz-chip on">
-          Summary
-        </span>
+        <span className="hz-chip">
+          Summary</span>
         {(
           [
             { key: "current" as const, label: t("当前任务") },

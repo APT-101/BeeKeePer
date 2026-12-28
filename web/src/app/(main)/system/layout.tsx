@@ -27,7 +27,7 @@ export default function SystemLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="hz-ribbon -mx-4 mb-4 md:-mx-6">
-        <span className="hz-chip on">Summary</span>
+        <span className="hz-chip">Summary</span>
         {ITEMS.map((it) => (
           <Link
             key={it.id}
