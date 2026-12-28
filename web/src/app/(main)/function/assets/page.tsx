@@ -338,16 +338,32 @@ export default function AssetsPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-4">
-        <div className="overflow-x-auto overflow-y-hidden">
-          <TabsList variant="line">
-            {TABS.map((t) => (
-              <TabsTrigger key={t.key} value={t.key}>
-                <t.icon className="size-3.5" />
-                {t.label}
-                <span className="ml-1 tabular-nums text-muted-foreground">{tabCounts[t.key]}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto border-b border-border px-1 pb-3">
+          <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+            Summary
+          </span>
+          {TABS.map((item) => {
+            const active = tab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setTab(item.key)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+                )}
+              >
+                <item.icon className="size-3.5" />
+                {item.label}
+                <b className={cn("font-semibold tabular-nums", active ? "text-primary-foreground" : "text-foreground")}>
+                  {tabCounts[item.key]}
+                </b>
+              </button>
+            );
+          })}
         </div>
 
         {/* 企业 */}
