@@ -131,30 +131,34 @@ const EMPTY_STATS: FindingStats = {
 
 type V8Bar = { label: string; value: number; color: string; onClick?: () => void };
 
-function V8BarCard({ title, rows }: { title: string; rows: V8Bar[] }) {
+const V8_HUES: Record<string, { bar: string; val: string }> = {
+  red: { bar: "linear-gradient(90deg,#CB2B33,#E4556A)", val: "#EE5568" },
+  purple: { bar: "linear-gradient(90deg,#4E0E90,#AF6AF4)", val: "#B26DF4" },
+  yellow: { bar: "linear-gradient(90deg,#F8D648,#FDF36B)", val: "#D8A63E" },
+  blue: { bar: "linear-gradient(90deg,#265DDB,#56BFF9)", val: "#55BCF8" },
+};
+
+function V8BarCard({ title, rows, hue = "red" }: { title: string; rows: V8Bar[]; hue?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
+  const h = V8_HUES[hue] ?? V8_HUES.red;
   return (
-    <div className="min-w-0">
-      <div className="mb-2 text-[12px] font-medium text-foreground">{title}</div>
-      <div className="space-y-0.5">
+    <div className="min-w-0 rounded-[10px] bg-card px-4 py-3.5" style={{ boxShadow: "var(--v8-card-shadow)" }}>
+      <div className="text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{title}</div>
+      <div className="mt-3 flex flex-col gap-2">
         {rows.length === 0 && <div className="text-[11px] text-muted-foreground">—</div>}
         {rows.map((row) => {
-          const width = max > 0 ? Math.max(row.value > 0 ? 4 : 0, Math.round((row.value / max) * 100)) : 0;
+          const pct = max > 0 ? Math.max(0, row.value / max) : 0;
           const content = (
             <>
-              <span className="w-[110px] shrink-0 truncate text-[11.5px] text-muted-foreground" title={row.label}>
+              <span className="w-[96px] shrink-0 truncate text-right text-[12.5px] leading-[1.15] text-[#C9D3E4]" title={row.label}>
                 {row.label}
               </span>
-              <span className="relative h-3.5 flex-1 overflow-hidden rounded-[6px] bg-muted">
+              <span className="flex h-full min-w-0 flex-1 items-center gap-2">
                 <span
-                  className="absolute inset-y-0 left-0 rounded-[6px]"
-                  style={{
-                    width: `${width}%`,
-                    background: `linear-gradient(90deg, color-mix(in srgb, ${row.color}, #000 26%), ${row.color} 60%, color-mix(in srgb, ${row.color}, #fff 14%))`,
-                    boxShadow: `0 0 12px -2px ${row.color}`,
-                  }}
+                  className="h-full rounded-[10px]"
+                  style={{ width: `calc((100% - 48px) * ${pct})`, background: h.bar }}
                 />
-                <span className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[3px] bg-[rgba(8,12,20,.55)] px-1 text-[9.5px] font-semibold leading-[1.4] text-white">
+                <span className="shrink-0 text-[18px] font-bold leading-none" style={{ color: h.val }}>
                   {row.value}
                 </span>
               </span>
@@ -165,12 +169,12 @@ function V8BarCard({ title, rows }: { title: string; rows: V8Bar[] }) {
               key={row.label}
               type="button"
               onClick={row.onClick}
-              className="-mx-1 flex w-full items-center gap-3 rounded-[6px] px-1 py-[3px] text-left hover:bg-muted/60"
+              className="-mx-1 flex h-[27px] w-full items-center gap-2 rounded-[6px] px-1 text-left hover:bg-muted/60"
             >
               {content}
             </button>
           ) : (
-            <div key={row.label} className="-mx-1 flex items-center gap-3 rounded-[6px] px-1 py-[3px]">
+            <div key={row.label} className="-mx-1 flex h-[27px] items-center gap-2 rounded-[6px] px-1">
               {content}
             </div>
           );
@@ -987,32 +991,29 @@ export default function FindingsPage() {
         </Tabs>
       </div>
       <div className="flex flex-1 flex-col gap-4 md:gap-6">
-        <section
-          className="rounded-[12px] border border-border bg-card p-4 md:p-5"
-          style={{ boxShadow: "var(--v8-card-shadow)" }}
-        >
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,260px)_1fr]">
-            <div className="flex gap-8">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("发现")}</div>
-                <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight">{stats.total}</div>
-                <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
-                  {`严重 ${stats.critical} · 高危 ${stats.high}`}
-                </div>
+        <section className="mb-0">
+          <div className="flex flex-col gap-[13px] xl:flex-row">
+            <div className="flex w-full shrink-0 flex-row gap-[13px] xl:w-[197px] xl:flex-col">
+              <div
+                className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[115px]"
+                style={{ boxShadow: "var(--v8-card-shadow)" }}
+              >
+                <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{t("发现")}</div>
+                <div className="mt-3 text-[40px] font-bold leading-none tracking-[-.02em] text-white">{stats.total}</div>
               </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">待处理</div>
-                <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight">{stats.pending}</div>
-                <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
-                  {`中危 ${stats.medium} · 低危 ${stats.low}`}
-                </div>
+              <div
+                className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[91px]"
+                style={{ boxShadow: "var(--v8-card-shadow)" }}
+              >
+                <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">待处理</div>
+                <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-white">{stats.pending}</div>
               </div>
             </div>
-            <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4 xl:border-l xl:border-border xl:pl-6">
-              <V8BarCard title={t("按严重度")} rows={sevBarRows} />
-              <V8BarCard title={t("按类型")} rows={categoryBarRows} />
-              <V8BarCard title={t("按任务")} rows={taskBarRows} />
-              <V8BarCard title={t("按状态")} rows={stateBarRows} />
+            <div className="grid flex-1 grid-cols-1 gap-[13px] sm:grid-cols-2 xl:grid-cols-4">
+              <V8BarCard title={t("按严重度")} rows={sevBarRows} hue="red" />
+              <V8BarCard title={t("按类型")} rows={categoryBarRows} hue="purple" />
+              <V8BarCard title={t("按任务")} rows={taskBarRows} hue="blue" />
+              <V8BarCard title={t("按状态")} rows={stateBarRows} hue="yellow" />
             </div>
           </div>
         </section>

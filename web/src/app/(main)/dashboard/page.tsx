@@ -41,34 +41,42 @@ function barStyle(color: string): React.CSSProperties {
   };
 }
 
+const HUE: Record<string, { bar: string; val: string }> = {
+  red: { bar: "linear-gradient(90deg,#CB2B33,#E4556A)", val: "#EE5568" },
+  purple: { bar: "linear-gradient(90deg,#4E0E90,#AF6AF4)", val: "#B26DF4" },
+  yellow: { bar: "linear-gradient(90deg,#F8D648,#FDF36B)", val: "#D8A63E" },
+  blue: { bar: "linear-gradient(90deg,#265DDB,#56BFF9)", val: "#55BCF8" },
+};
+
 function BarRow({
   label,
   value,
   max,
-  color,
+  hue,
   href,
 }: {
   label: string;
   value: number;
   max: number;
-  color: string;
+  hue: string;
   href?: string;
 }) {
-  const width = max > 0 ? Math.max(value > 0 ? 4 : 0, Math.round((value / max) * 100)) : 0;
+  const pct = max > 0 ? Math.max(0, value / max) : 0;
+  const h = HUE[hue] ?? HUE.red;
   const inner = (
     <>
-      <span className="w-[128px] shrink-0 truncate text-[11.5px] text-muted-foreground" title={label}>
+      <span className="w-[96px] shrink-0 truncate text-right text-[12.5px] leading-[1.15] text-[#C9D3E4]" title={label}>
         {label}
       </span>
-      <span className="relative h-3.5 flex-1 overflow-hidden rounded-[6px] bg-muted">
-        <span className="absolute inset-y-0 left-0 rounded-[6px]" style={{ width: `${width}%`, ...barStyle(color) }} />
-        <span className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[3px] bg-[rgba(8,12,20,.55)] px-1 text-[9.5px] font-semibold leading-[1.4] text-white">
+      <span className="flex h-full min-w-0 flex-1 items-center gap-2">
+        <span className="h-full rounded-[10px]" style={{ width: `calc((100% - 48px) * ${pct})`, background: h.bar }} />
+        <span className="shrink-0 text-[18px] font-bold leading-none" style={{ color: h.val }}>
           {value}
         </span>
       </span>
     </>
   );
-  const cls = "flex items-center gap-3 rounded-[6px] px-1 py-[3px] -mx-1";
+  const cls = "-mx-1 flex h-[27px] items-center gap-2 rounded-[6px] px-1";
   return href ? (
     <Link href={href} className={cn(cls, "hover:bg-muted/60")}>
       {inner}
@@ -81,17 +89,19 @@ function BarRow({
 function BarCard({
   title,
   rows,
+  hue = "red",
 }: {
   title: string;
-  rows: { label: string; value: number; color: string; href?: string }[];
+  rows: { label: string; value: number; color?: string; href?: string }[];
+  hue?: string;
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <div className="min-w-0">
-      <div className="mb-2 text-[12px] font-medium text-foreground">{title}</div>
-      <div className="space-y-0.5">
+    <div className="min-w-0 rounded-[10px] bg-card px-4 py-3.5" style={{ boxShadow: "var(--v8-card-shadow)" }}>
+      <div className="text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{title}</div>
+      <div className="mt-3 flex flex-col gap-2">
         {rows.map((r) => (
-          <BarRow key={r.label} label={r.label} value={r.value} max={max} color={r.color} href={r.href} />
+          <BarRow key={r.label} label={r.label} value={r.value} max={max} hue={hue} href={r.href} />
         ))}
       </div>
     </div>
@@ -528,37 +538,36 @@ export default function DashboardPage() {
         </div>
       ) : (
         <>
-          {/* stat band */}
-          <section
-            className="mb-4 rounded-[12px] border border-border bg-card p-4 md:p-5"
-            style={{ boxShadow: "var(--v8-card-shadow)" }}
-          >
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,260px)_1fr]">
-              <div className="flex gap-8">
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("发现")}</div>
-                  <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight text-foreground">
-                    {total}
+          {/* stat band：左 2 张纵向统计卡 + 右 4 张单色相分布卡（Horizon3 规范） */}
+          <section className="mb-4">
+            <div className="flex flex-col gap-[13px] xl:flex-row">
+              <div className="flex w-full shrink-0 flex-row gap-[13px] xl:w-[197px] xl:flex-col">
+                <div
+                  className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[115px]"
+                  style={{ boxShadow: "var(--v8-card-shadow)" }}
+                >
+                  <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">
+                    {t("发现")}
                   </div>
-                  <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
-                    {`${t("待验证")} ${byState.pending ?? 0} · ${t("确认")} ${byState.confirmed ?? 0}`}
-                  </div>
+                  <div className="mt-3 text-[40px] font-bold leading-none tracking-[-.02em] text-white">{total}</div>
                 </div>
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("资产节点")}</div>
-                  <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight text-foreground">
-                    {assetTotal}
+                <div
+                  className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[91px]"
+                  style={{ boxShadow: "var(--v8-card-shadow)" }}
+                >
+                  <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">
+                    {t("资产节点")}
                   </div>
-                  <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
-                    {`${t("任务")} ${tasks.length}`}
+                  <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-white">
+                    {assetTotal}
                   </div>
                 </div>
               </div>
-              <div className="grid gap-x-6 gap-y-5 pl-0 sm:grid-cols-2 xl:grid-cols-4 xl:border-l xl:border-border xl:pl-6">
-                <BarCard title={t("按严重度")} rows={sevRows.map(({ key, ...r }) => r)} />
-                <BarCard title={t("按类型")} rows={categoryRows} />
-                <BarCard title={t("按任务")} rows={taskRows} />
-                <BarCard title={t("按状态")} rows={stateRows} />
+              <div className="grid flex-1 grid-cols-1 gap-[13px] sm:grid-cols-2 xl:grid-cols-4">
+                <BarCard title={t("按严重度")} rows={sevRows.map(({ key, ...r }) => r)} hue="red" />
+                <BarCard title={t("按类型")} rows={categoryRows} hue="purple" />
+                <BarCard title={t("按任务")} rows={taskRows} hue="blue" />
+                <BarCard title={t("按状态")} rows={stateRows} hue="yellow" />
               </div>
             </div>
           </section>
