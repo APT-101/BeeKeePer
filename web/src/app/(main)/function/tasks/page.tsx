@@ -879,25 +879,19 @@ export default function TasksPage() {
         </span>
         {(
           [
-            { key: "all" as const, label: t("全部"), value: tasks.length },
-            { key: "running" as const, label: t("进行中"), value: statusCounts.running ?? 0 },
-            { key: "done" as const, label: t("已完成"), value: statusCounts.done ?? 0 },
-            { key: "timeout" as const, label: t("超时"), value: statusCounts.timeout ?? 0 },
+            { key: "current" as const, label: t("当前任务") },
+            { key: "archived" as const, label: t("已归档") },
           ] as const
-        ).map((chip) => {
-          const active = statusFilter === chip.key;
-          return (
-            <button
-              key={chip.key}
-              type="button"
-              onClick={() => setStatusFilter(chip.key)}
-              className={cn("hz-chip", active && "on")}
-            >
-              {chip.label}
-              <em>{chip.value}</em>
-            </button>
-          );
-        })}
+        ).map((chip) => (
+          <button
+            key={chip.key}
+            type="button"
+            onClick={() => setActiveTab(chip.key)}
+            className={cn("hz-chip", activeTab === chip.key && "on")}
+          >
+            {chip.label}
+          </button>
+        ))}
         <Link prefetch={false} href="/system/intercept/approvals" className="hz-chip">
           审批记录
         </Link>
@@ -948,10 +942,6 @@ export default function TasksPage() {
       </section>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
-      <TabsList className="mx-4 lg:mx-6">
-        <TabsTrigger value="current">{t("当前任务")}</TabsTrigger>
-        <TabsTrigger value="archived">{t("已归档")}</TabsTrigger>
-      </TabsList>
       <TabsContent value="current">
         <Card>
           <CardContent className="flex flex-col gap-4 px-0 pt-6">

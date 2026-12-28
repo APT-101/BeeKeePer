@@ -387,7 +387,7 @@ body{
 
 
 /* ===== P2: default tabs -> v8 underline ===== */
-[data-slot="tabs-list"][data-variant="default"]{background:transparent!important;padding:0!important;height:auto!important;gap:14px!important;border-bottom:1px solid var(--border);border-radius:0!important;justify-content:flex-start!important;width:100%}
+[data-slot="tabs-list"][data-variant="default"]{background:transparent!important;padding:0!important;height:auto!important;gap:14px!important;border-bottom:1px solid var(--border);border-radius:0!important;justify-content:flex-start!important;width:auto!important;max-width:100%}
 [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]{border:0!important;background:transparent!important;box-shadow:none!important;height:34px;padding:0 2px!important;font-weight:500;color:var(--muted-foreground);border-radius:0!important}
 [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"]{color:var(--foreground)!important;box-shadow:inset 0 -2px 0 var(--primary)!important}
 
