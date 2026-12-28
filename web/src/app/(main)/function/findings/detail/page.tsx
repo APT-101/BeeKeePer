@@ -170,6 +170,21 @@ function FindingDetailInner() {
           <TabsTrigger value="overview">{t("概览")}</TabsTrigger>
           <TabsTrigger value="lineage">{t("链路图")}</TabsTrigger>
         </TabsList>
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          {[
+            { label: "严重度", value: finding.severity || "—" },
+            { label: "状态", value: finding.status || "—" },
+            { label: "关联流量", value: String(finding.traffic_count ?? 0) },
+            { label: "证据版本", value: String(finding.evidence_version ?? 0) },
+          ].map((c) => (
+            <span
+              key={c.label}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground"
+            >
+              {c.label} <b className="font-semibold text-foreground">{c.value}</b>
+            </span>
+          ))}
+        </div>
       </header>
 
       {/* Tab content */}
