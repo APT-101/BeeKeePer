@@ -1018,7 +1018,7 @@ export default function FindingsPage() {
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mb-1 flex min-h-[57px] flex-wrap items-center gap-2 rounded-[10px] bg-card px-2 py-2">
           <InputGroup className="w-full sm:w-72">
             <InputGroupInput
               type="search"
