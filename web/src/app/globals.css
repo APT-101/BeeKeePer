@@ -458,3 +458,12 @@ html.dark{
 .dark ::-webkit-scrollbar-track{background:#11161F}
 .dark ::-webkit-scrollbar-thumb{background:#4D79B8;border-radius:4px}
 .dark body{font-size:13px;line-height:1.33}
+
+
+/* ===== Horizon3 subbar / chip ===== */
+.hz-ribbon{display:flex;align-items:center;gap:0;height:44px;background:var(--card);border-bottom:2px solid var(--border);padding:0 16px;overflow-x:auto}
+.hz-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--foreground);white-space:nowrap;flex:none}
+.hz-chip:hover{background:color-mix(in srgb,var(--foreground) 8%,transparent)}
+.hz-chip.on{background:var(--primary);color:var(--primary-foreground);font-weight:700;height:31px;padding:0 14px}
+.hz-chip em{font-style:normal;font-weight:600;color:var(--muted-foreground)}
+.hz-chip.on em{color:inherit}

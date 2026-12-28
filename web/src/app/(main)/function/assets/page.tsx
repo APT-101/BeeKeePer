@@ -338,8 +338,8 @@ export default function AssetsPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-4">
-        <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto border-b border-border px-1 pb-3">
-          <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+        <div className="hz-ribbon">
+          <span className="hz-chip on">
             Summary
           </span>
           {TABS.map((item) => {
@@ -349,18 +349,11 @@ export default function AssetsPage() {
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
-                )}
+                className={cn("hz-chip", active && "on")}
               >
                 <item.icon className="size-3.5" />
                 {item.label}
-                <b className={cn("font-semibold tabular-nums", active ? "text-primary-foreground" : "text-foreground")}>
-                  {tabCounts[item.key]}
-                </b>
+                <em>{tabCounts[item.key]}</em>
               </button>
             );
           })}

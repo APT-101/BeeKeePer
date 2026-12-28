@@ -476,23 +476,15 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto w-full max-w-[1680px]">
       {/* ribbon */}
-      <div className="-mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 pb-3 md:-mx-6 md:px-6">
+      <div className="hz-ribbon -mx-4 mb-4 md:-mx-6">
         {ribbonChips.map((c) =>
           c.href ? (
-            <Link
-              key={c.label}
-              prefetch={false}
-              href={c.href}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border bg-card px-3 py-1.5 text-[12px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
-            >
+            <Link key={c.label} prefetch={false} href={c.href} className="hz-chip">
               {c.label}
-              {typeof c.value === "number" && <b className="font-semibold text-foreground">{c.value}</b>}
+              {typeof c.value === "number" && <em>{c.value}</em>}
             </Link>
           ) : (
-            <span
-              key={c.label}
-              className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground"
-            >
+            <span key={c.label} className="hz-chip on">
               {c.label}
             </span>
           ),

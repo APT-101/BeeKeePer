@@ -928,8 +928,8 @@ export default function FindingsPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       {/* ribbon：快捷筛选（v8） */}
-      <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 pb-3 md:-mx-6 md:px-6">
-        <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+      <div className="hz-ribbon -mx-4 md:-mx-6">
+        <span className="hz-chip on">
           Summary
         </span>
         {(
@@ -947,34 +947,20 @@ export default function FindingsPage() {
               key={chip.key}
               type="button"
               onClick={() => setSeverity(chip.key)}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
-              )}
+              className={cn("hz-chip", active && "on")}
             >
               {chip.label}
-              <b className={cn("font-semibold", active ? "text-primary-foreground" : "text-foreground")}>
-                {chip.value}
-              </b>
+              <em>{chip.value}</em>
             </button>
           );
         })}
         <button
           type="button"
           onClick={() => setStatus(status === "pending" ? "all" : "pending")}
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
-            status === "pending"
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
-          )}
+          className={cn("hz-chip", status === "pending" && "on")}
         >
           待处理
-          <b className={cn("font-semibold", status === "pending" ? "text-primary-foreground" : "text-foreground")}>
-            {stats.pending}
-          </b>
+          <em>{stats.pending}</em>
         </button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -873,8 +873,8 @@ export default function TasksPage() {
 
   return (
     <>
-      <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 pb-3 md:-mx-6 md:px-6">
-        <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+      <div className="hz-ribbon -mx-4 md:-mx-6">
+        <span className="hz-chip on">
           Summary
         </span>
         {(
@@ -891,15 +891,10 @@ export default function TasksPage() {
               key={chip.key}
               type="button"
               onClick={() => setStatusFilter(chip.key)}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
-              )}
+              className={cn("hz-chip", active && "on")}
             >
               {chip.label}
-              <b className={cn("font-semibold", active ? "text-primary-foreground" : "text-foreground")}>{chip.value}</b>
+              <em>{chip.value}</em>
             </button>
           );
         })}

@@ -55,8 +55,8 @@ export default function ReportManagePage() {
   ];
   return (
     <div className="p-4 md:p-6">
-      <div className="mb-3 flex items-center gap-1.5 overflow-x-auto border-b border-border pb-3">
-        <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+      <div className="hz-ribbon mb-3 -mx-4 px-4 md:-mx-6 md:px-6">
+        <span className="hz-chip on">
           Summary
         </span>
         {chips.map((c) => {
@@ -66,12 +66,7 @@ export default function ReportManagePage() {
               key={c.key}
               type="button"
               onClick={() => setTab(c.key)}
-              className={cn(
-                "inline-flex shrink-0 items-center rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
-              )}
+              className={cn("hz-chip", active && "on")}
             >
               {c.label}
             </button>
