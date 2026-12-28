@@ -45,6 +45,7 @@ export default function LogsPage() {
   const [loadingHistory, setLoadingHistory] = React.useState(false);
   const [hasMore, setHasMore] = React.useState(false);
   const bottom = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
   const stick = React.useRef(true);
   const pausedRef = React.useRef(false);
   pausedRef.current = paused;
@@ -127,7 +128,11 @@ export default function LogsPage() {
   }, [lines, q, level]);
 
   React.useEffect(() => {
-    if (stick.current && !paused) bottom.current?.scrollIntoView();
+    // 只滚动日志容器自身；scrollIntoView 会连带滚动 window，页面被顶上去与顶栏重叠。
+    if (stick.current && !paused) {
+      const el = listRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    }
   }, [filtered, paused]);
 
   const counts = React.useMemo(() => {
@@ -186,6 +191,7 @@ export default function LogsPage() {
         </div>
 
         <div
+          ref={listRef}
           onScroll={(e) => {
             const el = e.currentTarget;
             stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
