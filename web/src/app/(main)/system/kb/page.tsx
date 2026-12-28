@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 
@@ -127,7 +127,7 @@ export default function KBPage() {
   const totalEntries = Object.values(stats).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="flex flex-col gap-4">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">{t("知识库")}</h1>

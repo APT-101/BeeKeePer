@@ -54,8 +54,8 @@ export default function ReportManagePage() {
     { key: "company", label: t("企业档案") },
   ];
   return (
-    <div className="p-4 md:p-6">
-      <div className="hz-ribbon mb-3 -mx-4 px-4 md:-mx-6 md:px-6">
+    <div>
+      <div className="hz-ribbon -mx-4 md:-mx-6">
         <span className="hz-chip on">
           Summary
         </span>

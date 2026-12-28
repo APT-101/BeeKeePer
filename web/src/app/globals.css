@@ -472,3 +472,8 @@ html.dark{
 /* ===== Horizon3 page title ===== */
 .dark h1.text-xl{font-size:16.5px!important;font-weight:700!important;letter-spacing:-.01em}
 .dark h1.text-2xl{font-size:20px!important;font-weight:700!important}
+
+
+/* ===== unified page header (position/scale) ===== */
+.hz-ribbon{margin-bottom:16px}
+h1.text-xl,.dark h1.text-xl{font-size:20px!important;font-weight:700!important;letter-spacing:-.01em}
