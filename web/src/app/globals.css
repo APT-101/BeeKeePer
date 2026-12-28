@@ -467,3 +467,8 @@ html.dark{
 .hz-chip.on{background:var(--primary);color:var(--primary-foreground);font-weight:700;height:31px;padding:0 14px}
 .hz-chip em{font-style:normal;font-weight:600;color:var(--muted-foreground)}
 .hz-chip.on em{color:inherit}
+
+
+/* ===== Horizon3 page title ===== */
+.dark h1.text-xl{font-size:16.5px!important;font-weight:700!important;letter-spacing:-.01em}
+.dark h1.text-2xl{font-size:20px!important;font-weight:700!important}
