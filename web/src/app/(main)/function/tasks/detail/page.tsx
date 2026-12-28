@@ -410,6 +410,22 @@ function TaskDetailInner() {
           </Button>
         </div>
         <p className="line-clamp-2 max-w-2xl text-xs text-muted-foreground" title={task.goal}>{task.goal}</p>
+        {/* v8 ribbon: 任务关键指标 */}
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          {[
+            { label: "目标", value: `${task.goals_met ?? 0}/${task.goals_total ?? 0}` },
+            { label: "运行中 worker", value: String(task.in_flight ?? 0) },
+            { label: "状态", value: engineMode },
+            { label: "LLM", value: task.llm_failover_state || "default" },
+          ].map((c) => (
+            <span
+              key={c.label}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground"
+            >
+              {c.label} <b className="font-semibold text-foreground">{c.value}</b>
+            </span>
+          ))}
+        </div>
         {/* Tabs */}
         <div className="flex min-w-0 items-center gap-2">
           <div className="no-scrollbar min-w-0 overflow-x-auto">
