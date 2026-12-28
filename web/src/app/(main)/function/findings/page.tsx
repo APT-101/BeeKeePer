@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 
@@ -926,7 +926,7 @@ export default function FindingsPage() {
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 md:gap-6">
+    <div className="flex flex-1 flex-col gap-4">
       {/* ribbon：快捷筛选（v8） */}
       <div className="hz-ribbon -mx-4 md:-mx-6">
         <span className="hz-chip on">
@@ -976,7 +976,7 @@ export default function FindingsPage() {
           </TabsList>
         </Tabs>
       </div>
-      <div className="flex flex-1 flex-col gap-4 md:gap-6">
+      <div className="flex flex-1 flex-col gap-4">
         <section className="mb-0">
           <div className="flex flex-col gap-[13px] xl:flex-row">
             <div className="flex w-full shrink-0 flex-row gap-[13px] xl:w-[197px] xl:flex-col">

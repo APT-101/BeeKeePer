@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 
@@ -317,7 +317,7 @@ export default function AssetsPage() {
 
   return (
     <div className="flex h-[calc(100vh-6rem)] min-h-0 flex-col gap-4">
-      <div className="hz-ribbon -mx-4 md:-mx-6">
+      <div className="hz-ribbon -mx-4 md:-mx-6" style={{ marginBottom: 0 }}>
         <span className="hz-chip on">Summary</span>
         {TABS.map((item) => {
           const active = tab === item.key;
