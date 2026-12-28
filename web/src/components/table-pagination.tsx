@@ -97,7 +97,7 @@ export function TablePagination({
               ) : (
                 <PaginationItem key={p}>
                   <Button
-                    variant={p === safePage ? "outline" : "ghost"}
+                    variant={p === safePage ? "default" : "ghost"}
                     size="icon-sm"
                     onClick={() => onPageChange(p)}
                     aria-current={p === safePage ? "page" : undefined}
