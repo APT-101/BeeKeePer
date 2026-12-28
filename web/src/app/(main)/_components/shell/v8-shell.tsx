@@ -52,7 +52,10 @@ function isFullBleed(pathname: string) {
 }
 
 export function V8Shell({ children }: { children: ReactNode }) {
-  const pathname = usePathname() || "";
+  // trailingSlash: true 时 usePathname 会带尾部斜杠（/function/tasks/），先归一化再匹配，
+  // 否则 isFullBleed/分组匹配会误判（任务列表会被当成详情页整页无内边距 → 布局溢出）。
+  const rawPath = usePathname() || "";
+  const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath || "/";
   const full = isFullBleed(pathname);
   const group = GROUP_RIBBONS.find((g) => g.match(pathname));
   return (

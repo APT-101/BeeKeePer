@@ -35,10 +35,12 @@ import {
 } from "./nav-config";
 
 function decodePath(pathname: string) {
+  // trailingSlash: true 的导出让 usePathname 可能带尾部斜杠，统一去掉再比较
+  const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
   try {
-    return decodeURIComponent(pathname || "");
+    return strip(decodeURIComponent(pathname || ""));
   } catch {
-    return pathname || "";
+    return strip(pathname || "");
   }
 }
 

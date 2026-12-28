@@ -17,7 +17,8 @@ const ITEMS = [
 ];
 
 export default function SystemLayout({ children }: { children: ReactNode }) {
-  const path = usePathname() || "";
+  const raw = usePathname() || "";
+  const path = raw.length > 1 ? raw.replace(/\/+$/, "") : raw;
   // 审批记录在导航上归「评估任务」，不套系统子模块条
   if (path.startsWith("/system/intercept/approvals")) return <>{children}</>;
   const active = [...ITEMS]
