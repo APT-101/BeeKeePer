@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { cn } from "@/lib/utils";
+
 import { ArrowRightIcon, BuildingIcon, DownloadIcon, FileTextIcon, PlusIcon, TrashIcon, UploadIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,20 +47,44 @@ const CATEGORIES: { value: string; label: string }[] = [
 ];
 
 export default function ReportManagePage() {
+  const [tab, setTab] = React.useState("reports");
+  const chips = [
+    { key: "reports", label: t("报告") },
+    { key: "templates", label: t("模板库") },
+    { key: "company", label: t("企业档案") },
+  ];
   return (
     <div className="p-4 md:p-6">
+      <div className="mb-3 flex items-center gap-1.5 overflow-x-auto border-b border-border pb-3">
+        <span className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground">
+          Summary
+        </span>
+        {chips.map((c) => {
+          const active = tab === c.key;
+          return (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() => setTab(c.key)}
+              className={cn(
+                "inline-flex shrink-0 items-center rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors",
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground",
+              )}
+            >
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
       <div className="mb-4">
-        <h1 className="font-semibold text-xl">{t("报告管理")}</h1>
-        <p className="text-muted-foreground text-sm">
+        <h1 className="font-semibold text-[20px] tracking-tight">{t("报告管理")}</h1>
+        <p className="mt-1 text-muted-foreground text-[11.5px]">
           {t("docx 交付报告：模板库（按测试对象分类）· 生成下载（Word 二次编辑友好）")}
         </p>
       </div>
-      <Tabs defaultValue="reports">
-        <TabsList>
-          <TabsTrigger value="reports">{t("报告")}</TabsTrigger>
-          <TabsTrigger value="templates">{t("模板库")}</TabsTrigger>
-          <TabsTrigger value="company">{t("企业档案")}</TabsTrigger>
-        </TabsList>
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsContent value="reports" className="mt-4">
           <ReportsTab />
         </TabsContent>
