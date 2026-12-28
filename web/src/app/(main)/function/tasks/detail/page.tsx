@@ -430,7 +430,7 @@ function TaskDetailInner() {
         <div className="flex min-w-0 items-center gap-2">
           <div className="no-scrollbar min-w-0 overflow-x-auto">
             <TabsList variant="default" className="min-w-max">
-              {TABS.filter((item) => PRIMARY_TAB_VALUES.has(item.value) || item.value === tab).map((item) => (
+              {TABS.map((item) => (
                 <TabsTrigger key={item.value} value={item.value}>
                   {item.label}
                   {item.value === "intercept" && interceptPendingCount > 0 && (
@@ -442,21 +442,6 @@ function TaskDetailInner() {
               ))}
             </TabsList>
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="shrink-0">
-                更多 ▾
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {TABS.filter((item) => !PRIMARY_TAB_VALUES.has(item.value)).map((item) => (
-                <DropdownMenuItem key={item.value} onSelect={() => setTab(item.value)}>
-                  {item.label}
-                  {item.value === "intercept" && interceptPendingCount > 0 ? ` (${interceptPendingCount})` : ""}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </header>
 
