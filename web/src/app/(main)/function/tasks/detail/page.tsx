@@ -32,7 +32,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -65,6 +70,9 @@ const TABS = [
   { value: "intercept", label: t("拦截审批") },
   { value: "report", label: t("报告") },
 ];
+
+// 主 tab（默认可见）；其余（测试资产/固件组件/固件反编译/资产覆盖图/拦截审批）收进「更多 ▾」。
+const PRIMARY_TAB_VALUES = new Set(["sessions", "overview", "graph", "findings", "retests", "report"]);
 
 function taskProfileIDs(task: Task): string[] {
   if (task.llm_profile_ids && task.llm_profile_ids.length > 0) {
@@ -355,9 +363,8 @@ function TaskDetailInner() {
   return (
     <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
       {/* Top fixed area */}
-      <header className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
+      <header className="z-10 flex flex-col gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
         <div className="flex items-center gap-2">
-          <SidebarTrigger className="-ml-1" />
           <Button asChild variant="ghost" size="icon" className="size-7">
             <Link href="/function/tasks">
               <ArrowLeftIcon />
@@ -404,19 +411,36 @@ function TaskDetailInner() {
         </div>
         <p className="line-clamp-2 max-w-2xl text-xs text-muted-foreground" title={task.goal}>{task.goal}</p>
         {/* Tabs */}
-        <div className="no-scrollbar min-w-0 overflow-x-auto">
-          <TabsList variant="default" className="min-w-max">
-            {TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
-                {t.label}
-                {t.value === "intercept" && interceptPendingCount > 0 && (
-                  <span className="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white">
-                    {interceptPendingCount > 99 ? "99+" : interceptPendingCount}
-                  </span>
-                )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="no-scrollbar min-w-0 overflow-x-auto">
+            <TabsList variant="default" className="min-w-max">
+              {TABS.filter((item) => PRIMARY_TAB_VALUES.has(item.value) || item.value === tab).map((item) => (
+                <TabsTrigger key={item.value} value={item.value}>
+                  {item.label}
+                  {item.value === "intercept" && interceptPendingCount > 0 && (
+                    <span className="ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white">
+                      {interceptPendingCount > 99 ? "99+" : interceptPendingCount}
+                    </span>
+                  )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="shrink-0">
+                更多 ▾
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {TABS.filter((item) => !PRIMARY_TAB_VALUES.has(item.value)).map((item) => (
+                <DropdownMenuItem key={item.value} onSelect={() => setTab(item.value)}>
+                  {item.label}
+                  {item.value === "intercept" && interceptPendingCount > 0 ? ` (${interceptPendingCount})` : ""}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
 
