@@ -100,6 +100,9 @@ export function ThemeBootScript() {
         root.setAttribute("data-sidebar-variant", sidebarVariant);
         root.setAttribute("data-sidebar-collapsible", sidebarCollapsible);
 
+        var density = readLocal("ns5_density");
+        root.setAttribute("data-density", density === "compact" ? "compact" : "comfortable");
+
         root.style.colorScheme = resolvedMode === "dark" ? "dark" : "light";
 
       } catch (e) {

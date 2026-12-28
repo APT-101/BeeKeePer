@@ -198,12 +198,13 @@ export function SearchDialog() {
     <>
       <Button
         onClick={() => handleOpenChange(true)}
-        variant="link"
-        className="px-0! font-normal text-muted-foreground hover:no-underline"
+        variant="outline"
+        size="sm"
+        className="gap-2 text-muted-foreground"
       >
-        <Search data-icon="inline-start" />
-        Search
-        <kbd className="inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px]">
+        <Search className="size-3.5" />
+        <span className="hidden sm:inline">Search</span>
+        <kbd className="ml-1 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px] sm:inline-flex">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>

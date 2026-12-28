@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import * as React from "react";
 
 import { AppSidebar } from "@/app/(main)/_components/sidebar/app-sidebar";
+import { SHELL_EVENT, SHELL_STORAGE_KEY } from "@/app/(main)/_components/shell/nav-config";
+import { V8Shell } from "@/app/(main)/_components/shell/v8-shell";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { auth } from "@/lib/auth";
 import { getClientCookie } from "@/lib/cookie.client";
@@ -57,7 +59,27 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
     PREFERENCE_DEFAULTS.sidebar_collapsible,
   );
 
+  // 新版顶部导航壳（v8）为默认；"ns5-ui-shell"=legacy 时回退旧侧边栏（P0 验证用，P3 后移除）。
+  const [shell, setShell] = React.useState<"v8" | "legacy">("v8");
+  React.useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SHELL_STORAGE_KEY) === "legacy") setShell("legacy");
+    } catch {
+      /* ignore */
+    }
+    const onShell = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail === "v8" || detail === "legacy") setShell(detail);
+    };
+    window.addEventListener(SHELL_EVENT, onShell);
+    return () => window.removeEventListener(SHELL_EVENT, onShell);
+  }, []);
+
   if (!authed) return null;
+
+  if (shell === "v8") {
+    return <V8Shell>{children}</V8Shell>;
+  }
 
   return (
     <SidebarProvider
