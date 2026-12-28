@@ -42,15 +42,6 @@ function decodePath(pathname: string) {
   }
 }
 
-function switchShell(shell: "v8" | "legacy") {
-  try {
-    window.localStorage.setItem(SHELL_STORAGE_KEY, shell);
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new CustomEvent(SHELL_EVENT, { detail: shell }));
-}
-
 export function TopNav() {
   const rawPath = usePathname() || "";
   const path = decodePath(rawPath);
@@ -160,15 +151,6 @@ export function TopNav() {
         <LangSwitch />
         <UpdateBadge />
         <AccountSwitcher users={[currentUser]} />
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => switchShell("legacy")}
-          aria-label="切换经典侧边栏界面"
-          title="经典界面"
-        >
-          <PanelLeft className="size-4" />
-        </Button>
       </div>
     </header>
   );
