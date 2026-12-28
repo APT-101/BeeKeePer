@@ -801,6 +801,19 @@ type FindingSummary struct {
 	Total      int               `json:"total"`
 	BySeverity map[string]int    `json:"by_severity"`
 	Trend      []FindingDayCount `json:"trend"`
+	ByCategory map[string]int    `json:"by_category"` // vulnclass → count
+	ByState    map[string]int    `json:"by_state"`    // triage status → count
+	Flows      []FindingFlow     `json:"flows"`       // task → vulnclass → severity 流向（Sankey 用，Top 120）
+}
+
+// FindingFlow is one aggregated link of the dashboard Sankey: a task contributing
+// findings of a given vulnclass at a given severity.
+type FindingFlow struct {
+	TaskID    int64  `json:"task_id"`
+	Task      string `json:"task"`
+	VulnClass string `json:"vulnclass"`
+	Severity  string `json:"severity"`
+	Count     int    `json:"count"`
 }
 
 // FindingSummary 聚合 findings 表：总数、严重度分布、近 days 天（含今天）每日新增。
@@ -828,6 +841,50 @@ func (d *DB) FindingSummary(days int) (*FindingSummary, error) {
 		}
 	}
 	srows.Close()
+	// 按漏洞类型（vulnclass）计数 —— 仪表盘 By Category 用。
+	out.ByCategory = map[string]int{}
+	crows, err := d.Query(`SELECT COALESCE(NULLIF(vulnclass,''),'(none)'), COUNT(*) FROM findings GROUP BY 1`)
+	if err != nil {
+		return nil, err
+	}
+	for crows.Next() {
+		var name string
+		var n int
+		if err := crows.Scan(&name, &n); err == nil {
+			out.ByCategory[name] = n
+		}
+	}
+	crows.Close()
+	// 按三态/状态（findings.status）计数 —— 仪表盘 By State 用。
+	out.ByState = map[string]int{}
+	strows, err := d.Query(`SELECT COALESCE(NULLIF(status,''),'pending'), COUNT(*) FROM findings GROUP BY 1`)
+	if err != nil {
+		return nil, err
+	}
+	for strows.Next() {
+		var name string
+		var n int
+		if err := strows.Scan(&name, &n); err == nil {
+			out.ByState[name] = n
+		}
+	}
+	strows.Close()
+	// task → vulnclass → severity 流向（Sankey 用，Top 120）。
+	out.Flows = []FindingFlow{}
+	frows, err := d.Query(`SELECT COALESCE(f.task_id,0), COALESCE(NULLIF(t.name,''), NULLIF(t.description,''), ''),
+		COALESCE(NULLIF(f.vulnclass,''),'(none)'), COALESCE(NULLIF(f.severity,''),'unknown'), COUNT(*)
+		FROM findings f LEFT JOIN tasks t ON t.id = f.task_id
+		GROUP BY 1,2,3,4 ORDER BY COUNT(*) DESC LIMIT 120`)
+	if err != nil {
+		return nil, err
+	}
+	for frows.Next() {
+		var flow FindingFlow
+		if err := frows.Scan(&flow.TaskID, &flow.Task, &flow.VulnClass, &flow.Severity, &flow.Count); err == nil {
+			out.Flows = append(out.Flows, flow)
+		}
+	}
+	frows.Close()
 	// 近 N 天趋势：按服务器本地日期分桶（客户端同区，展示一致）。
 	now := time.Now()
 	startDay := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).AddDate(0, 0, -(days - 1))

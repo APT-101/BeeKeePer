@@ -710,11 +710,17 @@ export const api = {
     get<{
       total: number;
       by_severity: Record<string, number> | null;
+      by_category: Record<string, number> | null;
+      by_state: Record<string, number> | null;
+      flows: { task_id: number; task: string; vulnclass: string; severity: string; count: number }[] | null;
       trend: { day: string; n: number }[] | null;
       recent: Finding[] | null;
     }>(`/exploration/findings/summary`).then((r) => ({
       total: r.total ?? 0,
       by_severity: r.by_severity ?? {},
+      by_category: r.by_category ?? {},
+      by_state: r.by_state ?? {},
+      flows: arr(r.flows),
       trend: arr(r.trend),
       recent: arr(r.recent),
     })),

@@ -4,1175 +4,697 @@ import * as React from "react";
 
 import Link from "next/link";
 
-import {
-  ActivityIcon,
-  ArrowUpRightIcon,
-  BugIcon,
-  ClockIcon,
-  NetworkIcon,
-  ShieldCheckIcon,
-  TargetIcon,
-  ZapIcon,
-} from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts";
+import { RefreshCw } from "lucide-react";
 
-import { StatusBadge } from "@/components/status-badge";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import type {
-  Activity,
-  Agent,
-  Finding,
-  InterceptPending,
-  LLMProfile,
-  MCPServer,
-  Settings,
-  SkillItem,
-  Stats,
-  Task,
-  Tool,
-  TrafficExchange,
-  UsageStats,
-} from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import type { Finding, Task, TrafficResp } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-// ── chart constants ───────────────────────────────────────────────────────────
+type Flow = { task_id: number; task: string; vulnclass: string; severity: string; count: number };
 
-const dailyTrendConfig = {
-  input: { label: t("输入"), color: "hsl(217 91% 60%)" },
-  output: { label: t("输出"), color: "hsl(263 70% 60%)" },
-  cacheRead: { label: t("缓存读"), color: "hsl(160 60% 45%)" },
-} satisfies ChartConfig;
-
-// ── helpers ──────────────────────────────────────────────────────────────────
-
-function fmtRel(ts?: string | number): string {
-  if (!ts) return "—";
-  const ms = Date.now() - (typeof ts === "number" ? ts * 1000 : Date.parse(ts as string));
-  const s = Math.floor(ms / 1000);
-  if (s < 60) return `${s}s ${t("前")}`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ${t("前")}`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h 前`;
-  return `${Math.floor(h / 24)}d 前`;
-}
-
-function fmtTokens(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
-  if (n >= 1000) return (n / 1000).toFixed(1) + "k";
-  return String(n);
-}
-
-const ASSET_TYPE_LABELS: Record<string, string> = {
-  root_domain: "根域名",
-  ip: "IP",
-  subdomain: "子域名",
-  app: "应用",
-  service: "服务",
-  endpoint: "端点",
+type Summary = {
+  total: number;
+  by_severity: Record<string, number>;
+  by_category: Record<string, number>;
+  by_state: Record<string, number>;
+  flows: Flow[];
+  recent: Finding[];
 };
 
-const ASSET_COLORS: Record<string, string> = {
-  root_domain: "bg-blue-500",
-  ip: "bg-indigo-400",
-  subdomain: "bg-violet-500",
-  app: "bg-orange-400",
-  service: "bg-cyan-500",
-  endpoint: "bg-emerald-500",
+const SEV_ORDER = ["critical", "high", "medium", "low"] as const;
+const SEV_LABEL: Record<string, string> = { critical: t("严重"), high: t("高危"), medium: t("中危"), low: t("低危") };
+const SEV_COLOR: Record<string, string> = {
+  critical: "#E02A3C",
+  high: "#F97316",
+  medium: "#EAB308",
+  low: "#38BDF8",
 };
+// darker fills for Sankey nodes (white text readable in both themes)
+const SEV_NODE: Record<string, string> = { critical: "#C11B2E", high: "#B45309", medium: "#8A6E00", low: "#0B6B9E" };
 
-function statusColor(code: number): string {
-  if (code < 300) return "text-emerald-500";
-  if (code < 400) return "text-blue-400";
-  if (code < 500) return "text-amber-400";
-  return "text-red-400";
+function barStyle(color: string): React.CSSProperties {
+  return {
+    background: `linear-gradient(90deg, color-mix(in srgb, ${color}, #000 26%), ${color} 60%, color-mix(in srgb, ${color}, #fff 14%))`,
+    boxShadow: `0 0 12px -2px ${color}`,
+  };
 }
 
-function statusBg(code: number): string {
-  if (code < 300) return "bg-emerald-500";
-  if (code < 400) return "bg-blue-400";
-  if (code < 500) return "bg-amber-400";
-  return "bg-red-400";
-}
-
-// ── sub-components ────────────────────────────────────────────────────────────
-
-function LiveDot({ className }: { className?: string }) {
-  return <span className={cn("inline-block size-1.5 shrink-0 animate-pulse rounded-full bg-blue-400", className)} />;
-}
-
-function SectionTitle({
-  icon: Icon,
-  children,
-  sub,
+function BarRow({
+  label,
+  value,
+  max,
+  color,
+  href,
 }: {
-  icon: React.ElementType;
-  children: React.ReactNode;
-  sub?: React.ReactNode;
+  label: string;
+  value: number;
+  max: number;
+  color: string;
+  href?: string;
 }) {
+  const width = max > 0 ? Math.max(value > 0 ? 4 : 0, Math.round((value / max) * 100)) : 0;
+  const inner = (
+    <>
+      <span className="w-[128px] shrink-0 truncate text-[11.5px] text-muted-foreground" title={label}>
+        {label}
+      </span>
+      <span className="relative h-3.5 flex-1 overflow-hidden rounded-[6px] bg-muted">
+        <span className="absolute inset-y-0 left-0 rounded-[6px]" style={{ width: `${width}%`, ...barStyle(color) }} />
+        <span className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[3px] bg-[rgba(8,12,20,.55)] px-1 text-[9.5px] font-semibold leading-[1.4] text-white">
+          {value}
+        </span>
+      </span>
+    </>
+  );
+  const cls = "flex items-center gap-3 rounded-[6px] px-1 py-[3px] -mx-1";
+  return href ? (
+    <Link href={href} className={cn(cls, "hover:bg-muted/60")}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
+  );
+}
+
+function BarCard({
+  title,
+  rows,
+}: {
+  title: string;
+  rows: { label: string; value: number; color: string; href?: string }[];
+}) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <div className="mb-3 flex items-center justify-between">
-      <div className="flex items-center gap-1.5 text-xs font-semibold">
-        <Icon className="size-3.5 text-muted-foreground" />
-        {children}
+    <div className="min-w-0">
+      <div className="mb-2 text-[12px] font-medium text-foreground">{title}</div>
+      <div className="space-y-0.5">
+        {rows.map((r) => (
+          <BarRow key={r.label} label={r.label} value={r.value} max={max} color={r.color} href={r.href} />
+        ))}
       </div>
-      {sub && <span className="text-[10px] text-muted-foreground">{sub}</span>}
     </div>
   );
 }
 
-// ── page ─────────────────────────────────────────────────────────────────────
+function topEntries(map: Record<string, number>, n: number): [string, number][] {
+  return Object.entries(map)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n);
+}
 
-export default function DashboardPage() {
-  // data state
-  const [tasks, setTasks] = React.useState<Task[]>([]);
-  // 仪表盘发现聚合（SQL 聚合，不受裸数组 500 条上限影响；以前用 findings.length 会卡在 500）
-  const [findingsSummary, setFindingsSummary] = React.useState<{
-    total: number;
-    by_severity: Record<string, number>;
-    trend: { day: string; n: number }[];
-    recent: Finding[];
-  }>({ total: 0, by_severity: {}, trend: [], recent: [] });
-  const [stats, setStats] = React.useState<Stats | null>(null);
-  const [settings, setSettings] = React.useState<Settings | null>(null);
-  const [pending, setPending] = React.useState<InterceptPending[]>([]);
-  const [activity, setActivity] = React.useState<Activity[]>([]);
-  const [usageStats, setUsageStats] = React.useState<UsageStats | null>(null);
-  const [assetCounts, setAssetCounts] = React.useState<Record<string, number>>({});
-  const [traffic, setTraffic] = React.useState<TrafficExchange[]>([]);
-  const [agents, setAgents] = React.useState<Agent[]>([]);
-  const [mcpServers, setMcpServers] = React.useState<MCPServer[]>([]);
-  const [skills, setSkills] = React.useState<SkillItem[]>([]);
-  const [tools, setTools] = React.useState<Tool[]>([]);
-  const [llmProfiles, setLLMProfiles] = React.useState<LLMProfile[]>([]);
+function taskLabelOf(f: Flow) {
+  return f.task || `#${f.task_id}`;
+}
 
-  // The task list is the most expensive dashboard source. Poll it independently
-  // so a large history cannot hold back every other dashboard panel.
-  React.useEffect(() => {
-    let alive = true;
-    let loading = false;
-    let signature = "";
-    const load = async () => {
-      if (loading) return;
-      loading = true;
-      try {
-        const tr = await api.tasks();
-        if (!alive) return;
-        const nextSignature = JSON.stringify(tr.tasks);
-        if (nextSignature !== signature) {
-          signature = nextSignature;
-          setTasks(tr.tasks);
-        }
-      } catch {
-        /* transient errors — next poll retries */
-      } finally {
-        loading = false;
-      }
-    };
-    void load();
-    const t = setInterval(load, 5000);
-    return () => {
-      alive = false;
-      clearInterval(t);
-    };
-  }, []);
+function fmtTime(ts?: string) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return ts;
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 
-  // The remaining fast sources stay batched so one poll causes a single render.
-  React.useEffect(() => {
-    let alive = true;
-    let loading = false;
-    const load = async () => {
-      if (loading) return;
-      loading = true;
-      try {
-        const [summary, stats, settings, pending, activity] = await Promise.all([
-          api.findingsSummary(),
-          api.stats(),
-          api.settings(),
-          api.interceptPending(),
-          api.activity(undefined, { limit: 30 }),
-        ]);
-        if (!alive) return;
-        setFindingsSummary(summary);
-        setStats(stats);
-        setSettings(settings);
-        setPending(pending);
-        setActivity(activity.items);
-      } catch {
-        // Preserve stale data and retry on the next interval.
-      } finally {
-        loading = false;
-      }
-    };
-    void load();
-    const timer = setInterval(load, 5000);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, []);
+/* ---------------- Sankey ---------------- */
 
-  // slow poll: traffic, assets, system-static (every 15s)
-  React.useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      try {
-        const [traf, counts, agentList, mcpList, skillList, toolList, profileList, usage] = await Promise.all([
-          api.traffic(0, 50),
-          api.assetCounts(),
-          api.agents(),
-          api.mcpServers(),
-          api.skills(),
-          api.tools(),
-          api.llmProfiles(),
-          api.usageStats(365),
-        ]);
-        if (!alive) return;
-        setTraffic(traf.exchanges ?? []);
-        setAssetCounts(counts ?? {});
-        setAgents(agentList);
-        setMcpServers(mcpList);
-        setSkills(skillList);
-        setTools(toolList);
-        setLLMProfiles(profileList);
-        setUsageStats(usage);
-      } catch {
-        /* transient errors */
-      }
-    };
-    void load();
-    const t = setInterval(load, 15000);
-    return () => {
-      alive = false;
-      clearInterval(t);
-    };
-  }, []);
+interface SNode {
+  key: string;
+  label: string;
+  value: number;
+  y: number;
+  h: number;
+  x: number;
+  w: number;
+  fill: string;
+  selectable?: boolean;
+}
+interface SLink {
+  from: string;
+  to: string;
+  value: number;
+  fy: number;
+  fh: number;
+  ty: number;
+  th: number;
+}
 
-  // ── derived ───────────────────────────────────────────────────────────────
+const H = 336;
+const PAD_Y = 6;
+const GAP = 10;
 
-  const tasksByStatus = React.useMemo(() => {
-    const m: Record<string, number> = {};
-    for (const t of tasks) m[t.status] = (m[t.status] ?? 0) + 1;
-    return m;
-  }, [tasks]);
+function buildLayout(
+  nodes: { key: string; label: string; value: number; fill: string; selectable?: boolean }[],
+  x: number,
+  w: number,
+) {
+  const total = nodes.reduce((s, n) => s + n.value, 0) || 1;
+  const avail = H - PAD_Y * 2 - GAP * Math.max(0, nodes.length - 1);
+  let heights = nodes.map((n) => Math.max(18, (n.value / total) * avail));
+  const sum = heights.reduce((a, b) => a + b, 0);
+  if (sum > avail) heights = heights.map((h) => (h * avail) / sum);
+  let y = PAD_Y;
+  const out: SNode[] = nodes.map((n, i) => {
+    const node: SNode = { ...n, y, h: heights[i], x, w };
+    y += heights[i] + GAP;
+    return node;
+  });
+  return { nodes: out, total };
+}
 
-  const findingsBySev = React.useMemo(() => {
-    const m = { critical: 0, high: 0, medium: 0, low: 0 };
-    for (const [sev, n] of Object.entries(findingsSummary.by_severity)) {
-      if (sev in m) m[sev as keyof typeof m] = n;
+function stackLinks(links: SLink[], nodes: SNode[], side: "from" | "to") {
+  const used = new Map<string, number>();
+  for (const l of links) {
+    const key = side === "from" ? l.from : l.to;
+    const node = nodes.find((n) => n.key === key);
+    if (!node) continue;
+    const h = node.value > 0 ? (node.h * l.value) / node.value : 0;
+    const y = node.y + (used.get(key) ?? 0);
+    if (side === "from") {
+      l.fy = y;
+      l.fh = Math.max(1.2, h);
+    } else {
+      l.ty = y;
+      l.th = Math.max(1.2, h);
     }
-    return m;
-  }, [findingsSummary]);
-
-  // 近 30 天发现趋势（P1-B——服务端 SQL 聚合的按日新增；不再受 500 条数组上限影响）
-  const findingsTrend = React.useMemo(() => findingsSummary.trend, [findingsSummary]);
-
-  const sortedTasks = React.useMemo(
-    () =>
-      [...tasks]
-        .sort((a, b) => (b.last_activity_unix ?? b.created_unix ?? 0) - (a.last_activity_unix ?? a.created_unix ?? 0))
-        .slice(0, 5),
-    [tasks],
-  );
-
-  const recentFindings = React.useMemo(() => findingsSummary.recent.slice(0, 8), [findingsSummary]);
-
-  const recentActivity = React.useMemo(
-    () =>
-      [...activity]
-        .filter((a) => a.kind !== "usage")
-        .sort((a, b) => b.seq - a.seq)
-        .slice(0, 6),
-    [activity],
-  );
-
-  const totalAssets = React.useMemo(() => Object.values(assetCounts).reduce((a, b) => a + b, 0), [assetCounts]);
-
-  // asset type breakdown
-  const assetByType = React.useMemo(() => {
-    return Object.entries(assetCounts)
-      .filter(([, n]) => n > 0)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 8);
-  }, [assetCounts]);
-
-  const assetMax = assetByType[0]?.[1] ?? 1;
-
-  // traffic status code breakdown
-  const trafficByCodes = React.useMemo(() => {
-    const m: Record<number, number> = {};
-    for (const e of traffic) {
-      const bucket = Math.floor(e.status / 100) * 100;
-      m[bucket] = (m[bucket] ?? 0) + 1;
-    }
-    return Object.entries(m)
-      .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([code, n]) => ({ code: Number(code), n }));
-  }, [traffic]);
-
-  const trafficMax = Math.max(...trafficByCodes.map((x) => x.n), 1);
-  const recentTraffic = [...traffic].sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts)).slice(0, 5);
-
-  // system
-  const activeProfile = llmProfiles.find((p) => p.is_default);
-  const enabledTools = tools.filter((t) => t.enabled);
-  const pendingCount = pending.length;
-
-  // ── token stats per LLM profile ──────────────────────────────────────────
-  // tasks whose llm_profile_id is null/undefined used the active default profile
-  const defaultProfileId = activeProfile ? Number(activeProfile.id) : null;
-
-  // selected profile tab: "all" = 全部; number = specific profile id
-  const [tokenTab, setTokenTab] = React.useState<number | null | "all">("all");
-  // day range for the daily bar chart
-  const [tokenDays, setTokenDays] = React.useState<7 | 30 | 90 | 180 | 365>(30);
-
-  // profile 名 → id，用于把 llm_usage 的 profile_name 映射到现有 profile 分栏。
-  const profileIdByName = React.useMemo(() => {
-    const m = new Map<string, number>();
-    for (const p of llmProfiles) m.set(p.name, Number(p.id));
-    return m;
-  }, [llmProfiles]);
-
-  type Bucket = { input: number; output: number; cacheRead: number; cacheWrite: number; taskCount: number };
-
-  // 按 profile 归桶（来自 llm_usage 计量账本全局聚合，逐次调用精确——唯一数据源）。
-  const tokenByProfile = React.useMemo<Map<number | null, Bucket>>(() => {
-    const m = new Map<number | null, Bucket>();
-    for (const p of usageStats?.by_profile ?? []) {
-      // 未匹配到现有 profile（改名/删除/空名）→ 落到默认桶，仍计入「全部」。
-      const key = profileIdByName.get(p.profile_name) ?? defaultProfileId;
-      const prev = m.get(key) ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, taskCount: 0 };
-      m.set(key, {
-        input: prev.input + p.input_tokens,
-        output: prev.output + p.output_tokens,
-        cacheRead: prev.cacheRead + p.cache_read_tokens,
-        cacheWrite: prev.cacheWrite + p.cache_write_tokens,
-        taskCount: prev.taskCount + p.tasks,
-      });
-    }
-    return m;
-  }, [usageStats, profileIdByName, defaultProfileId]);
-
-  const displayedTokens = React.useMemo(() => {
-    if (tokenTab === "all") {
-      let input = 0,
-        output = 0,
-        cacheRead = 0,
-        cacheWrite = 0,
-        taskCount = 0;
-      for (const v of tokenByProfile.values()) {
-        input += v.input;
-        output += v.output;
-        cacheRead += v.cacheRead;
-        cacheWrite += v.cacheWrite;
-        taskCount += v.taskCount;
-      }
-      // 全局任务数用去重口径（后端 task_count）——跨 profile 相加会把用过多个
-      // profile 的任务重复计数，也会把会话/已删任务的 ledger id 算进来。
-      if (typeof usageStats?.task_count === "number") taskCount = usageStats.task_count;
-      return { input, output, cacheRead, cacheWrite, taskCount };
-    }
-    const v = tokenByProfile.get(tokenTab as number | null);
-    return v
-      ? { input: v.input, output: v.output, cacheRead: v.cacheRead, cacheWrite: v.cacheWrite, taskCount: v.taskCount }
-      : { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, taskCount: 0 };
-  }, [tokenTab, tokenByProfile, usageStats]);
-
-  // 每日消耗：来自 llm_usage 的真实每日（ts 是实际调用时刻）。
-  const dailyTokenData = React.useMemo(() => {
-    const now = new Date();
-    now.setDate(now.getDate() - tokenDays);
-    const cutoff = now.toISOString().slice(0, 10);
-    const m = new Map<string, { input: number; output: number; cacheRead: number }>();
-    for (const d of usageStats?.daily ?? []) {
-      if (d.date < cutoff) continue;
-      if (tokenTab !== "all" && (profileIdByName.get(d.profile_name) ?? defaultProfileId) !== tokenTab) continue;
-      const prev = m.get(d.date) ?? { input: 0, output: 0, cacheRead: 0 };
-      m.set(d.date, {
-        input: prev.input + d.input_tokens,
-        output: prev.output + d.output_tokens,
-        cacheRead: prev.cacheRead + d.cache_read_tokens,
-      });
-    }
-    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date: date.slice(5), ...v }));
-  }, [usageStats, tokenDays, tokenTab, profileIdByName, defaultProfileId]);
-
-  // activity kind label
-  function kindLabel(a: Activity): string {
-    if (a.kind === "tool_use") return a.tool ?? "tool_use";
-    if (a.kind === "tool_result") return "tool_result";
-    return a.kind;
+    used.set(key, (used.get(key) ?? 0) + h);
   }
+}
 
-  function workerColor(w: string): string {
-    if (w === "planner") return "text-violet-400";
-    if (w === "mainagent") return "text-cyan-400";
-    return "text-blue-400";
+function Sankey({
+  flows,
+  selected,
+  onSelect,
+}: {
+  flows: Flow[];
+  selected: string;
+  onSelect: (cls: string) => void;
+}) {
+  const model = React.useMemo(() => {
+    const taskTotals = new Map<string, number>();
+    const classTotals = new Map<string, number>();
+    const sevTotals = new Map<string, number>();
+    const taskClass = new Map<string, number>();
+    const classSev = new Map<string, number>();
+    for (const f of flows) {
+      const task = taskLabelOf(f);
+      taskTotals.set(task, (taskTotals.get(task) ?? 0) + f.count);
+      classTotals.set(f.vulnclass, (classTotals.get(f.vulnclass) ?? 0) + f.count);
+      sevTotals.set(f.severity, (sevTotals.get(f.severity) ?? 0) + f.count);
+      const tk = `${task}\u0000${f.vulnclass}`;
+      taskClass.set(tk, (taskClass.get(tk) ?? 0) + f.count);
+      const ck = `${f.vulnclass}\u0000${f.severity}`;
+      classSev.set(ck, (classSev.get(ck) ?? 0) + f.count);
+    }
+    const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
+
+    const c1 = buildLayout(
+      topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#1E4E8C" })),
+      0,
+      148,
+    );
+    const c2 = buildLayout(
+      topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#5B4BE8", selectable: true })),
+      388,
+      168,
+    );
+    const c3 = buildLayout(
+      sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#5B4BE8" })),
+      768,
+      180,
+    );
+
+    const links12: SLink[] = [];
+    for (const [tk, value] of taskClass) {
+      const [task, cls] = tk.split("\u0000");
+      if (!c1.nodes.some((n) => n.key === task) || !c2.nodes.some((n) => n.key === cls)) continue;
+      links12.push({ from: task, to: cls, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    }
+    const links23: SLink[] = [];
+    for (const [ck, value] of classSev) {
+      const [cls, sev] = ck.split("\u0000");
+      if (!c2.nodes.some((n) => n.key === cls) || !c3.nodes.some((n) => n.key === sev)) continue;
+      links23.push({ from: cls, to: sev, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    }
+    stackLinks(links12, c1.nodes, "from");
+    stackLinks(links12, c2.nodes, "to");
+    stackLinks(links23, c2.nodes, "from");
+    stackLinks(links23, c3.nodes, "to");
+    return { c1, c2, c3, links12, links23 };
+  }, [flows]);
+
+  const ribbon = (l: SLink, x1: number, x2: number) => {
+    const y1 = l.fy + l.fh / 2;
+    const y2 = l.ty + l.th / 2;
+    const mx = (x1 + x2) / 2;
+    return (
+      <path
+        key={`${l.from}-${l.to}`}
+        d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
+        fill="none"
+        stroke="url(#ribbonGrad)"
+        strokeWidth={Math.max(1.4, Math.min(l.fh, l.th))}
+        opacity={0.42}
+      />
+    );
+  };
+
+  const hasData = model.c2.nodes.length > 0;
+  if (!hasData) {
+    return (
+      <div className="flex h-[300px] items-center justify-center text-[12px] text-muted-foreground">
+        {t("暂无发现——运行评估任务后此处展示弱点与影响流向")}
+      </div>
+    );
   }
-
-  function workerBg(w: string): string {
-    if (w === "planner") return "bg-violet-500/10 text-violet-400 border-violet-500/20";
-    if (w === "mainagent") return "bg-cyan-500/10 text-cyan-400 border-cyan-500/20";
-    return "bg-blue-500/10 text-blue-400 border-blue-500/20";
-  }
-
-  // ── render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pb-6">
-      {/* ── Header ── */}
-      <div>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label="Top weaknesses and impacts">
+      <defs>
+        <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
+          <stop offset="0.5" stopColor="#7A66F0" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
+        </linearGradient>
+      </defs>
+      {model.links12.map((l) => ribbon(l, 148, 388))}
+      {model.links23.map((l) => ribbon(l, 556, 768))}
+
+      {model.c1.nodes.map((n) => (
+        <g key={`t-${n.key}`}>
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={6} fill={n.fill} opacity={0.92} />
+          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff">
+            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
+          </text>
+        </g>
+      ))}
+      {model.c2.nodes.map((n) => (
+        <g
+          key={`c-${n.key}`}
+          onClick={() => onSelect(n.label)}
+          style={{ cursor: "pointer" }}
+          role="button"
+          aria-label={n.label}
+        >
+          <rect
+            x={n.x}
+            y={n.y}
+            width={n.w}
+            height={n.h}
+            rx={6}
+            fill={n.fill}
+            opacity={selected === n.label ? 1 : 0.88}
+            stroke={selected === n.label ? "#fff" : "none"}
+            strokeOpacity={0.55}
+            strokeWidth={1.5}
+          />
+          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff">
+            {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
+          </text>
+          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={600}>
+            {n.value}
+          </text>
+        </g>
+      ))}
+      {model.c3.nodes.map((n) => (
+        <g key={`s-${n.key}`}>
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={6} fill={n.fill} opacity={0.92} />
+          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff">
+            {n.label}
+          </text>
+          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={600}>
+            {n.value}
+          </text>
+        </g>
+      ))}
+      <text x={0} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
+        {t("任务")}
+      </text>
+      <text x={388} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
+        {t("弱点")}
+      </text>
+      <text x={768} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
+        {t("影响")}
+      </text>
+    </svg>
+  );
+}
+
+/* ---------------- page ---------------- */
+
+export default function DashboardPage() {
+  const [tasks, setTasks] = React.useState<Task[]>([]);
+  const [summary, setSummary] = React.useState<Summary | null>(null);
+  const [assetCounts, setAssetCounts] = React.useState<Record<string, number>>({});
+  const [traffic, setTraffic] = React.useState<TrafficResp | null>(null);
+  const [loading, setLoading] = React.useState(true);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [updatedAt, setUpdatedAt] = React.useState<Date | null>(null);
+  const [selectedClass, setSelectedClass] = React.useState("");
+
+  const load = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const [tr, sm, counts, tv] = await Promise.all([
+        api.tasks(),
+        api.findingsSummary(),
+        api.assetCounts(),
+        api.traffic(0, 1).catch(() => ({ enabled: false }) as TrafficResp),
+      ]);
+      setTasks(tr.tasks);
+      setSummary(sm as Summary);
+      setAssetCounts(counts);
+      setTraffic(tv);
+      setUpdatedAt(new Date());
+    } catch {
+      /* keep previous data */
+    } finally {
+      setRefreshing(false);
+      setLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => void load(), 5000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  const byCategory = summary?.by_category ?? {};
+  const byState = summary?.by_state ?? {};
+  const flows = summary?.flows ?? [];
+  const total = summary?.total ?? 0;
+
+  // default selected weakness = top category
+  React.useEffect(() => {
+    if (!selectedClass) {
+      const top = topEntries(byCategory, 1)[0];
+      if (top) setSelectedClass(top[0]);
+    }
+  }, [byCategory, selectedClass]);
+
+  const assetTotal = Object.values(assetCounts).reduce((a, b) => a + b, 0);
+  const trafficCount = traffic?.count ?? 0;
+
+  const sevRows = SEV_ORDER.map((k) => ({
+    key: k,
+    label: SEV_LABEL[k],
+    value: summary?.by_severity[k] ?? 0,
+    color: SEV_COLOR[k],
+    href: `/function/findings?severity=${k}`,
+  }));
+
+  const categoryRows = topEntries(byCategory, 4).map(([name, n]) => ({
+    label: name,
+    value: n,
+    color: "#7B5CF0",
+    href: `/function/findings?q=${encodeURIComponent(name)}`,
+  }));
+
+  // by task aggregated from flows
+  const taskCounts = (() => {
+    const m = new Map<string, number>();
+    for (const f of flows) {
+      const label = taskLabelOf(f);
+      m.set(label, (m.get(label) ?? 0) + f.count);
+    }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+  })();
+  const taskRows = taskCounts.map(([name, n]) => ({
+    label: name,
+    value: n,
+    color: "#38BDF8",
+    href: "/function/findings",
+  }));
+
+  const stateRows = topEntries(byState, 4).map(([name, n]) => ({
+    label: name,
+    value: n,
+    color: "#2FE0C0",
+    href: `/function/findings?status=${encodeURIComponent(name)}`,
+  }));
+
+  // selected class details
+  const selectedFlows = flows.filter((f) => f.vulnclass === selectedClass);
+  const selectedCount = selectedFlows.reduce((s, f) => s + f.count, 0);
+  const selectedTasks = new Set(selectedFlows.map(taskLabelOf)).size;
+  const selectedSev = (() => {
+    const m: Record<string, number> = {};
+    for (const f of selectedFlows) m[f.severity] = (m[f.severity] ?? 0) + f.count;
+    return m;
+  })();
+  const selectedMaxSev = SEV_ORDER.find((s) => (selectedSev[s] ?? 0) > 0) ?? "";
+
+  const ribbonChips: { label: string; value?: number; href?: string; active?: boolean }[] = [
+    { label: "Summary", active: true },
+    { label: t("发现"), value: total, href: "/function/findings" },
+    ...SEV_ORDER.map((k) => ({
+      label: SEV_LABEL[k],
+      value: summary?.by_severity[k] ?? 0,
+      href: `/function/findings?severity=${k}`,
+    })),
+    { label: t("资产"), value: assetTotal, href: "/function/assets" },
+    { label: t("流量"), value: trafficCount, href: "/function/traffic" },
+    { label: t("任务"), value: tasks.length, href: "/function/tasks" },
+  ];
+
+  const empty = !loading && total === 0 && tasks.length === 0;
+
+  return (
+    <div className="mx-auto w-full max-w-[1680px]">
+      {/* ribbon */}
+      <div className="-mx-4 mb-4 flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 pb-3 md:-mx-6 md:px-6">
+        {ribbonChips.map((c) =>
+          c.href ? (
+            <Link
+              key={c.label}
+              prefetch={false}
+              href={c.href}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border bg-card px-3 py-1.5 text-[12px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+            >
+              {c.label}
+              {typeof c.value === "number" && <b className="font-semibold text-foreground">{c.value}</b>}
+            </Link>
+          ) : (
+            <span
+              key={c.label}
+              className="inline-flex shrink-0 items-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium text-foreground"
+            >
+              {c.label}
+            </span>
+          ),
+        )}
+      </div>
+
+      {/* page head */}
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight">{t("总览")}</h1>
-          <p className="text-xs text-muted-foreground">{t("系统全局状态 · 实时刷新")}</p>
+          <h1 className="text-[20px] font-semibold tracking-tight">{t("总览")}</h1>
+          <p className="mt-1 text-[11.5px] text-muted-foreground">
+            {t("跨任务全局态势 · 每 5 秒刷新 · 所有数字由 SQL 聚合")}
+            {updatedAt && (
+              <span className="ml-2 font-mono text-[10.5px] text-muted-foreground/80">
+                {`${String(updatedAt.getHours()).padStart(2, "0")}:${String(updatedAt.getMinutes()).padStart(2, "0")}:${String(updatedAt.getSeconds()).padStart(2, "0")}`}
+              </span>
+            )}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" onClick={() => void load()} aria-label={t("刷新")} title={t("刷新")}>
+            <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
+          </Button>
+          <Button asChild size="sm">
+            <Link prefetch={false} href="/function/tasks">
+              {t("新建评估")} →
+            </Link>
+          </Button>
         </div>
       </div>
 
-      {/* ── Row 1: 4 stat cards（方案 C：4 列等高单行——发现卡并入严重度分布 + 30 天趋势；Token 卡去重） ── */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 首登引导（P2——无任务时三步上手） */}
-        {tasks.length === 0 && (
-          <Card className="border-dashed sm:col-span-2 lg:col-span-4">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm">{t("欢迎使用 NS-5 —— 三步开始你的第一次评估")}</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-3">
-              {[
-                {
-                  step: "1",
-                  title: t("新建评估任务"),
-                  desc: t("选择评估模板（Web 渗透 / 代码审计 / 移动 / 固件 / Windows / AI 原生），填入目标资产"),
-                  href: "/function/tasks",
-                  cta: t("创建任务"),
-                },
-                {
-                  step: "2",
-                  title: t("观察自主探索"),
-                  desc: t("planner 自主分解目标并派发 worker 并行执行——在「会话」页实时查看每个工具调用"),
-                  href: "/function/tasks",
-                  cta: t("了解执行过程"),
-                },
-                {
-                  step: "3",
-                  title: t("生成交付报告"),
-                  desc: t("任务完成后在「报告」页一键生成 Markdown 智能报告，导出 Word / HTML / PDF"),
-                  href: "/function/reports",
-                  cta: t("看看报告长什么样"),
-                },
-              ].map((s) => (
-                <div key={s.step} className="flex flex-col gap-1.5 rounded-md border p-3">
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                      {s.step}
-                    </span>
-                    <span className="text-xs font-medium">{s.title}</span>
+      {empty ? (
+        <div className="rounded-[12px] border border-border bg-card p-8 text-center" style={{ boxShadow: "var(--v8-card-shadow)" }}>
+          <div className="text-[15px] font-medium">{t("还没有评估数据")}</div>
+          <p className="mx-auto mt-2 max-w-md text-[12px] text-muted-foreground">
+            {t("从「评估任务」创建一个新任务：选择模板、填写目标与目标资产，NS-5 会自动规划并执行。完成后这里会出现发现、弱点与影响流向。")}
+          </p>
+          <Button asChild size="sm" className="mt-4">
+            <Link prefetch={false} href="/function/tasks">
+              {t("去创建评估")} →
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <>
+          {/* stat band */}
+          <section
+            className="mb-4 rounded-[12px] border border-border bg-card p-4 md:p-5"
+            style={{ boxShadow: "var(--v8-card-shadow)" }}
+          >
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,260px)_1fr]">
+              <div className="flex gap-8">
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("发现")}</div>
+                  <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight text-foreground">
+                    {total}
                   </div>
-                  <p className="text-[11px] leading-relaxed text-muted-foreground">{s.desc}</p>
-                  <a
-                    href={s.href}
-                    className="mt-auto text-[11px] font-medium text-primary hover:underline"
-                  >
-                    {s.cta} →
-                  </a>
+                  <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
+                    {`${t("待验证")} ${byState.pending ?? 0} · ${t("确认")} ${byState.confirmed ?? 0}`}
+                  </div>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* 活跃任务（可点 → 任务列表） */}
-        <a href="/function/tasks" className="block h-full outline-none">
-        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
-          <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <TargetIcon className="size-3" /> {t("活跃任务")} </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tabular-nums">{tasksByStatus.running ?? 0}</span>
-              <span className="text-xs text-muted-foreground">/ {tasks.length}</span>
-            </div>
-          </CardHeader>
-          <CardContent className="mt-auto flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
-            {(tasksByStatus.running ?? 0) > 0 && <span className="text-blue-400">{t("探索")} {tasksByStatus.running}</span>}
-            {(tasksByStatus.paused ?? 0) > 0 && <span className="text-amber-400">{t("暂停")} {tasksByStatus.paused}</span>}
-            {(tasksByStatus.done ?? 0) > 0 && <span className="text-emerald-400">{t("完成")} {tasksByStatus.done}</span>}
-            {tasks.length === 0 && <span className="text-muted-foreground">{t("暂无任务")}</span>}
-          </CardContent>
-        </Card></a>
-
-        {/* 确认发现：总数 + 严重度分布 + 近 30 天趋势（原独立趋势卡并入——发现态势一卡看完） */}
-        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
-          <CardHeader className="pb-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <BugIcon className="size-3" /> {t("确认发现")}
-              </div>
-              <Link href="/function/findings" className="text-[10px] text-muted-foreground hover:text-foreground">
-                {t("全部")} →
-              </Link>
-            </div>
-            <div className="text-2xl font-semibold tabular-nums">
-              <Link href="/function/findings" className="hover:text-primary">{findingsSummary.total}</Link>
-            </div>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col gap-1">
-            {/* 严重度分布横条（P1-B——安全负责人第一眼要的图） */}
-            {(() => {
-              const sevTotal = findingsBySev.critical + findingsBySev.high + findingsBySev.medium + findingsBySev.low;
-              const rows = [
-                { label: t("严重"), n: findingsBySev.critical, color: "bg-rose-500" },
-                { label: t("高危"), n: findingsBySev.high, color: "bg-red-400" },
-                { label: t("中危"), n: findingsBySev.medium, color: "bg-amber-400" },
-                { label: t("低危"), n: findingsBySev.low, color: "bg-slate-400" },
-              ];
-              const sevKeys = ["critical", "high", "medium", "low"];
-              return rows.map((r, ri) => (
-                <a key={r.label} href={"/function/findings?severity=" + sevKeys[ri]} className="flex items-center gap-2 text-[10px] outline-none hover:opacity-80">
-                  <span className="w-7 shrink-0 text-muted-foreground">{r.label}</span>
-                  <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full rounded-full ${r.color}`}
-                      style={{ width: sevTotal > 0 ? `${(r.n / sevTotal) * 100}%` : "0%" }}
-                    />
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.13em] text-muted-foreground">{t("资产节点")}</div>
+                  <div className="mt-2 text-[40px] font-semibold leading-none tracking-tight text-foreground">
+                    {assetTotal}
                   </div>
-                  <span className="w-6 shrink-0 text-right tabular-nums">{r.n}</span>
-                </a>
-              ));
-            })()}
-            {/* 近 30 天迷你趋势（并入——发现态势一卡看完） */}
-            <div className="mt-auto border-t pt-2">
-              <div className="mb-1 text-[10px] text-muted-foreground">{t("近 30 天发现趋势")}</div>
-              {findingsSummary.total === 0 ? (
-                <p className="py-1 text-center text-[10px] text-muted-foreground">
-                  {t("暂无发现——运行评估任务后此处展示每日新增")}
-                </p>
-              ) : (() => {
-                const max = Math.max(...findingsTrend.map((d) => d.n), 1);
-                return (
-                  <div className="flex h-10 items-end gap-[2px]">
-                    {findingsTrend.map((d) => (
-                      <div
-                        key={d.day}
-                        className="flex-1 rounded-t-sm bg-primary/70"
-                        style={{ height: `${Math.max((d.n / max) * 100, d.n > 0 ? 8 : 2)}%`, opacity: d.n > 0 ? 1 : 0.25 }}
-                        title={`${d.day}：${d.n} 项`}
-                      />
+                  <div className="mt-2 font-mono text-[10.5px] text-muted-foreground">
+                    {`${t("任务")} ${tasks.length}`}
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-x-6 gap-y-5 pl-0 sm:grid-cols-2 xl:grid-cols-4 xl:border-l xl:border-border xl:pl-6">
+                <BarCard title={t("按严重度")} rows={sevRows.map(({ key, ...r }) => r)} />
+                <BarCard title={t("按类型")} rows={categoryRows} />
+                <BarCard title={t("按任务")} rows={taskRows} />
+                <BarCard title={t("按状态")} rows={stateRows} />
+              </div>
+            </div>
+          </section>
+
+          {/* flow band */}
+          <section className="mb-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+            <div
+              className="rounded-[12px] border border-border bg-card p-4"
+              style={{ boxShadow: "var(--v8-card-shadow)" }}
+            >
+              <div className="mb-2 text-[12px] font-medium text-foreground">
+                {t("Top Weaknesses and Impacts")}
+              </div>
+              <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
+            </div>
+            <div
+              className="flex flex-col rounded-[12px] border border-border bg-card p-4"
+              style={{ boxShadow: "var(--v8-card-shadow)" }}
+            >
+              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-[8px] border border-border bg-muted text-[13px] text-muted-foreground">
+                ⚑
+              </div>
+              {selectedClass ? (
+                <>
+                  <h3 className="text-[15px] font-semibold">{selectedClass}</h3>
+                  <p className="mt-2 text-[11.5px] leading-[1.6] text-muted-foreground">
+                    {`${t("共")} ${selectedCount} ${t("条发现，涉及")} ${selectedTasks} ${t("个任务。")}`}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                    {SEV_ORDER.filter((s) => (selectedSev[s] ?? 0) > 0).map((s) => (
+                      <span key={s} className="inline-flex items-center gap-1.5 rounded-[6px] border border-border px-2 py-1">
+                        <i className="inline-block size-2 rounded-full" style={{ background: SEV_COLOR[s] }} />
+                        {SEV_LABEL[s]} <b className="font-semibold">{selectedSev[s]}</b>
+                      </span>
                     ))}
                   </div>
-                );
-              })()}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* 资产节点（可点 → 资产页） */}
-        <a href="/function/assets" className="block h-full outline-none">
-        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
-          <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <NetworkIcon className="size-3" /> {t("资产节点")} </div>
-            <div className="text-2xl font-semibold tabular-nums">{totalAssets}</div>
-          </CardHeader>
-          <CardContent className="mt-auto text-[10px] text-muted-foreground">{t("跨任务共享")}</CardContent>
-        </Card></a>
-
-        {/* 流量交互（可点 → 流量页） */}
-        <a href="/function/traffic" className="block h-full outline-none">
-        <Card className="flex h-full flex-col gap-1 transition-colors hover:border-primary/50">
-          <CardHeader className="pb-0">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <ActivityIcon className="size-3" /> {t("流量交互")} </div>
-            <div className="text-2xl font-semibold tabular-nums">{traffic.length}</div>
-          </CardHeader>
-          <CardContent className="mt-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            {settings?.traffic_capture ? (
-              <>
-                <LiveDot />
-                <span>{t("录制中")}</span>
-              </>
-            ) : (
-              <span>{t("捕获未开启")}</span>
-            )}
-          </CardContent>
-        </Card></a>
-      </div>
-
-      {/* ── Row 2: LLM Token 消耗 ── */}
-      <Card className="p-4">
-        {/* Header */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold">
-            <ZapIcon className="size-3.5 text-muted-foreground" />
-            {t("LLM Token 消耗")}
-          </div>
-          {/* Profile tabs */}
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setTokenTab("all")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors",
-                tokenTab === "all"
-                  ? "bg-foreground text-background"
-                  : "bg-muted/30 text-muted-foreground hover:text-foreground",
-              )}
-            > {t("全部")} </button>
-            {llmProfiles.map((p) => {
-              const key = Number(p.id);
-              const hasData = tokenByProfile.has(key) || (p.is_default && tokenByProfile.has(defaultProfileId));
-              const resolvedKey = tokenByProfile.has(key) ? key : p.is_default ? defaultProfileId : key;
-              return (
-                <button
-                  type="button"
-                  key={p.id}
-                  onClick={() => setTokenTab(resolvedKey)}
-                  className={cn(
-                    "flex items-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-medium transition-colors",
-                    tokenTab === resolvedKey
-                      ? "bg-foreground text-background"
-                      : "bg-muted/30 text-muted-foreground hover:text-foreground",
-                    !hasData && "opacity-40",
-                  )}
-                >
-                  {p.name}
-                  {p.is_default && (
-                    <span
-                      className={cn(
-                        "rounded px-1 py-0 text-[8px]",
-                        tokenTab === resolvedKey
-                          ? "bg-background/20 text-background"
-                          : "bg-emerald-500/20 text-emerald-400",
-                      )}
-                    > {t("默认")} </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Body: metrics left + bar chart right */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
-          {/* Left: key metrics */}
-          <div className="flex flex-col gap-4">
-            {/* Total */}
-            <div>
-              <div className="text-[10px] text-muted-foreground">{t("合计 (输入+输出)")}</div>
-              <div className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight">
-                {fmtTokens(displayedTokens.input + displayedTokens.output) || "—"}
-              </div>
-              <div className="mt-0.5 text-[10px] text-muted-foreground">{displayedTokens.taskCount} 个任务</div>
-            </div>
-
-            {/* Per-type bars */}
-            <div className="space-y-3">
-              {(() => {
-                // input 已含缓存；拆成不重叠三段：未命中输入 + 缓存命中 + 输出 = 总量。
-                const total = displayedTokens.input + displayedTokens.output;
-                return [
-                  {
-                    label: t("输入(未命中)"),
-                    value: displayedTokens.input - displayedTokens.cacheRead,
-                    barColor: dailyTrendConfig.input.color!,
-                    text: "text-blue-400",
-                  },
-                  {
-                    label: t("缓存命中"),
-                    value: displayedTokens.cacheRead,
-                    barColor: dailyTrendConfig.cacheRead.color!,
-                    text: "text-emerald-400",
-                  },
-                  {
-                    label: t("输出"),
-                    value: displayedTokens.output,
-                    barColor: dailyTrendConfig.output.color!,
-                    text: "text-violet-400",
-                  },
-                ].map(({ label, value, barColor, text }) => {
-                  const pct = total > 0 ? (value / total) * 100 : 0;
-                  return (
-                    <div key={label}>
-                      <div className="mb-1 flex items-center justify-between text-[10px]">
-                        <span className="text-muted-foreground">{label}</span>
-                        <span className={cn("font-mono font-semibold tabular-nums", text)}>{fmtTokens(value)}</span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{ width: `${pct}%`, background: barColor }}
-                        />
-                      </div>
+                  {selectedMaxSev && (
+                    <div className="mt-3 text-[11px] text-muted-foreground">
+                      {`${t("最高严重度")}：`}
+                      <b style={{ color: SEV_COLOR[selectedMaxSev] }}>{SEV_LABEL[selectedMaxSev]}</b>
                     </div>
-                  );
-                });
-              })()}
+                  )}
+                  <Button asChild variant="outline" size="sm" className="mt-auto w-full">
+                    <Link prefetch={false} href={`/function/findings?q=${encodeURIComponent(selectedClass)}`}>
+                      {t("查看全部")} {selectedClass} {t("发现")} →
+                    </Link>
+                  </Button>
+                </>
+              ) : (
+                <div className="text-[12px] text-muted-foreground">{t("暂无数据")}</div>
+              )}
             </div>
+          </section>
 
-            {/* Cache hit rate */}
-            {(() => {
-              // input 已含缓存 → 命中率 = 缓存命中 / 总输入。
-              const denominator = displayedTokens.input;
-              const hitPct = denominator > 0 ? Math.round((displayedTokens.cacheRead / denominator) * 100) : 0;
-              return (
-                <div className="flex items-center justify-between rounded-lg border bg-muted/20 px-3 py-2 text-[10px]">
-                  <span className="text-muted-foreground">{t("缓存命中率")}</span>
-                  <span
-                    className={cn("font-semibold tabular-nums", hitPct > 50 ? "text-emerald-400" : "text-amber-400")}
-                  >
-                    {hitPct}%
-                  </span>
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* Right: daily bar chart */}
-          <div className="flex min-h-0 flex-col">
-            <div className="mb-2 flex items-center justify-between">
-              <div className="flex gap-3 text-[9px] text-muted-foreground">
-                {(["input", "output", "cacheRead"] as const).map((k) => (
-                  <span key={k} className="flex items-center gap-1">
-                    <span
-                      className="inline-block size-2 rounded-sm"
-                      style={{ background: dailyTrendConfig[k].color }}
-                    />
-                    {dailyTrendConfig[k].label}
-                  </span>
-                ))}
-              </div>
-              <div className="flex gap-0.5 rounded-md border bg-muted/30 p-0.5">
-                {(
-                  [
-                    { days: 7, label: "7天" },
-                    { days: 30, label: "30天" },
-                    { days: 90, label: "3月" },
-                    { days: 180, label: "6月" },
-                    { days: 365, label: "一年" },
-                  ] as const
-                ).map(({ days, label }) => (
-                  <button
-                    type="button"
-                    key={days}
-                    onClick={() => setTokenDays(days)}
-                    className={cn(
-                      "rounded px-2.5 py-0.5 text-[9px] font-medium transition-colors",
-                      tokenDays === days
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {dailyTokenData.length === 0 ? (
-              <div
-                className="flex flex-1 items-center justify-center rounded-lg border bg-muted/10 text-xs text-muted-foreground"
-                style={{ minHeight: 180 }}
-              > {t("暂无数据")} </div>
-            ) : (
-              <ChartContainer config={dailyTrendConfig} className="h-[200px] w-full">
-                <BarChart data={dailyTokenData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} maxBarSize={40}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fontSize: 10 }}
-                    tickMargin={6}
-                    interval="preserveStartEnd"
-                  />
-                  <YAxis
-                    tickFormatter={(v) => fmtTokens(Number(v))}
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fontSize: 10 }}
-                    width={44}
-                  />
-                  <ChartTooltip
-                    cursor={false}
-                    content={
-                      <ChartTooltipContent
-                        indicator="line"
-                        formatter={(value, name) => (
-                          <div className="flex w-full items-center justify-between gap-4">
-                            <span>
-                              {(dailyTrendConfig as Record<string, { label: string }>)[String(name)]?.label ??
-                                String(name)}
-                            </span>
-                            <span className="font-mono font-semibold tabular-nums">{fmtTokens(Number(value))}</span>
-                          </div>
-                        )}
-                      />
-                    }
-                  />
-                  <Bar dataKey="input" stackId="1" fill="var(--color-input)" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="output" stackId="1" fill="var(--color-output)" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="cacheRead" stackId="1" fill="var(--color-cacheRead)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ChartContainer>
-            )}
-          </div>
-        </div>
-      </Card>
-
-      {/* ── Row 3: 活动流 | 发现 ── */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {/* 活动流 */}
-        <Card className="p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-semibold">
-              <ActivityIcon className="size-3.5 text-muted-foreground" /> {t("活动流")} </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground">
-                {activity.filter((a) => a.kind !== "usage").length} 条事件
-              </span>
+          {/* recent findings table */}
+          <section
+            className="overflow-hidden rounded-[12px] border border-border bg-card"
+            style={{ boxShadow: "var(--v8-card-shadow)" }}
+          >
+            <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+              <span className="text-[13px] font-medium">{t("最近发现")}</span>
+              <span className="text-[11px] text-muted-foreground">{`${t("共")} ${total}`}</span>
               <Link
-                href="/function/tasks"
-                className="flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-              > {t("查看任务")} <ArrowUpRightIcon className="size-3" />
+                prefetch={false}
+                href="/function/findings"
+                className="ml-auto text-[11.5px] text-primary hover:underline"
+              >
+                {t("查看全部")} →
               </Link>
             </div>
-          </div>
-
-          <div className="mb-2.5 flex flex-wrap gap-1.5">
-            {(["tool_use", "tool_result", "text", "thinking", "result"] as const).map((kind) => {
-              const count = activity.filter((a) => a.kind === kind).length;
-              if (count === 0) return null;
-              return (
-                <span key={kind} className="rounded border bg-muted/20 px-1.5 py-0.5 text-[9px] text-muted-foreground">
-                  {kind} <strong className="text-foreground/70">{count}</strong>
-                </span>
-              );
-            })}
-          </div>
-
-          <div className="divide-y">
-            {recentActivity.length === 0 ? (
-              <div className="py-4 text-center text-xs text-muted-foreground">{t("暂无活动记录")}</div>
-            ) : (
-              recentActivity.map((a) => (
-                <div key={a.seq} className="flex gap-2.5 py-2">
-                  <span
-                    className={cn(
-                      "shrink-0 self-start rounded border px-1.5 py-0.5 font-mono text-[9px]",
-                      workerBg(a.worker),
-                    )}
-                  >
-                    {a.worker}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-medium">{kindLabel(a)}</div>
-                    <div className="mt-0.5 truncate text-[10px] text-muted-foreground">{a.summary}</div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <Badge variant="outline" className="px-1.5 py-0 text-[9px] text-muted-foreground">
-                      {a.kind}
-                    </Badge>
-                    <div className="mt-0.5 text-[9px] tabular-nums text-muted-foreground">{fmtRel(a.ts)}</div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-
-        {/* 发现 */}
-        <Card className="p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-semibold">
-              <BugIcon className="size-3.5 text-muted-foreground" /> {t("发现")} </div>
-            <Link
-              href="/function/findings"
-              className="flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-            > {t("全部")} <ArrowUpRightIcon className="size-3" />
-            </Link>
-          </div>
-
-          <div className="divide-y">
-            {recentFindings.length === 0 ? (
-              <div className="py-4 text-center text-xs text-muted-foreground">{t("暂无发现")}</div>
-            ) : (
-              recentFindings.map((f) => (
-                <div key={f.id} className="flex items-start gap-2 py-2">
-                  <StatusBadge
-                    domain="severity"
-                    value={f.severity}
-                    className="mt-0.5 shrink-0 px-1.5 py-0 text-[10px]"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-semibold">{f.vulnclass}</span>
-                      {f.task_description && (
-                        <span className="truncate text-[10px] text-muted-foreground">{f.task_description}</span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-muted-foreground">
-                      {f.summary}
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground">{fmtRel(f.ts)}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </Card>
-      </div>
-
-      {/* ── Row 4: 任务表格 ── */}
-      <Card className="overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <div className="flex items-center gap-1.5 text-xs font-semibold">
-            <ClockIcon className="size-3.5 text-muted-foreground" /> {t("任务")} </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted-foreground">{tasks.length} 个任务</span>
-            <Link
-              href="/function/tasks"
-              className="flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground"
-            > {t("全部")} <ArrowUpRightIcon className="size-3" />
-            </Link>
-          </div>
-        </div>
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="border-b">
-              {["任务", "状态", "引擎", "目标进度", "在途", "最近活动"].map((h) => (
-                <th
-                  key={h}
-                  className="px-4 py-2 text-left text-[9px] font-semibold uppercase tracking-widest text-muted-foreground first:pl-4"
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sortedTasks.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-xs text-muted-foreground"> {t("暂无任务")} </td>
-              </tr>
-            ) : (
-              sortedTasks.map((t) => {
-                const goalsPct = t.goals_total ? Math.round(((t.goals_met ?? 0) / t.goals_total) * 100) : null;
-                return (
-                  <tr key={t.id} className="border-b last:border-0 transition-colors hover:bg-muted/30">
-                    <td className="max-w-xs px-4 py-3">
-                      <Link href={`/function/tasks/detail?id=${t.id}`} className="group flex flex-col">
-                        <span className="truncate font-medium group-hover:underline">{t.description}</span>
-                        <span className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">{t.id}</span>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge domain="task" value={t.status} dot className="px-1.5 py-0 text-[10px]" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge
-                        domain="engine"
-                        value={t.engine_mode ?? "idle"}
-                        className="px-1.5 py-0 text-[10px]"
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      {goalsPct !== null ? (
-                        <div className="flex items-center gap-2">
-                          <Progress value={goalsPct} className="h-1 w-14" />
-                          <span className="tabular-nums text-muted-foreground">
-                            {t.goals_met ?? 0}/{t.goals_total}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {(t.in_flight ?? 0) > 0 ? (
-                        <span className="font-semibold">{t.in_flight}</span>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums text-muted-foreground">
-                      {fmtRel(t.last_activity_unix ?? t.created_unix)}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-[12.5px]">
+                <thead>
+                  <tr className="text-[9.5px] uppercase tracking-[0.11em] text-muted-foreground">
+                    <th className="px-4 py-2.5 font-medium">{t("严重度")}</th>
+                    <th className="px-4 py-2.5 font-medium">ID</th>
+                    <th className="px-4 py-2.5 font-medium">{t("名称")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("类别")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("来源任务")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("状态")}</th>
+                    <th className="px-4 py-2.5 font-medium">{t("时间")}</th>
                   </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </Card>
-
-      {/* ── Row 5: 资产分布 | 流量状态码 | 拦截 & 待审批 ── */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* 资产分布 */}
-        <Card className="p-4">
-          <SectionTitle icon={NetworkIcon} sub="按类型"> {t("资产分布")} </SectionTitle>
-
-          {assetByType.length === 0 ? (
-            <div className="py-6 text-center text-xs text-muted-foreground">{t("暂无资产数据")}</div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {assetByType.map(([type, count]) => (
-                <div key={type} className="flex items-center gap-2 text-xs">
-                  <span className="w-8 shrink-0 text-right text-[10px] text-muted-foreground">
-                    {ASSET_TYPE_LABELS[type] ?? type}
-                  </span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={cn("h-full rounded-full", ASSET_COLORS[type] ?? "bg-slate-400")}
-                      style={{ width: `${(count / assetMax) * 100}%` }}
-                    />
-                  </div>
-                  <span className="w-4 text-right tabular-nums">{count}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-3 border-t pt-3 text-[10px] text-muted-foreground">共 {totalAssets} 节点</div>
-        </Card>
-
-        {/* 流量状态码 */}
-        <Card className="p-4">
-          <SectionTitle icon={ActivityIcon} sub={`${traffic.length} 次请求`}> {t("流量状态码")} </SectionTitle>
-
-          {/* bar chart */}
-          {trafficByCodes.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-1 py-6 text-center text-xs text-muted-foreground">
-              {t("暂无流量数据")}
-              <span className="text-[11px] text-muted-foreground/70">
-                {t("任务探索过程中的 HTTP 请求/响应会录制在此——先运行一个评估任务试试")}
-              </span>
-            </div>
-          ) : (
-            <>
-              <div className="mb-3 flex items-end gap-2" style={{ height: 52 }}>
-                {trafficByCodes.map(({ code, n }) => (
-                  <div key={code} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="text-[9px] tabular-nums text-muted-foreground">{n}</span>
-                    <div
-                      className={cn("w-full min-h-1 rounded-sm", statusBg(code), "opacity-80")}
-                      style={{ height: Math.max(4, (n / trafficMax) * 36) }}
-                    />
-                    <span className={cn("text-[9px] font-mono", statusColor(code))}>{code}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="border-t pt-2.5">
-                <div className="mb-1.5 text-[10px] text-muted-foreground">{t("最近请求")}</div>
-                <div className="flex flex-col gap-1.5">
-                  {recentTraffic.map((e) => (
-                    <div key={e.id} className="flex items-center gap-1.5 text-[10px]">
-                      <span
-                        className={cn(
-                          "shrink-0 rounded border px-1 py-0 font-mono text-[9px]",
-                          e.method === "GET"
-                            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                            : "border-blue-500/30 bg-blue-500/10 text-blue-400",
-                        )}
-                      >
-                        {e.method}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                        {e.host}
-                        {e.url.replace(/^https?:\/\/[^/]+/, "").substring(0, 30)}
-                      </span>
-                      <span className={cn("shrink-0 font-mono text-[9px]", statusColor(e.status))}>{e.status}</span>
-                    </div>
+                </thead>
+                <tbody>
+                  {summary?.recent.slice(0, 8).map((f) => (
+                    <tr key={`${f.id}-${f.finding_id ?? ""}`} className="border-t border-border/60 hover:bg-muted/40">
+                      <td className="px-4 py-2.5 align-top">
+                        <span
+                          className="inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase"
+                          style={{ background: SEV_COLOR[f.severity] || "#64748b", color: "#fff" }}
+                        >
+                          {f.severity}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 align-top font-mono text-[10.5px] text-muted-foreground">
+                        {f.finding_id ?? f.id}
+                      </td>
+                      <td className="max-w-[420px] px-4 py-2.5 align-top">
+                        <Link
+                          prefetch={false}
+                          href={`/function/findings/detail?id=${encodeURIComponent(f.finding_id ?? f.id)}`}
+                          className="text-primary hover:underline"
+                        >
+                          {f.name || f.vulnclass}
+                        </Link>
+                        <div className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">{f.summary}</div>
+                      </td>
+                      <td className="px-4 py-2.5 align-top text-[11.5px] text-muted-foreground">{f.vulnclass}</td>
+                      <td className="max-w-[200px] truncate px-4 py-2.5 align-top text-[11px] text-muted-foreground">
+                        {f.task_description || (f.task_id ? `#${f.task_id}` : "—")}
+                      </td>
+                      <td className="px-4 py-2.5 align-top">
+                        <span className="inline-block rounded-[4px] border border-border px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">
+                          {f.status || "pending"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 align-top font-mono text-[10.5px] text-muted-foreground">
+                        {fmtTime(f.ts)}
+                      </td>
+                    </tr>
                   ))}
-                </div>
-              </div>
-            </>
-          )}
-        </Card>
-
-        {/* 系统状态 & 待审批 */}
-        <Card className="p-4">
-          <SectionTitle icon={ShieldCheckIcon}>{t("系统状态")}</SectionTitle>
-
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between rounded-lg border bg-muted/20 px-3 py-2">
-              <div className="text-[10px] text-muted-foreground">{t("LLM 配置")}</div>
-              <Badge
-                variant="outline"
-                className={cn(
-                  "text-[10px]",
-                  stats?.llm_configured
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                    : "border-red-500/30 bg-red-500/10 text-red-400",
-                )}
-              >
-                {stats?.llm_configured ? "已配置" : "未配置"}
-              </Badge>
+                  {!summary?.recent.length && (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-10 text-center text-[12px] text-muted-foreground">
+                        {t("暂无发现")}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-
-            <div className="flex items-center justify-between rounded-lg border bg-muted/20 px-3 py-2">
-              <div className="text-[10px] text-muted-foreground">{t("流量捕获")}</div>
-              <Badge
-                variant="outline"
-                className={cn(
-                  "text-[10px]",
-                  settings?.traffic_capture
-                    ? "border-violet-500/30 bg-violet-500/10 text-violet-400"
-                    : "text-muted-foreground",
-                )}
-              >
-                {settings?.traffic_capture ? "开启" : "关闭"}
-              </Badge>
+            <div className="flex items-center justify-center gap-2 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
+              <span>{`${t("Showing")} 1 - ${Math.min(8, summary?.recent.length ?? 0)} ${t("of")} ${total}`}</span>
             </div>
-
-            {activeProfile && (
-              <div className="flex items-center justify-between rounded-lg border bg-muted/20 px-3 py-2">
-                <div className="text-[10px] text-muted-foreground">{t("激活模型")}</div>
-                <span className="font-mono text-[10px]">{activeProfile.model}</span>
-              </div>
-            )}
-          </div>
-
-          {/* pending approvals */}
-          {pendingCount > 0 && (
-            <div className="mt-3">
-              <div className="mb-1.5 text-[10px] font-medium text-amber-400">{t("待审批")} ({pendingCount})</div>
-              <div className="flex flex-col gap-1.5">
-                {pending.slice(0, 3).map((p) => (
-                  <Link
-                    key={p.id}
-                    href="/system/intercept/approvals"
-                    className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-2 hover:bg-amber-500/10"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[10px] font-medium">{p.tool_name}</div>
-                      <div className="text-[9px] text-muted-foreground">{p.agent_name}</div>
-                    </div>
-                    <ArrowUpRightIcon className="size-3 shrink-0 text-amber-400" />
-                  </Link>
-                ))}
-                {pendingCount > 3 && (
-                  <Link
-                    href="/system/intercept/approvals"
-                    className="text-center text-[10px] text-muted-foreground hover:text-foreground"
-                  >
-                    还有 {pendingCount - 3} 条…
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
-
-          {pendingCount === 0 && (
-            <div className="mt-3 rounded-lg border bg-muted/10 px-3 py-3 text-center text-[10px] text-muted-foreground">
-              <ShieldCheckIcon className="mx-auto mb-1 size-4 text-emerald-500/50" /> {t("无待审批拦截")} </div>
-          )}
-        </Card>
-      </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }

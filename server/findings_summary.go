@@ -23,6 +23,9 @@ func (s *Server) findingsSummary(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{
 		"total":       sum.Total,
 		"by_severity": sum.BySeverity,
+		"by_category": sum.ByCategory,
+		"by_state":    sum.ByState,
+		"flows":       sum.Flows,
 		"trend":       sum.Trend,
 		"recent":      recent,
 	})
