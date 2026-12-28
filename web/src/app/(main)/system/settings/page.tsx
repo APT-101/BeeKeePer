@@ -390,8 +390,8 @@ export default function SystemSettingsPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{t("系统配置")}</h1>
-        <p className="text-muted-foreground text-sm">{t("全局运行时开关")}</p>
+        <h1 className="text-[20px] font-semibold tracking-tight">{t("系统配置")}</h1>
+        <p className="mt-1 text-[11.5px] text-muted-foreground">{t("全局运行时开关")}</p>
       </div>
 
       {/* 多列而非 grid：网络搜索卡片比其余高数倍，且高度随所选后端变化（brave/tavily
