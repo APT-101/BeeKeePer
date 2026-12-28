@@ -105,7 +105,8 @@ function topEntries(map: Record<string, number>, n: number): [string, number][] 
 }
 
 function taskLabelOf(f: Flow) {
-  return f.task || `#${f.task_id}`;
+  if (f.task) return f.task;
+  return f.task_id ? `#${f.task_id}` : t("未归属任务");
 }
 
 function fmtTime(ts?: string) {
