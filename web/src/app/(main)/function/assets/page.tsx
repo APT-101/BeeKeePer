@@ -339,7 +339,7 @@ export default function AssetsPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="overflow-x-auto overflow-y-hidden">
-          <TabsList variant="default">
+          <TabsList variant="line">
             {TABS.map((t) => (
               <TabsTrigger key={t.key} value={t.key}>
                 <t.icon className="size-3.5" />
