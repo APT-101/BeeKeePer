@@ -379,3 +379,8 @@ body{
 [data-slot="card"]{ border-radius: 12px; box-shadow: var(--v8-card-shadow); }
 [data-slot="card"] [class*="rounded-t-xl"],
 [data-slot="card"] [class*="rounded-b-xl"]{ border-radius: 12px; }
+
+
+/* ===== P2: global v8 table density ===== */
+[data-slot="table-head"]{padding:10px 12px !important;height:auto !important;font-size:11px !important;letter-spacing:.05em}
+[data-slot="table-cell"]{padding:9px 12px !important}
