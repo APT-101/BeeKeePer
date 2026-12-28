@@ -447,3 +447,14 @@ html.dark{
 .dark [data-slot="table-cell"] a{color:#82E9EC!important;font-weight:600}
 .dark [data-slot="card"]{border-radius:10px}
 .dark [data-slot="card-title"]{font-size:13px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:#C5D0E7}
+
+
+/* ===== Horizon3 alignment pass 3 ===== */
+.dark [data-slot="table-row"]{min-height:62px}
+.dark [data-slot="table-cell"]{padding-top:12px!important;padding-bottom:12px!important;line-height:17.3px}
+.dark [data-slot="table-body"] [data-slot="table-row"]:nth-child(even){background:#111D32}
+.dark *{scrollbar-width:thin;scrollbar-color:#4D79B8 #11161F}
+.dark ::-webkit-scrollbar{width:10px;height:10px}
+.dark ::-webkit-scrollbar-track{background:#11161F}
+.dark ::-webkit-scrollbar-thumb{background:#4D79B8;border-radius:4px}
+.dark body{font-size:13px;line-height:1.33}
