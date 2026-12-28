@@ -390,3 +390,45 @@ body{
 [data-slot="tabs-list"][data-variant="default"]{background:transparent!important;padding:0!important;height:auto!important;gap:14px!important;border-bottom:1px solid var(--border);border-radius:0!important;justify-content:flex-start!important;width:100%}
 [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]{border:0!important;background:transparent!important;box-shadow:none!important;height:34px;padding:0 2px!important;font-weight:500;color:var(--muted-foreground);border-radius:0!important}
 [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"]{color:var(--foreground)!important;box-shadow:inset 0 -2px 0 var(--primary)!important}
+
+
+/* ===== Horizon3 Skin A (石墨+酒红) dark tokens ===== */
+html.dark{
+  --background:#090C12;
+  --foreground:#F4F7FB;
+  --card:#1C2432;
+  --card-foreground:#F4F7FB;
+  --popover:#1C2432;
+  --popover-foreground:#F4F7FB;
+  --primary:#F8FAFF;
+  --primary-foreground:#0A0D13;
+  --secondary:#141A24;
+  --secondary-foreground:#DCE4F1;
+  --muted:#141A24;
+  --muted-foreground:#8E9BB0;
+  --accent:#222E40;
+  --accent-foreground:#F4F7FB;
+  --destructive:#E25266;
+  --border:#283444;
+  --input:#222E40;
+  --ring:#4C86CE;
+  --chart-1:#B26DF4;
+  --chart-2:#EE5568;
+  --chart-3:#55BCF8;
+  --chart-4:#D8A63E;
+  --chart-5:#82E9EC;
+  --v8-card-shadow:none;
+  --sidebar:#090C12;
+  --sidebar-foreground:#F4F7FB;
+  --sidebar-primary:#F8FAFF;
+  --sidebar-primary-foreground:#0A0D13;
+  --sidebar-accent:#222E40;
+  --sidebar-accent-foreground:#F4F7FB;
+  --sidebar-border:#283444;
+  --sidebar-ring:#4C86CE;
+}
+.dark [data-slot="card"]{box-shadow:none!important;border-color:transparent!important;border-radius:10px}
+.dark a[class*="text-primary"]{color:#82E9EC!important}
+.dark header.sticky.top-0{background:linear-gradient(180deg,#711221,#5D0D19)!important;border-bottom-color:#3F0A15!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.dark header.sticky.top-0 a,.dark header.sticky.top-0 button{color:#F3E4E6}
+.dark header.sticky.top-0 a[class*="bg-primary"],.dark header.sticky.top-0 button[class*="bg-primary"]{color:#1C2432!important}
