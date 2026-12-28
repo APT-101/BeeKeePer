@@ -898,6 +898,9 @@ export default function TasksPage() {
             </button>
           );
         })}
+        <Link prefetch={false} href="/system/intercept/approvals" className="hz-chip">
+          审批记录
+        </Link>
       </div>
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">

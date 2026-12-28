@@ -1,0 +1,44 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "@/lib/utils";
+
+const ITEMS = [
+  { id: "settings", title: "系统配置", url: "/system/settings" },
+  { id: "tools", title: "工具", url: "/system/tools" },
+  { id: "kb", title: "知识条目", url: "/system/kb" },
+  { id: "vault", title: "凭据管理", url: "/system/vault" },
+  { id: "intercept", title: "拦截规则", url: "/system/intercept" },
+  { id: "logs", title: "日志", url: "/system/logs" },
+];
+
+export default function SystemLayout({ children }: { children: ReactNode }) {
+  const path = usePathname() || "";
+  // 审批记录在导航上归「评估任务」，不套系统子模块条
+  if (path.startsWith("/system/intercept/approvals")) return <>{children}</>;
+  const active = [...ITEMS]
+    .sort((a, b) => b.url.length - a.url.length)
+    .find((it) => path === it.url || path.startsWith(`${it.url}/`));
+  return (
+    <>
+      <div className="hz-ribbon -mx-4 mb-4 md:-mx-6">
+        <span className="hz-chip on">Summary</span>
+        {ITEMS.map((it) => (
+          <Link
+            key={it.id}
+            prefetch={false}
+            href={it.url}
+            className={cn("hz-chip", active?.id === it.id && "on")}
+          >
+            {it.title}
+          </Link>
+        ))}
+      </div>
+      {children}
+    </>
+  );
+}

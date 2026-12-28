@@ -2,11 +2,42 @@
 
 import type { ReactNode } from "react";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-import { SubNav, TopNav } from "./top-nav";
+import { TopNav } from "./top-nav";
+
+// 「更多」里的分组（会话执行 / AI 原生）也走同一套子模块 ribbon，和总览模块对齐。
+const GROUP_RIBBONS: {
+  match: (p: string) => boolean;
+  items: { title: string; url: string }[];
+}[] = [
+  {
+    match: (p) =>
+      p === "/chat" ||
+      ["/function/commands", "/function/traffic", "/function/llm-records", "/function/workspace"].some(
+        (u) => p === u || p.startsWith(`${u}/`),
+      ),
+    items: [
+      { title: "对话", url: "/chat" },
+      { title: "工具执行", url: "/function/commands" },
+      { title: "流量", url: "/function/traffic" },
+      { title: "LLM 录制", url: "/function/llm-records" },
+      { title: "工作空间", url: "/function/workspace" },
+    ],
+  },
+  {
+    match: (p) => p.startsWith("/agentic/"),
+    items: [
+      { title: "LLM", url: "/agentic/llm" },
+      { title: "Agent", url: "/agentic/agents" },
+      { title: "MCP", url: "/agentic/mcp" },
+      { title: "Skill", url: "/agentic/skills" },
+    ],
+  },
+];
 
 // 任务详情页自带头部/Tabs 与内边距，不叠加全局 padding（与旧 MainContent 行为一致）。
 function isFullBleed(pathname: string) {
@@ -23,16 +54,31 @@ function isFullBleed(pathname: string) {
 export function V8Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "";
   const full = isFullBleed(pathname);
+  const group = GROUP_RIBBONS.find((g) => g.match(pathname));
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <TopNav />
-      <SubNav />
       <div
         className={cn(
           "min-h-0 min-w-0 flex-1 overflow-x-hidden",
           full ? "" : "mx-auto w-full max-w-[1720px] p-4 md:p-6",
         )}
       >
+        {group && (
+          <div className="hz-ribbon -mx-4 mb-4 md:-mx-6 md:px-6">
+            <span className="hz-chip on">Summary</span>
+            {group.items.map((it) => (
+              <Link
+                key={it.url}
+                prefetch={false}
+                href={it.url}
+                className={cn("hz-chip", pathname === it.url && "on")}
+              >
+                {it.title}
+              </Link>
+            ))}
+          </div>
+        )}
         {children}
       </div>
     </div>

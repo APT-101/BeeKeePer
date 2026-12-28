@@ -317,6 +317,24 @@ export default function AssetsPage() {
 
   return (
     <div className="flex h-[calc(100vh-6rem)] min-h-0 flex-col gap-4">
+      <div className="hz-ribbon -mx-4 md:-mx-6">
+        <span className="hz-chip on">Summary</span>
+        {TABS.map((item) => {
+          const active = tab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className={cn("hz-chip", active && "on")}
+            >
+              <item.icon className="size-3.5" />
+              {item.label}
+              <em>{tabCounts[item.key]}</em>
+            </button>
+          );
+        })}
+      </div>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-[20px] font-semibold tracking-tight">{t("资产")}</h1>
@@ -338,27 +356,6 @@ export default function AssetsPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-4">
-        <div className="hz-ribbon">
-          <span className="hz-chip on">
-            Summary
-          </span>
-          {TABS.map((item) => {
-            const active = tab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setTab(item.key)}
-                className={cn("hz-chip", active && "on")}
-              >
-                <item.icon className="size-3.5" />
-                {item.label}
-                <em>{tabCounts[item.key]}</em>
-              </button>
-            );
-          })}
-        </div>
-
         {/* 企业 */}
         <TabsContent value="company" className="mt-0 flex min-h-0 flex-1 flex-col">
           <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
