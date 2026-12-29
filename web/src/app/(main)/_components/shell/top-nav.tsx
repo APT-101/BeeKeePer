@@ -81,8 +81,31 @@ export function TopNav() {
       </Link>
 
       <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label="主导航">
-        {TOP_NAV.map((item) => {
-          const active = item.match ? item.match(path) : path === item.url || path.startsWith(`${item.url}/`);
+        {([
+          ...TOP_NAV.filter((item) => item.id !== "system").map((item) => ({
+            id: item.id,
+            title: item.title,
+            url: item.url,
+            match: item.match
+              ? item.match
+              : (p: string) => p === item.url || p.startsWith(`${item.url}/`),
+          })),
+          ...MORE_GROUPS.map((group) => ({
+            id: group.id,
+            title: group.label,
+            url: group.items[0].url,
+            match: (p: string) => group.items.some((it) => p === it.url || p.startsWith(`${it.url}/`)),
+          })),
+          ...TOP_NAV.filter((item) => item.id === "system").map((item) => ({
+            id: item.id,
+            title: item.title,
+            url: item.url,
+            match: item.match
+              ? item.match
+              : (p: string) => p === item.url || p.startsWith(`${item.url}/`),
+          })),
+        ]).map((item) => {
+          const active = item.match(path);
           return (
             <Link
               key={item.id}
@@ -98,39 +121,6 @@ export function TopNav() {
             >
               {item.title}
             </Link>
-          );
-        })}
-        {MORE_GROUPS.map((group) => {
-          const groupActive = group.items.some((it) => path === it.url || path.startsWith(`${it.url}/`));
-          return (
-            <DropdownMenu key={group.id}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className={cn(
-                    "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
-                    groupActive
-                      ? "bg-primary text-primary-foreground shadow-[0_3px_12px_-8px_var(--primary)]"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {group.label}
-                  <ChevronDown className="size-3.5 opacity-70" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-60">
-                <DropdownMenuGroup>
-                  {group.items.map((it) => (
-                    <DropdownMenuItem key={it.id} asChild>
-                      <Link prefetch={false} href={it.url} className="flex items-center gap-2">
-                        <it.icon className="size-4" />
-                        {it.title}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
           );
         })}
       </nav>
