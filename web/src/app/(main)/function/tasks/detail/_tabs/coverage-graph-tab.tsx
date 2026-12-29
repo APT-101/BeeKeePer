@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 import type { Graph as G6Graph } from "@antv/g6";
 import {
   AppWindow,
@@ -661,7 +662,11 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
               )}
             </span>
           ) : (
-            <span className="text-muted-foreground">{loading ? t("加载中…") : t("暂无范围内资产（先锚定任务范围）")}</span>
+            loading ? (
+            <LoadingBlock label={t("加载中…")} className="py-2" />
+          ) : (
+            <SimpleEmpty title={t("暂无范围内资产（先锚定任务范围）")} className="py-4" />
+          )
           )}
           <Button variant="ghost" size="icon" className="size-6" onClick={fetchGraph} title={t("刷新")}>
             <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />
