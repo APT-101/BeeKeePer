@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -74,10 +74,10 @@ export function TopNav() {
     <header className="sticky top-0 z-50 flex h-[52px] shrink-0 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 lg:gap-3 lg:px-6">
       <Link prefetch={false} href="/dashboard" className="mr-1 flex shrink-0 items-center gap-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-light.png" alt="NS-5" width={28} height={28} className="size-7 object-contain dark:hidden" />
+        <img src="/logo-light.png" alt="NS-5" width={25} height={25} className="size-[25px] object-contain dark:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="NS-5" width={28} height={28} className="hidden size-7 object-contain dark:block" />
-        <span className="ns5-wordmark text-[20px] leading-none text-foreground">NS-5</span>
+        <img src="/logo.png" alt="NS-5" width={25} height={25} className="hidden size-[25px] object-contain dark:block" />
+        <span className="ns5-wordmark text-[19px] leading-none text-foreground">NS-5</span>
       </Link>
 
       <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label="主导航">

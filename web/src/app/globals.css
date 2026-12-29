@@ -505,4 +505,4 @@ h1.text-xl,.dark h1.text-xl{font-size:20px!important;font-weight:700!important;l
 
 /* ===== NS-5 wordmark (Bahnschrift DIN-style display) ===== */
 @font-face{font-family:"NS5 Display";src:url("/fonts/Bahnschrift.ttf") format("truetype");font-weight:300 700;font-stretch:75% 100%;font-display:swap}
-.ns5-wordmark{font-family:"NS5 Display","Inter","Segoe UI",sans-serif;font-weight:700;font-stretch:87.5%;letter-spacing:.06em;font-kerning:normal;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.ns5-wordmark{font-family:"NS5 Display","Inter","Segoe UI",sans-serif;font-weight:700;font-stretch:100%;letter-spacing:-.01em;font-kerning:normal;text-transform:uppercase;font-variant-numeric:tabular-nums}
