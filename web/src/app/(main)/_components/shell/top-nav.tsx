@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
+import { Ns5Wordmark } from "./ns5-wordmark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -77,7 +78,7 @@ export function TopNav() {
         <img src="/logo-light.png" alt="NS-5" width={25} height={25} className="size-[25px] object-contain dark:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="NS-5" width={25} height={25} className="hidden size-[25px] object-contain dark:block" />
-        <span className="ns5-wordmark text-[19px] leading-none text-foreground">NS-5</span>
+        <Ns5Wordmark className="h-[19px] w-auto shrink-0 text-foreground" />
       </Link>
 
       <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label="主导航">
