@@ -79,6 +79,7 @@ function groupBy(items: SearchItem[]) {
 }
 
 export function SearchDialog() {
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();
@@ -205,7 +206,7 @@ export function SearchDialog() {
         <Search className="size-3.5" />
         <span className="hidden sm:inline">Search</span>
         <kbd className="ml-1 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px] sm:inline-flex">
-          <span className="text-xs">⌘</span>J
+          <span className="text-xs">{isMac ? "⌘" : "Ctrl"}</span>J
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={handleOpenChange}>

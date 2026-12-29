@@ -1630,4 +1630,9 @@ const EN_DICT: Record<string, string> = {
   "（留空 = 自动给 {args} 薄壳）": "(empty = auto-generate a thin wrapper for {args})",
   "（空=无默认）": "(empty = no default)",
   "（空）": "(empty)",
+  "循环保护": "﻿Loop Guard",
+  "注入执行者": "Worker injection",
+  "注入规划者": "Planner injection",
+  "目标达成复核": "Goal completion review",
+  "结果验证": "Result verification",
 };

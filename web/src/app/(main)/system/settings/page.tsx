@@ -422,6 +422,7 @@ export default function SystemSettingsPage() {
             </Label>
             <Switch
               id="traffic-capture"
+              aria-label={t("流量捕获")}
               checked={trafficCapture}
               disabled={!loaded || saving}
               onCheckedChange={toggleTraffic}
@@ -448,6 +449,7 @@ export default function SystemSettingsPage() {
             </Label>
             <Switch
               id="agent-traffic-binding"
+              aria-label={t("Agent 自动绑定流量")}
               aria-describedby="agent-traffic-binding-description"
               checked={agentTrafficBinding}
               disabled={!loaded || saving}
@@ -518,6 +520,7 @@ export default function SystemSettingsPage() {
               </Label>
               <Switch
                 id="web-search"
+              aria-label={t("网络搜索")}
                 checked={webSearch}
                 disabled={!loaded || saving}
                 onCheckedChange={(v) => {
@@ -792,6 +795,7 @@ export default function SystemSettingsPage() {
               </Label>
               <Switch
                 id="inject-planner"
+              aria-label={t("注入规划者")}
                 checked={injectPlanner}
                 disabled={!loaded}
                 onCheckedChange={toggleInjectPlanner}
@@ -803,6 +807,7 @@ export default function SystemSettingsPage() {
               </Label>
               <Switch
                 id="inject-worker"
+              aria-label={t("注入执行者")}
                 checked={injectWorker}
                 disabled={!loaded}
                 onCheckedChange={toggleInjectWorker}
@@ -929,6 +934,7 @@ export default function SystemSettingsPage() {
             </Label>
             <Switch
               id="noa-compaction"
+              aria-label={t("noa 上下文压缩")}
               checked={noaCompaction}
               disabled={!loaded}
               onCheckedChange={toggleNoaCompaction}
@@ -957,21 +963,24 @@ export default function SystemSettingsPage() {
                 {t("完成判定外部评估")}
                 {goalJudge ? t(" · 已开启") : t(" · 已关闭")}
               </Label>
-              <Switch id="goal-judge" checked={goalJudge} disabled={!loaded} onCheckedChange={toggleGoalJudge} />
+              <Switch id="goal-judge"
+              aria-label={t("目标达成复核")} checked={goalJudge} disabled={!loaded} onCheckedChange={toggleGoalJudge} />
             </div>
             <div className="flex items-center justify-between gap-4">
               <Label htmlFor="result-verify" className="text-sm font-normal text-muted-foreground">
                 {t("结算前证据验收")}
                 {resultVerify ? t(" · 已开启") : t(" · 已关闭")}
               </Label>
-              <Switch id="result-verify" checked={resultVerify} disabled={!loaded} onCheckedChange={toggleResultVerify} />
+              <Switch id="result-verify"
+              aria-label={t("结果验证")} checked={resultVerify} disabled={!loaded} onCheckedChange={toggleResultVerify} />
             </div>
             <div className="flex items-center justify-between gap-4">
               <Label htmlFor="loop-guard" className="text-sm font-normal text-muted-foreground">
                 {t("重复调用防护")}
                 {loopGuard ? t(" · 已开启") : t(" · 已关闭")}
               </Label>
-              <Switch id="loop-guard" checked={loopGuard} disabled={!loaded} onCheckedChange={toggleLoopGuard} />
+              <Switch id="loop-guard"
+              aria-label={t("循环保护")} checked={loopGuard} disabled={!loaded} onCheckedChange={toggleLoopGuard} />
             </div>
             <div className="mt-2 border-t pt-4">
               <div className="mb-2 text-xs text-muted-foreground">{t("阈值（即时生效）")}</div>
