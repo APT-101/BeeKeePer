@@ -290,7 +290,7 @@ export default function DecompilePage() {
 </span>
         <div className="ml-auto flex items-center gap-2">
           <Button variant="outline" size="sm" disabled={loadingJobs} onClick={() => void loadJobs()}>
-            <RefreshCwIcon className={`size-4 ${loadingJobs ? "animate-spin" : ""}`} /> 刷新
+            <RefreshCwIcon className={`size-4 ${loadingJobs ? "animate-spin" : ""}`} /> {t("刷新")}
           </Button>
         </div>
       </header>
@@ -301,7 +301,7 @@ export default function DecompilePage() {
       >
         <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border">
           <div className="bg-muted/40 text-muted-foreground border-b px-3 py-2 text-xs">
-            {taskScope ? `任务内组件（${comps.length}）` : `导出任务${jobs.length ? `（${jobs.length}）` : ""}`}
+            {taskScope ? `${t("任务内组件")}（${comps.length}）` : `${t("导出任务")}${jobs.length ? `（${jobs.length}）` : ""}`}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {taskScope &&
@@ -344,7 +344,7 @@ export default function DecompilePage() {
                     <span className="text-muted-foreground truncate font-mono text-[11px]">
                       {j
                         ? j.status === "completed"
-                          ? `${j.func_done} 个函数`
+                          ? `${j.func_done} ${t("个函数")}`
                           : `${j.func_done} 个已导出`
                         : c.binary_path}
                     </span>
@@ -409,7 +409,7 @@ export default function DecompilePage() {
                           </Badge>
                         </span>
                         <span className="text-muted-foreground truncate font-mono text-[11px]">
-                          {j.status === "completed" ? `${j.func_done} 个函数` : `${j.func_done} 个已导出`}
+                          {j.status === "completed" ? `${j.func_done} ${t("个函数")}` : `${j.func_done} 个已导出`}
                           {j.binary_path ? ` · ${j.binary_path}` : ""}
                         </span>
                         {j.status === "failed" && j.error && (

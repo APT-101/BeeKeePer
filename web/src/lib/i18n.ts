@@ -2059,4 +2059,10 @@ const EN_DICT: Record<string, string> = {
   "额度耗尽已经由轮询换配置处理，不在这里重跑；任务被暂停 / 终止 / 进入收尾时立即让位，不占用退避时间。": "Quota exhaustion is handled by polling switching configurations and is not retried here; it yields immediately when the task is paused / terminated / wrapping up, without consuming backoff.",
   "额度耗尽（402 / insufficient_quota，交给轮询换配置）、上下文过长（413 / context length，交给压缩）、400 / 401 / 403 / 404 / 422 确定性拒绝，都不重试。": "Quota exhaustion (402 / insufficient_quota, handled by polling switching config), context too long (413 / context length, handled by compaction), and 400 / 401 / 403 / 404 / 422 deterministic rejections are not retried.",
   "（无摘要）": "(no summary)",
+  "个函数": "functions",
+  "个被调用过": "called",
+  "任务内组件": "Task components",
+  "导出任务": "Export jobs",
+  "未使用的 Skill": "Unused Skills",
+  "轮询配置": "Polling configuration",
 };

@@ -184,7 +184,7 @@ function SkillsOverview({
   }
 
   const stats: { label: string; value: React.ReactNode; hint?: string }[] = [
-    { label: t("Skill 总数"), value: skills.length, hint: `${agg.usedCount} 个被调用过` },
+    { label: t("Skill 总数"), value: skills.length, hint: `${agg.usedCount} ${t("个被调用过")}` },
     { label: t("累计调用"), value: agg.totalCalls },
     { label: t("未使用"), value: agg.neverUsed.length, hint: agg.neverUsed.length > 0 ? t("从未被任何 agent 加载") : t("全部用过") },
     { label: t("未命中调用"), value: agg.missingCalls, hint: missing.length > 0 ? `${missing.length} 个不存在的 skill` : t("无") },
@@ -266,7 +266,7 @@ function SkillsOverview({
         {/* 未使用（可清理 / 需曝光） */}
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">
-            未使用的 Skill
+            {t("未使用的 Skill")}
             {agg.neverUsed.length > 0 && <span className="ml-1 font-normal">（{agg.neverUsed.length}）</span>}
           </Label>
           {agg.neverUsed.length === 0 ? (
@@ -739,7 +739,7 @@ export default function SkillsPage() {
         <div className="flex w-64 shrink-0 flex-col border-r">
           <div className="flex flex-col gap-2 border-b p-2">
             <Button size="sm" variant="outline" className="w-full" onClick={() => setNewOpen(true)}>
-              <PlusIcon className="size-3.5" />新建 Skill
+              <PlusIcon className="size-3.5" />{t("新建 Skill")}
             </Button>
             <input
               ref={uploadRef}
