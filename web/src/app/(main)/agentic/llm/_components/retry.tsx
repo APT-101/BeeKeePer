@@ -10,6 +10,7 @@
 //   间隔   空/0 = 用这层原本的指数退避 | >0 = 改用这个固定毫秒间隔
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import { Loader2Icon, SaveIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -304,7 +305,7 @@ export function RetryPolicyPanel() {
   if (loading) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-dashed p-10 text-muted-foreground text-sm">
-        <Loader2Icon className="size-4 animate-spin" /> 读取重试策略…
+        <LoadingBlock label={t("读取重试策略…")} className="py-0" />
       </div>
     );
   }

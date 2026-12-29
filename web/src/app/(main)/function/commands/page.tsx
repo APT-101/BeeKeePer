@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import { BarChart3Icon, ChevronLeftIcon, ChevronRightIcon, Loader2Icon, SearchIcon, TerminalIcon } from "lucide-react";
 
@@ -297,11 +298,9 @@ export default function CommandsPage() {
           </DialogHeader>
 
           {statsLoading && stats.length === 0 ? (
-            <div className="py-10 text-center">
-              <Loader2Icon className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
+            <LoadingBlock />
           ) : stats.length === 0 ? (
-            <div className="py-10 text-center text-sm text-muted-foreground">{t("暂无统计数据")}</div>
+            <SimpleEmpty title={t("暂无统计数据")} />
           ) : (
             <div className="-mr-2 max-h-[55vh] space-y-1 overflow-auto pr-2">
               {stats.map((s) => (
