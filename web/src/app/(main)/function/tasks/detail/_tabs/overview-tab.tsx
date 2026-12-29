@@ -950,7 +950,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       </Card>
 
       {/* Work set */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 xl:col-span-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
@@ -968,7 +968,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </CardContent>
         </Card>
 
-      <Card className="xl:col-span-2">
+      <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <AlertTriangleIcon className="size-4 text-muted-foreground" /> 需要关注
@@ -994,7 +994,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </CardContent>
         </Card>
 
-      <Card className="xl:col-span-2">
+      <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <BugIcon className="size-4 text-muted-foreground" /> 最近发现
@@ -1015,7 +1015,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       {/* Blocked intents — 出错/被拦(如 LLM 网络问题)的意图，可一键重跑：置回 open，
           worker 会重新认领、从头再跑（已写回图谱的数据保留）；任务若已终态/暂停会自动复活。 */}
       {blocked.length > 0 && (
-        <Card className="border-red-500/30">
+        <Card className="border-red-500/30 xl:col-span-2">
           <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
             <CardTitle className="flex items-center gap-2 text-sm">
               <AlertTriangleIcon className="size-4 text-muted-foreground" /> 被拦/出错意图
@@ -1054,7 +1054,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
 
       {/* GoalJudge：完成判定外部评估记录（新→旧） */}
       {goalEvals.length > 0 && (
-        <Card>
+        <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <ShieldCheckIcon className="size-4" /> {t("完成评估（GoalJudge）")}
