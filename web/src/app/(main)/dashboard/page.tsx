@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SimpleEmpty } from "@/components/simple-empty";
 
 import Link from "next/link";
 
@@ -275,9 +276,10 @@ function Sankey({
   const hasData = model.c2.nodes.length > 0;
   if (!hasData) {
     return (
-      <div className="flex h-[300px] items-center justify-center text-[12px] text-muted-foreground">
-        {t("暂无发现——运行评估任务后此处展示弱点与影响流向")}
-      </div>
+      <SimpleEmpty
+        title={t("暂无发现——运行评估任务后此处展示弱点与影响流向")}
+        className="h-[300px]"
+      />
     );
   }
 

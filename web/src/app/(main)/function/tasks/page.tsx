@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SimpleEmpty } from "@/components/simple-empty";
 
 import Link from "next/link";
 
@@ -1070,13 +1071,9 @@ export default function TasksPage() {
             </div>
 
             {tasks.length === 0 ? (
-              <div className="text-muted-foreground mx-4 flex items-center justify-center rounded-lg border border-dashed py-20 text-sm lg:mx-6">
-                {t("暂无任务，点击右上角「新建任务」开始。")}
-              </div>
+              <SimpleEmpty title={t("暂无任务，点击右上角「新建任务」开始。")} />
             ) : filtered.length === 0 ? (
-              <div className="text-muted-foreground mx-4 flex items-center justify-center rounded-lg border border-dashed py-20 text-sm lg:mx-6">
-                {t("没有匹配的任务。")}
-</div>
+              <SimpleEmpty title={t("没有匹配的任务。")} />
             ) : (
               <Table className="**:data-[slot='table-cell']:px-4 **:data-[slot='table-head']:px-4">
                 <TableHeader className="[&_tr]:border-t">

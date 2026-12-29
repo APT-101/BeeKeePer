@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SimpleEmpty } from "@/components/simple-empty";
 
 import Link from "next/link";
 
@@ -444,9 +445,9 @@ export function FindingsTable({
         })}
         {items.length === 0 && (
           <TableRow>
-            <TableCell colSpan={COLUMN_COUNT} className="py-12 text-center text-sm text-muted-foreground">
-              {t("没有匹配的发现。")}
-</TableCell>
+            <TableCell colSpan={COLUMN_COUNT} className="py-6">
+              <SimpleEmpty title={t("没有匹配的发现。")} />
+            </TableCell>
           </TableRow>
         )}
       </TableBody>
