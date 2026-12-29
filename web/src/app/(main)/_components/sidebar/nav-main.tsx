@@ -174,7 +174,7 @@ function InterceptPendingBadge() {
       } catch { /* ignore */ }
     }
     poll();
-    const t = setInterval(poll, 5000);
+    const t = setInterval(() => { if (!document.hidden) poll(); }, 5000);
     return () => { live = false; clearInterval(t); };
   }, []);
   if (count === 0) return null;

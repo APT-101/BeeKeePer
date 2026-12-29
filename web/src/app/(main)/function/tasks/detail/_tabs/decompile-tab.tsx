@@ -133,7 +133,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
   const active = jobs.some((j) => j.status === "pending" || j.status === "running");
   React.useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => void load(), 3000);
+    const timer = setInterval(() => { if (!document.hidden) void load(); }, 3000);
     return () => clearInterval(timer);
   }, [active, load]);
 

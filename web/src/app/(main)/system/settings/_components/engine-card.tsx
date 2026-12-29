@@ -175,7 +175,7 @@ export function EnginesCard() {
 
   React.useEffect(() => {
     loadMobile();
-    const timer = setInterval(loadMobile, 10000); // Worker 心跳状态 10s 自动刷新
+    const timer = setInterval(() => { if (!document.hidden) loadMobile(); }, 10000); // Worker 心跳状态 10s 自动刷新
     return () => clearInterval(timer);
   }, [loadMobile]);
 

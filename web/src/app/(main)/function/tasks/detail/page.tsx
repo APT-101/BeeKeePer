@@ -246,7 +246,7 @@ function TaskDetailInner() {
           // Polling is best-effort; the next interval retries automatically.
         });
     void load();
-    const t = setInterval(load, 5000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 5000);
     return () => {
       alive = false;
       clearInterval(t);
@@ -284,7 +284,7 @@ function TaskDetailInner() {
   }, [id]);
   React.useEffect(() => {
     load();
-    const timer = setInterval(load, 5000);
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 5000);
     return () => clearInterval(timer);
   }, [load]);
 

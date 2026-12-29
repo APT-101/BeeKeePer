@@ -389,7 +389,7 @@ export default function DashboardPage() {
 
   React.useEffect(() => {
     void load();
-    const timer = window.setInterval(() => void load(), 5000);
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 5000);
     return () => window.clearInterval(timer);
   }, [load]);
 

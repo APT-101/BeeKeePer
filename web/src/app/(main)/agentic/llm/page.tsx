@@ -120,7 +120,7 @@ function PoolSheet({
   // 冷却倒计时是后端算出的剩余秒数——抽屉开着且有配置不正常时才定时拉，让它走起来。
   React.useEffect(() => {
     if (!open || !pool?.enabled || !pool.chain.some((m) => m.state !== "ok")) return;
-    const t = setInterval(() => void onReload(), 10_000);
+    const t = setInterval(() => { if (!document.hidden) void onReload(); }, 10_000);
     return () => clearInterval(t);
   }, [open, pool, onReload]);
 

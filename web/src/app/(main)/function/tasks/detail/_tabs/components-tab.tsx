@@ -84,7 +84,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
   );
   React.useEffect(() => {
     if (!decompActive) return;
-    const timer = setInterval(() => void loadDecompJobs(), 2500);
+    const timer = setInterval(() => { if (!document.hidden) void loadDecompJobs(); }, 2500);
     return () => clearInterval(timer);
   }, [decompActive, loadDecompJobs]);
 

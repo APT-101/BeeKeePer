@@ -160,7 +160,7 @@ export function FindingsTab({ taskId }: { taskId: string }) {
         });
     };
     load();
-    const t = setInterval(load, 3000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 3000);
     return () => {
       active = false;
       clearInterval(t);

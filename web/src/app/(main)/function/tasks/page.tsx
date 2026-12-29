@@ -1837,7 +1837,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
 
   React.useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), 2_000);
+    const timer = setInterval(() => { if (!document.hidden) void load(); }, 2_000);
     return () => clearInterval(timer);
   }, [load]);
 

@@ -777,7 +777,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
           // Polling is best-effort; the next interval retries automatically.
         });
     void load();
-    const t = setInterval(load, 5000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 5000);
     return () => {
       alive = false;
       clearInterval(t);
@@ -800,7 +800,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
         });
     };
     void load();
-    const timer = setInterval(load, 2000);
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 2000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -819,7 +819,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
           // Polling is best-effort; the next interval retries automatically.
         });
     void load();
-    const timer = setInterval(load, 10_000);
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 10_000);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -838,7 +838,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
           // Polling is best-effort; the next interval retries automatically.
         });
     void load();
-    const t = setInterval(load, 5000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 5000);
     return () => {
       alive = false;
       clearInterval(t);
@@ -1042,7 +1042,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
           // The next poll retries; Worker controls and transcripts remain available.
         });
     void load();
-    const timer = setInterval(load, 5000);
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 5000);
     return () => {
       active = false;
       clearInterval(timer);
@@ -1082,7 +1082,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
           // Polling is best-effort; the next interval retries automatically.
         });
     void load();
-    const t = setInterval(load, 5000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 5000);
     return () => {
       active = false;
       clearInterval(t);

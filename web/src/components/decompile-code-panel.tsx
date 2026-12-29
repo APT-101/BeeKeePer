@@ -183,7 +183,7 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
         }
       };
       void tick();
-      const timer = setInterval(() => void tick(), 3000);
+      const timer = setInterval(() => { if (!document.hidden) void tick(); }, 3000);
       return () => {
         stop = true;
         clearInterval(timer);

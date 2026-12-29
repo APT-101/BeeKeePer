@@ -128,7 +128,7 @@ export default function DecompilePage() {
   const active = jobs.some((j) => j.status === "pending" || j.status === "running");
   React.useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => void loadJobs(), 3000);
+    const timer = setInterval(() => { if (!document.hidden) void loadJobs(); }, 3000);
     return () => clearInterval(timer);
   }, [active, loadJobs]);
 

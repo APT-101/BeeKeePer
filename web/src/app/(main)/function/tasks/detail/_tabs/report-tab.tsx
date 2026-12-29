@@ -121,7 +121,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
       }
     };
     void poll();
-    const timer = setInterval(poll, 2000);
+    const timer = setInterval(() => { if (!document.hidden) poll(); }, 2000);
     return () => {
       alive = false;
       clearInterval(timer);

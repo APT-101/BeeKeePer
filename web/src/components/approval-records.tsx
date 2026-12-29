@@ -686,7 +686,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
 
   React.useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), 5000);
+    const timer = setInterval(() => { if (!document.hidden) void load(); }, 5000);
     return () => {
       request.current++;
       clearInterval(timer);
