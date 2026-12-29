@@ -103,18 +103,18 @@ function TaskLLMControl({ task, profiles, onUpdated }: { task: Task; profiles: L
   if (task.active_llm_profile_id) activeID = String(task.active_llm_profile_id);
   const activeProfile = profiles.find((profile) => profile.id === activeID);
   const currentLabel = exhausted
-    ? "配置链已耗尽"
-    : (activeProfile?.name ?? (activeID ? `配置 #${activeID}` : "跟随默认配置"));
+    ? t("配置链已耗尽")
+    : (activeProfile?.name ?? (activeID ? `配置 #${activeID}` : t("跟随默认配置")));
   const activeIndex = chain.indexOf(activeID);
   const backupCount = activeIndex >= 0 ? Math.max(0, chain.length - activeIndex - 1) : 0;
   const currentTitle = [currentLabel, activeProfile?.model, backupCount > 0 ? `${backupCount} 个备用` : ""]
     .filter(Boolean)
     .join(" · ");
-  let editorDescription = "调整顺序或当前配置后，将从下一次 LLM 调用开始生效。";
-  if (terminal) editorDescription = "任务已结束，改动只影响后续的主 Agent 对话。";
-  let saveLabel = "保存";
-  if (exhausted) saveLabel = "保存并重置";
-  if (saving) saveLabel = "保存中";
+  let editorDescription = t("调整顺序或当前配置后，将从下一次 LLM 调用开始生效。");
+  if (terminal) editorDescription = t("任务已结束，改动只影响后续的主 Agent 对话。");
+  let saveLabel = t("保存");
+  if (exhausted) saveLabel = t("保存并重置");
+  if (saving) saveLabel = t("保存中");
 
   const syncDraft = React.useCallback(() => {
     const next = taskProfileIDs(task);
@@ -146,13 +146,13 @@ function TaskLLMControl({ task, profiles, onUpdated }: { task: Task; profiles: L
         toast.success(
           result.reopened_intents > 0
             ? `LLM 配置已更新，并恢复 ${result.reopened_intents} 条额度阻塞意图`
-            : "LLM 配置已更新",
+            : t("LLM 配置已更新"),
         );
       }
       setOpen(false);
       onUpdated();
     } catch (error) {
-      toast.error("更新失败：" + (error as Error).message);
+      toast.error(t("更新失败：") + (error as Error).message);
     } finally {
       setSaving(false);
     }
@@ -183,7 +183,7 @@ function TaskLLMControl({ task, profiles, onUpdated }: { task: Task; profiles: L
             <CircleAlertIcon />
             <AlertTitle>{t("配置链额度已耗尽")}</AlertTitle>
             <AlertDescription>
-              {task.llm_failover_reason ?? "所有已选配置均被判定为额度不足。保存配置链可重置故障状态。"}
+              {task.llm_failover_reason ?? t("所有已选配置均被判定为额度不足。保存配置链可重置故障状态。")}
             </AlertDescription>
           </Alert>
         )}
@@ -294,9 +294,9 @@ function TaskDetailInner() {
     try {
       await api.controlTask(id, next ? "pause" : "resume");
       setPaused(next);
-      toast.success(next ? "已暂停探索" : "已恢复探索");
+      toast.success(next ? t("已暂停探索") : t("已恢复探索"));
     } catch (e) {
-      toast.error("操作失败：" + (e as Error).message);
+      toast.error(t("操作失败：") + (e as Error).message);
     }
   }
 
@@ -332,29 +332,29 @@ function TaskDetailInner() {
   const terminal = ["done", "failed", "timeout"].includes(task.status);
   const archiveLifecycleEligible = terminal || paused || task.status === "paused";
   const canArchive = archiveLifecycleEligible && !task.archive_blocked_by_task_id;
-  let archiveDisabledReason = task.queued ? "排队中的任务必须先暂停" : "运行中的任务必须先暂停";
+  let archiveDisabledReason = task.queued ? t("排队中的任务必须先暂停") : t("运行中的任务必须先暂停");
   if (archiveLifecycleEligible && task.archive_blocked_by_task_id) {
     archiveDisabledReason = `任务被未归档任务 #${task.archive_blocked_by_task_id} 直接继承，请先归档依赖任务`;
   }
   const engineMode = paused ? "paused" : (task.engine_mode ?? "idle");
   let controlVariant: "default" | "secondary" | "outline" = "outline";
   let controlIcon = <PauseIcon data-icon="inline-start" />;
-  let controlLabel = "暂停";
+  let controlLabel = t("暂停");
   if (terminal) {
     controlVariant = "secondary";
     controlIcon = <CheckIcon data-icon="inline-start" />;
-    controlLabel = completed ? "已完成" : "已结束";
+    controlLabel = completed ? t("已完成") : t("已结束");
   } else if (paused) {
     controlVariant = "default";
     controlIcon = <PlayIcon data-icon="inline-start" />;
-    controlLabel = "恢复";
+    controlLabel = t("恢复");
   }
   const archiveTrigger = (
     <Button
       size="icon-sm"
       variant="ghost"
       disabled={!canArchive || archiving}
-      aria-label={canArchive ? "归档任务" : archiveDisabledReason}
+      aria-label={canArchive ? t("归档任务") : archiveDisabledReason}
     >
       {archiving ? <Spinner /> : <ArchiveIcon />}
     </Button>
@@ -413,9 +413,9 @@ function TaskDetailInner() {
         {/* v8 ribbon: 任务关键指标 */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {[
-            { label: "目标", value: `${task.goals_met ?? 0}/${task.goals_total ?? 0}` },
-            { label: "运行中 worker", value: String(task.in_flight ?? 0) },
-            { label: "状态", value: engineMode },
+            { label: t("目标"), value: `${task.goals_met ?? 0}/${task.goals_total ?? 0}` },
+            { label: t("运行中 worker"), value: String(task.in_flight ?? 0) },
+            { label: t("状态"), value: engineMode },
             { label: "LLM", value: task.llm_failover_state || "default" },
           ].map((c) => (
             <span

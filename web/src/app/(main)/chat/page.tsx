@@ -325,7 +325,7 @@ function LLMProfileRow({
               selected == null && "bg-accent",
             )}
           >
-            <span className="text-smt(">默认{activeDefault ? `（${activeDefault.name}）` : ")"}</span>
+            <span className="text-sm">{t("默认")}{activeDefault ? `（${activeDefault.name}）` : ""}</span>
             {activeDefault && (
               <span className="text-muted-foreground text-[11px]">
                 {activeDefault.format} · {activeDefault.model}
@@ -448,7 +448,7 @@ function DraftChat({
         <div className="bg-primary/10 flex size-12 items-center justify-center rounded-full">
           <Bot className="text-primary size-6" />
         </div>
-        <div className="text-sm font-mediumt(">开始和「{agent?.name ?? ")Agent"}」对话</div>
+        <div className="text-sm font-medium">{t("开始和「")}{agent?.name ?? "Agent"}{t("」对话")}</div>
         {agent?.description && <p className="text-muted-foreground max-w-md text-xs">{agent.description}</p>}
       </div>
 

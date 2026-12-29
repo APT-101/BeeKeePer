@@ -200,7 +200,7 @@ export default function AssetsPage() {
       setSelected(new Set());
       refresh();
     } catch (e) {
-      toast.error("删除失败：" + String((e as Error)?.message ?? e));
+      toast.error(t("删除失败：") + String((e as Error)?.message ?? e));
     } finally {
       setDeleting(false);
       setDeleteOpen(false);
@@ -215,11 +215,11 @@ export default function AssetsPage() {
       const msg =
         companyDeleteAssets && res.assets_deleted > 0
           ? `已删除企业，同时删除 ${res.assets_deleted} 条资产`
-          : "已删除企业";
+          : t("已删除企业");
       toast.success(msg);
       refresh();
     } catch (e) {
-      toast.error("删除失败：" + String((e as Error)?.message ?? e));
+      toast.error(t("删除失败：") + String((e as Error)?.message ?? e));
     } finally {
       setCompanyDeleting(false);
       setCompanyDeleteTarget(null);
@@ -424,7 +424,7 @@ export default function AssetsPage() {
         <TabsContent value="root_domain" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "域名", "ICP 备案", "归属企业", ""]}
+            cols={["", t("域名"), t("ICP 备案"), t("归属企业"), ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -465,7 +465,7 @@ export default function AssetsPage() {
         <TabsContent value="ip" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "IP", "C段", "绑定域名", "开放端口", ""]}
+            cols={["", "IP", t("C段"), t("绑定域名"), t("开放端口"), ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -512,7 +512,7 @@ export default function AssetsPage() {
         <TabsContent value="subdomain" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "域名", "根域名", "解析类型", "解析值", ""]}
+            cols={["", t("域名"), t("根域名"), t("解析类型"), t("解析值"), ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -554,7 +554,7 @@ export default function AssetsPage() {
         <TabsContent value="app" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "应用名", "Bundle ID", "分类", "ICP 备案", ""]}
+            cols={["", t("应用名"), "Bundle ID", t("分类"), t("ICP 备案"), ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -594,7 +594,7 @@ export default function AssetsPage() {
         <TabsContent value="service" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "服务", "域名", "IP", "端口", "状态码", "标题", "指纹", "认证", ""]}
+            cols={["", t("服务"), t("域名"), "IP", t("端口"), t("状态码"), t("标题"), t("指纹"), t("认证"), ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -659,7 +659,7 @@ export default function AssetsPage() {
                     ) : (
                       (a.auth ?? []).map((authItem, i) => {
                         const item = authItem as Record<string, string>;
-                        const label = item.type || item.username || "认证";
+                        const label = item.type || item.username || t("认证");
                         return (
                           <span key={i} className="inline-flex items-center gap-1 text-[11px]">
                             <KeyRoundIcon className="size-3 text-muted-foreground" />
@@ -690,7 +690,7 @@ export default function AssetsPage() {
         <TabsContent value="endpoint" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "方法", "完整地址", "参数", ""]}
+            cols={["", t("方法"), t("完整地址"), t("参数"), ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -741,7 +741,7 @@ export default function AssetsPage() {
         <TabsContent value="code_repo" className="mt-0 flex min-h-0 flex-1 flex-col gap-2">
           {searchBox}
           <AssetCard
-            cols={["", "仓库地址", "名称", "SHA-256 / 元数据", ""]}
+            cols={["", t("仓库地址"), t("名称"), "SHA-256 / 元数据", ""]}
             loaded={loaded}
             total={total}
             page={page}
@@ -819,7 +819,7 @@ export default function AssetsPage() {
               disabled={deleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleting ? "删除中…" : "确认删除"}
+              {deleting ? t("删除中…") : t("确认删除")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -867,7 +867,7 @@ export default function AssetsPage() {
               disabled={companyDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {companyDeleting ? "删除中…" : "确认删除"}
+              {companyDeleting ? t("删除中…") : t("确认删除")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -936,7 +936,7 @@ function AssetCard({
             ) : (
               <TableRow>
                 <TableCell colSpan={cols.length} className="py-12 text-center text-sm text-muted-foreground">
-                  {loaded ? "暂无数据。" : "加载中…"}
+                  {loaded ? t("暂无数据。") : t("加载中…")}
                 </TableCell>
               </TableRow>
             )}
@@ -1109,7 +1109,7 @@ function CompanyDialog({ onSaved }: { onSaved: () => void }) {
             {t("取消")}
 </Button>
           <Button onClick={submit} disabled={busy || !name.trim() || parsedScope.errors.length > 0}>
-            {busy ? "保存中…" : "保存"}
+            {busy ? t("保存中…") : t("保存")}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -1192,7 +1192,7 @@ function EditScopeDialog({ company, onSaved }: { company: Company; onSaved: () =
             {t("取消")}
 </Button>
           <Button onClick={submit} disabled={busy || parsedScope.errors.length > 0}>
-            {busy ? "保存中…" : "覆盖保存"}
+            {busy ? t("保存中…") : t("覆盖保存")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1273,7 +1273,7 @@ function AppendScopeDialog({ company, onSaved }: { company: Company; onSaved: ()
             {t("取消")}
 </Button>
           <Button onClick={submit} disabled={busy || parsedScope.rules.length === 0 || parsedScope.errors.length > 0}>
-            {busy ? "保存中…" : "追加"}
+            {busy ? t("保存中…") : t("追加")}
           </Button>
         </DialogFooter>
       </DialogContent>

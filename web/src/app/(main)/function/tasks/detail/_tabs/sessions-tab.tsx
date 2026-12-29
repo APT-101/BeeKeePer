@@ -74,7 +74,7 @@ import { t } from "@/lib/i18n";
 // keeps the model id in its tooltip. Env-backed configs can arrive without a name,
 // so fall back to the model id rather than rendering an empty badge.
 function resolutionLabel(r: TaskLLMResolution): string {
-  return r.name || r.model || "未命名配置";
+  return r.name || r.model || t("未命名配置");
 }
 
 // fmtBytes renders a human file size for attachment chips (mirrors transcript.tsx).
@@ -200,7 +200,7 @@ const TokenMetrics = React.forwardRef<
     labels?: "short" | "long";
   }
 >(({ input, cache, output, labels = "short", className, ...props }, ref) => {
-  const names = labels === "short" ? ["入", "缓", "出"] : ["input", "cache", "output"];
+  const names = labels === "short" ? [t("入"), t("缓"), t("出")] : ["input", "cache", "output"];
   const values = [input, cache, output];
   return (
     <span
@@ -232,17 +232,17 @@ function fmtDuration(ms: number): string {
 }
 
 const roleMeta = {
-  mainagent: { label: "主 Agent", icon: UserIcon },
-  planner: { label: "规划 Planner", icon: BrainIcon },
+  mainagent: { label: t("主 Agent"), icon: UserIcon },
+  planner: { label: t("规划 Planner"), icon: BrainIcon },
   worker: { label: "Workers", icon: RadioIcon },
-  system: { label: "系统审计", icon: HistoryIcon },
+  system: { label: t("系统审计"), icon: HistoryIcon },
 } as const;
 
 // The main-agent session is the interactive entry point of this tab and has no
 // dedicated backend "sessions" endpoint — it is a fixed UI affordance whose
 // transcript is the main-agent activity stream (worker="mainagent") for the task.
 // A main-agent session is one resettable conversation segment. Segment 0 is the
-// original session; "新建会话" creates further segments (seq 1,2,…) so the agent
+// original session; t("新建会话") creates further segments (seq 1,2,…) so the agent
 // starts on a clean transcript while the task's graph/assets/goal stay shared. Each
 // segment is a switchable UI session; only the current (highest) one is writable.
 const mainSessionId = (seg: number) => `s-main-${seg}`;
@@ -267,7 +267,7 @@ const PLANNER_ID = "s-planner";
 const PLANNER_SESSION: Session = {
   id: PLANNER_ID,
   role: "planner",
-  title: "规划 Planner · 态势研判",
+  title: t("规划 Planner · 态势研判"),
   status: "running",
   live: true,
   last_activity: "",
@@ -280,7 +280,7 @@ const SYSTEM_ID = "s-system";
 const SYSTEM_SESSION: Session = {
   id: SYSTEM_ID,
   role: "system",
-  title: "系统事件 · LLM 故障转移",
+  title: t("系统事件 · LLM 故障转移"),
   status: "done",
   live: false,
   last_activity: "",
@@ -693,7 +693,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
             patchStore(key, (s) => ({
               ...s,
               loading: false,
-              error: (error as Error).message || "加载失败",
+              error: (error as Error).message || t("加载失败"),
             }));
           })
           .finally(() => loadingKeysRef.current.delete(key));
@@ -721,7 +721,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
         })
         .catch((e) => {
           if (reqTokenRef.current[key] !== token) return;
-          patchStore(key, (s) => ({ ...s, loading: false, error: (e as Error).message || "加载失败" }));
+          patchStore(key, (s) => ({ ...s, loading: false, error: (e as Error).message || t("加载失败") }));
         })
         .finally(() => loadingKeysRef.current.delete(key));
     },
@@ -1019,7 +1019,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
       .catch((err) => {
         if (!alive || reqTokenRef.current.mainboot !== token) return;
         if ((err as Error).message === "superseded") return;
-        patchStore(bootKey, (s) => ({ ...s, loading: false, error: (err as Error).message || "加载失败" }));
+        patchStore(bootKey, (s) => ({ ...s, loading: false, error: (err as Error).message || t("加载失败") }));
       })
       .finally(() => loadingKeysRef.current.delete(bootKey));
 
@@ -1488,7 +1488,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
       .catch((e) => {
         setInput(text); // restore so the user doesn't lose their text / attachments
         setAttachments(atts);
-        toast.error(`发送失败：${(e as Error).message || "请稍后重试"}`);
+        toast.error(`发送失败：${(e as Error).message || t("请稍后重试")}`);
       })
       .finally(() => setSending(false));
   }
@@ -1516,7 +1516,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
         toast.success(`消息已发送给 Worker #${intentId}，已立即继续执行`);
       })
       .catch((error) => {
-        toast.error(`发送失败：${(error as Error).message || "请稍后重试"}`);
+        toast.error(`发送失败：${(error as Error).message || t("请稍后重试")}`);
       })
       .finally(() => setWorkerMessageSending(false));
   }
@@ -1582,7 +1582,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                     "inline-flex items-center gap-1 text-[10px]",
                     sseLive ? "text-emerald-500" : "text-amber-500",
                   )}
-                  title={sseLive ? "实时连接正常" : "实时连接中断，正在自动重连（历史仍可见）"}
+                  title={sseLive ? t("实时连接正常") : t("实时连接中断，正在自动重连（历史仍可见）")}
                 >
                   {sseLive ? (
                     <>
@@ -1717,7 +1717,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 const meta = isWorker ? sessionMeta.get(active.id) : undefined;
                 // Worker: the intent moved into the transcript as a message, so the
                 // header shows a stable generic label (intent JSON stays on hover).
-                const title = isWorker ? "Worker 执行会话" : active.title;
+                const title = isWorker ? t("Worker 执行会话") : active.title;
                 const titleEl = <span className="min-w-0 truncate text-sm font-medium">{title}</span>;
                 return meta?.json ? (
                   <Tooltip>
@@ -1738,18 +1738,18 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                       variant="outline"
                       className="max-w-28 shrink-0 font-normal"
                       aria-label={
-                        activeResolution.available ? `当前配置：${resolutionLabel(activeResolution)}` : "模型不可用"
+                        activeResolution.available ? `当前配置：${resolutionLabel(activeResolution)}` : t("模型不可用")
                       }
                     >
                       <span className="truncate">
-                        {activeResolution.available ? resolutionLabel(activeResolution) : "模型不可用"}
+                        {activeResolution.available ? resolutionLabel(activeResolution) : t("模型不可用")}
                       </span>
                     </Badge>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-xs [overflow-wrap:anywhere]">
                     {activeResolution.available
                       ? [resolutionLabel(activeResolution), activeResolution.model].filter(Boolean).join(" / ")
-                      : activeResolution.reason || "没有可用的 LLM 配置"}
+                      : activeResolution.reason || t("没有可用的 LLM 配置")}
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -1866,7 +1866,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                   <Transcript activity={activity} live={active.live} taskId={taskId} chat={isMain} focusedSeq={focusHistory.ready ? approvalFocus.state?.source?.seq : undefined} />
                 ) : (
                   <div className="pl-9 text-xs text-muted-foreground">
-                    {isMain ? "还没有对话。在下方给主 Agent 发消息，引导探索方向或介入流程。" : "暂无活动记录。"}
+                    {isMain ? t("还没有对话。在下方给主 Agent 发消息，引导探索方向或介入流程。") : t("暂无活动记录。")}
                   </div>
                 )}
               </div>
@@ -1907,7 +1907,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                   <InputGroupTextarea
                     rows={1}
                     aria-label={t("给主 Agent 发消息")}
-                    placeholder={mainBusy ? "主 Agent 正在运行，可输入 /btw 提问…" : "给主 Agent 发消息，引导探索方向…"}
+                    placeholder={mainBusy ? "主 Agent 正在运行，可输入 /btw 提问…" : t("给主 Agent 发消息，引导探索方向…")}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -2028,7 +2028,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                           {controllingIntent === active.intent_id ? (
                             <Loader2Icon className="animate-spin" />
                           ) : (
-                            "直接继续"
+                            t("直接继续")
                           )}
                         </InputGroupButton>
                         <InputGroupButton
@@ -2117,7 +2117,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
             <AlertDialogFooter>
               <AlertDialogCancel disabled={creatingMain}>{t("取消")}</AlertDialogCancel>
               <AlertDialogAction disabled={creatingMain} onClick={() => void createMainSession()}>
-                {creatingMain ? "开启中…" : "开启新会话"}
+                {creatingMain ? t("开启中…") : t("开启新会话")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

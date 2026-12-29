@@ -295,7 +295,7 @@ export default function FindingsPage() {
     }
     const urlTask = params.get("task");
     if (urlTask) setTask(urlTask);
-    // ⌘J 搜索的"查看全部"深链：带 ?q= 检索词
+    // ⌘J 搜索的t("查看全部")深链：带 ?q= 检索词
     const urlQ = params.get("q");
     if (urlQ) setSearch(urlQ);
   }, [preferencesHydrated]);
@@ -907,7 +907,7 @@ export default function FindingsPage() {
           </div>
         ) : (
           <>
-            <FindingsTable items={flat.items} selectAllLabel="选择当前页全部" {...rowProps} />
+            <FindingsTable items={flat.items} selectAllLabel={t("选择当前页全部")} {...rowProps} />
             <TablePagination
               page={flatPage}
               pageSize={flatPageSize}
@@ -1026,11 +1026,11 @@ export default function FindingsPage() {
           >
             {(
               [
-                ["all", "全部"],
-                ["critical", "严重"],
-                ["high", "高危"],
-                ["medium", "中危"],
-                ["low", "低危"],
+                ["all", t("全部")],
+                ["critical", t("严重")],
+                ["high", t("高危")],
+                ["medium", t("中危")],
+                ["low", t("低危")],
               ] as const
             ).map(([val, label]) => (
               <ToggleGroupItem key={val} value={val} aria-label={`按${label}等级筛选`}>
@@ -1208,7 +1208,7 @@ export default function FindingsPage() {
                                 : `任务 #${group.task_id}`}
                           </CardTitle>
                           <CardDescription className="truncate" title={group.task_description}>
-                            {group.task_description || "来源任务不可用"}
+                            {group.task_description || t("来源任务不可用")}
                           </CardDescription>
                         </div>
                       </button>
@@ -1248,7 +1248,7 @@ export default function FindingsPage() {
                         </div>
                       ) : (
                         <>
-                          <FindingsTable items={state.items} selectAllLabel="选择本组当前页全部" {...rowProps} />
+                          <FindingsTable items={state.items} selectAllLabel={t("选择本组当前页全部")} {...rowProps} />
                           <TablePagination
                             page={state.page}
                             pageSize={state.pageSize}
@@ -1408,7 +1408,7 @@ export default function FindingsPage() {
               {t("取消")}
 </Button>
             <Button onClick={doExport} disabled={exporting || (exportScope === "selected" && selectedIds.size === 0)}>
-              <DownloadIcon /> {exporting ? "导出中…" : "导出"}
+              <DownloadIcon /> {exporting ? t("导出中…") : t("导出")}
             </Button>
           </DialogFooter>
         </DialogContent>
