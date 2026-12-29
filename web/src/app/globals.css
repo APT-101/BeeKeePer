@@ -549,7 +549,7 @@ html[data-density="compact"] h1{font-size:18px!important}
 /* ===== theme-neutral v8 structure (light + dark share layout & typography; only colours differ) ===== */
 :root{--hz-thead-bg:#E7EDF7;--hz-thead-text:#2E3C55;--hz-zebra:#F7F9FD;--hz-cell-text:#1A2433;--hz-link:#0B7285;--hz-scroll-track:#F1F4FA;--hz-scroll-thumb:#B7C4D8}
 .dark{--hz-thead-bg:#303C50;--hz-thead-text:#FAFAFA;--hz-zebra:#111D32;--hz-cell-text:#BECAE0;--hz-link:#82E9EC;--hz-scroll-track:#11161F;--hz-scroll-thumb:#4D79B8}
-html:not(.dark){--primary:#111827;--primary-foreground:#FFFFFF;--ring:#4C86CE}
+html:not(.dark){--primary:#0F6CBD;--primary-foreground:#FFFFFF;--ring:#0F6CBD}
 header.sticky.top-0{height:53px}
 header.sticky.top-0 nav a,header.sticky.top-0 nav button{font-size:15px;font-weight:600;padding:7px 16px;border-radius:8px}
 header.sticky.top-0 nav a[class*="rounded-full"],header.sticky.top-0 nav button[class*="rounded-full"]{border-radius:8px}
