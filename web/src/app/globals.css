@@ -428,7 +428,7 @@ html.dark{
   --sidebar-ring:#4C86CE;
 }
 .dark [data-slot="card"]{box-shadow:none!important;border-color:transparent!important;border-radius:10px}
-.dark a[class*="text-primary"]{color:#82E9EC!important}
+.dark a[class~="text-primary"]{color:#82E9EC!important}
 .dark header.sticky.top-0{background:linear-gradient(180deg,#711221,#5D0D19)!important;border-bottom-color:#3F0A15!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .dark header.sticky.top-0 a,.dark header.sticky.top-0 button{color:#F3E4E6}
 .dark header.sticky.top-0 a[class*="bg-primary"],.dark header.sticky.top-0 button[class*="bg-primary"]{color:#1C2432!important}
@@ -484,7 +484,7 @@ h1.text-xl,.dark h1.text-xl{font-size:20px!important;font-weight:700!important;l
 .dark .hz-skin-b header.sticky.top-0{background:linear-gradient(90deg,#08121C 0,#0C1929 25%,#152640 50%,#182D4A 62%)!important;border-bottom-color:#1C3658!important}
 .dark .hz-skin-b [data-slot="table-header"],.dark .hz-skin-b [data-slot="table-head"]{background:#1C3658}
 .dark .hz-skin-b [data-slot="table-head"]{color:#B0D1FF!important}
-.dark .hz-skin-b a[class*="text-primary"]{color:#94F3F8!important}
+.dark .hz-skin-b a[class~="text-primary"]{color:#94F3F8!important}
 .dark .hz-skin-b [data-slot="card"]{border-radius:8px}
 
 
@@ -506,3 +506,10 @@ h1.text-xl,.dark h1.text-xl{font-size:20px!important;font-weight:700!important;l
 /* ===== NS-5 wordmark (Bahnschrift DIN-style display) ===== */
 @font-face{font-family:"NS5 Display";src:url("/fonts/Bahnschrift.ttf") format("truetype");font-weight:300 700;font-stretch:75% 100%;font-display:swap}
 .ns5-wordmark{font-family:"NS5 Display","Inter","Segoe UI",sans-serif;font-weight:700;font-stretch:100%;letter-spacing:-.01em;font-kerning:normal;text-transform:uppercase;font-variant-numeric:tabular-nums}
+
+
+/* ===== Horizon3 stat tokens (theme-aware) ===== */
+:root{--hz-stat-title:#4B5568;--hz-stat-label:#4C566B;--hz-val-red:#C0392B;--hz-val-purple:#6D28D9;--hz-val-yellow:#A16207;--hz-val-blue:#1D6FB8}
+.dark{--hz-stat-title:#C5D0E7;--hz-stat-label:#C9D3E4;--hz-val-red:#EE5568;--hz-val-purple:#B26DF4;--hz-val-yellow:#D8A63E;--hz-val-blue:#55BCF8}
+.hz-stat-title{color:var(--hz-stat-title)}
+.hz-stat-label{color:var(--hz-stat-label)}

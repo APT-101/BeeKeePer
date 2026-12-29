@@ -304,10 +304,10 @@ function compareTasks(left: Task, right: Task, field: TaskSortField, direction: 
 type V8Bar = { label: string; value: number; color: string; onClick?: () => void };
 
 const V8_HUES: Record<string, { bar: string; val: string }> = {
-  red: { bar: "linear-gradient(90deg,#CB2B33,#E4556A)", val: "#EE5568" },
-  purple: { bar: "linear-gradient(90deg,#4E0E90,#AF6AF4)", val: "#B26DF4" },
-  yellow: { bar: "linear-gradient(90deg,#F8D648,#FDF36B)", val: "#D8A63E" },
-  blue: { bar: "linear-gradient(90deg,#265DDB,#56BFF9)", val: "#55BCF8" },
+  red: { bar: "linear-gradient(90deg,#CB2B33,#E4556A)", val: "var(--hz-val-red)" },
+  purple: { bar: "linear-gradient(90deg,#4E0E90,#AF6AF4)", val: "var(--hz-val-purple)" },
+  yellow: { bar: "linear-gradient(90deg,#F8D648,#FDF36B)", val: "var(--hz-val-yellow)" },
+  blue: { bar: "linear-gradient(90deg,#265DDB,#56BFF9)", val: "var(--hz-val-blue)" },
 };
 
 function V8BarCard({ title, rows, hue = "red" }: { title: string; rows: V8Bar[]; hue?: string }) {
@@ -315,13 +315,13 @@ function V8BarCard({ title, rows, hue = "red" }: { title: string; rows: V8Bar[];
   const h = V8_HUES[hue] ?? V8_HUES.red;
   return (
     <div className="min-w-0 rounded-[10px] bg-card px-4 py-3.5" style={{ boxShadow: "var(--v8-card-shadow)" }}>
-      <div className="text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{title}</div>
+      <div className="text-[13px] font-bold uppercase tracking-[.045em] hz-stat-title">{title}</div>
       <div className="mt-3 flex flex-col gap-2">
         {rows.map((row) => {
           const pct = max > 0 ? Math.max(0, row.value / max) : 0;
           const content = (
             <>
-              <span className="w-[96px] shrink-0 truncate text-right text-[12.5px] leading-[1.15] text-[#C9D3E4]" title={row.label}>
+              <span className="w-[96px] shrink-0 truncate text-right text-[12.5px] leading-[1.15] hz-stat-label" title={row.label}>
                 {row.label}
               </span>
               <span className="flex h-full min-w-0 flex-1 items-center gap-2">
@@ -913,17 +913,17 @@ export default function TasksPage() {
               className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[115px]"
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
-              <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{t("任务")}</div>
-              <div className="mt-3 text-[40px] font-bold leading-none tracking-[-.02em] text-white">{tasks.length}</div>
+              <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] hz-stat-title">{t("任务")}</div>
+              <div className="mt-3 text-[40px] font-bold leading-none tracking-[-.02em] text-foreground">{tasks.length}</div>
             </div>
             <div
               className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[91px]"
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
-              <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">
+              <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] hz-stat-title">
                 {t("已完成")}
               </div>
-              <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-white">
+              <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-foreground">
                 {statusCounts.done ?? 0}
               </div>
             </div>

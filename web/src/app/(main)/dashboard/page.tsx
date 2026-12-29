@@ -42,10 +42,10 @@ function barStyle(color: string): React.CSSProperties {
 }
 
 const HUE: Record<string, { bar: string; val: string }> = {
-  red: { bar: "linear-gradient(90deg,#CB2B33,#E4556A)", val: "#EE5568" },
-  purple: { bar: "linear-gradient(90deg,#4E0E90,#AF6AF4)", val: "#B26DF4" },
-  yellow: { bar: "linear-gradient(90deg,#F8D648,#FDF36B)", val: "#D8A63E" },
-  blue: { bar: "linear-gradient(90deg,#265DDB,#56BFF9)", val: "#55BCF8" },
+  red: { bar: "linear-gradient(90deg,#CB2B33,#E4556A)", val: "var(--hz-val-red)" },
+  purple: { bar: "linear-gradient(90deg,#4E0E90,#AF6AF4)", val: "var(--hz-val-purple)" },
+  yellow: { bar: "linear-gradient(90deg,#F8D648,#FDF36B)", val: "var(--hz-val-yellow)" },
+  blue: { bar: "linear-gradient(90deg,#265DDB,#56BFF9)", val: "var(--hz-val-blue)" },
 };
 
 function BarRow({
@@ -65,7 +65,7 @@ function BarRow({
   const h = HUE[hue] ?? HUE.red;
   const inner = (
     <>
-      <span className="w-[96px] shrink-0 truncate text-right text-[12.5px] leading-[1.15] text-[#C9D3E4]" title={label}>
+      <span className="w-[96px] shrink-0 truncate text-right text-[12.5px] leading-[1.15] hz-stat-label" title={label}>
         {label}
       </span>
       <span className="flex h-full min-w-0 flex-1 items-center gap-2">
@@ -98,7 +98,7 @@ function BarCard({
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <div className="min-w-0 rounded-[10px] bg-card px-4 py-3.5" style={{ boxShadow: "var(--v8-card-shadow)" }}>
-      <div className="text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{title}</div>
+      <div className="text-[13px] font-bold uppercase tracking-[.045em] hz-stat-title">{title}</div>
       <div className="mt-3 flex flex-col gap-2">
         {rows.map((r) => (
           <BarRow key={r.label} label={r.label} value={r.value} max={max} hue={hue} href={r.href} />
@@ -538,19 +538,19 @@ export default function DashboardPage() {
                   className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[115px]"
                   style={{ boxShadow: "var(--v8-card-shadow)" }}
                 >
-                  <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">
+                  <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] hz-stat-title">
                     {t("发现")}
                   </div>
-                  <div className="mt-3 text-[40px] font-bold leading-none tracking-[-.02em] text-white">{total}</div>
+                  <div className="mt-3 text-[40px] font-bold leading-none tracking-[-.02em] text-foreground">{total}</div>
                 </div>
                 <div
                   className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[91px]"
                   style={{ boxShadow: "var(--v8-card-shadow)" }}
                 >
-                  <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">
+                  <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] hz-stat-title">
                     {t("资产节点")}
                   </div>
-                  <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-white">
+                  <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-foreground">
                     {assetTotal}
                   </div>
                 </div>
@@ -649,7 +649,7 @@ export default function DashboardPage() {
                       <td className="px-4 py-2.5 align-top">
                         <span
                           className="inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase"
-                          style={{ background: SEV_COLOR[f.severity] || "#64748b", color: "#fff" }}
+                          style={{ background: SEV_COLOR[f.severity] || "#64748b", color: f.severity === "critical" ? "#fff" : "#0B1220" }}
                         >
                           {f.severity}
                         </span>
