@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SimpleEmpty } from "@/components/simple-empty";
 
 import { cn } from "@/lib/utils";
 
@@ -428,7 +429,7 @@ function TemplatesTab() {
           {loading ? (
             <p className="text-muted-foreground text-sm">{t("加载中")}</p>
           ) : filtered.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("暂无模板")}</p>
+            <SimpleEmpty title={t("暂无模板")} className="py-6" />
           ) : (
             <Table>
               <TableHeader>

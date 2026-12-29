@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SimpleEmpty } from "@/components/simple-empty";
 import { toast } from "sonner";
 import { Bot, PlusIcon, Trash2Icon } from "lucide-react";
 
@@ -245,7 +246,7 @@ export default function AgentsPage() {
         </CardHeader>
         <CardContent>
           {agents.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">{t("（暂无 Agent）")}</p>
+            <SimpleEmpty title={t("（暂无 Agent）")} className="py-6" />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {agents.map((a) => (
