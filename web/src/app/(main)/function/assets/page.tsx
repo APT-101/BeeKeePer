@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
+import Link from "next/link";
 
 import {
   BuildingIcon,
@@ -334,6 +335,16 @@ export default function AssetsPage() {
             </button>
           );
         })}
+        <span className="bg-border mx-1 h-4 w-px shrink-0" aria-hidden="true" />
+        <Link prefetch={false} href="/function/assets/collect" className="hz-chip">
+          {t("资产收集")} ↗
+        </Link>
+        <Link prefetch={false} href="/function/sync" className="hz-chip">
+          {t("资产同步")} ↗
+        </Link>
+        <Link prefetch={false} href="/function/firmware" className="hz-chip">
+          {t("固件安全")} ↗
+        </Link>
       </div>
       <div className="flex items-center justify-between gap-4">
         <div>

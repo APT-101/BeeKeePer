@@ -31,6 +31,18 @@ const GROUP_RIBBONS: {
     ],
   },
   {
+    match: (p) =>
+      ["/function/assets/collect", "/function/sync", "/function/firmware"].some(
+        (u) => p === u || p.startsWith(`${u}/`),
+      ),
+    items: [
+      { title: t("资产"), url: "/function/assets" },
+      { title: t("资产收集"), url: "/function/assets/collect" },
+      { title: t("资产同步"), url: "/function/sync" },
+      { title: t("固件安全"), url: "/function/firmware" },
+    ],
+  },
+  {
     match: (p) => p.startsWith("/agentic/"),
     items: [
       { title: "LLM", url: "/agentic/llm" },
