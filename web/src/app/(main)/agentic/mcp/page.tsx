@@ -417,6 +417,7 @@ export default function MCPPage() {
                   {agents.map((a) => (
                     <label key={a.key} className="flex items-center gap-2 text-sm">
                       <Checkbox
+                        aria-label={a.name}
                         checked={(visibility[s.id] ?? []).includes(a.id)}
                         onCheckedChange={() => toggleVisibility(s.id, a.id, a.name)}
                       />
