@@ -343,7 +343,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
             variant={status === "" ? "default" : "outline"}
             onClick={() => setStatus("")}
           >
-            全部 {totalAll}
+            {t("全部")} {totalAll}
           </Button>
           {COMPONENT_STATUSES.map((st) => (
             <Button
