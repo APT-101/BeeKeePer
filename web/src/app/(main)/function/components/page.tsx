@@ -39,10 +39,10 @@ const PAGE_SIZE = 50;
 const TYPE_OPTIONS = ["web", "mqtt", "ros", "ssh", "telnet", "upnp", "onvif", "rtsp", "ftp", "other"];
 
 const STATUS_LABELS: Record<ComponentStatus, string> = {
-  pending: "待挖",
-  running: "挖掘中",
-  completed: "已挖完",
-  ignored: "不挖",
+  pending: t("待挖"),
+  running: t("挖掘中"),
+  completed: t("已挖完"),
+  ignored: t("不挖"),
 };
 
 const STATUS_STYLE: Record<ComponentStatus, string> = {

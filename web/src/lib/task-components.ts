@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { ComponentStatus } from "@/lib/types";
 
 // 组件类型的中文名。与后端 db 层 type 白名单一致。
@@ -15,10 +16,10 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
 };
 
 export const COMPONENT_STATUS_LABELS: Record<ComponentStatus, string> = {
-  pending: "待挖",
-  running: "挖掘中",
-  completed: "已挖完",
-  ignored: "不挖",
+  pending: t("待挖"),
+  running: t("挖掘中"),
+  completed: t("已挖完"),
+  ignored: t("不挖"),
 };
 
 export const COMPONENT_STATUSES: ComponentStatus[] = ["pending", "running", "completed", "ignored"];

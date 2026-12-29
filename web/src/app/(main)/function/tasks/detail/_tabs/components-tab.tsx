@@ -306,7 +306,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
-            <PackageIcon className="size-4" /> 组件（{totalAll}）
+            <PackageIcon className="size-4" /> {t("组件")}（{totalAll}）
           </CardTitle>
           <CardDescription>
             {t("本任务从固件里解出并登记的组件。状态即挖掘进度：待挖 → 挖掘中 → 已挖完 / 不挖。")}
@@ -329,10 +329,10 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
             disabled={uploadingFw}
             title={t("上传固件到 tasks/<id>/firmware/，供 agent 解包与反编译使用（≤1GB）")}
           >
-            {uploadingFw ? <Loader2Icon className="size-4 animate-spin" /> : <UploadIcon className="size-4" />} 上传固件
+            {uploadingFw ? <Loader2Icon className="size-4 animate-spin" /> : <UploadIcon className="size-4" />} {t("上传固件")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-            <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} /> 刷新
+            <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} /> {t("刷新")}
           </Button>
         </div>
       </CardHeader>

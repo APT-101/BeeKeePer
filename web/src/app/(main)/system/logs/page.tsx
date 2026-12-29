@@ -168,7 +168,7 @@ export default function LogsPage() {
                 className="h-8"
                 onClick={() => setLevel(lv)}
               >
-                {lv === "all" ? "全部" : lv}
+                {lv === "all" ? t("全部") : lv}
               </Button>
             ))}
           </div>
