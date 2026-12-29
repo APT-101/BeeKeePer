@@ -173,11 +173,11 @@ export default function MCPPage() {
         enabled: editing ? editing.enabled : true,
         ...base,
       });
-      toast.success(editing ? "已保存" : "已添加 MCP 服务器");
+      toast.success(editing ? t("已保存") : t("已添加 MCP 服务器"));
       if (!editing) setOpen(false);
       load();
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(t("保存失败：") + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -192,7 +192,7 @@ export default function MCPPage() {
       toast.success(`发现 ${t.length} 个工具`);
       load();
     } catch (e) {
-      toast.error("刷新失败：" + (e as Error).message);
+      toast.error(t("刷新失败：") + (e as Error).message);
     } finally {
       setRefreshing(false);
     }
@@ -205,7 +205,7 @@ export default function MCPPage() {
       setOpen(false);
       load();
     } catch (e) {
-      toast.error("删除失败：" + (e as Error).message);
+      toast.error(t("删除失败：") + (e as Error).message);
     }
   }
 
@@ -214,7 +214,7 @@ export default function MCPPage() {
       await api.saveMcpServer({ ...s, enabled: !s.enabled });
       load();
     } catch (e) {
-      toast.error("操作失败：" + (e as Error).message);
+      toast.error(t("操作失败：") + (e as Error).message);
     }
   }
 
@@ -222,10 +222,10 @@ export default function MCPPage() {
     const on = (visibility[serverId] ?? []).includes(agentId);
     try {
       await api.toggleVisibility(agentId, "mcp", serverId, !on);
-      toast.success(`${on ? "取消" : "授予"}「${agentName}」可见`);
+      toast.success(`${on ? t("取消") : t("授予")}「${agentName}」可见`);
       load();
     } catch (e) {
-      toast.error("操作失败：" + (e as Error).message);
+      toast.error(t("操作失败：") + (e as Error).message);
     }
   }
 
@@ -312,8 +312,8 @@ export default function MCPPage() {
         <div className="grid gap-2">
           <Label htmlFor="m-env">
             {form.transport !== "stdio"
-              ? "请求头（每行 KEY=VALUE，如 Authorization=Bearer xxx）"
-              : "环境变量（每行 KEY=VALUE）"}
+              ? t("请求头（每行 KEY=VALUE，如 Authorization=Bearer xxx）")
+              : t("环境变量（每行 KEY=VALUE）")}
           </Label>
           <Textarea
             id="m-env"
@@ -409,7 +409,7 @@ export default function MCPPage() {
             </CardHeader>
             <CardContent className="grid gap-3">
               <p className="text-muted-foreground text-sm">
-                {s.tools && s.tools.length > 0 ? `${s.tools.length} 个工具` : "尚未发现工具"}
+                {s.tools && s.tools.length > 0 ? `${s.tools.length} 个工具` : t("尚未发现工具")}
               </p>
               <div className="grid gap-2" onClick={(e) => e.stopPropagation()}>
                 <span className="text-muted-foreground text-xs">{t("可见性（按 Agent 授权）")}</span>
@@ -436,7 +436,7 @@ export default function MCPPage() {
           className="w-full data-[side=right]:sm:max-w-lg"
         >
           <SheetHeader>
-            <SheetTitle>{editing ? editing.name : "添加 MCP 服务器"}</SheetTitle>
+            <SheetTitle>{editing ? editing.name : t("添加 MCP 服务器")}</SheetTitle>
             <SheetDescription>
               {t("stdio（本地起进程）或 http（远程 Streamable HTTP）")}
 </SheetDescription>

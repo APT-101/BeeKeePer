@@ -47,7 +47,7 @@ import type { Agent, SkillItem, MCPServer, SkillCall, MissingSkill } from "@/lib
 import { t } from "@/lib/i18n";
 
 function fmtTime(ts?: string) {
-  if (!ts) return "从未调用";
+  if (!ts) return t("从未调用");
   return new Date(ts).toLocaleString("zh-CN", {
     month: "2-digit",
     day: "2-digit",
@@ -184,10 +184,10 @@ function SkillsOverview({
   }
 
   const stats: { label: string; value: React.ReactNode; hint?: string }[] = [
-    { label: "Skill 总数", value: skills.length, hint: `${agg.usedCount} 个被调用过` },
-    { label: "累计调用", value: agg.totalCalls },
-    { label: "未使用", value: agg.neverUsed.length, hint: agg.neverUsed.length > 0 ? "从未被任何 agent 加载" : "全部用过" },
-    { label: "未命中调用", value: agg.missingCalls, hint: missing.length > 0 ? `${missing.length} 个不存在的 skill` : "无" },
+    { label: t("Skill 总数"), value: skills.length, hint: `${agg.usedCount} 个被调用过` },
+    { label: t("累计调用"), value: agg.totalCalls },
+    { label: t("未使用"), value: agg.neverUsed.length, hint: agg.neverUsed.length > 0 ? t("从未被任何 agent 加载") : t("全部用过") },
+    { label: t("未命中调用"), value: agg.missingCalls, hint: missing.length > 0 ? `${missing.length} 个不存在的 skill` : t("无") },
   ];
 
   return (
@@ -368,13 +368,13 @@ export default function SkillsPage() {
     } catch (e) {
       const msg = (e as Error).message;
       // offer overwrite when the skill already exists
-      if (!overwrite && msg.includes("已存在")) {
+      if (!overwrite && msg.includes(t("已存在"))) {
         if (window.confirm(`${msg}\n\n是否覆盖同名 Skill？`)) {
           await uploadZip(file, true);
           return;
         }
       } else {
-        toast.error("上传失败：" + msg);
+        toast.error(t("上传失败：") + msg);
       }
     } finally {
       setUploading(false);
@@ -480,7 +480,7 @@ export default function SkillsPage() {
       }
       load();
     } catch (e) {
-      toast.error("创建失败：" + (e as Error).message);
+      toast.error(t("创建失败：") + (e as Error).message);
     }
   }
 
@@ -497,7 +497,7 @@ export default function SkillsPage() {
       if (selected?.skill === skill && selected.path === path) setSelected(null);
       load();
     } catch (e) {
-      toast.error("删除失败：" + (e as Error).message);
+      toast.error(t("删除失败：") + (e as Error).message);
     }
   }
 
@@ -508,7 +508,7 @@ export default function SkillsPage() {
       if (selected?.skill === name) setSelected(null);
       load();
     } catch (e) {
-      toast.error("删除失败：" + (e as Error).message);
+      toast.error(t("删除失败：") + (e as Error).message);
     }
   }
 
@@ -533,7 +533,7 @@ export default function SkillsPage() {
       toast.success(t("已保存"));
       setDirty(false);
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(t("保存失败：") + (e as Error).message);
     } finally { setSaving(false); }
   }
 
@@ -544,12 +544,12 @@ export default function SkillsPage() {
     setDetailMcps(next);
     try {
       await api.updateSkillMeta(skillName, { mcps: next });
-      toast.success(`${mcpOn ? "关联" : "取消关联"}「${mcpName}」`);
+      toast.success(`${mcpOn ? t("关联") : t("取消关联")}「${mcpName}」`);
       load();
     } catch (e) {
       // roll back on error
       setDetailMcps(detailMcps);
-      toast.error("操作失败：" + (e as Error).message);
+      toast.error(t("操作失败：") + (e as Error).message);
     }
   }
 
@@ -557,11 +557,11 @@ export default function SkillsPage() {
     const on = (visibility[skillName] ?? []).includes(agentId);
     try {
       await api.toggleSkillVisibility(agentId, skillName, !on);
-      toast.success(`${on ? "取消" : "授予"}「${agentName}」可见`);
+      toast.success(`${on ? t("取消") : t("授予")}「${agentName}」可见`);
       const ids = await api.skillVisibility(skillName);
       setVisibility((v) => ({ ...v, [skillName]: ids }));
     } catch (e) {
-      toast.error("操作失败：" + (e as Error).message);
+      toast.error(t("操作失败：") + (e as Error).message);
     }
   }
 
@@ -586,7 +586,7 @@ export default function SkillsPage() {
       setNewMcps([]); setNewVisibility([]);
       load();
     } catch (e) {
-      toast.error("创建失败：" + (e as Error).message);
+      toast.error(t("创建失败：") + (e as Error).message);
     } finally { setCreatingSkill(false); }
   }
 
@@ -757,7 +757,7 @@ export default function SkillsPage() {
               title={t("上传包含 SKILL.md 的 .zip 压缩包")}
             >
               <UploadIcon className="size-3.5" />
-              {uploading ? "上传中…" : "上传压缩包"}
+              {uploading ? t("上传中…") : t("上传压缩包")}
             </Button>
           </div>
           {/* Radix viewport wraps children in a display:table div that grows with
@@ -903,7 +903,7 @@ export default function SkillsPage() {
                             <span className="tabular-nums text-muted-foreground">{fmtTime(c.ts)}</span>
                             <Badge variant="outline" className="font-normal">{c.agent_key || "—"}</Badge>
                             <span className="ml-auto text-muted-foreground">
-                              {c.task_id > 0 ? `任务 #${c.task_id}` : c.session_id ? "对话会话" : "—"}
+                              {c.task_id > 0 ? `任务 #${c.task_id}` : c.session_id ? t("对话会话") : "—"}
                             </span>
                           </div>
                         ))}
@@ -967,7 +967,7 @@ export default function SkillsPage() {
                 <span>/</span>
                 <span className="font-mono">{selected.path}</span>
                 <Button size="sm" className="ml-auto" onClick={saveFile} disabled={!dirty || saving}>
-                  {saving ? "保存中…" : "保存"}
+                  {saving ? t("保存中…") : t("保存")}
                 </Button>
               </div>
               {fileLoading ? (
@@ -995,10 +995,10 @@ export default function SkillsPage() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete?.kind === "skill"
-                ? "将删除该 Skill 的全部文件、MCP 关联与可见性配置。此操作不可撤销。"
+                ? t("将删除该 Skill 的全部文件、MCP 关联与可见性配置。此操作不可撤销。")
                 : pendingDelete?.kind === "dir"
-                  ? "将一并删除该文件夹下的所有文件。此操作不可撤销。"
-                  : "此操作不可撤销。"}
+                  ? t("将一并删除该文件夹下的所有文件。此操作不可撤销。")
+                  : t("此操作不可撤销。")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1007,7 +1007,7 @@ export default function SkillsPage() {
               disabled={deleting}
               onClick={(e) => { e.preventDefault(); void runPendingDelete(); }}
             >
-              {deleting ? "删除中…" : "删除"}
+              {deleting ? t("删除中…") : t("删除")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1067,7 +1067,7 @@ export default function SkillsPage() {
                 <Label htmlFor="sk-inst">{t("正文")} <span className="text-muted-foreground text-xs font-normal">{t("（留空自动生成骨架）")}</span></Label>
                 <Textarea id="sk-inst"
                   className="min-h-40 flex-1 resize-none font-mono text-sm leading-relaxed"
-                  placeholder={"## 执行方法\n\n1. 先探测错误\n2. 区分盲注类型\n\n脚本放 scripts/ 目录。"}
+                  placeholder={t("## 执行方法\n\n1. 先探测错误\n2. 区分盲注类型\n\n脚本放 scripts/ 目录。")}
                   value={newInst} onChange={(e) => setNewInst(e.target.value)} />
               </div>
             </TabsContent>
@@ -1119,7 +1119,7 @@ export default function SkillsPage() {
 
           <SheetFooter className="flex-row justify-end gap-2 border-t px-4 py-3">
             <Button variant="outline" onClick={() => setNewOpen(false)}>{t("取消")}</Button>
-            <Button onClick={createNewSkill} disabled={creatingSkill}>{creatingSkill ? "创建中…" : "创建"}</Button>
+            <Button onClick={createNewSkill} disabled={creatingSkill}>{creatingSkill ? t("创建中…") : t("创建")}</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>

@@ -28,13 +28,13 @@ type VaultItem = {
 };
 
 const KINDS = [
-  { value: "cloud_aliyun", label: "阿里云 AK", hint: "用户名=AccessKeyId 密钥=AccessKeySecret" },
-  { value: "cloud_tencent", label: "腾讯云 AK", hint: "用户名=SecretId 密钥=SecretKey" },
-  { value: "ssh", label: "SSH 登录", hint: "用户名=登录名 密钥=密码/私钥" },
-  { value: "login", label: "Web/服务登录", hint: "用户名=账号 密钥=密码" },
-  { value: "api_key", label: "API 密钥", hint: "密钥=API Key" },
-  { value: "token", label: "访问令牌", hint: "密钥=Bearer Token" },
-  { value: "other", label: "其他", hint: "" },
+  { value: "cloud_aliyun", label: t("阿里云 AK"), hint: t("用户名=AccessKeyId 密钥=AccessKeySecret") },
+  { value: "cloud_tencent", label: t("腾讯云 AK"), hint: t("用户名=SecretId 密钥=SecretKey") },
+  { value: "ssh", label: t("SSH 登录"), hint: t("用户名=登录名 密钥=密码/私钥") },
+  { value: "login", label: t("Web/服务登录"), hint: t("用户名=账号 密钥=密码") },
+  { value: "api_key", label: t("API 密钥"), hint: t("密钥=API Key") },
+  { value: "token", label: t("访问令牌"), hint: t("密钥=Bearer Token") },
+  { value: "other", label: t("其他"), hint: "" },
 ];
 
 export default function VaultPage() {

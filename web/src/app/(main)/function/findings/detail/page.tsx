@@ -89,7 +89,7 @@ function FindingDetailInner() {
         toast.success(`严重等级已改为「${statusMeta("severity", next).label}」`);
       } catch (e) {
         setFinding((cur) => (cur ? { ...cur, severity: prev } : cur));
-        toast.error("更新失败：" + (e as Error).message);
+        toast.error(t("更新失败：") + (e as Error).message);
       }
     },
     [finding, id],
@@ -106,7 +106,7 @@ function FindingDetailInner() {
         toast.success(`处理状态已改为「${statusMeta("finding", next).label}」`);
       } catch (e) {
         setFinding((cur) => (cur ? { ...cur, status: prev } : cur));
-        toast.error("更新失败：" + (e as Error).message);
+        toast.error(t("更新失败：") + (e as Error).message);
       }
     },
     [finding, id],
@@ -127,7 +127,7 @@ function FindingDetailInner() {
     );
   }
 
-  const title = finding.name || finding.vulnclass || "未分类";
+  const title = finding.name || finding.vulnclass || t("未分类");
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
@@ -172,10 +172,10 @@ function FindingDetailInner() {
         </TabsList>
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {[
-            { label: "严重度", value: finding.severity || "—" },
-            { label: "状态", value: finding.status || "—" },
-            { label: "关联流量", value: String(finding.traffic_count ?? 0) },
-            { label: "证据版本", value: String(finding.evidence_version ?? 0) },
+            { label: t("严重度"), value: finding.severity || "—" },
+            { label: t("状态"), value: finding.status || "—" },
+            { label: t("关联流量"), value: String(finding.traffic_count ?? 0) },
+            { label: t("证据版本"), value: String(finding.evidence_version ?? 0) },
           ].map((c) => (
             <span
               key={c.label}
@@ -199,7 +199,7 @@ function FindingDetailInner() {
                   <CardTitle className="text-sm">{t("摘要")}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{finding.summary || "（无摘要）"}</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{finding.summary || t("（无摘要）")}</p>
                 </CardContent>
               </Card>
               <FindingRetestPanel key={id} findingId={id} readOnly={finding.inherited} onCompleted={load} />
@@ -228,7 +228,7 @@ function FindingDetailInner() {
               <Card>
                 <CardHeader className="flex-row items-center justify-between">
                   <CardTitle className="text-sm">{t("详细报告")}</CardTitle>
-                  {finding.report && <CopyButton text={finding.report} successMessage="已复制详细报告" />}
+                  {finding.report && <CopyButton text={finding.report} successMessage={t("已复制详细报告")} />}
                 </CardHeader>
                 <CardContent>
                   {finding.report_stale ? (

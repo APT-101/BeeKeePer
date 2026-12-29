@@ -15,11 +15,11 @@ import { DecompileCodePanel, type DecompileCodePanelHandle } from "@/components/
 import { t } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<DecompileStatus, string> = {
-  pending: "排队中",
-  running: "导出中",
-  completed: "已完成",
-  failed: "失败",
-  canceled: "已取消",
+  pending: t("排队中"),
+  running: t("导出中"),
+  completed: t("已完成"),
+  failed: t("失败"),
+  canceled: t("已取消"),
 };
 
 const STATUS_CLASS: Record<DecompileStatus, string> = {
@@ -83,7 +83,7 @@ export default function DecompilePage() {
       setJobs(list);
       setJobId((cur) => cur ?? null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "加载导出任务失败");
+      toast.error(e instanceof Error ? e.message : t("加载导出任务失败"));
     } finally {
       setLoadingJobs(false);
     }
@@ -116,7 +116,7 @@ export default function DecompilePage() {
       toast.success(`已加入导出队列（${res.jobs.length} 个${skipped}）`);
       await loadJobs();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "发起导出失败");
+      toast.error(e instanceof Error ? e.message : t("发起导出失败"));
     }
   };
 
@@ -141,7 +141,7 @@ export default function DecompilePage() {
     } catch (e) {
       setFuncs([]);
       setFuncTotal(0);
-      toast.error(e instanceof Error ? e.message : "加载函数列表失败");
+      toast.error(e instanceof Error ? e.message : t("加载函数列表失败"));
     } finally {
       setLoadingFuncs(false);
     }
@@ -184,7 +184,7 @@ export default function DecompilePage() {
       toast.success(t("已请求取消"));
       await loadJobs();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "取消失败");
+      toast.error(e instanceof Error ? e.message : t("取消失败"));
     }
   };
 
@@ -195,7 +195,7 @@ export default function DecompilePage() {
       toast.success(t("已重新排队（已导出的函数会跳过，续跑）"));
       await loadJobs();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "重试失败");
+      toast.error(e instanceof Error ? e.message : t("重试失败"));
     }
   };
 
@@ -208,7 +208,7 @@ export default function DecompilePage() {
       setJobId(null);
       await loadJobs();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "删除失败");
+      toast.error(e instanceof Error ? e.message : t("删除失败"));
     }
   };
 
@@ -366,7 +366,7 @@ export default function DecompilePage() {
             )}
             {!taskScope && jobs.length === 0 && (
               <p className="text-muted-foreground p-3 text-sm">
-                {loadingJobs ? "加载中…" : "还没有导出任务。在任务详情的组件页勾选组件导出。"}
+                {loadingJobs ? t("加载中…") : t("还没有导出任务。在任务详情的组件页勾选组件导出。")}
               </p>
             )}
             {!taskScope && groups.map(({ taskId, list, label }) => {
@@ -462,10 +462,10 @@ export default function DecompilePage() {
                 {job.status === "running"
                   ? `导出中：已导出 ${job.func_done} 个函数（总数要导完才知道）`
                   : job.status === "pending"
-                    ? "排队中：IDA 串行执行，前面还有任务。"
+                    ? t("排队中：IDA 串行执行，前面还有任务。")
                     : job.status === "failed"
-                      ? `导出失败：${job.error || "原因未知"}`
-                      : "已取消。"}
+                      ? `导出失败：${job.error || t("原因未知")}`
+                      : t("已取消。")}
               </p>
             )}
             {job?.status === "completed" && funcs.length === 0 && !loadingFuncs && (

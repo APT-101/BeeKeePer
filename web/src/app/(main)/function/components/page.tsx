@@ -145,7 +145,7 @@ export default function ComponentsPage() {
         const fw: Record<string, string> = {};
         const meta: Record<string, { vendor: string; version: string; source: string }> = {};
         for (const e of extracts) {
-          if (!fw[e.sha256]) fw[e.sha256] = e.name || "固件";
+          if (!fw[e.sha256]) fw[e.sha256] = e.name || t("固件");
           meta[e.sha256] = { vendor: "", version: "", source: e.note ?? "" };
         }
         setFirmwareName(fw);
@@ -317,7 +317,7 @@ export default function ComponentsPage() {
             已选 <b className="tabular-nums">{selected.length}</b> 项
           </span>
           <Button variant="ghost" size="sm" onClick={toggleAll}>
-            {allChecked ? "取消本页全选" : "全选本页"}
+            {allChecked ? t("取消本页全选") : t("全选本页")}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
             {t("清空")}
@@ -416,7 +416,7 @@ export default function ComponentsPage() {
             <SelectContent>
               <SelectItem value="__all__">{t("全部固件")}</SelectItem>
               {/* 主列表 = 全部解包登记的固件（firmwareExtracts），组件计数只作角标——
-                  只显示有组件的固件会让"刚解包还没登记组件"的固件永远搜不到 */}
+                  只显示有组件的固件会让t("刚解包还没登记组件")的固件永远搜不到 */}
               {Object.entries(firmwareName)
                 .map(([sha, name]) => ({ sha, name, n: firmwareCounts[sha] ?? 0 }))
                 .sort((a, b) => b.n - a.n)
@@ -592,7 +592,7 @@ export default function ComponentsPage() {
             {rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={10} className="text-muted-foreground py-10 text-center text-sm">
-                  {loading ? "加载中…" : "没有组件。上传固件并让 agent 解包登记后，组件会出现在这里。"}
+                  {loading ? t("加载中…") : t("没有组件。上传固件并让 agent 解包登记后，组件会出现在这里。")}
                 </TableCell>
               </TableRow>
             )}
@@ -641,13 +641,13 @@ export default function ComponentsPage() {
                       <span
                         className="block truncate"
                         title={[
-                          `${fwName ?? "固件"}`,
+                          `${fwName ?? t("固件")}`,
                           `sha256: ${c.firmware_sha256}`,
                           `固件厂商: ${fwMeta?.vendor || "—"}`,
                           `固件版本: ${fwMeta?.version || "—"}`,
                         ].join("\n")}
                       >
-                        {fwName ?? "固件"}
+                        {fwName ?? t("固件")}
                         <span className="text-muted-foreground"> · {c.firmware_sha256.slice(0, 12)}</span>
                       </span>
                     )}
@@ -656,7 +656,7 @@ export default function ComponentsPage() {
                   <TableCell className="font-mono text-xs">
                     <span
                       className="block truncate"
-                      title={fwMeta?.version ? `${fwMeta.version}（${fwMeta.source === "manual" ? "人工填写" : "Agent 识别"}）` : ""}
+                      title={fwMeta?.version ? `${fwMeta.version}（${fwMeta.source === "manual" ? t("人工填写") : t("Agent 识别")}）` : ""}
                     >
                       {fwMeta?.version || "—"}
                     </span>
@@ -667,7 +667,7 @@ export default function ComponentsPage() {
                   <TableCell className="text-xs">
                     <span
                       className="block truncate"
-                      title={fwMeta?.vendor ? `${fwMeta.vendor}（${fwMeta.source === "manual" ? "人工填写" : "Agent 识别"}）` : ""}
+                      title={fwMeta?.vendor ? `${fwMeta.vendor}（${fwMeta.source === "manual" ? t("人工填写") : t("Agent 识别")}）` : ""}
                     >
                       {fwMeta?.vendor || "—"}
                     </span>
@@ -794,7 +794,7 @@ export default function ComponentsPage() {
                 {t("取消")}
 </Button>
               <Button size="sm" onClick={() => void submitAdd()} disabled={saving}>
-                {saving ? "保存中…" : "保存"}
+                {saving ? t("保存中…") : t("保存")}
               </Button>
             </div>
           </div>
@@ -808,7 +808,7 @@ export default function ComponentsPage() {
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2">
                   <PackageIcon className="size-4" />
-                  {detail.component_name || "未命名组件"}
+                  {detail.component_name || t("未命名组件")}
                 </SheetTitle>
                 <SheetDescription>
                   <span className="font-mono text-xs">{detail.type}</span>
@@ -840,7 +840,7 @@ export default function ComponentsPage() {
                   label={t("固件厂商")}
                   value={
                     detail.firmware_sha256
-                      ? firmwareMeta[detail.firmware_sha256]?.vendor || "—（未填）"
+                      ? firmwareMeta[detail.firmware_sha256]?.vendor || t("—（未填）")
                       : ""
                   }
                 />
@@ -848,7 +848,7 @@ export default function ComponentsPage() {
                   label={t("固件版本")}
                   value={
                     detail.firmware_sha256
-                      ? firmwareMeta[detail.firmware_sha256]?.version || "—（未填）"
+                      ? firmwareMeta[detail.firmware_sha256]?.version || t("—（未填）")
                       : ""
                   }
                 />
