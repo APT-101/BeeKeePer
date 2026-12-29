@@ -17,13 +17,13 @@ import { t } from "@/lib/i18n";
 
 // CATEGORY_LABELS 分类中文名（与报告管理页徽标一致——两处显示对齐）。
 const CATEGORY_LABELS: Record<string, string> = {
-  web: "Web 渗透",
-  code: "代码审计",
-  mobile: "移动 App",
-  firmware: "固件安全",
-  ai: "AI 原生",
-  windows: "Windows 应用",
-  other: "其他",
+  web: t("Web 渗透"),
+  code: t("代码审计"),
+  mobile: t("移动 App"),
+  firmware: t("固件安全"),
+  ai: t("AI 原生"),
+  windows: t("Windows 应用"),
+  other: t("其他"),
 };
 
 // A1 报告页签：任务探索图的 findings → 结构化报告（生成/列表/预览/导出/删除）。
@@ -301,7 +301,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
   // 历史报告载入编辑器（拉 .md 源 → 预览态——可编辑/删除/转 Word）
   // 注意：强制 mdMode=true——阶段二渲染条件是 !mdMode || !mdPreview，
   // 母版直填模式（mdMode=false）下载入会让阶段二永不显示（用户实测
-  // "无法编辑"的根因——代码审计任务走了直填模式）。
+  // t("无法编辑")的根因——代码审计任务走了直填模式）。
   const loadReportToEditor = async (rid: number) => {
     try {
       const token = getToken();
@@ -433,7 +433,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
             <CardDescription>
               切片并行审计的覆盖证明：共 {coverage.total_slices} 片 / 已完成{" "}
               {coverage.done_slices} 片 / 累计审计路由 {coverage.routes_total} 条——
-              与发现清单互补（覆盖证明了"查了什么"，发现证明了"查到什么"）。
+              与发现清单互补（覆盖证明了t("查了什么")，发现证明了t("查到什么")）。
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -557,7 +557,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           <>
         {/* 阶段二：报告内容主导（编辑/删除/确认 Word——两步走第二步） */}
         {/* min-w-0 + overflow-x-hidden：内容超宽（长 PoC 代码块/宽表）不撑破
-           页面布局——此前按钮被挤到视口外 7285px（用户"无法编辑"根因） */}
+           页面布局——此前按钮被挤到视口外 7285px（用户t("无法编辑")根因） */}
         <div className="min-w-0 overflow-hidden rounded-lg border bg-muted/10">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
             <span className="truncate font-medium text-sm">{t("报告内容（预览确认）")}</span>

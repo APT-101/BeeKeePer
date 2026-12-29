@@ -62,19 +62,19 @@ function scopeValue(row: TaskScopeRow): string {
 }
 
 const SCOPE_KIND_LABELS: Record<TaskScopeRow["kind"], string> = {
-  company: "公司",
-  root_domain: "根域名",
-  subdomain: "子域名",
+  company: t("公司"),
+  root_domain: t("根域名"),
+  subdomain: t("子域名"),
   ip: "IP",
-  cidr: "网段",
+  cidr: t("网段"),
   icp: "ICP",
-  keyword: "关键词",
+  keyword: t("关键词"),
 };
 
 const SCOPE_SOURCE_LABELS: Record<TaskScopeRow["source"], string> = {
-  auto: "自动",
+  auto: t("自动"),
   agent: "Agent",
-  manual: "手动",
+  manual: t("手动"),
 };
 
 function StatCard({
@@ -194,7 +194,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setGoalVuln("");
       await loadGoals();
     } catch (e) {
-      setGoalErr(e instanceof Error ? e.message : "添加失败");
+      setGoalErr(e instanceof Error ? e.message : t("添加失败"));
     } finally {
       setGoalBusy(false);
     }
@@ -222,7 +222,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       cancelEditGoal();
       await loadGoals();
     } catch (e) {
-      setGoalErr(e instanceof Error ? e.message : "保存失败");
+      setGoalErr(e instanceof Error ? e.message : t("保存失败"));
     } finally {
       setGoalBusy(false);
     }
@@ -256,7 +256,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setConText("");
       await loadConstraints();
     } catch (e) {
-      setConErr(e instanceof Error ? e.message : "添加失败");
+      setConErr(e instanceof Error ? e.message : t("添加失败"));
     } finally {
       setConBusy(false);
     }
@@ -284,7 +284,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       cancelEditConstraint();
       await loadConstraints();
     } catch (e) {
-      setConErr(e instanceof Error ? e.message : "保存失败");
+      setConErr(e instanceof Error ? e.message : t("保存失败"));
     } finally {
       setConBusy(false);
     }
@@ -309,7 +309,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       setScopeValueInput("");
       await loadScope();
     } catch (e) {
-      setScopeErr(e instanceof Error ? e.message : "添加失败");
+      setScopeErr(e instanceof Error ? e.message : t("添加失败"));
     } finally {
       setScopeBusy(false);
     }
@@ -681,7 +681,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                           : "bg-red-500/15 text-red-600 dark:text-red-400"
                       }`}
                     >
-                      {c.kind === "allow" ? "允许" : "禁止"}
+                      {c.kind === "allow" ? t("允许") : t("禁止")}
                     </span>
                     <span className="min-w-0 flex-1 break-words">{c.text}</span>
                     <Button
@@ -847,14 +847,14 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               className="h-7 w-56 text-sm"
               placeholder={
                 scopeKind === "company"
-                  ? "公司名或 id"
+                  ? t("公司名或 id")
                   : scopeKind === "ip" || scopeKind === "cidr"
-                    ? "如 10.0.0.1 或 10.0.0.0/24"
+                    ? t("如 10.0.0.1 或 10.0.0.0/24")
                     : scopeKind === "icp"
-                      ? "如 京ICP备12345678号-1"
+                      ? t("如 京ICP备12345678号-1")
                       : scopeKind === "keyword"
-                        ? "如 企业名称关键词"
-                        : "如 example.com"
+                        ? t("如 企业名称关键词")
+                        : t("如 example.com")
               }
               value={scopeValueInput}
               onChange={(e) => setScopeValueInput(e.target.value)}
@@ -1093,9 +1093,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <StatCard label={t("待领意图")} value={open.length} icon={ShieldCheckIcon} sub="frontier 开放" />
-        <StatCard label={t("确认发现")} value={taskFindings.length} icon={BugIcon} sub="本任务" />
-        <StatCard label={t("意图总数")} value={intents.length} icon={AlertTriangleIcon} sub="本任务全部意图" />
+        <StatCard label={t("待领意图")} value={open.length} icon={ShieldCheckIcon} sub={t("frontier 开放")} />
+        <StatCard label={t("确认发现")} value={taskFindings.length} icon={BugIcon} sub={t("本任务")} />
+        <StatCard label={t("意图总数")} value={intents.length} icon={AlertTriangleIcon} sub={t("本任务全部意图")} />
       </div>
     </div>
   );

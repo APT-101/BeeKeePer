@@ -104,7 +104,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
       if (skipped.length > 0) toast.warning(`${skipped.length} 个组件没有二进制路径，已跳过：${skipped.join("、")}`);
       await loadDecompJobs();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "导出失败");
+      toast.error(e instanceof Error ? e.message : t("导出失败"));
     } finally {
       setDecompBusy(false);
     }
@@ -119,7 +119,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
           variant="ghost"
           size="icon"
           className="text-muted-foreground size-7"
-          title={c.binary_path ? "导出反编译（IDA 无头）" : "该组件未登记二进制路径，无法导出"}
+          title={c.binary_path ? t("导出反编译（IDA 无头）") : t("该组件未登记二进制路径，无法导出")}
           disabled={!c.binary_path || decompBusy}
           onClick={() => void exportDecompile([c.id])}
         >
@@ -144,7 +144,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
       return (
         <Link
           href={href}
-          title={`${job.status === "pending" ? "排队中" : "导出中"}：已导出 ${job.func_done} 个函数`}
+          title={`${job.status === "pending" ? t("排队中") : t("导出中")}：已导出 ${job.func_done} 个函数`}
           className="inline-flex items-center gap-0.5 text-[11px] text-blue-300"
         >
           <Loader2Icon className="size-3.5 animate-spin" />
@@ -157,7 +157,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
         variant="ghost"
         size="icon"
         className="size-7 text-red-400"
-        title={`${job.status === "failed" ? "导出失败" : "已取消"}：${job.error || ""}（点击重试）`}
+        title={`${job.status === "failed" ? t("导出失败") : t("已取消")}：${job.error || ""}（点击重试）`}
         disabled={decompBusy}
         onClick={() => void exportDecompile([c.id])}
       >
@@ -370,7 +370,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
               已选 <b className="tabular-nums">{selected.length}</b> 项
             </span>
             <Button variant="ghost" size="sm" onClick={toggleAll}>
-              {allChecked ? "取消本页全选" : "全选本页"}
+              {allChecked ? t("取消本页全选") : t("全选本页")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
               {t("清空")}
@@ -440,7 +440,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="text-muted-foreground py-8 text-center text-sm">
-                    {loading ? "加载中…" : "本任务还没有登记组件。"}
+                    {loading ? t("加载中…") : t("本任务还没有登记组件。")}
                   </TableCell>
                 </TableRow>
               )}

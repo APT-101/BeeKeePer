@@ -30,7 +30,7 @@ import type { CoverageAssetRef, CoverageAssetRefs, CoverageGraphEdge, CoverageGr
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
-// 每个父节点下、同一类型的子节点默认展示的数量；超出折叠，"展示更多"每次再拉这么多。
+// 每个父节点下、同一类型的子节点默认展示的数量；超出折叠，t("展示更多")每次再拉这么多。
 const FOLD_LIMIT = 20;
 const FOLD_STEP = 20;
 
@@ -39,14 +39,14 @@ type Kind = CoverageGraphNode["kind"];
 type KindMeta = { label: string; icon: LucideIcon; iconBg: string; hex: string; size: number };
 
 const kindMeta: Record<Kind, KindMeta> = {
-  company: { label: "公司", icon: Building2, iconBg: "bg-slate-500", hex: "#64748b", size: 46 },
-  root_domain: { label: "根域名", icon: Globe, iconBg: "bg-indigo-500", hex: "#6366f1", size: 38 },
-  subdomain: { label: "子域名", icon: Waypoints, iconBg: "bg-blue-500", hex: "#3b82f6", size: 30 },
+  company: { label: t("公司"), icon: Building2, iconBg: "bg-slate-500", hex: "#64748b", size: 46 },
+  root_domain: { label: t("根域名"), icon: Globe, iconBg: "bg-indigo-500", hex: "#6366f1", size: 38 },
+  subdomain: { label: t("子域名"), icon: Waypoints, iconBg: "bg-blue-500", hex: "#3b82f6", size: 30 },
   ip: { label: "IP", icon: Server, iconBg: "bg-cyan-600", hex: "#0891b2", size: 28 },
-  service: { label: "服务", icon: Radio, iconBg: "bg-amber-500", hex: "#f59e0b", size: 26 },
+  service: { label: t("服务"), icon: Radio, iconBg: "bg-amber-500", hex: "#f59e0b", size: 26 },
   app: { label: "App", icon: AppWindow, iconBg: "bg-fuchsia-500", hex: "#d946ef", size: 26 },
-  endpoint: { label: "端点", icon: Link2, iconBg: "bg-rose-500", hex: "#f43f5e", size: 20 },
-  code_repo: { label: "代码仓库", icon: GitBranch, iconBg: "bg-teal-600", hex: "#0d9488", size: 26 },
+  endpoint: { label: t("端点"), icon: Link2, iconBg: "bg-rose-500", hex: "#f43f5e", size: 20 },
+  code_repo: { label: t("代码仓库"), icon: GitBranch, iconBg: "bg-teal-600", hex: "#0d9488", size: 26 },
 };
 
 // G6 节点图标用平台一致的 lucide 图标：把 lucide 的 SVG 路径（v1.22）渲染成白色描边的
@@ -260,7 +260,7 @@ function nodeStroke(d: G6NodeDatum, dark = false): string {
 }
 
 // ---------------------------------------------------------------------------
-// 抽屉：资产节点看详情；折叠节点看隐藏列表 + "展示更多"。
+// 抽屉：资产节点看详情；折叠节点看隐藏列表 + t("展示更多")。
 // ---------------------------------------------------------------------------
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   if (children === undefined || children === null || children === "") return null;
@@ -605,7 +605,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
     })();
     return () => {
       destroyed = true;
-      // 先停布局再销毁:尽量缩短"布局在飞、context 被清空"的竞态窗口。
+      // 先停布局再销毁:尽量缩短t("布局在飞、context 被清空")的竞态窗口。
       try {
         graph?.stopLayout();
       } catch {
@@ -661,7 +661,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
               )}
             </span>
           ) : (
-            <span className="text-muted-foreground">{loading ? "加载中…" : "暂无范围内资产（先锚定任务范围）"}</span>
+            <span className="text-muted-foreground">{loading ? t("加载中…") : t("暂无范围内资产（先锚定任务范围）")}</span>
           )}
           <Button variant="ghost" size="icon" className="size-6" onClick={fetchGraph} title={t("刷新")}>
             <RefreshCw className={cn("size-3.5", loading && "animate-spin")} />

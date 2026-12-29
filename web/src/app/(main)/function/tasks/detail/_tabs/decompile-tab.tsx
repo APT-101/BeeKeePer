@@ -19,11 +19,11 @@ import type { Component, DecompileFunc, DecompileJob, DecompileStatus } from "@/
 import { t } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<DecompileStatus, string> = {
-  pending: "排队中",
-  running: "运行中",
-  completed: "已完成",
-  failed: "失败",
-  canceled: "已取消",
+  pending: t("排队中"),
+  running: t("运行中"),
+  completed: t("已完成"),
+  failed: t("失败"),
+  canceled: t("已取消"),
 };
 
 const STATUS_CLASS: Record<DecompileStatus, string> = {
@@ -48,7 +48,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
   const [codeAddr, setCodeAddr] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
   const panelRef = React.useRef<DecompileCodePanelHandle | null>(null);
-  // 高度按"当前视口 − 本块顶部"实测，不写死 rem 常量（不同缩放/侧栏状态下都不会留白或多出滚动）
+  // 高度按t("当前视口 − 本块顶部")实测，不写死 rem 常量（不同缩放/侧栏状态下都不会留白或多出滚动）
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const [boxH, setBoxH] = React.useState<number | null>(null);
   // 三栏宽度可拖拽（默认 260 / 300，最小 160 / 200）
@@ -170,7 +170,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
       toast.success(t("已请求取消"));
       await load();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "取消失败");
+      toast.error(e instanceof Error ? e.message : t("取消失败"));
     }
   };
 
@@ -181,7 +181,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
       toast.success(t("已重新排队（已导出的函数会跳过，续跑）"));
       await load();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "重试失败");
+      toast.error(e instanceof Error ? e.message : t("重试失败"));
     }
   };
 
@@ -194,7 +194,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
       setJobId(null);
       await load();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "删除失败");
+      toast.error(e instanceof Error ? e.message : t("删除失败"));
     }
   };
 
@@ -204,7 +204,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
       toast.success(`已加入导出队列（${r.jobs.length} 个）`);
       await load();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "发起导出失败");
+      toast.error(e instanceof Error ? e.message : t("发起导出失败"));
     }
   };
 
@@ -241,7 +241,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
           <div className="min-h-0 flex-1 overflow-y-auto">
             {comps.length === 0 && (
               <p className="text-muted-foreground p-3 text-xs">
-                {loading ? "加载中…" : "本任务还没有登记可导出的二进制组件。"}
+                {loading ? t("加载中…") : t("本任务还没有登记可导出的二进制组件。")}
               </p>
             )}
             {comps.map((c) => {
@@ -268,7 +268,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
                       variant="secondary"
                       className={`ml-auto shrink-0 text-[10px] ${j ? STATUS_CLASS[j.status] : ""}`}
                     >
-                      {j ? STATUS_LABEL[j.status] : "未导出"}
+                      {j ? STATUS_LABEL[j.status] : t("未导出")}
                     </Badge>
                   </button>
                   <div className="text-muted-foreground flex items-center gap-1 text-[11px]">
@@ -313,7 +313,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={job?.status === "completed" ? "搜函数名/地址" : "先选一个已完成的导出"}
+              placeholder={job?.status === "completed" ? t("搜函数名/地址") : t("先选一个已完成的导出")}
               className="h-7 px-2 text-xs"
               disabled={!job || job.status !== "completed"}
             />
@@ -321,11 +321,11 @@ export function DecompileTab({ taskId }: { taskId: string }) {
           <div className="min-h-0 flex-1 overflow-y-auto">
             {job && job.status !== "completed" && (
               <p className="text-muted-foreground p-3 text-xs">
-                {job.status === "failed" ? job.error || "导出失败" : "导出中，完成后可浏览函数。"}
+                {job.status === "failed" ? job.error || t("导出失败") : t("导出中，完成后可浏览函数。")}
               </p>
             )}
             {(!job || job.status === "completed") && funcs.length === 0 && (
-              <p className="text-muted-foreground p-3 text-xs">{job ? "没有匹配的函数" : "还没有选中组件"}</p>
+              <p className="text-muted-foreground p-3 text-xs">{job ? t("没有匹配的函数") : t("还没有选中组件")}</p>
             )}
             {funcs.map((f) => (
               <button
