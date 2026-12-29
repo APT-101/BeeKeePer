@@ -77,7 +77,7 @@ export function TopNav() {
         <img src="/logo-light.png" alt="NS-5" width={28} height={28} className="size-7 object-contain dark:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="NS-5" width={28} height={28} className="hidden size-7 object-contain dark:block" />
-        <span className="text-[15px] font-semibold tracking-[0.12em] text-foreground">NS-5</span>
+        <span className="ns5-wordmark text-[20px] leading-none text-foreground">NS-5</span>
       </Link>
 
       <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label="主导航">
