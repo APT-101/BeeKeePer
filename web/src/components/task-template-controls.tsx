@@ -161,8 +161,8 @@ function TaskTemplateManager({
     }
   }
 
-  let saveLabel = saving ? "保存中" : "保存修改";
-  if (!saving && selectedID == null) saveLabel = "创建模板";
+  let saveLabel = saving ? t("保存中") : t("保存修改");
+  if (!saving && selectedID == null) saveLabel = t("创建模板");
 
   return (
     <>
@@ -255,7 +255,7 @@ function TaskTemplateManager({
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除模板「{draft.name || "未命名模板"}」？</AlertDialogTitle>
+            <AlertDialogTitle>删除模板「{draft.name || t("未命名模板")}」？</AlertDialogTitle>
             <AlertDialogDescription>{t("已由该模板创建的任务不会受到影响。")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -269,7 +269,7 @@ function TaskTemplateManager({
               }}
             >
               {deleting && <Spinner data-icon="inline-start" />}
-              {deleting ? "删除中" : "删除"}
+              {deleting ? t("删除中") : t("删除")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -367,8 +367,8 @@ export function TaskTemplateControls({
     if (selectedTemplateID === id) onSelectedTemplateIDChange(null);
   };
 
-  let pickerPlaceholder = loading ? "正在加载模板" : "暂无任务模板";
-  if (!loading && templates.length > 0) pickerPlaceholder = "搜索并选择任务模板";
+  let pickerPlaceholder = loading ? t("正在加载模板") : t("暂无任务模板");
+  if (!loading && templates.length > 0) pickerPlaceholder = t("搜索并选择任务模板");
 
   return (
     <>

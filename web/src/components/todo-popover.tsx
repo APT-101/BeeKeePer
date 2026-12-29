@@ -67,7 +67,7 @@ export function TodoPopover({
         })),
       );
     } catch {
-      setErr("解析 Todo 失败");
+      setErr(ti("解析 Todo 失败"));
       setTodos(null);
     } finally {
       setLoading(false);
@@ -87,7 +87,7 @@ export function TodoPopover({
         <button
           type="button"
           disabled={disabled}
-          title={disabled ? "暂无 Todo" : taskId ? "查看任务规划待办（DB 快照）" : "查看最近 Todo"}
+          title={disabled ? ti("暂无 Todo") : taskId ? ti("查看任务规划待办（DB 快照）") : ti("查看最近 Todo")}
           className="text-muted-foreground/70 hover:text-primary flex items-center gap-0.5 text-xs disabled:pointer-events-none disabled:opacity-40"
         >
           <ListTodo className="size-3" />
@@ -96,12 +96,12 @@ export function TodoPopover({
       </PopoverTrigger>
       <PopoverContent align="end" className="max-h-80 w-80 overflow-auto p-2">
         <p className="text-muted-foreground px-1 pb-1 text-[11px] font-medium">
-          {taskId ? "任务规划待办（DB 快照）" : "最近 Todo"}
-          {loading ? " · 加载中…" : ""}
+          {taskId ? ti("任务规划待办（DB 快照）") : ti("最近 Todo")}
+          {loading ? ti(" · 加载中…") : ""}
         </p>
         {err && <p className="text-destructive px-1 text-xs">{err}</p>}
         {todos && todos.length === 0 && !loading && (
-          <p className="text-muted-foreground px-1 text-xs">{ti("（空）")}</p>
+          <p className="text-muted-foreground px-1 text-xs">{ti(ti("（空）"))}</p>
         )}
         <ul className="space-y-0.5">
           {(todos ?? []).map((t, i) => (
@@ -116,14 +116,14 @@ export function TodoPopover({
               <span className="min-w-0 flex-1 break-words">{t.content}</span>
               {t.fact_id != null && t.fact_id > 0 && (
                 <span
-                  title={ti("由 fact 节点满足（satisfied_by_fact_id）")}
+                  title={ti(ti("由 fact 节点满足（satisfied_by_fact_id）"))}
                   className="shrink-0 rounded bg-primary/10 px-1 text-[10px] text-primary"
                 >
                   fact #{t.fact_id}
                 </span>
               )}
               {t.depends && t.depends.length > 0 && (
-                <span title={ti("依赖的前置步骤")} className="shrink-0 text-[10px] text-muted-foreground">
+                <span title={ti(ti("依赖的前置步骤"))} className="shrink-0 text-[10px] text-muted-foreground">
                   依赖 {t.depends.map((d) => `#${d}`).join(",")}
                 </span>
               )}

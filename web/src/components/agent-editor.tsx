@@ -118,9 +118,9 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
   async function doPreview() {
     try {
       const r = await api.previewAgentPrompt(agentKey, prompt);
-      setPreview(r.error ? "渲染错误：" + r.error : r.rendered);
+      setPreview(r.error ? ti("渲染错误：") + r.error : r.rendered);
     } catch (e) {
-      setPreview("预览失败：" + (e as Error).message);
+      setPreview(ti("预览失败：") + (e as Error).message);
     }
   }
   async function savePrompt() {
@@ -130,7 +130,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
       reload();
       onSaved?.();
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(ti("保存失败：") + (e as Error).message);
     }
   }
   async function resetPrompt() {
@@ -139,17 +139,17 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
       toast.success(`已恢复为内置默认（v${r.version}）`);
       reload();
     } catch (e) {
-      toast.error("恢复失败：" + (e as Error).message);
+      toast.error(ti("恢复失败：") + (e as Error).message);
     }
   }
   async function saveWrapup() {
     try {
       const turns = Math.max(0, Math.floor(Number(wrapupTurns) || 0));
       await api.saveAgentWrapup(agentKey, wrapup, turns);
-      toast.success(wrapup.trim() || turns > 0 ? "收尾配置已保存（下次运行生效）" : "已清空，将使用内置默认");
+      toast.success(wrapup.trim() || turns > 0 ? ti("收尾配置已保存（下次运行生效）") : ti("已清空，将使用内置默认"));
       reload();
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(ti("保存失败：") + (e as Error).message);
     }
   }
   async function resetWrapup() {
@@ -158,7 +158,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
       toast.success(ti("已恢复为内置默认"));
       reload();
     } catch (e) {
-      toast.error("恢复失败：" + (e as Error).message);
+      toast.error(ti("恢复失败：") + (e as Error).message);
     }
   }
   async function saveTaskTimeoutWrapup() {
@@ -168,7 +168,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
       toast.success(ti("任务超时收尾配置已保存（下次运行生效）"));
       reload();
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(ti("保存失败：") + (e as Error).message);
     }
   }
   async function resetTaskTimeoutWrapup() {
@@ -177,7 +177,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
       toast.success(ti("已恢复为内置默认"));
       reload();
     } catch (e) {
-      toast.error("恢复失败：" + (e as Error).message);
+      toast.error(ti("恢复失败：") + (e as Error).message);
     }
   }
   async function saveConfig() {
@@ -196,7 +196,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
       toast.success(ti("已保存运行配置（立即生效）"));
       reload();
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(ti("保存失败：") + (e as Error).message);
     }
   }
   // applyVis optimistically updates, persists, and toasts success/failure. On
@@ -213,7 +213,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
     } catch (e) {
       setMcpVisible(prevMcp);
       setSkillVisible(prevSkill);
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(ti("保存失败：") + (e as Error).message);
     }
   }
   function toggleMcp(id: number) {
@@ -222,7 +222,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
     applyVis(
       on ? mcpVisible.filter((x) => x !== id) : [...mcpVisible, id],
       skillVisible,
-      `${on ? "已取消" : "已开启"} MCP「${name}」可见`,
+      `${on ? ti("已取消") : ti("已开启")} MCP「${name}」可见`,
     );
   }
   function toggleSkill(name: string) {
@@ -230,7 +230,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
     applyVis(
       mcpVisible,
       on ? skillVisible.filter((x) => x !== name) : [...skillVisible, name],
-      `${on ? "已取消" : "已开启"} Skill「${name}」可见`,
+      `${on ? ti("已取消") : ti("已开启")} Skill「${name}」可见`,
     );
   }
   async function toggleTool(t: Tool) {
@@ -245,10 +245,10 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
         agents: nextAgents,
         enabled: t.enabled,
       });
-      toast.success(`${on ? "已解绑" : "已绑定"}工具「${t.key}」`);
+      toast.success(`${on ? ti("已解绑") : ti("已绑定")}工具「${t.key}」`);
       onSaved?.(); // refresh the list so the card's 工具 count stays in sync
     } catch (e) {
-      toast.error("保存工具绑定失败：" + (e as Error).message);
+      toast.error(ti("保存工具绑定失败：") + (e as Error).message);
       reload();
       api.tools().then(setTools).catch(() => {});
     }
@@ -298,7 +298,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                         <SelectItem value="__follow__">{ti("跟随任务 / 全局激活配置")}</SelectItem>
                         {llmProfiles.map((p) => (
                           <SelectItem key={p.id} value={String(p.id)}>
-                            {p.name}（{p.model}）{p.is_default ? " · 默认" : ""}
+                            {p.name}（{p.model}）{p.is_default ? ti(" · 默认") : ""}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -340,8 +340,8 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                     <Label htmlFor="web-search" className="text-sm">{ti("网络搜索")}</Label>
                     <span className="text-muted-foreground text-xs">
                       {webSearchGlobalOn
-                        ? "为该 Agent 开启后（点上方保存生效），可用 web_search 联网检索"
-                        : "需先在「系统配置」开启网络搜索并配置后端，才能在此启用"}
+                        ? ti("为该 Agent 开启后（点上方保存生效），可用 web_search 联网检索")
+                        : ti("需先在「系统配置」开启网络搜索并配置后端，才能在此启用")}
                     </span>
                   </div>
                 </div>
@@ -456,7 +456,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                   )}
                 </DialogTitle>
                 <DialogDescription>
-                  {viewVer?.note || "（无备注）"}
+                  {viewVer?.note || ti("（无备注）")}
                   {viewVer?.ts && (
                     <span className="ml-2 text-muted-foreground/60">
                       {new Date(viewVer.ts).toLocaleString("zh-CN")}
@@ -465,7 +465,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                 </DialogDescription>
               </DialogHeader>
               <pre className="bg-muted max-h-[55vh] overflow-auto whitespace-pre-wrap rounded-md p-3 font-mono text-xs">
-                {viewVer?.template_text || "（空）"}
+                {viewVer?.template_text || ti("（空）")}
               </pre>
               <div className="flex gap-2 justify-end">
                 {viewVer && viewVer.version !== versions[0]?.version && (
@@ -521,7 +521,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
             className="font-mono text-xs"
             rows={10}
             value={wrapup}
-            placeholder={wrapupDefault || "留空则使用内置默认收尾提示词"}
+            placeholder={wrapupDefault || ti("留空则使用内置默认收尾提示词")}
             onChange={(e) => setWrapup(e.target.value)}
           />
           <div className="grid gap-1.5">
@@ -566,7 +566,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                 className="font-mono text-xs"
                 rows={10}
                 value={ttWrapup}
-                placeholder={ttWrapupDefault || "留空则使用内置默认任务超时收尾提示词"}
+                placeholder={ttWrapupDefault || ti("留空则使用内置默认任务超时收尾提示词")}
                 onChange={(e) => setTtWrapup(e.target.value)}
               />
               <div className="grid gap-1.5">
@@ -754,7 +754,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
     try {
       await api.saveAgentConfig(agentKey, patch);
     } catch (e) {
-      toast.error("保存策略失败：" + (e as Error).message);
+      toast.error(ti("保存策略失败：") + (e as Error).message);
     }
   }
   const [onInterval, setOnInterval] = React.useState(false);
@@ -866,7 +866,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
       resetForm();
       reload();
     } catch (e) {
-      toast.error((editingId != null ? "保存失败：" : "添加失败：") + (e as Error).message);
+      toast.error((editingId != null ? ti("保存失败：") : ti("添加失败：")) + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -891,7 +891,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
       });
       reload();
     } catch (e) {
-      toast.error("保存失败：" + (e as Error).message);
+      toast.error(ti("保存失败：") + (e as Error).message);
     }
   }
   async function del(id: number) {
@@ -900,19 +900,19 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
       if (editingId === id) resetForm();
       reload();
     } catch (e) {
-      toast.error("删除失败：" + (e as Error).message);
+      toast.error(ti("删除失败：") + (e as Error).message);
     }
   }
 
   function condLabel(t: AgentTrigger): string {
     const parts: string[] = [];
     if (t.interval_sec > 0) parts.push(`每 ${t.interval_sec}s`);
-    if (t.on_finding) parts.push("发现 finding");
-    if (t.on_goal_met) parts.push("目标达成");
-    if (t.on_task_timeout) parts.push("任务超时");
+    if (t.on_finding) parts.push(ti("发现 finding"));
+    if (t.on_goal_met) parts.push(ti("目标达成"));
+    if (t.on_task_timeout) parts.push(ti("任务超时"));
     if (t.on_tool_call) parts.push(`工具调用(${t.tool_names.length})`);
-    if (t.on_task_create) parts.push("任务创建");
-    return parts.join(" · ") || "（无条件）";
+    if (t.on_task_create) parts.push(ti("任务创建"));
+    return parts.join(" · ") || ti("（无条件）");
   }
 
   return (
@@ -989,12 +989,12 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
         </div>
         <p className="text-muted-foreground text-xs">
           {runMode === "parallel"
-            ? "并行：每次触发立即各开一个会话并发运行，不合并；超过最大并发的触发排队等空位。"
+            ? ti("并行：每次触发立即各开一个会话并发运行，不合并；超过最大并发的触发排队等空位。")
             : mergeMode === "by_task"
-              ? "串行·按任务合并：同 agent 一次跑一个；排队中同一任务的事件触发合并成一条会话。"
+              ? ti("串行·按任务合并：同 agent 一次跑一个；排队中同一任务的事件触发合并成一条会话。")
               : mergeMode === "all"
-                ? "串行·全部合并：同 agent 一次跑一个；取队列时把当前排队的所有触发合并成一条会话。"
-                : "串行·不合并：同 agent 一次跑一个；每条触发各自一个会话。"}
+                ? ti("串行·全部合并：同 agent 一次跑一个；取队列时把当前排队的所有触发合并成一条会话。")
+                : ti("串行·不合并：同 agent 一次跑一个；每条触发各自一个会话。")}
         </p>
       </div>
 
@@ -1003,7 +1003,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
         <Label className="text-muted-foreground text-xs">
           {editingId != null
             ? `编辑触发器 #${editingId}（改完点「保存修改」）`
-            : "新增触发器（每种条件可填各自的用户消息）"}
+            : ti("新增触发器（每种条件可填各自的用户消息）")}
         </Label>
 
         {/* 定时 */}
@@ -1102,7 +1102,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
 
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={submit} disabled={saving}>
-            <SaveIcon /> {editingId != null ? "保存修改" : "添加触发器"}
+            <SaveIcon /> {editingId != null ? ti("保存修改") : ti("添加触发器")}
           </Button>
           {editingId != null && (
             <Button size="sm" variant="ghost" onClick={resetForm} disabled={saving}>
@@ -1140,7 +1140,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
                 {t.on_task_create && t.task_create_message && <div className="line-clamp-1">任务创建：{t.task_create_message}</div>}
                 {t.on_tool_call && (
                   <>
-                    <div className="line-clamp-1">工具：{t.tool_names.join("、") || "（未选）"}</div>
+                    <div className="line-clamp-1">工具：{t.tool_names.join("、") || ti("（未选）")}</div>
                     {t.tool_call_message && <div className="line-clamp-1">消息：{t.tool_call_message}</div>}
                   </>
                 )}
