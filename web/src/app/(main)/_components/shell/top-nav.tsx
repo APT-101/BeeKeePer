@@ -100,28 +100,25 @@ export function TopNav() {
             </Link>
           );
         })}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
-                MORE_MATCH(path)
-                  ? "bg-primary text-primary-foreground shadow-[0_3px_12px_-8px_var(--primary)]"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              更多
-              <ChevronDown className="size-3.5 opacity-70" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-60">
-            {MORE_GROUPS.map((group, gi) => (
-              <React.Fragment key={group.id}>
-                {gi > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        {MORE_GROUPS.map((group) => {
+          const groupActive = group.items.some((it) => path === it.url || path.startsWith(`${it.url}/`));
+          return (
+            <DropdownMenu key={group.id}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
+                    groupActive
+                      ? "bg-primary text-primary-foreground shadow-[0_3px_12px_-8px_var(--primary)]"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
                   {group.label}
-                </DropdownMenuLabel>
+                  <ChevronDown className="size-3.5 opacity-70" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-60">
                 <DropdownMenuGroup>
                   {group.items.map((it) => (
                     <DropdownMenuItem key={it.id} asChild>
@@ -132,10 +129,10 @@ export function TopNav() {
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuGroup>
-              </React.Fragment>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        })}
       </nav>
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">

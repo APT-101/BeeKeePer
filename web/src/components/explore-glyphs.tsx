@@ -96,3 +96,51 @@ export function LayersGlyph(props: Props) {
     </Stroke>
   );
 }
+
+
+export function KeyGlyph(props: Props) {
+  return (
+    <Stroke {...props}>
+      <circle cx="8" cy="15" r="3.5" />
+      <path d="M10.5 12.5L20 3M16.5 6.5l2.5 2.5M13.5 9.5l2 2" />
+    </Stroke>
+  );
+}
+
+export function LockGlyph(props: Props) {
+  return (
+    <Stroke {...props}>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 018 0v3" />
+      <path d="M12 15v2" />
+    </Stroke>
+  );
+}
+
+export function CookieGlyph(props: Props) {
+  return (
+    <Stroke {...props}>
+      <path d="M20.5 12.5A8.5 8.5 0 1111.5 3.5a3.2 3.2 0 004.5 4.5 3.2 3.2 0 004.5 4.5z" />
+      <circle cx="8.5" cy="13" r=".6" fill="currentColor" />
+      <circle cx="12" cy="16.5" r=".6" fill="currentColor" />
+      <circle cx="15" cy="12" r=".6" fill="currentColor" />
+    </Stroke>
+  );
+}
+
+export function TokenGlyph(props: Props) {
+  return (
+    <Stroke {...props}>
+      <path d="M4 8a2 2 0 002-2h12a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H6a2 2 0 00-2-2v-2a2 2 0 000-4z" />
+      <path d="M14 7v2M14 11v2M14 15v2" />
+    </Stroke>
+  );
+}
+
+export function HashGlyph(props: Props) {
+  return (
+    <Stroke {...props}>
+      <path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16" />
+    </Stroke>
+  );
+}
