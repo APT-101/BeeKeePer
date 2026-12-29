@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 import {
   DownloadIcon,
   FileIcon,
@@ -226,8 +227,8 @@ export default function WorkspacePage() {
             <TableBody>
               {entries.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground py-10 text-center text-sm">
-                    {loading ? t("加载中…") : t("空目录")}
+                  <TableCell colSpan={4}>
+                    {loading ? <LoadingBlock label={t("加载中…")} /> : <SimpleEmpty title={t("空目录")} />}
                   </TableCell>
                 </TableRow>
               )}

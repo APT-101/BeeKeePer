@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import { KeyIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -243,11 +244,9 @@ export default function VaultPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-sm text-muted-foreground">{t("加载中")}</p>
+            <LoadingBlock label={t("加载中")} />
           ) : items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t("暂无凭据。点击右上角「新增凭据」创建（云同步前需先录入 cloud 类凭据）。")}
-            </p>
+            <SimpleEmpty title={t("暂无凭据。点击右上角「新增凭据」创建（云同步前需先录入 cloud 类凭据）。")} />
           ) : (
             <Table>
               <TableHeader>

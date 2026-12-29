@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import {
   ArrowUpIcon,
@@ -1699,7 +1700,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 );
               })}
               {mainLoaded && !workerSessions.length && (
-                <div className="px-2 py-1 text-xs text-muted-foreground">{t("暂无运行中的 Worker 会话。")}</div>
+                <SimpleEmpty title={t("暂无运行中的 Worker 会话。")} className="py-4" />
               )}
             </div>
           </ScrollArea>
@@ -1865,9 +1866,14 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 ) : activity.length ? (
                   <Transcript activity={activity} live={active.live} taskId={taskId} chat={isMain} focusedSeq={focusHistory.ready ? approvalFocus.state?.source?.seq : undefined} />
                 ) : (
-                  <div className="pl-9 text-xs text-muted-foreground">
-                    {isMain ? t("还没有对话。在下方给主 Agent 发消息，引导探索方向或介入流程。") : t("暂无活动记录。")}
-                  </div>
+                  <SimpleEmpty
+              className="py-6"
+              title={
+                isMain
+                  ? t("还没有对话。在下方给主 Agent 发消息，引导探索方向或介入流程。")
+                  : t("暂无活动记录。")
+              }
+            />
                 )}
               </div>
             </ScrollArea>

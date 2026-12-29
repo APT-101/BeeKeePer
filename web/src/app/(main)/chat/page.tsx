@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import {
   ArrowUpIcon,
@@ -1427,9 +1428,10 @@ export default function ChatPage() {
           >
             <div className="flex min-w-0 flex-col gap-0.5 p-2">
               {filteredConversations.length === 0 && (
-                <p className="text-muted-foreground px-2 py-6 text-center text-xs">
-                  {agentFilter === null ? t("暂无对话") : t("该 Agent 暂无对话")}
-                </p>
+                <SimpleEmpty
+                  className="py-6"
+                  title={agentFilter === null ? t("暂无对话") : t("该 Agent 暂无对话")}
+                />
               )}
               {pinnedConversations.map((c) => (
                 <ConversationItem
