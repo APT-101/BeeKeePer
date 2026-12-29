@@ -296,9 +296,39 @@ export default function FindingsPage() {
     const urlTask = params.get("task");
     if (urlTask) setTask(urlTask);
     // ⌘J 搜索的t("查看全部")深链：带 ?q= 检索词
+    const urlView = params.get("view");
+    if (urlView && FINDING_VIEWS.includes(urlView as FindingView)) setView(urlView as FindingView);
+    const urlVulnclass = params.get("vulnclass");
+    if (urlVulnclass) setVulnclass(urlVulnclass);
+    const urlSort = params.get("sort");
+    if (urlSort === "severity" || urlSort === "time") setSort(urlSort);
     const urlQ = params.get("q");
     if (urlQ) setSearch(urlQ);
   }, [preferencesHydrated]);
+
+  // 筛选写回 URL（可分享/刷新保留；replaceState 不触发导航）
+  React.useEffect(() => {
+    if (!preferencesHydrated) return;
+    const sp = new URLSearchParams(window.location.search);
+    const setOrDel = (k: string, v: string, def: string) => {
+      if (v && v !== def) sp.set(k, v);
+      else sp.delete(k);
+    };
+    setOrDel("severity", severity, "all");
+    setOrDel("status", status, "all");
+    setOrDel("task", task, "all");
+    setOrDel("vulnclass", vulnclass, "all");
+    setOrDel("sort", sort, "severity");
+    setOrDel("view", view, "flat");
+    const qNow = search.trim();
+    if (qNow) sp.set("q", qNow);
+    else sp.delete("q");
+    const qs = sp.toString();
+    const next = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+    if (next !== window.location.pathname + window.location.search + window.location.hash) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [preferencesHydrated, severity, status, task, vulnclass, sort, view, search]);
 
   React.useEffect(() => {
     if (!preferencesHydrated) return;
