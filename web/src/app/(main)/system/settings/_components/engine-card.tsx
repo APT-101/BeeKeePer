@@ -71,12 +71,12 @@ export function EnginesCard() {
         setMobsfProbe({ busy: false, ok: null, reason: "" });
         toast.success(t("已保存 MobSF 接入配置"));
       })
-      .catch((e) => toast.error("保存失败：" + (e as Error).message))
+      .catch((e) => toast.error(t("保存失败：") + (e as Error).message))
       .finally(() => setSavingMobsf(false));
   };
 
   const testMobsf = () => {
-    setMobsfProbe({ busy: true, ok: null, reason: "探测中…" });
+    setMobsfProbe({ busy: true, ok: null, reason: t("探测中…") });
     api
       .testMobsf()
       .then((r) => setMobsfProbe({ busy: false, ok: r.ok, reason: r.reason }))
@@ -120,12 +120,12 @@ export function EnginesCard() {
         setAigProbe({ busy: false, ok: null, reason: "" });
         toast.success(t("已保存 AI-Infra-Guard 接入配置"));
       })
-      .catch((e) => toast.error("保存失败：" + (e as Error).message))
+      .catch((e) => toast.error(t("保存失败：") + (e as Error).message))
       .finally(() => setSavingAig(false));
   };
 
   const testAig = () => {
-    setAigProbe({ busy: true, ok: null, reason: "探测中…" });
+    setAigProbe({ busy: true, ok: null, reason: t("探测中…") });
     api
       .testAig()
       .then((r) => setAigProbe({ busy: false, ok: r.ok, reason: r.reason }))
@@ -138,7 +138,7 @@ export function EnginesCard() {
     ) : p.ok === false ? (
       <span className="text-red-500">● {p.reason}</span>
     ) : (
-      <span className="text-muted-foreground">● {p.reason || "未测试"}</span>
+      <span className="text-muted-foreground">● {p.reason || t("未测试")}</span>
     );
 
   const consoleUrl = React.useMemo(() => {
@@ -196,7 +196,7 @@ export function EnginesCard() {
         );
         toast.success(t("认证 token 已更换——旧 token 立即失效，Device Worker 需重启"));
       })
-      .catch((e) => toast.error("更换失败：" + (e as Error).message))
+      .catch((e) => toast.error(t("更换失败：") + (e as Error).message))
       .finally(() => setRotating(false));
   };
 
@@ -220,7 +220,7 @@ export function EnginesCard() {
             <span
               className={`text-xs ${mobsfConfigured ? "text-emerald-500" : "text-muted-foreground"}`}
             >
-              {mobsfConfigured ? `已配置（Key ${mobsfKeyMasked}）` : "未配置"}
+              {mobsfConfigured ? `已配置（Key ${mobsfKeyMasked}）` : t("未配置")}
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -247,7 +247,7 @@ export function EnginesCard() {
               type="password"
               autoComplete="off"
               value={mobsfKeyInput}
-              placeholder={mobsfConfigured ? "已配置（输入新 Key 则覆盖）" : "输入 REST API Key"}
+              placeholder={mobsfConfigured ? t("已配置（输入新 Key 则覆盖）") : t("输入 REST API Key")}
               disabled={!mobsfLoaded || savingMobsf}
               onChange={(e) => setMobsfKeyInput(e.target.value)}
             />
@@ -263,7 +263,7 @@ export function EnginesCard() {
                 onClick={testMobsf}
                 disabled={!mobsfLoaded || mobsfProbe.busy}
               >
-                {mobsfProbe.busy ? "测试中…" : "测试连接"}
+                {mobsfProbe.busy ? t("测试中…") : t("测试连接")}
               </Button>
             </div>
             <p className="text-muted-foreground text-xs">{probeDot(mobsfProbe)}</p>
@@ -292,7 +292,7 @@ export function EnginesCard() {
             >
               {mobileCfg?.worker_online
                 ? `● 在线 · ${mobileCfg.worker_devices?.length ?? 0} 台设备` + (mobileCfg.worker_last_seen ? ` · 最近心跳 ${mobileCfg.worker_last_seen}` : "") + (mobileCfg.worker_needs_update ? ` · ⚠️ ${t("Worker 脚本需更新（重新下载并重启）")}` : "")
-                : "● 离线（Worker 未连接）"}
+                : t("● 离线（Worker 未连接）")}
             </span>
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
@@ -357,7 +357,7 @@ export function EnginesCard() {
                 {t("复制")}
 </Button>
               <Button size="sm" variant="outline" onClick={rotateMobileToken} disabled={!mobileLoaded || rotating}>
-                {rotating ? "更换中…" : "更换 Token"}
+                {rotating ? t("更换中…") : t("更换 Token")}
               </Button>
               <Button size="sm" variant="ghost" onClick={loadMobile} disabled={!mobileLoaded}>
                 {t("刷新状态")}
@@ -385,7 +385,7 @@ export function EnginesCard() {
             <span
               className={`text-xs ${aigConfigured ? "text-emerald-500" : "text-muted-foreground"}`}
             >
-              {aigConfigured ? `已配置（${aigUrl}）` : "未配置"}
+              {aigConfigured ? `已配置（${aigUrl}）` : t("未配置")}
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -412,7 +412,7 @@ export function EnginesCard() {
                 onClick={testAig}
                 disabled={!aigLoaded || aigProbe.busy}
               >
-                {aigProbe.busy ? "测试中…" : "测试连接"}
+                {aigProbe.busy ? t("测试中…") : t("测试连接")}
               </Button>
             </div>
             <p className="text-muted-foreground text-xs">{probeDot(aigProbe)}</p>

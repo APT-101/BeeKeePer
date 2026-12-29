@@ -25,11 +25,11 @@ type KBSyncStatus = {
 
 const KINDS = ["cve", "technique", "honeypot", "stack", "candidates"] as const;
 const KIND_LABELS: Record<string, string> = {
-  cve: "CVE 情报",
-  technique: "攻击技术",
-  honeypot: "蜜罐特征",
-  stack: "技术栈画像",
-  candidates: "评审候选",
+  cve: t("CVE 情报"),
+  technique: t("攻击技术"),
+  honeypot: t("蜜罐特征"),
+  stack: t("技术栈画像"),
+  candidates: t("评审候选"),
 };
 
 export default function KBPage() {
