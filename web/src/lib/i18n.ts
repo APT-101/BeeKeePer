@@ -2148,4 +2148,7 @@ const EN_DICT: Record<string, string> = {
   "规划": "Planner",
   "主": "Lead",
   "执行": "Worker",
+  "个工具": "tools",
+  "新建 Agent": "New Agent",
+  "次": "times",
 };
