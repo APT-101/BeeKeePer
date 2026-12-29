@@ -1,5 +1,5 @@
 import * as React from "react";
-import { InboxIcon } from "lucide-react";
+import { InboxIcon, Loader2Icon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,28 @@ export function SimpleEmpty({
       {hint ? (
         <div className="max-w-md text-xs text-muted-foreground/80">{hint}</div>
       ) : null}
+    </div>
+  );
+}
+
+
+/** 统一的加载块：旋转指示 + 文案。 */
+export function LoadingBlock({
+  label,
+  className,
+}: {
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground",
+        className,
+      )}
+    >
+      <Loader2Icon className="size-4 animate-spin" />
+      {label ? <span>{label}</span> : null}
     </div>
   );
 }

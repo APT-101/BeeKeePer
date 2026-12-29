@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import { BinaryIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -362,12 +363,16 @@ export default function DecompilePage() {
                 );
               })}
             {taskScope && comps.length === 0 && (
-              <p className="text-muted-foreground p-3 text-sm">{t("本任务还没有登记可导出的二进制组件。")}</p>
+              <SimpleEmpty title={t("本任务还没有登记可导出的二进制组件。")} />
             )}
             {!taskScope && jobs.length === 0 && (
-              <p className="text-muted-foreground p-3 text-sm">
-                {loadingJobs ? t("加载中…") : t("还没有导出任务。在任务详情的组件页勾选组件导出。")}
-              </p>
+              <div>
+                {loadingJobs ? (
+                  <LoadingBlock label={t("加载中…")} />
+                ) : (
+                  <SimpleEmpty title={t("还没有导出任务。在任务详情的组件页勾选组件导出。")} />
+                )}
+              </div>
             )}
             {!taskScope && groups.map(({ taskId, list, label }) => {
               const folded = !!collapsed[taskId];

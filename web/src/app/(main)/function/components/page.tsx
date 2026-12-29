@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import { ChevronLeftIcon, ChevronRightIcon, PackageIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
@@ -591,8 +592,12 @@ export default function ComponentsPage() {
           <TableBody>
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={10} className="text-muted-foreground py-10 text-center text-sm">
-                  {loading ? t("加载中…") : t("没有组件。上传固件并让 agent 解包登记后，组件会出现在这里。")}
+                <TableCell colSpan={10} className="py-4">
+                  {loading ? (
+                    <LoadingBlock label={t("加载中…")} />
+                  ) : (
+                    <SimpleEmpty title={t("没有组件。上传固件并让 agent 解包登记后，组件会出现在这里。")} />
+                  )}
                 </TableCell>
               </TableRow>
             )}

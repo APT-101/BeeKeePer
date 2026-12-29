@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 import { toast } from "sonner";
 import {
   ChevronRightIcon,
@@ -828,7 +829,7 @@ export default function SkillsPage() {
               })}
 
               {skills.length === 0 && (
-                <p className="p-3 text-xs text-muted-foreground">{t("暂无 Skill，点击「新建」开始")}</p>
+                <SimpleEmpty title={t("暂无 Skill，点击「新建」开始")} />
               )}
             </div>
           </ScrollArea>
