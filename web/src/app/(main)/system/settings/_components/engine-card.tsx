@@ -296,7 +296,7 @@ export function EnginesCard() {
             </span>
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
-            在<b>能网络直达本控制台</b>的机器上运行 Device Worker（Python 轻量进程）——支持两种执行轨：
+            在<b>{t("能网络直达本控制台")}</b>的机器上运行 Device Worker（Python 轻量进程）——支持两种执行轨：
             移动轨经 adb 在模拟器/真机执行（<b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b> 等工具）；
             Windows 轨在 VM/主机本机执行 PowerShell（<b>win_fetch / win_baseline / win_install / win_netstat / win_sigcheck</b> 命令族——
             文件分发 / 基线快照 / 静默安装 / 运行监控 / 授权组件分析）。

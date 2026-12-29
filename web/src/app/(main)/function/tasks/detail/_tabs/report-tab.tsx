@@ -441,10 +441,10 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
               <table className="w-full text-xs">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-3 py-1.5 text-left font-medium">切片</th>
-                    <th className="px-3 py-1.5 text-left font-medium">路由数</th>
-                    <th className="px-3 py-1.5 text-left font-medium">资源前缀</th>
-                    <th className="px-3 py-1.5 text-left font-medium">状态</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("切片")}</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("路由数")}</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("资源前缀")}</th>
+                    <th className="px-3 py-1.5 text-left font-medium">{t("状态")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -490,11 +490,11 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
         <div className="grid grid-cols-4 gap-2">
           <div className="grid gap-1.5">
             <Label>{t("项目名")}</Label>
-            <Input value={docxProject} onChange={(e) => setDocxProject(e.target.value)} placeholder="XX项目" />
+            <Input value={docxProject} onChange={(e) => setDocxProject(e.target.value)} placeholder={t("XX项目")} />
           </div>
           <div className="grid gap-1.5">
             <Label>{t("产品名")}</Label>
-            <Input value={docxProduct} onChange={(e) => setDocxProduct(e.target.value)} placeholder="XX产品" />
+            <Input value={docxProduct} onChange={(e) => setDocxProduct(e.target.value)} placeholder={t("XX产品")} />
           </div>
           <div className="grid gap-1.5">
             <Label>{t("测试人员")}</Label>
@@ -623,7 +623,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
                   variant="outline"
                   size="sm"
                   onClick={() => window.open(`/api/reports/${mdReportId}/export?format=sarif`, "_blank")}
-                  title="SARIF 2.1.0（接入 IDE/SOC）"
+                  title={t("SARIF 2.1.0（接入 IDE/SOC）")}
                 >
                   {t("导出 SARIF")}
                 </Button>

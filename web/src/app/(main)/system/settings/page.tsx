@@ -919,7 +919,7 @@ export default function SystemSettingsPage() {
             <CardDescription>
               尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。
               <br />
-              <b>{t("noa 上下文压缩")}</b>：<b>开启</b> = Agent 自己决定压哪段历史（模型驱动）；<b>关闭（默认）</b> = 系统按上下文窗口自动压缩（摘要仍由模型生成）。
+              <b>{t("noa 上下文压缩")}</b>：<b>{t("开启")}</b>{t("= Agent 自己决定压哪段历史（模型驱动）；")}<b>{t("关闭（默认）")}</b> = 系统按上下文窗口自动压缩（摘要仍由模型生成）。
               两者互斥。压缩原文归档在 &lt;数据目录&gt;/noa/ 下，对之后启动的运行生效。
             </CardDescription>
           </CardHeader>

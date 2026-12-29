@@ -323,9 +323,9 @@ export default function AssetCollectPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="aliyun">阿里云</SelectItem>
-                    <SelectItem value="tencent">腾讯云</SelectItem>
-                    <SelectItem value="huawei">华为云</SelectItem>
+                    <SelectItem value="aliyun">{t("阿里云")}</SelectItem>
+                    <SelectItem value="tencent">{t("腾讯云")}</SelectItem>
+                    <SelectItem value="huawei">{t("华为云")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -368,7 +368,7 @@ export default function AssetCollectPage() {
                   type="password"
                   value={accessKeySecret}
                   onChange={(e) => setAccessKeySecret(e.target.value)}
-                  placeholder="（加密存储——不回显）"
+                  placeholder={t("（加密存储——不回显）")}
                   className="font-mono text-sm"
                 />
               </div>

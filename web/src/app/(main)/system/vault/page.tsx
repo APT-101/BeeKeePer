@@ -200,7 +200,7 @@ export default function VaultPage() {
                     value={secret}
                     onChange={(e) => setSecret(e.target.value)}
                     className="min-h-20 font-mono text-sm"
-                    placeholder="（加密存储——保存后不可查看）"
+                    placeholder={t("（加密存储——保存后不可查看）")}
                   />
                 </div>
                 <div className="grid gap-2">
@@ -209,7 +209,7 @@ export default function VaultPage() {
                     id="vault-host"
                     value={host}
                     onChange={(e) => setHost(e.target.value)}
-                    placeholder="10.0.0.1 / example.com（空=通用）"
+                    placeholder={t("10.0.0.1 / example.com（空=通用）")}
                   />
                 </div>
                 <div className="grid gap-2">

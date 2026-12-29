@@ -358,7 +358,7 @@ function TemplatesTab() {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="tpl-name">{t("模板名")}</Label>
-            <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Web 渗透测试报告模板" />
+            <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Web 渗透测试报告模板")} />
           </div>
           <div className="grid gap-1.5">
             <Label>{t("分类")}</Label>
