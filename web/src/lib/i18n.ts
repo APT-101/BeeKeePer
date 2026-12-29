@@ -2175,4 +2175,6 @@ const EN_DICT: Record<string, string> = {
   "查了什么": "what was checked",
   "查到什么": "what was found",
   "无法连接 GitHub：": "Cannot connect to GitHub: ",
+  "Enter 发送，Shift+Enter 换行": "Enter to send, Shift+Enter for newline",
+  "Ctrl+Enter 发送，Enter 换行": "Ctrl+Enter to send, Enter for newline",
 };
