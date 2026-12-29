@@ -218,7 +218,7 @@ export function EnginesCard() {
             <span
               className={`text-xs ${mobsfConfigured ? "text-emerald-500" : "text-muted-foreground"}`}
             >
-              {mobsfConfigured ? `已配置（Key ${mobsfKeyMasked}）` : t("未配置")}
+              {mobsfConfigured ? t("已配置（Key ") + mobsfKeyMasked + t("）") : t("未配置")}
             </span>
           </div>
           <div className="flex flex-col gap-1.5">

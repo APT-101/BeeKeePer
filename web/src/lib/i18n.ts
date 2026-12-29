@@ -1666,4 +1666,7 @@ const EN_DICT: Record<string, string> = {
   "注入执行者（worker）": "Inject into worker",
   "注入规划者（planner）": "Inject into planner",
   "认证 Token": "Auth Token",
+  "已配置（Key ": "Configured (Key ",
+  "（需填写 Brave API Key）、": "(requires Brave API Key), ",
+  "，可带": ", may carry",
 };

@@ -458,7 +458,7 @@ export default function SystemSettingsPage() {
               <RadioTowerIcon className="size-4" />
               {t("全局代理")}
 </CardTitle>
-            <CardDescription>{t("所有 Agent 的")}<b>{t("目标流量")}</b>{t("经此代理出网（隐藏源 IP / 走跳板）。支持")} <b>http / https / socks5</b>，可带{" "}
+            <CardDescription>{t("所有 Agent 的")}<b>{t("目标流量")}</b>{t("经此代理出网（隐藏源 IP / 走跳板）。支持")} <b>http / https / socks5</b>{t("，可带")}{" "}
               <code>user:pass</code>{t("认证。留空=直连。")}<br />{t("开启")}<b>{t("流量捕获")}</b>{t("时，它作为记录代理的")}<b>{t("上游")}</b>{t(`（流量仍全量落库，再经此代理出网）；关闭捕获时，直接注入
               Agent 的 bash / WebFetch 出网。与网络搜索代理、LLM 代理相互独立。`)}<br />
               <b>{t("提示")}</b>{t("：socks5 在")}<b>{t("关闭捕获")}</b>{t("时依赖各命令行工具对")} <code>ALL_PROXY</code>{t(`的支持（curl
@@ -495,7 +495,7 @@ export default function SystemSettingsPage() {
 </CardTitle>
             <CardDescription>{t("这是网络搜索的")}<b>{t("总开关 + 来源配置")}</b>{t("。开启后，才能在")}<b>{t("每个 Agent 的配置")}</b>{t("里单独选择是否启用")}<b>web_search</b>{t("（仅返回标题/链接/摘要，不抓取正文；抓取由 WebFetch 负责）。网络搜索")}<b>{t("不走")}</b>
               {t("记录代理，独立于流量捕获。")}
-<br />{t("来源可选")}<b>DuckDuckGo（ddgs）</b>{t("（无需 Key）、")}<b>{t("Brave（免费版）")}</b>（需填写 Brave API Key）、{" "}
+<br />{t("来源可选")}<b>DuckDuckGo（ddgs）</b>{t("（无需 Key）、")}<b>{t("Brave（免费版）")}</b>{t("（需填写 Brave API Key）、")}{" "}
               <b>Tavily</b>{t("（需填写 Tavily API Key）或")} <b>DeepSeek</b>{t(`（复用当前 LLM 配置）。总开关关闭时，各
               Agent 的网络搜索开关不可用。`)}</CardDescription>
           </CardHeader>
