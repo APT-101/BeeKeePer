@@ -324,7 +324,7 @@ export function EnginesCard() {
             <Label className="text-muted-foreground text-sm font-normal">
               {t("认证 Token")} {mobileCfg?.configured && mobileCfg.token_masked && (
                 <span className="ml-1 font-mono text-emerald-500">
-                  已配置（{mobileCfg.token_masked}）
+                  {t("已配置（")}{mobileCfg.token_masked}{t("）")}
                 </span>
               )}
             </Label>
