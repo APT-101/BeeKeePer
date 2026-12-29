@@ -459,7 +459,6 @@ export default function DashboardPage() {
   const selectedMaxSev = SEV_ORDER.find((s) => (selectedSev[s] ?? 0) > 0) ?? "";
 
   const ribbonChips: { label: string; value?: number; href?: string; active?: boolean }[] = [
-    { label: "Summary", active: true },
     { label: t("发现"), value: total, href: "/function/findings" },
     ...SEV_ORDER.map((k) => ({
       label: SEV_LABEL[k],
