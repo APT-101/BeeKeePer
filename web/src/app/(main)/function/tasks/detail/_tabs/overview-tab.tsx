@@ -444,9 +444,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid items-start gap-4 xl:grid-cols-2">
       {/* 原始任务描述与目标(创建时填写的),置顶便于随时回看。 */}
-      <Card>
+      <Card className="xl:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <TargetIcon className="size-4 text-muted-foreground" /> 任务描述与目标
@@ -465,7 +465,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       </Card>
       {/* 目标管理：查看/新增/修改/删除本任务的探索目标。新增与修改会通知规划者并复活任务，
           删除仅通知规划者（不复活）。目标 = 最终可交付/可核验的结果，不是攻击步骤或侦察动作。 */}
-      <Card>
+      <Card className="xl:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <ListChecksIcon className="size-4 text-muted-foreground" /> 目标管理
@@ -968,7 +968,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </CardContent>
         </Card>
 
-        <Card>
+      <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <AlertTriangleIcon className="size-4 text-muted-foreground" /> 需要关注
@@ -994,7 +994,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </CardContent>
         </Card>
 
-        <Card>
+      <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <BugIcon className="size-4 text-muted-foreground" /> 最近发现
