@@ -10,17 +10,17 @@ import { t } from "@/lib/i18n";
 // 组件 DSL 的字段表：与 db/component_dsl.go 的 known*Fields 一一对应。
 // 用途只是补全/帮助，不承担校验——真校验在后端，写错字段后端会报错。
 const DSL_FIELDS: { field: string; ops: string[]; note: string }[] = [
-  { field: "component_name", ops: ["=", "==", "!="], note: "组件名（lighttpd / mosquitto / roscore），= 模糊、== 精确" },
-  { field: "type", ops: ["=="], note: "组件类型，也可用左侧下拉过滤" },
-  { field: "version", ops: ["=", "==", "!="], note: "版本号（只在确知时有值）" },
-  { field: "vendor", ops: ["=", "=="], note: "厂商" },
-  { field: "binary_path", ops: ["=", "=="], note: "可执行文件路径" },
-  { field: "config_path", ops: ["=", "=="], note: "配置文件路径" },
-  { field: "started_by", ops: ["=", "=="], note: "启动脚本（/etc/init.d/xxx）" },
+  { field: "component_name", ops: ["=", "==", "!="], note: t("组件名（lighttpd / mosquitto / roscore），= 模糊、== 精确") },
+  { field: "type", ops: ["=="], note: t("组件类型，也可用左侧下拉过滤") },
+  { field: "version", ops: ["=", "==", "!="], note: t("版本号（只在确知时有值）") },
+  { field: "vendor", ops: ["=", "=="], note: t("厂商") },
+  { field: "binary_path", ops: ["=", "=="], note: t("可执行文件路径") },
+  { field: "config_path", ops: ["=", "=="], note: t("配置文件路径") },
+  { field: "started_by", ops: ["=", "=="], note: t("启动脚本（/etc/init.d/xxx）") },
   { field: "status", ops: ["==", "!="], note: "pending | running | completed | ignored" },
-  { field: "firmware_sha256", ops: ["==", "="], note: "固件 sha256" },
-  { field: "technology", ops: ["=", "=="], note: "依赖/特征（数组）" },
-  { field: "port", ops: [">", ">=", "<", "<=", "=="], note: "主监听端口（整数）" },
+  { field: "firmware_sha256", ops: ["==", "="], note: t("固件 sha256") },
+  { field: "technology", ops: ["=", "=="], note: t("依赖/特征（数组）") },
+  { field: "port", ops: [">", ">=", "<", "<=", "=="], note: t("主监听端口（整数）") },
 ];
 
 export function ComponentDslSearch({
@@ -48,7 +48,7 @@ export function ComponentDslSearch({
         <SearchIcon className="text-muted-foreground size-4 shrink-0" />
         <Input
           value={draft}
-          placeholder={placeholder ?? "DSL 查询，如 component_name=lighttpd AND port==80"}
+          placeholder={placeholder ?? t("DSL 查询，如 component_name=lighttpd AND port==80")}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") apply();

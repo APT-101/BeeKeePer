@@ -19,11 +19,11 @@ import { HighlightedCode } from "@/components/highlighted-code";
 import { t } from "@/lib/i18n";
 
 const STATUS_LABEL: Record<DecompileStatus, string> = {
-  pending: "排队中",
-  running: "运行中",
-  completed: "已完成",
-  failed: "失败",
-  canceled: "已取消",
+  pending: t("排队中"),
+  running: t("运行中"),
+  completed: t("已完成"),
+  failed: t("失败"),
+  canceled: t("已取消"),
 };
 
 function humanSize(n: number): string {
@@ -80,7 +80,7 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
           if (prev && prev.addr !== c.addr) setJumpFrom({ addr: prev.addr, name: prev.name });
           setBoth(c);
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "读取函数失败");
+          toast.error(e instanceof Error ? e.message : t("读取函数失败"));
         } finally {
           setLoadingCode(false);
         }
@@ -163,7 +163,7 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
         }
         await open(hit.addr);
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "跳转失败");
+        toast.error(e instanceof Error ? e.message : t("跳转失败"));
       }
     }, [job, open]);
 
@@ -264,7 +264,7 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
             </>
           ) : (
             <span className="text-muted-foreground text-xs">
-              {job && job.status !== "completed" ? "导出未完成：只显示进度与日志" : "选中左侧函数查看代码"}
+              {job && job.status !== "completed" ? t("导出未完成：只显示进度与日志") : t("选中左侧函数查看代码")}
             </span>
           )}
           {job && (job.status === "running" || job.status === "pending") && onCancel && (
@@ -343,12 +343,12 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
                 className="text-muted-foreground hover:text-foreground flex shrink-0 items-center gap-0.5 self-start rounded border px-1.5 py-0.5"
                 title={
                   callsOpen
-                    ? "收起到一行"
+                    ? t("收起到一行")
                     : `展开全部（callers ${callerAddrs.length} · callees ${code.callees?.length ?? 0}）`
                 }
               >
                 <ChevronDownIcon className={`size-3 transition-transform ${callsOpen ? "rotate-180" : ""}`} />
-                {callsOpen ? "收起" : "展开"}
+                {callsOpen ? t("收起") : t("展开")}
               </button>
             )}
           </div>
@@ -361,11 +361,11 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
                 {job.status === "running"
                   ? `导出中：已导出 ${job.func_done} 个函数。未完成不给看半成品，下面是 idat 日志尾部。`
                   : job.status === "pending"
-                    ? "排队中：IDA 串行执行。下面是日志尾部。"
+                    ? t("排队中：IDA 串行执行。下面是日志尾部。")
                     : `导出${STATUS_LABEL[job.status]}${job.error ? `：${job.error}` : ""}`}
               </p>
               <pre className="bg-muted/30 max-h-full overflow-auto rounded border p-2 font-mono text-[11px] leading-5 whitespace-pre-wrap">
-                {logText || "（还没有日志）"}
+                {logText || t("（还没有日志）")}
               </pre>
             </>
           )}

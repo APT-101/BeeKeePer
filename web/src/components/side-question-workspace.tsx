@@ -31,11 +31,11 @@ import { t } from "@/lib/i18n";
 type ComposerLayout = "inline" | "stacked";
 
 const preparationLabels = {
-  preparing: "正在准备上下文…",
-  summarizing_history: "正在整理早期旁路问答…",
-  compressing_snapshot: "正在压缩旁路上下文副本…",
-  retrying: "模型上下文超限，正在缩减后重试…",
-  answering: "正在回答…",
+  preparing: t("正在准备上下文…"),
+  summarizing_history: t("正在整理早期旁路问答…"),
+  compressing_snapshot: t("正在压缩旁路上下文副本…"),
+  retrying: t("模型上下文超限，正在缩减后重试…"),
+  answering: t("正在回答…"),
 };
 
 export function SideQuestionButton({ side }: { side: SideQuestions }) {
@@ -66,7 +66,7 @@ function SidePanel({
   useEffect(() => {
     if (pinned.current && viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight;
   }, [tail?.answer, tail?.id]);
-  const status = { running: "回答中", completed: "已完成", failed: "失败", cancelled: "已停止", interrupted: "已中断" };
+  const status = { running: t("回答中"), completed: t("已完成"), failed: t("失败"), cancelled: t("已停止"), interrupted: t("已中断") };
   return (
     <section className="flex h-full min-h-0 flex-col bg-background" aria-label={t("旁路提问面板")}>
       <div className="flex items-center gap-2 border-b p-3">
@@ -96,7 +96,7 @@ function SidePanel({
             <p>上下文更新于 {new Date(side.snapshot.captured_at).toLocaleString()}</p>
           </>
         ) : (
-          "主 Agent 首次运行后即可提问"
+          t("主 Agent 首次运行后即可提问")
         )}
       </div>
       <div
@@ -135,8 +135,8 @@ function SidePanel({
               {item.context?.estimated_input_tokens != null && (
                 <p className="text-muted-foreground text-xs">
                   最近 {item.context.recent_exchanges} 组问答原文
-                  {item.context.history_summarized && " · 含早期问答摘要"}
-                  {item.context.snapshot_summarized && " · 使用主上下文摘要"}
+                  {item.context.history_summarized && t(" · 含早期问答摘要")}
+                  {item.context.snapshot_summarized && t(" · 使用主上下文摘要")}
                 </p>
               )}
               {item.answer && <Markdown text={item.answer} />}
