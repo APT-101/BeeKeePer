@@ -66,7 +66,7 @@ export const TOP_NAV: TopNavItem[] = [
   { id: "reports", title: t("报告管理"), url: "/function/reports", icon: FileText, match: (p) => starts(p, "/function/reports") },
   {
     id: "system",
-    title: t("系统设置"),
+    title: t("系统"),
     url: "/system/settings",
     icon: Settings2,
     match: (p) => starts(p, "/system") && !starts(p, "/system/intercept/approvals"),
