@@ -1663,4 +1663,7 @@ const EN_DICT: Record<string, string> = {
   "：planner 宣布目标达成后，由独立模型对照证据复核；驳回会重开目标并继续探索。": ": after the planner marks a goal met, an independent model reviews the evidence; rejection reopens the goal and continues exploring.",
   "：任务完成前校验中高危 finding 是否有结构化 PoC；缺证据的标记 needs_validation（不阻塞完成）。": ": before completion, verify medium/high findings have structured PoC; missing evidence is marked needs_validation (does not block completion).",
   "：同一工具+参数+相同结果反复出现时拦截并提示换方法（不误伤结果有变化的轮询）。": ": block and ask for a different approach when the same tool+args+result repeats (does not affect polling with changing results).",
+  "注入执行者（worker）": "Inject into worker",
+  "注入规划者（planner）": "Inject into planner",
+  "认证 Token": "Auth Token",
 };

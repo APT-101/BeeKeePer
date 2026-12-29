@@ -329,7 +329,7 @@ export function EnginesCard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label className="text-muted-foreground text-sm font-normal">
-              认证 Token {mobileCfg?.configured && mobileCfg.token_masked && (
+              {t("认证 Token")} {mobileCfg?.configured && mobileCfg.token_masked && (
                 <span className="ml-1 font-mono text-emerald-500">
                   已配置（{mobileCfg.token_masked}）
                 </span>

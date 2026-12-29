@@ -766,7 +766,7 @@ export default function SystemSettingsPage() {
           <CardContent className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
               <Label htmlFor="inject-planner" className="text-sm font-normal text-muted-foreground">
-                注入规划者（planner）{injectPlanner ? t(" · 已开启") : t(" · 已关闭")}
+                {t("注入规划者（planner）")}{injectPlanner ? t(" · 已开启") : t(" · 已关闭")}
               </Label>
               <Switch
                 id="inject-planner"
@@ -778,7 +778,7 @@ export default function SystemSettingsPage() {
             </div>
             <div className="flex items-center justify-between gap-4">
               <Label htmlFor="inject-worker" className="text-sm font-normal text-muted-foreground">
-                注入执行者（worker）{injectWorker ? t(" · 已开启") : t(" · 已关闭")}
+                {t("注入执行者（worker）")}{injectWorker ? t(" · 已开启") : t(" · 已关闭")}
               </Label>
               <Switch
                 id="inject-worker"
@@ -899,7 +899,7 @@ export default function SystemSettingsPage() {
           </CardHeader>
           <CardContent className="flex items-center justify-between gap-4">
             <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
-              noa 上下文压缩{noaCompaction ? t(" · 已开启") : t(" · 已关闭")}
+              {t("noa 上下文压缩")}{noaCompaction ? t(" · 已开启") : t(" · 已关闭")}
             </Label>
             <Switch
               id="noa-compaction"

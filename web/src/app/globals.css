@@ -534,3 +534,8 @@ html[data-density="compact"] h1{font-size:18px!important}
 .hz-detail [data-slot="card-description"]{font-size:12.5px}
 .hz-detail h3{font-size:13.5px;letter-spacing:.01em}
 .hz-detail [data-slot="card-header"]{padding-bottom:8px}
+
+
+/* ===== touch slop for checkboxes ===== */
+[role="checkbox"]{position:relative}
+[role="checkbox"]::after{content:"";position:absolute;inset:-6px}
