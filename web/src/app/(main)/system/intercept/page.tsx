@@ -629,6 +629,7 @@ export default function InterceptPage() {
                     </TableCell>
                     <TableCell className="text-center">
                       <Switch
+                        aria-label={t("启用规则")}
                         checked={rule.enabled}
                         onCheckedChange={() => handleToggle(rule)}
                       />
@@ -636,13 +637,13 @@ export default function InterceptPage() {
                     <TableCell>
                       <div className="flex items-center justify-end gap-0.5">
                         <Button
-                          size="icon" variant="ghost" className="h-7 w-7"
+                          size="icon" variant="ghost" className="h-7 w-7" aria-label={t("编辑规则")}
                           onClick={() => openEdit(rule)}
                         >
                           <PencilIcon className="h-3.5 w-3.5" />
                         </Button>
                         <Button
-                          size="icon" variant="ghost"
+                          size="icon" variant="ghost" aria-label={t("删除规则")}
                           className="h-7 w-7 text-destructive hover:text-destructive"
                           onClick={() => handleDelete(rule.id)}
                         >

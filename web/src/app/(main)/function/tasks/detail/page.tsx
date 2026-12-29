@@ -319,7 +319,7 @@ function TaskDetailInner() {
         <p className="text-muted-foreground">{loaded ? `任务 ${id} 已被删除、归档或不存在` : "加载中…"}</p>
         {loaded && (
           <Button asChild variant="outline">
-            <Link href="/function/tasks">
+            <Link href="/function/tasks" aria-label={t("返回任务列表")}>
               <ArrowLeftIcon /> 返回任务列表
             </Link>
           </Button>
@@ -366,7 +366,7 @@ function TaskDetailInner() {
       <header className="z-10 flex flex-col gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="icon" className="size-7">
-            <Link href="/function/tasks">
+            <Link href="/function/tasks" aria-label={t("返回任务列表")}>
               <ArrowLeftIcon />
             </Link>
           </Button>

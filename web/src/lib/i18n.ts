@@ -2093,4 +2093,9 @@ const EN_DICT: Record<string, string> = {
   "警告": "warnings",
   "页": "page",
   "（最终可核验的目标，共": "(Final verifiable goals, total",
+  "删除 Agent": "Delete Agent",
+  "删除规则": "Delete rule",
+  "启用规则": "Enable rule",
+  "返回任务列表": "Back to tasks",
+  "返回发现列表": "Back to findings",
 };

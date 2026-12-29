@@ -118,7 +118,7 @@ function FindingDetailInner() {
         <p className="text-muted-foreground">{loaded ? `未找到发现 ${id}` : "加载中…"}</p>
         {loaded && (
           <Button asChild variant="outline">
-            <Link href="/function/findings">
+            <Link href="/function/findings" aria-label={t("返回发现列表")}>
               <ArrowLeftIcon /> 返回发现列表
             </Link>
           </Button>
@@ -135,7 +135,7 @@ function FindingDetailInner() {
       <header className="z-10 flex flex-col gap-2 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="ghost" size="icon" className="size-7">
-            <Link href="/function/findings">
+            <Link href="/function/findings" aria-label={t("返回发现列表")}>
               <ArrowLeftIcon />
             </Link>
           </Button>
