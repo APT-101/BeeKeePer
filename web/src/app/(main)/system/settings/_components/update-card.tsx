@@ -222,8 +222,7 @@ export function UpdateCard() {
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:underline"
-            >
-              更新日志 <ExternalLinkIcon className="size-3" />
+            >{t("更新日志")}<ExternalLinkIcon className="size-3" />
             </a>
           )}
         </div>
@@ -253,8 +252,7 @@ export function UpdateCard() {
         )}
 
         {info?.has_update && info.asset_available !== false && (
-          <p className="text-xs text-muted-foreground">
-            将下载 <span className="font-mono">{info.asset}</span>
+          <p className="text-xs text-muted-foreground">{t("将下载")}<span className="font-mono">{info.asset}</span>
             {info.size ? `（${humanSize(info.size)}）` : ""}，校验 SHA256 并冒烟测试后才会替换，失败自动保留当前版本。
           </p>
         )}
@@ -305,10 +303,7 @@ export function UpdateCard() {
           )}
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          一键更新依赖守护脚本重启程序。请通过 <span className="font-mono">start.sh</span>（Windows 为
-          <span className="font-mono"> start.bat</span>）启动 BeeKeePer；直接运行程序本体时，退出后不会被自动拉起。
-        </p>
+        <p className="text-xs text-muted-foreground">{t("一键更新依赖守护脚本重启程序。请通过")}<span className="font-mono">start.sh</span>{t("（Windows 为")}<span className="font-mono"> start.bat</span>{t("）启动 BeeKeePer；直接运行程序本体时，退出后不会被自动拉起。")}</p>
       </CardContent>
     </Card>
   );

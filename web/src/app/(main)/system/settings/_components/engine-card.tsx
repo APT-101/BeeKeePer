@@ -207,10 +207,8 @@ export function EnginesCard() {
           <PlugIcon className="size-4" />
           {t("外挂引擎")}
 </CardTitle>
-        <CardDescription>
-          外部引擎的接入配置统一在此管理：填 API 地址与 Key，保存后用「测试连接」验证连通性与
-          Key 有效性。未配置的引擎不影响其它功能——对应能力（如移动静态扫描）以工具形态按需出现。
-        </CardDescription>
+        <CardDescription>{t(`外部引擎的接入配置统一在此管理：填 API 地址与 Key，保存后用「测试连接」验证连通性与
+          Key 有效性。未配置的引擎不影响其它功能——对应能力（如移动静态扫描）以工具形态按需出现。`)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {/* ---- MobSF（移动静态分析）---- */}
@@ -270,11 +268,9 @@ export function EnginesCard() {
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
             MobSF 由你自行部署（例如{" "}
-            <code className="font-mono">docker run -it --rm -p 8000:8000 mobsfsec/mobsf</code>），
-            REST API Key 见部署实例的环境配置。接入后，任务里的 APK/IPA 附件可用
-            <b> mobsf_scan</b> 工具交给它做全量静态扫描（manifest 分析 / 代码规则 / 硬编码密钥），
-            结果自动落 finding 与组件。
-          </p>
+            <code className="font-mono">docker run -it --rm -p 8000:8000 mobsfsec/mobsf</code>{t(`），
+            REST API Key 见部署实例的环境配置。接入后，任务里的 APK/IPA 附件可用`)}<b> mobsf_scan</b>{t(`工具交给它做全量静态扫描（manifest 分析 / 代码规则 / 硬编码密钥），
+            结果自动落 finding 与组件。`)}</p>
         </div>
 
         {/* ---- M2 动态轨：Device Worker（移动动态执行节点）---- */}
@@ -295,13 +291,11 @@ export function EnginesCard() {
                 : t("● 离线（Worker 未连接）")}
             </span>
           </div>
-          <p className="text-muted-foreground text-xs leading-relaxed">
-            在<b>{t("能网络直达本控制台")}</b>的机器上运行 Device Worker（Python 轻量进程）——支持两种执行轨：
-            移动轨经 adb 在模拟器/真机执行（<b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b> 等工具）；
-            Windows 轨在 VM/主机本机执行 PowerShell（<b>win_fetch / win_baseline / win_install / win_netstat / win_sigcheck</b> 命令族——
+          <p className="text-muted-foreground text-xs leading-relaxed">{t("在")}<b>{t("能网络直达本控制台")}</b>{t(`的机器上运行 Device Worker（Python 轻量进程）——支持两种执行轨：
+            移动轨经 adb 在模拟器/真机执行（`)}<b>mobile_exec / mobile_ui_dump / mobile_tap / mobile_text</b>{t(`等工具）；
+            Windows 轨在 VM/主机本机执行 PowerShell（`)}<b>win_fetch / win_baseline / win_install / win_netstat / win_sigcheck</b>{t(`命令族——
             文件分发 / 基线快照 / 静默安装 / 运行监控 / 授权组件分析）。
-            均经由 HTTP 轮询命令队列路由到 Worker 执行，结果回传自动落 finding；无长连接可断——网络波动、设备重启不影响命令投递。
-          </p>
+            均经由 HTTP 轮询命令队列路由到 Worker 执行，结果回传自动落 finding；无长连接可断——网络波动、设备重启不影响命令投递。`)}</p>
           <div className="flex flex-col gap-1.5">
             <Label className="text-muted-foreground text-sm font-normal">
               {t("Worker 启动命令（在执行目标可达的机器上执行）")}
@@ -417,12 +411,10 @@ export function EnginesCard() {
             </div>
             <p className="text-muted-foreground text-xs">{probeDot(aigProbe)}</p>
           </div>
-          <p className="text-muted-foreground text-xs leading-relaxed">
-            AI-Infra-Guard 由你自行部署（Tencent 开源，REST API 无鉴权，仅内网使用）。
+          <p className="text-muted-foreground text-xs leading-relaxed">{t(`AI-Infra-Guard 由你自行部署（Tencent 开源，REST API 无鉴权，仅内网使用）。
             接入后，任务里的 AI 原生目标可交给它：AI 基础设施实例（Ollama/ComfyUI 等）做
-            指纹与 CVE 匹配（<b>aig_scan</b> 工具自适应选择 ai_infra_scan/agent_scan/mcp_scan/
-            model_redteam_report 四类型），MCP/Skills 代码包由平台三层审计覆盖（见 code-audit 技能）。
-          </p>
+            指纹与 CVE 匹配（`)}<b>aig_scan</b>{t(`工具自适应选择 ai_infra_scan/agent_scan/mcp_scan/
+            model_redteam_report 四类型），MCP/Skills 代码包由平台三层审计覆盖（见 code-audit 技能）。`)}</p>
         </div>
       </CardContent>
     </Card>
