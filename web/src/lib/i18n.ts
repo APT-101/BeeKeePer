@@ -2172,4 +2172,7 @@ const EN_DICT: Record<string, string> = {
   "（流量仍全量落库，再经此代理出网）；关闭捕获时，直接注入 Agent 的 bash / WebFetch 出网。与网络搜索代理、LLM 代理相互独立。": "(traffic is still recorded in full, then egresses via this proxy); when capture is off, it is injected directly into the Agent's bash / WebFetch egress. Independent of web-search proxy and LLM proxy.",
   "）， REST API Key 见部署实例的环境配置。接入后，任务里的 APK/IPA 附件可用": "), the REST API Key is in the deployment instance's env; once connected, APK/IPA attachments in tasks can use",
   "：每次搜索会额外消耗一次模型调用（产生 Token 费用），搜索请求": ": each search costs an extra model call (Token cost); search requests",
+  "查了什么": "what was checked",
+  "查到什么": "what was found",
+  "无法连接 GitHub：": "Cannot connect to GitHub: ",
 };

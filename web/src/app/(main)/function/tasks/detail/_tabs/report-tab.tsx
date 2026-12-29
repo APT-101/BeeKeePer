@@ -433,7 +433,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
             <CardDescription>
               切片并行审计的覆盖证明：共 {coverage.total_slices} 片 / 已完成{" "}
               {coverage.done_slices} 片 / 累计审计路由 {coverage.routes_total} 条——
-              与发现清单互补（覆盖证明了t("查了什么")，发现证明了t("查到什么")）。
+              与发现清单互补（覆盖证明了{t("查了什么")}，发现证明了{t("查到什么")}）。
             </CardDescription>
           </CardHeader>
           <CardContent>
