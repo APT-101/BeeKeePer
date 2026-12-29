@@ -383,7 +383,7 @@ const EN_DICT: Record<string, string> = {
   "更多": "More",
 
   // ---- 英文残留批量补齐（Playwright 扫描实锤——侧边栏+高频页词汇）----
-  "报告管理": "Report Management",
+  "报告管理": "Reports",
   "资产收集": "Asset Collection",
   "固件安全": "Firmware Security",
   "系统全局状态 · 实时刷新": "System overview · live refresh",
@@ -1673,8 +1673,8 @@ const EN_DICT: Record<string, string> = {
   "\n注意：容器内更新只替换程序本身，不会更新镜像里的 playwright / nmap 等工具链；": "\nNote: in-container updates replace only the program itself, not playwright / nmap toolchains in the image;",
   "回滚到上一版本？\n\n程序会重启，正在运行的任务会被中断。\n注意：数据库结构不会回退，旧版本可能无法识别新版写入的数据。": "Roll back to the previous version?\n\nThe program will restart and running tasks will be interrupted.\nNote: the database schema will not be reverted; the old version may not read data written by the new one.",
   "工作台": "Workbench",
-  "资产管理": "Asset Management",
-  "漏洞管理": "Vulnerability Management",
-  "会话管理": "Session Management",
+  "资产管理": "Assets",
+  "漏洞管理": "Vulnerabilities",
+  "会话管理": "Sessions",
   "系统设置": "System Settings",
 };

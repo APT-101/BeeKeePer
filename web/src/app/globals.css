@@ -572,3 +572,14 @@ html:not(.dark) a[class~="text-primary"]{color:var(--hz-link)!important}
 .dark .hz-skin-b{--hz-thead-bg:#1C3658;--hz-thead-text:#B0D1FF;--hz-zebra:#0D1B2B;--hz-cell-text:#B0D1FF;--hz-link:#94F3F8;--hz-scroll-track:#08101C;--hz-scroll-thumb:#3B5B86}
 html:not(.dark) .hz-skin-b{--hz-thead-bg:#E2ECFA;--hz-thead-text:#1D334D;--hz-zebra:#F4F9FF;--hz-cell-text:#1D2D45;--hz-link:#0B7285;--hz-scroll-track:#EEF4FC;--hz-scroll-thumb:#B4C6DE}
 .dark .hz-skin-b [data-slot="card"],html:not(.dark) .hz-skin-b [data-slot="card"]{border-radius:8px}
+
+
+/* ===== top nav overflow guard ===== */
+header.sticky.top-0 nav{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+header.sticky.top-0 nav::-webkit-scrollbar{display:none}
+@media (max-width:1600px){
+  header.sticky.top-0 nav a,header.sticky.top-0 nav button{font-size:14px!important;padding:6px 12px!important}
+}
+@media (max-width:1400px){
+  header.sticky.top-0 nav a,header.sticky.top-0 nav button{font-size:13px!important;padding:6px 9px!important}
+}
