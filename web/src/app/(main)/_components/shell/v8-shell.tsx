@@ -32,7 +32,7 @@ const GROUP_RIBBONS: {
   },
   {
     match: (p) =>
-      ["/function/assets/collect", "/function/sync", "/function/firmware"].some(
+      ["/function/assets", "/function/sync", "/function/firmware"].some(
         (u) => p === u || p.startsWith(`${u}/`),
       ),
     items: [

@@ -318,34 +318,6 @@ export default function AssetsPage() {
 
   return (
     <div className="flex h-[calc(100vh-6rem)] min-h-0 flex-col gap-4">
-      <div className="hz-ribbon -mx-4 md:-mx-6" style={{ marginBottom: 0 }}>
-        <span className="hz-chip">Summary</span>
-        {TABS.map((item) => {
-          const active = tab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={cn("hz-chip", active && "on")}
-            >
-              <item.icon className="size-3.5" />
-              {item.label}
-              <em>{tabCounts[item.key]}</em>
-            </button>
-          );
-        })}
-        <span className="bg-border mx-1 h-4 w-px shrink-0" aria-hidden="true" />
-        <Link prefetch={false} href="/function/assets/collect" className="hz-chip">
-          {t("资产收集")} ↗
-        </Link>
-        <Link prefetch={false} href="/function/sync" className="hz-chip">
-          {t("资产同步")} ↗
-        </Link>
-        <Link prefetch={false} href="/function/firmware" className="hz-chip">
-          {t("固件安全")} ↗
-        </Link>
-      </div>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-[20px] font-semibold tracking-tight">{t("资产")}</h1>
@@ -367,6 +339,18 @@ export default function AssetsPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="overflow-x-auto">
+          <TabsList variant="line">
+            {TABS.map((item) => (
+              <TabsTrigger key={item.key} value={item.key}>
+                <item.icon className="size-3.5" />
+                {item.label}
+                <span className="ml-1 tabular-nums text-muted-foreground">{tabCounts[item.key]}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+
         {/* 企业 */}
         <TabsContent value="company" className="mt-0 flex min-h-0 flex-1 flex-col">
           <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
