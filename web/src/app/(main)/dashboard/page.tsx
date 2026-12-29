@@ -476,6 +476,7 @@ export default function DashboardPage() {
     <div className="mx-auto w-full max-w-[1680px]">
       {/* ribbon */}
       <div className="hz-ribbon -mx-4 mb-4 md:-mx-6">
+          <span className="hz-ribbon-label">{t("概览")}</span>
         {ribbonChips.map((c) =>
           c.href ? (
             <Link key={c.label} prefetch={false} href={c.href} className="hz-chip">

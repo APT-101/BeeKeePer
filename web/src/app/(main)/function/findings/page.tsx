@@ -929,6 +929,7 @@ export default function FindingsPage() {
     <div className="flex flex-1 flex-col gap-4">
       {/* ribbon：快捷筛选（v8） */}
       <div className="hz-ribbon -mx-4 md:-mx-6">
+          <span className="hz-ribbon-label">{t("概览")}</span>
         {(
           [
             { key: "all", label: t("全部发现"), value: stats.total },
