@@ -1941,4 +1941,5 @@ const EN_DICT: Record<string, string> = {
   "页面标题（HTTP 服务）": "Page title (HTTP service)",
   "（加载失败）": "(Failed to load)",
   "（还没有日志）": "(No logs yet)",
+  "流量证据": "Traffic evidence",
 };

@@ -1109,7 +1109,7 @@ export default function FindingsPage() {
               <span className="text-xs text-muted-foreground tabular-nums">已选 {selectedIds.size} 条</span>
             )}
             <Button size="sm" variant="outline" onClick={openExport}>
-              <DownloadIcon /> 导出
+              <DownloadIcon /> {t("导出")}
             </Button>
           </div>
         </div>

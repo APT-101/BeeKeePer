@@ -72,7 +72,7 @@ export function TrafficEvidenceViewer({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>流量证据 #{bindingId}</DialogTitle>
+          <DialogTitle>{t("流量证据")} #{bindingId}</DialogTitle>
           <DialogDescription className="break-all">
             {detail?.binding.snapshot.url ?? "查看绑定时保存的请求与响应"}
           </DialogDescription>

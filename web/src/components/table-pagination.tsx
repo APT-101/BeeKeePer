@@ -68,7 +68,7 @@ export function TablePagination({
         <span>{t("条/页")}</span>
         {total > 0 ? (
           <span className="tabular-nums">
-            {from}–{to} / 共 {total} 条
+            {from}–{to} / {t("共")} {total} {t("条")}
           </span>
         ) : (
           <span>{t("共 0 条")}</span>
