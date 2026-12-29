@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import {
   Loader2Icon,
@@ -275,11 +276,7 @@ function PoolSheet({
                     </div>
                   );
                 })}
-                {chain.length === 0 && (
-                  <div className="rounded-lg border border-dashed p-4 text-center text-muted-foreground text-sm">
-                    {t("暂无配置")}
-</div>
-                )}
+                {chain.length === 0 && <SimpleEmpty title={t("暂无配置")} /> }
               </div>
 
               <div className="rounded-lg border border-dashed p-3 text-muted-foreground text-xs leading-relaxed">
@@ -972,9 +969,9 @@ export default function LLMPage() {
               );
             })}
             {profiles.length === 0 && (
-              <div className="col-span-full rounded-lg border border-dashed p-10 text-center text-muted-foreground text-sm">
-                {t("还没有模型配置，点击右上角「新建」创建第一个。")}
-</div>
+              <div className="col-span-full">
+                <SimpleEmpty title={t("还没有模型配置，点击右上角「新建」创建第一个。")} />
+              </div>
             )}
           </div>
         </TabsContent>

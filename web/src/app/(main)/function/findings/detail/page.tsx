@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -239,7 +240,7 @@ function FindingDetailInner() {
                   {finding.report ? (
                     <Markdown text={finding.report} />
                   ) : (
-                    <p className="text-sm text-muted-foreground">{t("暂无详细报告。")}</p>
+                    <SimpleEmpty title={t("暂无详细报告。")} className="py-6" />
                   )}
                 </CardContent>
               </Card>

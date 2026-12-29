@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 import Link from "next/link";
 
 import {
@@ -409,9 +410,9 @@ export default function AssetsPage() {
                   ))}
                   {companies.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="py-10 text-center text-sm text-muted-foreground">
-                        {t("还没有企业。点击右上角「新增企业」并填写资产范围，系统会自动认领命中的资产。")}
-</TableCell>
+                      <TableCell colSpan={4}>
+                      <SimpleEmpty title={t("还没有企业。点击右上角「新增企业」并填写资产范围，系统会自动认领命中的资产。")} />
+                    </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -935,8 +936,8 @@ function AssetCard({
               childRows
             ) : (
               <TableRow>
-                <TableCell colSpan={cols.length} className="py-12 text-center text-sm text-muted-foreground">
-                  {loaded ? t("暂无数据。") : t("加载中…")}
+                <TableCell colSpan={cols.length}>
+                  {loaded ? <SimpleEmpty title={t("暂无数据。")} className="py-8" /> : <LoadingBlock label={t("加载中…")} />}
                 </TableCell>
               </TableRow>
             )}

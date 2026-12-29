@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 import { toast } from "sonner";
 import { PlusIcon, RefreshCwIcon, ServerIcon, Trash2Icon } from "lucide-react";
 
@@ -339,9 +340,9 @@ export default function MCPPage() {
           </Button>
         </div>
         {toolsLoading ? (
-          <p className="text-muted-foreground text-sm">{t("加载中…")}</p>
+          <LoadingBlock label={t("加载中…")} />
         ) : tools.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("尚未发现工具，点击刷新重新获取。")}</p>
+          <SimpleEmpty title={t("尚未发现工具，点击刷新重新获取。")} />
         ) : (
           <div className="flex flex-col divide-y">
             {tools.map((t) => (
