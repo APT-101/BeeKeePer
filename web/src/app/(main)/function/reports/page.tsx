@@ -77,6 +77,9 @@ export default function ReportManagePage() {
         <p className="mt-1 text-muted-foreground text-[11.5px]">
           {t("docx 交付报告：模板库（按测试对象分类）· 生成下载（Word 二次编辑友好）")}
         </p>
+        <p className="mt-1 text-muted-foreground text-[11.5px]">
+          {t("报告在评估任务的「报告」页签生成与预览，这里是集中管理与导出。")}
+        </p>
       </div>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsContent value="reports" className="mt-4">

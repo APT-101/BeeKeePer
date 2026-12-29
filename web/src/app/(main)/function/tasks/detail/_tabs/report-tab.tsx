@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 
 import { DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -474,6 +475,13 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           </CardContent>
         </Card>
       )}
+      <div className="flex items-center justify-end">
+        <Button asChild size="sm" variant="outline">
+          <Link prefetch={false} href="/function/reports">
+            {t("在报告管理中查看全部报告")} ↗
+          </Link>
+        </Button>
+      </div>
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
