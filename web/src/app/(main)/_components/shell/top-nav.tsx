@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ChevronDown, Maximize2, Minimize2, PanelLeft } from "lucide-react";
+import { ChevronDown, Maximize2, Menu, Minimize2, PanelLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LangSwitch } from "@/components/lang-switch";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ export function TopNav() {
   const rawPath = usePathname() || "";
   const path = decodePath(rawPath);
   const currentUser = useCurrentUser();
+  const [navOpen, setNavOpen] = React.useState(false);
 
   // density toggle (comfortable / compact) — persisted in localStorage, applied on <html>
   const [density, setDensity] = React.useState<"comfortable" | "compact">("comfortable");
@@ -153,6 +155,68 @@ export function TopNav() {
           );
         })()}
       </nav>
+      <Sheet open={navOpen} onOpenChange={setNavOpen}>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="md:hidden" aria-label="打开导航">
+            <Menu className="size-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-[300px] overflow-y-auto p-4">
+          <SheetHeader className="p-0">
+            <SheetTitle className="text-left">导航</SheetTitle>
+          </SheetHeader>
+          <div className="mt-3 flex flex-col gap-0.5">
+            {TOP_NAV.filter((item) => item.id !== "system").map((item) => (
+              <Link
+                key={item.id}
+                prefetch={false}
+                href={item.url}
+                onClick={() => setNavOpen(false)}
+                className="hover:bg-muted rounded-[8px] px-2 py-2 text-[14px] font-medium"
+              >
+                {item.title}
+              </Link>
+            ))}
+            {MORE_GROUPS.map((group) => (
+              <div key={group.id} className="border-border mt-2 border-t pt-2">
+                <div className="text-muted-foreground px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                  {group.label}
+                </div>
+                {group.items.map((it) => (
+                  <Link
+                    key={it.id}
+                    prefetch={false}
+                    href={it.url}
+                    onClick={() => setNavOpen(false)}
+                    className="hover:bg-muted flex items-center gap-2 rounded-[8px] px-3 py-2 text-[13.5px]"
+                  >
+                    <it.icon className="size-4 opacity-80" />
+                    {it.title}
+                  </Link>
+                ))}
+              </div>
+            ))}
+            <div className="border-border mt-2 border-t pt-2">
+              <div className="text-muted-foreground px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                {TOP_NAV.find((item) => item.id === "system")?.title}
+              </div>
+              {(SUBNAV_AREAS.find((a) => a.id === "system")?.items ?? []).map((it) => (
+                <Link
+                  key={it.id}
+                  prefetch={false}
+                  href={it.url}
+                  onClick={() => setNavOpen(false)}
+                  className="hover:bg-muted flex items-center gap-2 rounded-[8px] px-3 py-2 text-[13.5px]"
+                >
+                  {it.icon && <it.icon className="size-4 opacity-80" />}
+                  {it.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <SearchDialog />
