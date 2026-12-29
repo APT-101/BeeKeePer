@@ -841,10 +841,10 @@ export default function FindingsPage() {
   const sevColor = (sev: string) =>
     sev === "critical" ? "#E02A3C" : sev === "high" ? "#F97316" : sev === "medium" ? "#EAB308" : "#38BDF8";
   const sevBarRows: V8Bar[] = [
-    { label: "严重", value: stats.critical, color: sevColor("critical"), onClick: () => setSeverity("critical") },
-    { label: "高危", value: stats.high, color: sevColor("high"), onClick: () => setSeverity("high") },
-    { label: "中危", value: stats.medium, color: sevColor("medium"), onClick: () => setSeverity("medium") },
-    { label: "低危", value: stats.low, color: sevColor("low"), onClick: () => setSeverity("low") },
+    { label: t("严重"), value: stats.critical, color: sevColor("critical"), onClick: () => setSeverity("critical") },
+    { label: t("高危"), value: stats.high, color: sevColor("high"), onClick: () => setSeverity("high") },
+    { label: t("中危"), value: stats.medium, color: sevColor("medium"), onClick: () => setSeverity("medium") },
+    { label: t("低危"), value: stats.low, color: sevColor("low"), onClick: () => setSeverity("low") },
   ];
   const categoryBarRows: V8Bar[] = Object.entries(summary?.by_category ?? {})
     .sort((a, b) => b[1] - a[1])
@@ -934,10 +934,10 @@ export default function FindingsPage() {
         {(
           [
             { key: "all", label: t("全部发现"), value: stats.total },
-            { key: "critical", label: "严重", value: stats.critical },
-            { key: "high", label: "高危", value: stats.high },
-            { key: "medium", label: "中危", value: stats.medium },
-            { key: "low", label: "低危", value: stats.low },
+            { key: "critical", label: t("严重"), value: stats.critical },
+            { key: "high", label: t("高危"), value: stats.high },
+            { key: "medium", label: t("中危"), value: stats.medium },
+            { key: "low", label: t("低危"), value: stats.low },
           ] as const
         ).map((chip) => {
           const active = severity === chip.key;
@@ -990,7 +990,7 @@ export default function FindingsPage() {
                 className="flex-1 rounded-[10px] bg-card px-3.5 py-4 xl:h-[91px]"
                 style={{ boxShadow: "var(--v8-card-shadow)" }}
               >
-                <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">待处理</div>
+                <div className="ml-1 text-[13px] font-bold uppercase tracking-[.045em] text-[#C5D0E7]">{t("待处理")}</div>
                 <div className="mt-2 text-[40px] font-bold leading-none tracking-[-.02em] text-white">{stats.pending}</div>
               </div>
             </div>

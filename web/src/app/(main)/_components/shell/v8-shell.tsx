@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 "use client";
 
 import type { ReactNode } from "react";
@@ -21,11 +22,11 @@ const GROUP_RIBBONS: {
         (u) => p === u || p.startsWith(`${u}/`),
       ),
     items: [
-      { title: "对话", url: "/chat" },
-      { title: "工具执行", url: "/function/commands" },
-      { title: "流量", url: "/function/traffic" },
-      { title: "LLM 录制", url: "/function/llm-records" },
-      { title: "工作空间", url: "/function/workspace" },
+      { title: t("对话"), url: "/chat" },
+      { title: t("工具执行"), url: "/function/commands" },
+      { title: t("流量"), url: "/function/traffic" },
+      { title: t("LLM 录制"), url: "/function/llm-records" },
+      { title: t("工作空间"), url: "/function/workspace" },
     ],
   },
   {

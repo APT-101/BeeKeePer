@@ -228,13 +228,13 @@ function fmtDateTime(unix?: number): string {
 }
 
 const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
-  { value: "created", label: "已创建" },
-  { value: "queued", label: "排队中" },
-  { value: "running", label: "运行中" },
-  { value: "paused", label: "已暂停" },
-  { value: "done", label: "已完成" },
-  { value: "failed", label: "失败" },
-  { value: "timeout", label: "已超时" },
+  { value: "created", label: t("已创建") },
+  { value: "queued", label: t("排队中") },
+  { value: "running", label: t("运行中") },
+  { value: "paused", label: t("已暂停") },
+  { value: "done", label: t("已完成") },
+  { value: "failed", label: t("失败") },
+  { value: "timeout", label: t("已超时") },
 ];
 
 // Select 不接受空字符串 value,所以「无分类」在筛选器、新建表单和批量移动里
@@ -857,9 +857,9 @@ export default function TasksPage() {
       else partial += 1;
     }
     return [
-      { label: "目标全部达成", value: done, color: "#2FE0C0" },
-      { label: "进行中", value: partial, color: "#38BDF8" },
-      { label: "无目标", value: none, color: "#7B5CF0" },
+      { label: t("目标全部达成"), value: done, color: "#2FE0C0" },
+      { label: t("进行中"), value: partial, color: "#38BDF8" },
+      { label: t("无目标"), value: none, color: "#7B5CF0" },
     ];
   }, [tasks]);
   const statusColor = (s: string) =>
@@ -892,7 +892,7 @@ export default function TasksPage() {
           </button>
         ))}
         <Link prefetch={false} href="/system/intercept/approvals" className="hz-chip">
-          审批记录
+          {t("审批记录")}
         </Link>
       </div>
 

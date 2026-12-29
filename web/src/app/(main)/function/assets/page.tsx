@@ -100,14 +100,14 @@ function statusTone(code: number) {
 const PAGE_SIZES = [25, 50, 100, 200];
 
 const TABS: { key: string; label: string; icon: LucideIcon }[] = [
-  { key: "company", label: "企业", icon: BuildingIcon },
-  { key: "root_domain", label: "根域名", icon: GlobeIcon },
+  { key: "company", label: t("企业"), icon: BuildingIcon },
+  { key: "root_domain", label: t("根域名"), icon: GlobeIcon },
   { key: "ip", label: "IP", icon: NetworkIcon },
-  { key: "subdomain", label: "子域名", icon: GlobeIcon },
-  { key: "app", label: "应用", icon: SmartphoneIcon },
-  { key: "service", label: "服务", icon: LayoutTemplateIcon },
-  { key: "endpoint", label: "接口", icon: LinkIcon },
-  { key: "code_repo", label: "代码仓库", icon: GitBranchIcon },
+  { key: "subdomain", label: t("子域名"), icon: GlobeIcon },
+  { key: "app", label: t("应用"), icon: SmartphoneIcon },
+  { key: "service", label: t("服务"), icon: LayoutTemplateIcon },
+  { key: "endpoint", label: t("接口"), icon: LinkIcon },
+  { key: "code_repo", label: t("代码仓库"), icon: GitBranchIcon },
 ];
 
 export default function AssetsPage() {

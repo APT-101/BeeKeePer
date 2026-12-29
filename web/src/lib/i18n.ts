@@ -1306,4 +1306,5 @@ const EN_DICT: Record<string, string> = {
   "Python 正文（参数走 stdin JSON / os.environ[\"TOOL_X\"]）": "Python body (parameters via stdin JSON / os.environ[\"TOOL_X\"])",
   "\"、公司=\"c:": "\", company=\"c:",
   "适合 nmap、sqlmap、ffuf 等出名工具——模型已知用法，只需声明\"可在 bash 中调用\"即可。名称+描述会追加到 Bash 工具描述里。": "Suitable for well-known tools such as nmap, sqlmap, ffuf — the model knows their usage; just declare \"callable in bash\". Name + description will be appended to the Bash tool description.",
+  "目标全部达成": "All goals met",
 };
