@@ -526,3 +526,11 @@ html[data-density="compact"] [data-slot="table-head"]{height:40px!important;font
 html[data-density="compact"] [data-slot="table-cell"]{padding-top:6px!important;padding-bottom:6px!important;font-size:12px!important}
 html[data-density="compact"] [data-slot="table-row"]{min-height:46px!important}
 html[data-density="compact"] h1{font-size:18px!important}
+
+
+/* ===== hz-detail (task detail inner tabs v8) ===== */
+.hz-detail [data-slot="card"]{border-radius:10px;box-shadow:none!important}
+.hz-detail [data-slot="card-title"]{font-size:13px!important;font-weight:700!important;letter-spacing:.045em;text-transform:uppercase;color:var(--hz-stat-title)}
+.hz-detail [data-slot="card-description"]{font-size:12.5px}
+.hz-detail h3{font-size:13.5px;letter-spacing:.01em}
+.hz-detail [data-slot="card-header"]{padding-bottom:8px}
