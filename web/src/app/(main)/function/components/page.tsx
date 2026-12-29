@@ -314,7 +314,7 @@ export default function ComponentsPage() {
       {selected.length > 0 && (
         <div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 shadow-sm">
           <span className="text-sm">
-            已选 <b className="tabular-nums">{selected.length}</b> 项
+            {t("已选")} <b className="tabular-nums">{selected.length}</b> {t("项")}
           </span>
           <Button variant="ghost" size="sm" onClick={toggleAll}>
             {allChecked ? t("取消本页全选") : t("全选本页")}
@@ -460,7 +460,7 @@ export default function ComponentsPage() {
             />
           </div>
           <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums" aria-label={t("命中总数")}>
-            共 <b className="text-foreground">{total}</b> 条
+            {t("共")} <b className="text-foreground">{total}</b> {t("条")}
           </span>
         </div>
       </Card>

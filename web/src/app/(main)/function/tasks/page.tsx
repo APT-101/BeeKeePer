@@ -999,7 +999,7 @@ export default function TasksPage() {
               </span>
               {selectedIds.size > 0 && (
                 <>
-                  <span className="text-xs tabular-nums">已选 {selectedIds.size} 个</span>
+                  <span className="text-xs tabular-nums">{t("已选")} {selectedIds.size} {t("个")}</span>
                   <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>
                     {t("取消选择")}
 </Button>
@@ -3337,7 +3337,7 @@ function CreateTaskSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button size="sm">
-          <PlusIcon /> 新建任务
+          <PlusIcon /> {t("新建任务")}
         </Button>
       </SheetTrigger>
       {/* 45vw 宽的右侧抽屉:整屏高度可滚动,长表单不再受弹窗高度限制。窄屏退化为全宽。

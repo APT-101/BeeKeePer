@@ -160,7 +160,7 @@ export default function CommandsPage() {
           <SelectContent>
             {PAGE_SIZES.map((n) => (
               <SelectItem key={n} value={String(n)}>
-                {n} / 页
+                {n} / {t("页")}
               </SelectItem>
             ))}
           </SelectContent>

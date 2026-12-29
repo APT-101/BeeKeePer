@@ -185,7 +185,7 @@ export default function LogsPage() {
 </Button>
           <span className="ml-auto text-xs text-muted-foreground">
             {counts.total} 行 ·{" "}
-            <span className="text-amber-600 dark:text-amber-400">{counts.warn} 警告</span> ·{" "}
+            <span className="text-amber-600 dark:text-amber-400">{counts.warn} {t("警告")}</span> ·{" "}
             <span className="text-red-600 dark:text-red-400">{counts.error} 错误</span>
           </span>
         </div>
@@ -207,7 +207,7 @@ export default function LogsPage() {
                 disabled={loadingHistory}
                 onClick={loadOlderHistory}
               >
-                {loadingHistory ? "加载中…" : "加载更早日志"}
+                {loadingHistory ? t("加载中…") : t("加载更早日志")}
               </Button>
             </div>
           )}

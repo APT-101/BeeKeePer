@@ -240,7 +240,7 @@ export default function AgentsPage() {
       <Card>
         <CardHeader>
           <CardTitle>{t("Agent 清单")}</CardTitle>
-          <CardDescription>共 {agents.length} 个</CardDescription>
+          <CardDescription>{t("共")} {agents.length} {t("个")}</CardDescription>
         </CardHeader>
         <CardContent>
           {agents.length === 0 ? (

@@ -470,7 +470,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <CardTitle className="flex items-center gap-2 text-base">
             <ListChecksIcon className="size-4 text-muted-foreground" /> 目标管理
             <span className="text-muted-foreground text-xs font-normal">
-              （最终可核验的目标，共 {goals.length} 条；新增/修改会通知规划者并复活任务）
+              {t("（最终可核验的目标，共")} {goals.length} {t("条；新增/修改会通知规划者并复活任务）")}
             </span>
           </CardTitle>
         </CardHeader>

@@ -1106,7 +1106,7 @@ export default function FindingsPage() {
 
           <div className="ml-auto flex items-center gap-3">
             {selectedIds.size > 0 && (
-              <span className="text-xs text-muted-foreground tabular-nums">已选 {selectedIds.size} 条</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{t("已选")} {selectedIds.size} {t("条")}</span>
             )}
             <Button size="sm" variant="outline" onClick={openExport}>
               <DownloadIcon /> {t("导出")}
@@ -1163,7 +1163,7 @@ export default function FindingsPage() {
                     </button>
                   </React.Fragment>
                 ))}
-                <span className="ml-auto shrink-0 text-xs tabular-nums">共 {flat.total} 条</span>
+                <span className="ml-auto shrink-0 text-xs tabular-nums">{t("共")} {flat.total} {t("条")}</span>
               </div>
               {flatListCard}
             </div>

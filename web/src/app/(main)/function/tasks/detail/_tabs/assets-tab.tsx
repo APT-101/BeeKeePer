@@ -232,7 +232,7 @@ function AssetCard({
               <SelectGroup>
                 {PAGE_SIZES.map((value) => (
                   <SelectItem key={value} value={String(value)}>
-                    {value} / 页
+                    {value} / {t("页")}
                   </SelectItem>
                 ))}
               </SelectGroup>

@@ -1212,7 +1212,7 @@ export default function ChatPage() {
       .sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
   }, [convs, chatAgents, agentByKey, agentFilter]);
   const conversationCountLabel =
-    agentFilter === null ? `共 ${convs.length} 个` : `${filteredConversations.length} / ${convs.length} 个`;
+    agentFilter === null ? `${t("共")} ${convs.length} ${t("个")}` : `${filteredConversations.length} / ${convs.length} ${t("个")}`;
 
   function changeAgentFilter(key: string | null) {
     setAgentFilter(key);
@@ -1385,7 +1385,7 @@ export default function ChatPage() {
                     disabled={filteredConversations.length === 0 || bulkDeleting}
                   />
                   <span className="text-muted-foreground min-w-0 flex-1 text-xs tabular-nums">
-                    {selectedConversationCount > 0 ? `已选 ${selectedConversationCount} 个` : conversationCountLabel}
+                    {selectedConversationCount > 0 ? `${t("已选")} ${selectedConversationCount} ${t("个")}` : conversationCountLabel}
                   </span>
                   {selectedConversationCount > 0 && (
                     <Button

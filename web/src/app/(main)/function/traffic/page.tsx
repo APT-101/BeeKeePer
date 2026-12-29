@@ -255,7 +255,7 @@ export default function TrafficPage() {
           </span>
           {traffic?.proxy && <span className="font-mono text-xs text-muted-foreground">{traffic.proxy}</span>}
           <span className="text-xs text-muted-foreground">
-            共 <span className="tabular-nums">{traffic?.count ?? 0}</span> 条
+            {t("共")} <span className="tabular-nums">{traffic?.count ?? 0}</span> {t("条")}
           </span>
         </div>
       </div>
@@ -392,7 +392,7 @@ export default function TrafficPage() {
           <SelectContent>
             {PAGE_SIZES.map((n) => (
               <SelectItem key={n} value={String(n)}>
-                {n} / 页
+                {n} / {t("页")}
               </SelectItem>
             ))}
           </SelectContent>
@@ -427,7 +427,7 @@ export default function TrafficPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-foreground">已选 {selectedFlows.size} 条流量</span>
+        <span className="text-sm text-muted-foreground">{t("已选")} {selectedFlows.size} {t("条流量")}</span>
         <Button variant="outline" size="sm" disabled={selectedFlows.size === 0} onClick={() => setLinking(true)}>
           {t("关联到漏洞")}
 </Button>
