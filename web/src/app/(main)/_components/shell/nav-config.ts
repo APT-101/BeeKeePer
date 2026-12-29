@@ -54,8 +54,6 @@ export const TOP_NAV: TopNavItem[] = [
     icon: Target,
     match: (p) => starts(p, "/function/tasks") || starts(p, "/system/intercept/approvals"),
   },
-  { id: "findings", title: t("发现"), url: "/function/findings", icon: Bug, match: (p) => starts(p, "/function/findings") },
-  { id: "reports", title: t("报告"), url: "/function/reports", icon: FileText, match: (p) => starts(p, "/function/reports") },
   {
     id: "assets",
     title: t("资产"),
@@ -64,6 +62,8 @@ export const TOP_NAV: TopNavItem[] = [
     match: (p) =>
       starts(p, "/function/assets") || starts(p, "/function/sync") || starts(p, "/function/firmware"),
   },
+  { id: "findings", title: t("发现"), url: "/function/findings", icon: Bug, match: (p) => starts(p, "/function/findings") },
+  { id: "reports", title: t("报告"), url: "/function/reports", icon: FileText, match: (p) => starts(p, "/function/reports") },
   {
     id: "system",
     title: t("系统"),
@@ -82,7 +82,7 @@ export interface MoreGroup {
 export const MORE_GROUPS: MoreGroup[] = [
   {
     id: "exec",
-    label: t("会话执行"),
+    label: t("工作台"),
     items: [
       { id: "chat", title: t("对话"), url: "/chat", icon: MessageSquare },
       { id: "commands", title: t("工具执行"), url: "/function/commands", icon: Terminal },
