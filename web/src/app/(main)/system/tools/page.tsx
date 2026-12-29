@@ -227,8 +227,8 @@ function ToolEditor({
           <div className="flex items-center gap-2">
             <Switch checked={enabled} onCheckedChange={setEnabled} id={`en-${tool.key}`} />
             <Label htmlFor={`en-${tool.key}`} className="text-sm">
-              启用
-            </Label>
+              {t("启用")}
+</Label>
           </div>
         </div>
 
@@ -246,8 +246,8 @@ function ToolEditor({
         {/* params */}
         <div className="grid gap-2">
           <Label className="text-muted-foreground text-xs">
-            参数（名称 / 类型 / 必填只读；描述与默认值可改）
-          </Label>
+            {t("参数（名称 / 类型 / 必填只读；描述与默认值可改）")}
+</Label>
           {rows.length === 0 && <span className="text-muted-foreground text-xs">{t("（无参数）")}</span>}
           {rows.map((r, i) => (
             <div
@@ -265,8 +265,8 @@ function ToolEditor({
                 </Badge>
                 {r.required && (
                   <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-                    必填
-                  </Badge>
+                    {t("必填")}
+</Badge>
                 )}
                 {r.parentKey && (
                   <span className="text-muted-foreground text-[10px]">{t("items 子字段")}</span>
@@ -322,8 +322,8 @@ function ToolGridCard({ tool, onClick }: { tool: Tool; onClick: () => void }) {
         <span className="font-mono text-sm font-medium">{tool.key}</span>
         {tool.system ? (
           <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-            系统
-          </Badge>
+            {t("系统")}
+</Badge>
         ) : (
           <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
             自定义·{tool.kind}
@@ -336,8 +336,8 @@ function ToolGridCard({ tool, onClick }: { tool: Tool; onClick: () => void }) {
         )}
         {!tool.enabled && (
           <Badge variant="outline" className="text-destructive px-1.5 py-0 text-[10px]">
-            已停用
-          </Badge>
+            {t("已停用")}
+</Badge>
         )}
         <Badge
           variant="secondary"
@@ -753,8 +753,8 @@ function CustomToolDialog({
                 </div>
                 <label className="mt-4 flex items-center gap-2 text-sm">
                   <Checkbox checked={ex.use_recording_proxy} onCheckedChange={(v) => setEx({ ...ex, use_recording_proxy: !!v })} />
-                  走记录代理
-                </label>
+                  {t("走记录代理")}
+</label>
               </div>
             </div>
           )}

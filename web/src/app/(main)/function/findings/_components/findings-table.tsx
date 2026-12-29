@@ -277,21 +277,21 @@ export function FindingsTable({
                       <Button asChild size="sm" variant="ghost">
                         <Link href={`/chat?c=${retest.conversation_id}`} title={t("查看正在进行的复测会话")}>
                           <Spinner data-icon="inline-start" />
-                          复测中
-                        </Link>
+                          {t("复测中")}
+</Link>
                       </Button>
                     ) : null}
                     {!retest && f.finding_id && !f.inherited ? (
                       <Button size="sm" variant="ghost" onClick={() => onRetest(f)} title={t("在独立会话中复测该漏洞")}>
                         <RotateCcwIcon data-icon="inline-start" />
-                        复测
-                      </Button>
+                        {t("复测")}
+</Button>
                     ) : null}
                     {f.finding_id && f.task_id && (
                       <Button size="sm" variant="ghost" onClick={() => onDeepen(f)}>
                         <FlaskConicalIcon data-icon="inline-start" />
-                        深入
-                      </Button>
+                        {t("深入")}
+</Button>
                     )}
                     {f.finding_id && (
                       <AlertDialog>
@@ -313,8 +313,8 @@ export function FindingsTable({
                               <span className="break-all">
                                 {f.name || f.vulnclass || f.summary || `#${f.finding_id}`}
                               </span>
-                              」将被永久删除， 同时从发现列表、任务发现 Tab 与探索图中移除，此操作不可撤销。
-                            </AlertDialogDescription>
+                              {t("」将被永久删除， 同时从发现列表、任务发现 Tab 与探索图中移除，此操作不可撤销。")}
+</AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
@@ -379,8 +379,8 @@ export function FindingsTable({
                         证据
                         {f.vulnclass && (
                           <span>
-                            · 类型：
-                            <code className="rounded bg-muted px-1.5 py-0.5 font-mono">{f.vulnclass}</code>
+                            {t("· 类型：")}
+<code className="rounded bg-muted px-1.5 py-0.5 font-mono">{f.vulnclass}</code>
                           </span>
                         )}
                         {f.param_id && <code className="rounded bg-muted px-1.5 py-0.5 font-mono">{f.param_id}</code>}
@@ -405,8 +405,8 @@ export function FindingsTable({
                           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                             <span className="flex items-center gap-2">
                               <FileTextIcon className="size-3.5" />
-                              详细报告
-                            </span>
+                              {t("详细报告")}
+</span>
                             {reports[rowKey]?.status === "done" && reports[rowKey]?.text.trim() && (
                               <CopyButton
                                 text={reports[rowKey]?.text}
@@ -445,8 +445,8 @@ export function FindingsTable({
         {items.length === 0 && (
           <TableRow>
             <TableCell colSpan={COLUMN_COUNT} className="py-12 text-center text-sm text-muted-foreground">
-              没有匹配的发现。
-            </TableCell>
+              {t("没有匹配的发现。")}
+</TableCell>
           </TableRow>
         )}
       </TableBody>

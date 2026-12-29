@@ -393,8 +393,8 @@ function SessionItem({
         </span>
         {deleted && (
           <Badge variant="outline" className="shrink-0 border-destructive/40 text-destructive">
-            已删除
-          </Badge>
+            {t("已删除")}
+</Badge>
         )}
         {hasPending && <ShieldAlertIcon className="size-3.5 shrink-0 text-amber-500" />}
         {!active && unread ? (
@@ -405,8 +405,8 @@ function SessionItem({
         {s.live && (
           <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
             <span className="size-1 animate-pulse rounded-full bg-blue-500" />
-            实时
-          </span>
+            {t("实时")}
+</span>
         )}
       </button>
       {cancellable && (
@@ -1587,13 +1587,13 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                   {sseLive ? (
                     <>
                       <span className="size-1 animate-pulse rounded-full bg-emerald-500" />
-                      实时
-                    </>
+                      {t("实时")}
+</>
                   ) : (
                     <>
                       <WifiOffIcon className="size-3" />
-                      重连中
-                    </>
+                      {t("重连中")}
+</>
                   )}
                 </span>
               )}
@@ -1760,13 +1760,13 @@ export function SessionsTab({ taskId }: { taskId: string }) {
               {active.live && (
                 <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
                   <span className="size-1 animate-pulse rounded-full bg-blue-500" />
-                  实时
-                </span>
+                  {t("实时")}
+</span>
               )}
               {activeState?.hasMore && (
                 <span className="text-[10px] text-muted-foreground" title={t("向上滚动加载更早历史")}>
-                  ↑ 更早历史
-                </span>
+                  {t("↑ 更早历史")}
+</span>
               )}
               <div className="ml-auto flex min-w-0 max-w-full items-center justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground max-sm:w-full max-sm:flex-wrap">
                 {tokenTotal.any && (
@@ -1816,8 +1816,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                   <div className="min-w-0">
                     <span className="font-medium text-destructive">{t("此意图已被用户删除")}</span>
                     <span className="text-muted-foreground">
-                      （已停止执行，规划者已收到通知；意图与产出保留，可在下方查看历史）
-                    </span>
+                      {t("（已停止执行，规划者已收到通知；意图与产出保留，可在下方查看历史）")}
+</span>
                     {dm.deleteReason && (
                       <p className="mt-1 break-words text-foreground">
                         <span className="text-muted-foreground">{t("删除原因：")}</span>
@@ -1841,14 +1841,14 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 {activeState?.loadingMore && (
                   <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
                     <Loader2Icon className="size-3.5 animate-spin" />
-                    加载更早历史…
-                  </div>
+                    {t("加载更早历史…")}
+</div>
                 )}
                 {showLoader ? (
                   <div className="flex items-center gap-2 pl-9 text-xs text-muted-foreground">
                     <Loader2Icon className="size-3.5 animate-spin" />
-                    加载活动流…
-                  </div>
+                    {t("加载活动流…")}
+</div>
                 ) : activeState?.error ? (
                   <div className="flex items-center gap-2 pl-9 text-xs text-red-500">
                     <CircleXIcon className="size-3.5" />
@@ -1859,8 +1859,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                       className="h-6 px-2 text-xs"
                       onClick={() => loadSession(activeKey)}
                     >
-                      重试
-                    </Button>
+                      {t("重试")}
+</Button>
                   </div>
                 ) : activity.length ? (
                   <Transcript activity={activity} live={active.live} taskId={taskId} chat={isMain} focusedSeq={focusHistory.ready ? approvalFocus.state?.source?.seq : undefined} />
@@ -2075,14 +2075,14 @@ export function SessionsTab({ taskId }: { taskId: string }) {
               <AlertDialogTitle>删除 Worker #{cancelIntent?.intent_id}？</AlertDialogTitle>
               <AlertDialogDescription className="break-words whitespace-normal">
                 删除会<strong>{t("停止该意图")}</strong>
-                （不再执行），并把删除原因作为一条事实挂到该意图上；意图、执行记录、已登记的事实和漏洞
-                <strong>{t("都会保留")}</strong>。规划者会收到「该意图由用户删除 + 原因」并据此重新规划。
+                {t("（不再执行），并把删除原因作为一条事实挂到该意图上；意图、执行记录、已登记的事实和漏洞")}
+<strong>{t("都会保留")}</strong>。规划者会收到「该意图由用户删除 + 原因」并据此重新规划。
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="grid gap-2 py-1">
               <label htmlFor="cancel-reason" className="text-sm font-medium">
-                删除原因（必填）
-              </label>
+                {t("删除原因（必填）")}
+</label>
               <Textarea
                 id="cancel-reason"
                 value={cancelReason}
@@ -2111,8 +2111,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
             <AlertDialogHeader>
               <AlertDialogTitle>{t("开启新会话？")}</AlertDialogTitle>
               <AlertDialogDescription className="break-words whitespace-normal">
-                当前会话会被归档（可随时切回），主 Agent 将以干净的上下文继续。任务的图谱、资产、目标不受影响。
-              </AlertDialogDescription>
+                {t("当前会话会被归档（可随时切回），主 Agent 将以干净的上下文继续。任务的图谱、资产、目标不受影响。")}
+</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={creatingMain}>{t("取消")}</AlertDialogCancel>

@@ -958,8 +958,8 @@ export default function FindingsPage() {
           onClick={() => setStatus(status === "pending" ? "all" : "pending")}
           className={cn("hz-chip", status === "pending" && "on")}
         >
-          待处理
-          <em>{stats.pending}</em>
+          {t("待处理")}
+<em>{stats.pending}</em>
         </button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1146,8 +1146,8 @@ export default function FindingsPage() {
                   className={cn("hover:text-foreground", assetScope === null && "font-medium text-foreground")}
                   onClick={() => setAssetScope(null)}
                 >
-                  全部资产
-                </button>
+                  {t("全部资产")}
+</button>
                 {assetPath.map((node) => (
                   <React.Fragment key={node.key}>
                     <ChevronRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
@@ -1347,8 +1347,8 @@ export default function FindingsPage() {
               }}
               disabled={deepening}
             >
-              取消
-            </Button>
+              {t("取消")}
+</Button>
             <Button onClick={submitDeepen} disabled={deepening || !deepenDescription.trim()}>
               {deepening && <Spinner data-icon="inline-start" />}
               创建深入意图
@@ -1406,8 +1406,8 @@ export default function FindingsPage() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setExportOpen(false)} disabled={exporting}>
-              取消
-            </Button>
+              {t("取消")}
+</Button>
             <Button onClick={doExport} disabled={exporting || (exportScope === "selected" && selectedIds.size === 0)}>
               <DownloadIcon /> {exporting ? "导出中…" : "导出"}
             </Button>

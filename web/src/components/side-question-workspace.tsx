@@ -43,8 +43,8 @@ export function SideQuestionButton({ side }: { side: SideQuestions }) {
   return (
     <Button variant="outline" size="sm" onClick={() => side.setOpen(true)} title={t("/btw 旁路提问")}>
       <MessageCircleQuestionIcon data-icon="inline-start" />
-      旁路提问
-    </Button>
+      {t("旁路提问")}
+</Button>
   );
 }
 
@@ -109,8 +109,8 @@ function SidePanel({
       >
         {side.nextCursor > 0 && (
           <Button variant="ghost" size="sm" onClick={() => void side.load(side.nextCursor)}>
-            加载更早的旁路问答
-          </Button>
+            {t("加载更早的旁路问答")}
+</Button>
         )}
         {side.loading && <Skeleton className="h-16 w-full" />}
         {!side.loading && side.items.length === 0 && (
@@ -212,8 +212,8 @@ function SidePanel({
           <AlertDialogHeader>
             <AlertDialogTitle>{t("清空旁路历史？")}</AlertDialogTitle>
             <AlertDialogDescription>
-              删除当前 Agent 的旁路问答，并停止正在生成的旁路回答。主会话和上下文快照会保留。
-            </AlertDialogDescription>
+              {t("删除当前 Agent 的旁路问答，并停止正在生成的旁路回答。主会话和上下文快照会保留。")}
+</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("取消")}</AlertDialogCancel>

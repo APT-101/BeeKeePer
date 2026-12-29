@@ -76,8 +76,8 @@ export function RetestsTab({ taskId }: { taskId: string }) {
           <AlertDescription>
             加载任务漏洞失败：{error}
             <Button variant="outline" size="sm" onClick={refresh}>
-              重试
-            </Button>
+              {t("重试")}
+</Button>
           </AlertDescription>
         </Alert>
       ) : null}

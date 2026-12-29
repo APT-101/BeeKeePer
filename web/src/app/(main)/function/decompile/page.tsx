@@ -286,8 +286,8 @@ export default function DecompilePage() {
         <BinaryIcon className="text-muted-foreground size-5" />
         <h1 className="text-lg font-semibold">{t("反编译")}</h1>
         <span className="text-muted-foreground text-xs">
-          IDA 无头导出，产物落任务目录；只供人工查阅，不进 Agent 工具集
-        </span>
+          {t("IDA 无头导出，产物落任务目录；只供人工查阅，不进 Agent 工具集")}
+</span>
         <div className="ml-auto flex items-center gap-2">
           <Button variant="outline" size="sm" disabled={loadingJobs} onClick={() => void loadJobs()}>
             <RefreshCwIcon className={`size-4 ${loadingJobs ? "animate-spin" : ""}`} /> 刷新
@@ -337,8 +337,8 @@ export default function DecompilePage() {
                         </Badge>
                       ) : (
                         <Badge variant="secondary" className="ml-auto shrink-0 text-[10px]">
-                          未导出
-                        </Badge>
+                          {t("未导出")}
+</Badge>
                       )}
                     </button>
                     <span className="text-muted-foreground truncate font-mono text-[11px]">

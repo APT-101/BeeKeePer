@@ -92,15 +92,15 @@ export function FindingRetestPanel({
           <Button asChild variant="outline" size="sm">
             <Link href={`/chat?c=${running.conversation_id}`} title={t("查看正在进行的复测会话")}>
               <Spinner data-icon="inline-start" aria-hidden="true" />
-              复测中
-            </Link>
+              {t("复测中")}
+</Link>
           </Button>
         ) : null}
         {!running && !readOnly ? (
           <Button size="sm" onClick={() => setOpen(true)} disabled={items === null || !!error}>
             <RotateCcwIcon data-icon="inline-start" />
-            发起复测
-          </Button>
+            {t("发起复测")}
+</Button>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -109,8 +109,8 @@ export function FindingRetestPanel({
             <AlertDescription>
               加载复测记录失败：{error}
               <Button variant="outline" size="sm" onClick={() => void load()}>
-                重试
-              </Button>
+                {t("重试")}
+</Button>
             </AlertDescription>
           </Alert>
         ) : null}

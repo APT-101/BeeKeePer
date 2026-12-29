@@ -80,8 +80,8 @@ export function FindingRetestDialog({ findingId, findingName, onClose, onStarted
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" disabled={submitting} onClick={onClose}>
-            取消
-          </Button>
+            {t("取消")}
+</Button>
           <Button disabled={submitting} onClick={() => void start()}>
             {submitting ? <Spinner data-icon="inline-start" /> : <RotateCcwIcon data-icon="inline-start" />}
             {submitting ? "正在创建…" : "开始复测"}

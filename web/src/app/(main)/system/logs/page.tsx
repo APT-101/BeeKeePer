@@ -181,8 +181,8 @@ export default function LogsPage() {
             {paused ? "已暂停" : "暂停"}
           </Button>
           <Button size="sm" variant="outline" className="h-8" onClick={() => setLines([])}>
-            清空
-          </Button>
+            {t("清空")}
+</Button>
           <span className="ml-auto text-xs text-muted-foreground">
             {counts.total} 行 ·{" "}
             <span className="text-amber-600 dark:text-amber-400">{counts.warn} 警告</span> ·{" "}

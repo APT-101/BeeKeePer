@@ -168,8 +168,8 @@ export default function CommandsPage() {
 
         <Button variant="outline" size="sm" className="h-8" onClick={() => setStatsOpen(true)}>
           <BarChart3Icon className="size-4" />
-          统计
-        </Button>
+          {t("统计")}
+</Button>
 
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           <span className="tabular-nums">
@@ -224,8 +224,8 @@ export default function CommandsPage() {
                 ) : commands.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="py-12 text-center text-sm text-muted-foreground">
-                      暂无工具执行记录
-                    </TableCell>
+                      {t("暂无工具执行记录")}
+</TableCell>
                   </TableRow>
                 ) : (
                   commands.map((cmd) => (
@@ -256,12 +256,12 @@ export default function CommandsPage() {
                       <TableCell>
                         {cmd.is_error ? (
                           <Badge variant="destructive" className="text-xs">
-                            失败
-                          </Badge>
+                            {t("失败")}
+</Badge>
                         ) : (
                           <Badge variant="secondary" className="text-xs text-emerald-600">
-                            成功
-                          </Badge>
+                            {t("成功")}
+</Badge>
                         )}
                       </TableCell>
                     </TableRow>
@@ -352,12 +352,12 @@ export default function CommandsPage() {
                   </Badge>
                   {selected.is_error ? (
                     <Badge variant="destructive" className="text-xs">
-                      失败
-                    </Badge>
+                      {t("失败")}
+</Badge>
                   ) : (
                     <Badge variant="secondary" className="text-xs text-emerald-600">
-                      成功
-                    </Badge>
+                      {t("成功")}
+</Badge>
                   )}
                 </div>
               </SheetHeader>

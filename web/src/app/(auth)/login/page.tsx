@@ -55,8 +55,8 @@ export default function LoginPage() {
   if (checking) {
     return (
       <div role="status" className="flex min-h-dvh items-center justify-center text-muted-foreground">
-        正在检查登录状态…
-      </div>
+        {t("正在检查登录状态…")}
+</div>
     );
   }
 

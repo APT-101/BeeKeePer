@@ -213,8 +213,8 @@ function SkillsOverview({
         <Label className="text-xs text-muted-foreground">{t("调用排行")}</Label>
         {agg.ranked.length === 0 ? (
           <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-xs">
-            还没有任何 Skill 调用记录。
-          </p>
+            {t("还没有任何 Skill 调用记录。")}
+</p>
         ) : (
           <div className="space-y-1.5">
             {agg.ranked.slice(0, 8).map((s) => (
@@ -719,8 +719,8 @@ export default function SkillsPage() {
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80">
               <p className="mb-2 text-xs text-muted-foreground">
-                Agent 点名调用、但技能库里不存在的 skill。按被点名次数排序。
-              </p>
+                {t("Agent 点名调用、但技能库里不存在的 skill。按被点名次数排序。")}
+</p>
               <div className="space-y-1">
                 {missing.map((m) => (
                   <div key={m.skill} className="flex items-center gap-2 text-sm">
@@ -918,8 +918,8 @@ export default function SkillsPage() {
                 <div className="space-y-5 lg:min-w-0 lg:flex-1">
                   <div className="space-y-2">
                     <Label className="text-xs text-muted-foreground">
-                      关联 MCP
-                      <span className="ml-1 font-normal">{t("（加载 Skill 时才披露/解锁其工具）")}</span>
+                      {t("关联 MCP")}
+<span className="ml-1 font-normal">{t("（加载 Skill 时才披露/解锁其工具）")}</span>
                     </Label>
                     {mcpOptions.length === 0 ? (
                       <p className="text-xs text-muted-foreground">{t("暂无 MCP，可在「MCP」页添加。")}</p>

@@ -63,8 +63,8 @@ export function ScopeSentryPanel({ embedded = false }: { embedded?: boolean }) {
       ) : (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground text-sm">
-            数据源就绪后即可选择项目 / 任务进行同步。
-          </CardContent>
+            {t("数据源就绪后即可选择项目 / 任务进行同步。")}
+</CardContent>
         </Card>
       )}
     </div>
@@ -133,18 +133,18 @@ function DataSourceCard({
         {!status?.exists ? (
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-sm">
-              尚未创建 ScopeSentry 数据源。创建后会新增一个占位 MCP（地址/密钥为空、未启用）。
-            </p>
+              {t("尚未创建 ScopeSentry 数据源。创建后会新增一个占位 MCP（地址/密钥为空、未启用）。")}
+</p>
             <Button onClick={create} disabled={busy}>
-              创建数据源
-            </Button>
+              {t("创建数据源")}
+</Button>
           </div>
         ) : (
           <>
             {!status.configured && (
               <p className="text-amber-600 text-sm dark:text-amber-500">
-                数据源已创建但未配置，请填写 MCP 地址与 API Key 后启用。
-              </p>
+                {t("数据源已创建但未配置，请填写 MCP 地址与 API Key 后启用。")}
+</p>
             )}
             {status.configured && !status.enabled && (
               <p className="text-amber-600 text-sm dark:text-amber-500">{t("数据源已配置但未启用，保存后将自动启用。")}</p>
@@ -166,8 +166,8 @@ function DataSourceCard({
             </div>
             <div className="flex items-center gap-2">
               <Button onClick={save} disabled={busy}>
-                保存并启用
-              </Button>
+                {t("保存并启用")}
+</Button>
               {status.enabled && status.tools.length > 0 && (
                 <span className="text-muted-foreground text-xs">已发现 {status.tools.length} 个工具</span>
               )}
@@ -276,8 +276,8 @@ function SyncWorkbench() {
       return (
         <TableRow>
           <TableCell colSpan={4} className="py-8 text-center text-muted-foreground text-sm">
-            加载中…
-          </TableCell>
+            {t("加载中…")}
+</TableCell>
         </TableRow>
       );
     }
@@ -285,8 +285,8 @@ function SyncWorkbench() {
       return (
         <TableRow>
           <TableCell colSpan={4} className="py-8 text-center text-muted-foreground text-sm">
-            无数据
-          </TableCell>
+            {t("无数据")}
+</TableCell>
         </TableRow>
       );
     }
@@ -354,8 +354,8 @@ function SyncWorkbench() {
           {dimension === "project" && (
             <label htmlFor="create-company" className="flex items-center gap-1.5 text-sm">
               <Checkbox id="create-company" checked={createCompany} onCheckedChange={(c) => setCreateCompany(!!c)} />
-              按项目建立企业并写入资产范围
-            </label>
+              {t("按项目建立企业并写入资产范围")}
+</label>
           )}
         </div>
 
@@ -415,8 +415,8 @@ function SyncWorkbench() {
         {/* 分页 */}
         <div className="flex items-center justify-end gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
-            上一页
-          </Button>
+            {t("上一页")}
+</Button>
           <span className="text-muted-foreground text-xs">第 {page} 页</span>
           <Button
             variant="outline"
@@ -424,8 +424,8 @@ function SyncWorkbench() {
             disabled={rows.length < 50 || loading}
             onClick={() => setPage((p) => p + 1)}
           >
-            下一页
-          </Button>
+            {t("下一页")}
+</Button>
         </div>
 
         {/* 结果 */}

@@ -229,8 +229,8 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
               <span className="text-muted-foreground text-[11px]">{humanSize(code.size)}</span>
               {code.truncated && (
                 <Badge variant="secondary" className="text-[10px]">
-                  已截断
-                </Badge>
+                  {t("已截断")}
+</Badge>
               )}
               <Button
                 variant="ghost"
@@ -269,8 +269,8 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
           )}
           {job && (job.status === "running" || job.status === "pending") && onCancel && (
             <Button variant="outline" size="sm" className="ml-auto" onClick={onCancel}>
-              取消导出
-            </Button>
+              {t("取消导出")}
+</Button>
           )}
           {job && (job.status === "failed" || job.status === "canceled") && onRetry && (
             <Button variant="outline" size="sm" className="ml-auto" onClick={onRetry}>
@@ -372,8 +372,8 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
           {loadingCode && <p className="text-muted-foreground p-2 text-sm">{t("读取中…")}</p>}
           {job?.status === "completed" && !code && !loadingCode && (
             <p className="text-muted-foreground p-2 text-sm">
-              这里显示 IDA 导出的伪 C 代码，头部注释里的 callers / callees 可点击跳转。
-            </p>
+              {t("这里显示 IDA 导出的伪 C 代码，头部注释里的 callers / callees 可点击跳转。")}
+</p>
           )}
           {code && (
             <div onDoubleClick={() => void onCodeDoubleClick()} title={t("双击函数名跳转到该函数")}>

@@ -104,8 +104,8 @@ export function FindingTrafficPanel({
             {!readOnly ? (
               <Button variant="outline" size="sm" disabled={!data || busy} onClick={() => setAdding(true)}>
                 <PlusIcon data-icon="inline-start" />
-                绑定流量
-              </Button>
+                {t("绑定流量")}
+</Button>
             ) : (
               <Badge variant="outline">{t("继承证据 · 只读")}</Badge>
             )}
@@ -118,8 +118,8 @@ export function FindingTrafficPanel({
               <AlertDescription>
                 {error}
                 <Button variant="link" onClick={() => setReload((n) => n + 1)}>
-                  重试
-                </Button>
+                  {t("重试")}
+</Button>
               </AlertDescription>
             </Alert>
           ) : null}
@@ -158,8 +158,8 @@ export function FindingTrafficPanel({
                   </span>
                   <div className="flex flex-wrap gap-1">
                     <Button variant="outline" size="sm" onClick={() => setPreview(b.id)}>
-                      查看报文
-                    </Button>
+                      {t("查看报文")}
+</Button>
                     {!readOnly ? (
                       <>
                         <Button
@@ -172,8 +172,8 @@ export function FindingTrafficPanel({
                             setNote(b.note);
                           }}
                         >
-                          编辑说明
-                        </Button>
+                          {t("编辑说明")}
+</Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -200,8 +200,8 @@ export function FindingTrafficPanel({
                             void mutate(() => api.removeFindingTraffic(findingId, b.id, data.version, contextTask))
                           }
                         >
-                          解除绑定
-                        </Button>
+                          {t("解除绑定")}
+</Button>
                       </>
                     ) : null}
                   </div>
@@ -265,8 +265,8 @@ export function FindingTrafficPanel({
           </FieldGroup>
           <DialogFooter>
             <Button variant="outline" disabled={busy} onClick={() => setEditing(null)}>
-              取消
-            </Button>
+              {t("取消")}
+</Button>
             <Button
               disabled={busy || !editing || !data}
               onClick={() => {
@@ -276,8 +276,8 @@ export function FindingTrafficPanel({
                   );
               }}
             >
-              保存说明
-            </Button>
+              {t("保存说明")}
+</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

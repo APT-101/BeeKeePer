@@ -238,8 +238,8 @@ function PoolSheet({
                         <span className="font-medium">{m.name}</span>
                         {m.active && (
                           <Badge variant="outline" className="border-amber-400/50 text-amber-500">
-                            激活
-                          </Badge>
+                            {t("激活")}
+</Badge>
                         )}
                         {excluded && <Badge variant="outline">{t("不参与轮询")}</Badge>}
                         <div className="ml-auto flex items-center gap-2">
@@ -277,8 +277,8 @@ function PoolSheet({
                 })}
                 {chain.length === 0 && (
                   <div className="rounded-lg border border-dashed p-4 text-center text-muted-foreground text-sm">
-                    暂无配置
-                  </div>
+                    {t("暂无配置")}
+</div>
                 )}
               </div>
 
@@ -469,8 +469,8 @@ function ProfileSheet({
             {isNew ? "新建模型配置" : `编辑：${profile?.name}`}
             {profile?.is_default && (
               <Badge variant="outline" className="border-amber-400/50 text-amber-500">
-                激活中
-              </Badge>
+                {t("激活中")}
+</Badge>
             )}
           </SheetTitle>
           <SheetDescription>
@@ -637,11 +637,11 @@ function ProfileSheet({
             <div className="flex items-center justify-between gap-4">
               <div className="grid gap-0.5">
                 <Label htmlFor="p-priority" className="text-sm">
-                  轮询优先级
-                </Label>
+                  {t("轮询优先级")}
+</Label>
                 <p className="text-muted-foreground text-xs">
-                  数字越大越先被选中；激活配置恒为第 1 顺位，与本值无关。相同优先级的配置会轮流打头，天然分摊额度。
-                </p>
+                  {t("数字越大越先被选中；激活配置恒为第 1 顺位，与本值无关。相同优先级的配置会轮流打头，天然分摊额度。")}
+</p>
               </div>
               <Input
                 id="p-priority"
@@ -678,8 +678,8 @@ function ProfileSheet({
             <div className="flex items-center justify-between gap-4">
               <div className="grid gap-0.5">
                 <Label htmlFor="p-max-tokens" className="text-sm">
-                  输出上限 · max tokens
-                </Label>
+                  {t("输出上限 · max tokens")}
+</Label>
                 <p className="text-muted-foreground text-xs">
                   单次回复最多生成多少 token，随每次请求发出。0（默认）= 不发送该字段，由服务端默认值决定。
                   这与上面的「上下文窗口」是两回事：那是模型总容量，只在本地用来算压缩阈值。
@@ -859,16 +859,16 @@ export default function LLMPage() {
         <div>
           <h1 className="font-semibold text-xl tracking-tight">LLM</h1>
           <p className="text-muted-foreground text-sm">
-            全 Agent 共享的格式 / 模型 / 限速配置。点击卡片编辑，星标为当前激活配置。
-          </p>
+            {t("全 Agent 共享的格式 / 模型 / 限速配置。点击卡片编辑，星标为当前激活配置。")}
+</p>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setPoolOpen(true)}>
             <ZapIcon /> 轮询配置
             {poolOn && (
               <Badge variant="outline" className="ml-1 border-emerald-500/50 text-emerald-600 dark:text-emerald-400">
-                已开启
-              </Badge>
+                {t("已开启")}
+</Badge>
             )}
           </Button>
           <Button size="sm" variant="outline" onClick={() => openEditor(null)}>
@@ -973,8 +973,8 @@ export default function LLMPage() {
             })}
             {profiles.length === 0 && (
               <div className="col-span-full rounded-lg border border-dashed p-10 text-center text-muted-foreground text-sm">
-                还没有模型配置，点击右上角「新建」创建第一个。
-              </div>
+                {t("还没有模型配置，点击右上角「新建」创建第一个。")}
+</div>
             )}
           </div>
         </TabsContent>

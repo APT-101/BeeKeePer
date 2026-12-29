@@ -352,11 +352,11 @@ export default function WorkspacePage() {
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setMkdirOpen(false)}>
-              取消
-            </Button>
+              {t("取消")}
+</Button>
             <Button onClick={doMkdir} disabled={!mkdirName.trim()}>
-              创建
-            </Button>
+              {t("创建")}
+</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

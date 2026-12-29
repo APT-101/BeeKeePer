@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import Link from "next/link";
 
 import { useShallow } from "zustand/react/shallow";
@@ -75,8 +77,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               window.location.reload();
             }}
           >
-            新版 UI
-          </Button>
+            {t("新版 UI")}
+</Button>
         </div>
       </SidebarHeader>
       <SidebarContent>

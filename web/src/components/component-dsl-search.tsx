@@ -60,8 +60,8 @@ export function ComponentDslSearch({
           className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-4"
           onClick={() => setOpen((o) => !o)}
         >
-          字段
-        </button>
+          {t("字段")}
+</button>
       </div>
 
       {open && (

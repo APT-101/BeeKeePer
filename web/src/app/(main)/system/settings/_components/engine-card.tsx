@@ -205,8 +205,8 @@ export function EnginesCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <PlugIcon className="size-4" />
-          外挂引擎
-        </CardTitle>
+          {t("外挂引擎")}
+</CardTitle>
         <CardDescription>
           外部引擎的接入配置统一在此管理：填 API 地址与 Key，保存后用「测试连接」验证连通性与
           Key 有效性。未配置的引擎不影响其它功能——对应能力（如移动静态扫描）以工具形态按需出现。
@@ -225,8 +225,8 @@ export function EnginesCard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="mobsf-url" className="text-muted-foreground text-sm font-normal">
-              API 地址
-            </Label>
+              {t("API 地址")}
+</Label>
             <Input
               id="mobsf-url"
               value={mobsfUrl}
@@ -255,8 +255,8 @@ export function EnginesCard() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <Button size="sm" onClick={saveMobsf} disabled={!mobsfLoaded || savingMobsf}>
-                保存
-              </Button>
+                {t("保存")}
+</Button>
               <Button
                 size="sm"
                 variant="outline"
@@ -304,8 +304,8 @@ export function EnginesCard() {
           </p>
           <div className="flex flex-col gap-1.5">
             <Label className="text-muted-foreground text-sm font-normal">
-              Worker 启动命令（在执行目标可达的机器上执行）
-            </Label>
+              {t("Worker 启动命令（在执行目标可达的机器上执行）")}
+</Label>
             <div className="flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-md border bg-muted/40 px-2 py-1.5 font-mono text-xs">
                 {workerStartCmd || "—"}
@@ -319,8 +319,8 @@ export function EnginesCard() {
                 }}
                 disabled={!workerStartCmd}
               >
-                复制
-              </Button>
+                {t("复制")}
+</Button>
               <Button
                 size="sm"
                 variant="ghost"
@@ -329,8 +329,8 @@ export function EnginesCard() {
                 }}
                 disabled={!mobileCfg?.token}
               >
-                下载 device_worker.py
-              </Button>
+                {t("下载 device_worker.py")}
+</Button>
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -354,14 +354,14 @@ export function EnginesCard() {
                 }}
                 disabled={!mobileCfg?.token}
               >
-                复制
-              </Button>
+                {t("复制")}
+</Button>
               <Button size="sm" variant="outline" onClick={rotateMobileToken} disabled={!mobileLoaded || rotating}>
                 {rotating ? "更换中…" : "更换 Token"}
               </Button>
               <Button size="sm" variant="ghost" onClick={loadMobile} disabled={!mobileLoaded}>
-                刷新状态
-              </Button>
+                {t("刷新状态")}
+</Button>
             </div>
           </div>
           {mobileCfg?.worker_online && (mobileCfg.worker_devices?.length ?? 0) > 0 && (
@@ -390,8 +390,8 @@ export function EnginesCard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="aig-url" className="text-muted-foreground text-sm font-normal">
-              API 地址
-            </Label>
+              {t("API 地址")}
+</Label>
             <Input
               id="aig-url"
               value={aigUrl}
@@ -404,8 +404,8 @@ export function EnginesCard() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <Button size="sm" onClick={saveAig} disabled={!aigLoaded || savingAig}>
-                保存
-              </Button>
+                {t("保存")}
+</Button>
               <Button
                 size="sm"
                 variant="outline"

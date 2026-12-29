@@ -107,8 +107,8 @@ function MatchCell({ row, showReason = true }: { row: InterceptApprovalRow; show
       {source(row) === "model" ? (
         <Badge variant="outline">
           <BotIcon />
-          模型判定
-        </Badge>
+          {t("模型判定")}
+</Badge>
       ) : (
         <span className="truncate">{row.rule_name || "规则未记录或已删除"}</span>
       )}
@@ -243,8 +243,8 @@ function ModelReviewContext({ input }: { input: InterceptReviewInput }) {
         <CollapsibleTrigger asChild>
           <Button variant="outline" size="sm" className="self-start">
             <ChevronDownIcon data-icon="inline-start" />
-            查看完整模型审查输入 JSON
-          </Button>
+            {t("查看完整模型审查输入 JSON")}
+</Button>
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-3">
           <CodeBlock label={t("模型审查输入")} text={JSON.stringify(input, null, 2)} />
@@ -262,12 +262,12 @@ function DecisionActions({ row, busy, decide }: { row: InterceptApprovalRow; bus
     <div className="flex flex-wrap gap-2">
       <Button size="sm" disabled={busy} onClick={() => void decide(row.id, "allowed")}>
         <CheckIcon data-icon="inline-start" />
-        允许
-      </Button>
+        {t("允许")}
+</Button>
       <Button size="sm" variant="destructive" disabled={busy} onClick={() => void decide(row.id, "denied")}>
         <XIcon data-icon="inline-start" />
-        拒绝
-      </Button>
+        {t("拒绝")}
+</Button>
     </div>
   );
 }
@@ -341,8 +341,8 @@ export function ApprovalDetail({
               <CollapsibleTrigger asChild>
                 <Button variant="ghost" size="sm">
                   <ChevronDownIcon data-icon="inline-start" />
-                  查看命令内容
-                </Button>
+                  {t("查看命令内容")}
+</Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-2">
                 <CodeBlock label={t("命令内容")} text={command} />
@@ -397,8 +397,8 @@ export function ApprovalDetail({
             <div className="flex flex-wrap items-center gap-2">
               <span>详情加载失败：{error}</span>
               <Button variant="outline" size="sm" onClick={() => setRetry((v) => v + 1)}>
-                重试详情
-              </Button>
+                {t("重试详情")}
+</Button>
             </div>
           </AlertDescription>
         </Alert>
@@ -732,8 +732,8 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
         </div>
         <Button variant="outline" size="sm" onClick={() => void load(true)} disabled={loading || refreshing}>
           <RefreshCwIcon data-icon="inline-start" className={cn(refreshing && "animate-spin")} />
-          刷新
-        </Button>
+          {t("刷新")}
+</Button>
       </div>
       <p className="text-muted-foreground text-sm">{t("展开记录查看工具请求和审批裁决，以及当时的上下文与执行结果。")}</p>
       {error ? (

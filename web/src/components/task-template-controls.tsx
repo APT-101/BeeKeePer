@@ -176,8 +176,8 @@ function TaskTemplateManager({
             <div className="flex min-h-0 flex-col border-b p-3 lg:border-r lg:border-b-0">
               <Button type="button" variant="outline" className="w-full" onClick={startNew}>
                 <PlusIcon data-icon="inline-start" />
-                新建模板
-              </Button>
+                {t("新建模板")}
+</Button>
               <ScrollArea className="mt-2 max-h-44 lg:max-h-none lg:flex-1">
                 <div className="flex flex-col gap-1 pr-2">
                   {templates.length === 0 && (
@@ -239,12 +239,12 @@ function TaskTemplateManager({
             {selectedID != null && (
               <Button type="button" variant="destructive" className="sm:mr-auto" onClick={() => setDeleteOpen(true)}>
                 <Trash2Icon data-icon="inline-start" />
-                删除模板
-              </Button>
+                {t("删除模板")}
+</Button>
             )}
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              关闭
-            </Button>
+              {t("关闭")}
+</Button>
             <Button type="button" disabled={saving} onClick={() => void save()}>
               {saving ? <Spinner data-icon="inline-start" /> : <SaveIcon data-icon="inline-start" />}
               {saveLabel}
@@ -378,8 +378,8 @@ export function TaskTemplateControls({
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => openManager(null)}>
               <Settings2Icon data-icon="inline-start" />
-              管理模板
-            </Button>
+              {t("管理模板")}
+</Button>
             <Button
               type="button"
               variant="ghost"
@@ -388,8 +388,8 @@ export function TaskTemplateControls({
               onClick={() => openManager({ description, goal })}
             >
               <SaveIcon data-icon="inline-start" />
-              另存为模板
-            </Button>
+              {t("另存为模板")}
+</Button>
           </div>
         </div>
         <Combobox
@@ -451,8 +451,8 @@ export function TaskTemplateControls({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => pendingTemplate && applyTemplate(pendingTemplate)}>
-              覆盖并使用
-            </AlertDialogAction>
+              {t("覆盖并使用")}
+</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

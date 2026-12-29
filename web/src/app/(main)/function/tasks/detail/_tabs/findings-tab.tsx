@@ -121,8 +121,8 @@ function Row({
             className="text-muted-foreground hover:text-primary inline-flex shrink-0 items-center gap-0.5 text-xs"
             title={t("查看漏洞详情")}
           >
-            详情
-            <ArrowUpRightIcon className="size-3" />
+            {t("详情")}
+<ArrowUpRightIcon className="size-3" />
           </Link>
         )}
       </div>

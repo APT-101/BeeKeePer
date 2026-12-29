@@ -107,8 +107,8 @@ export function ChangePasswordDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-              取消
-            </Button>
+              {t("取消")}
+</Button>
             <Button type="submit" disabled={saving}>
               {saving ? "修改中…" : "确认修改"}
             </Button>

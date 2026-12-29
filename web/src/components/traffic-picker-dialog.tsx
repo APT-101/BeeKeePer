@@ -115,8 +115,8 @@ export function TrafficPickerDialog({
           <DialogHeader>
             <DialogTitle>{t("绑定流量")}</DialogTitle>
             <DialogDescription>
-              筛选并多选请求/响应，已选记录会跨页保留。绑定后可设置用途、说明和顺序。
-            </DialogDescription>
+              {t("筛选并多选请求/响应，已选记录会跨页保留。绑定后可设置用途、说明和顺序。")}
+</DialogDescription>
           </DialogHeader>
           <FieldGroup className="flex flex-col gap-3 sm:flex-row">
             <Field>
@@ -223,8 +223,8 @@ export function TrafficPickerDialog({
                     <TableCell>{e.status}</TableCell>
                     <TableCell>
                       <Button variant="ghost" size="sm" onClick={() => setPreview(e.id)}>
-                        预览
-                      </Button>
+                        {t("预览")}
+</Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -249,8 +249,8 @@ export function TrafficPickerDialog({
                 disabled={loading || page === 0}
                 onClick={() => setPage((p) => p - 1)}
               >
-                上一页
-              </Button>
+                {t("上一页")}
+</Button>
               <span className="text-xs">第 {page + 1} 页</span>
               <Button
                 variant="outline"
@@ -258,14 +258,14 @@ export function TrafficPickerDialog({
                 disabled={loading || (page + 1) * 25 >= (data?.total ?? 0)}
                 onClick={() => setPage((p) => p + 1)}
               >
-                下一页
-              </Button>
+                {t("下一页")}
+</Button>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" disabled={busy} onClick={onClose}>
-              取消
-            </Button>
+              {t("取消")}
+</Button>
             <Button disabled={busy || selected.size === 0} onClick={() => void save()}>
               {busy ? "保存中…" : `绑定 ${selected.size} 条流量`}
             </Button>

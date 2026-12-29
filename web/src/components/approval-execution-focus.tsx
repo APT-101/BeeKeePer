@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -126,12 +128,12 @@ export function ApprovalExecutionFocus({
       <div className="flex gap-2">
         {error ? (
           <Button size="sm" variant="outline" onClick={focus.retry}>
-            重试定位
-          </Button>
+            {t("重试定位")}
+</Button>
         ) : null}
         <Button size="sm" variant="ghost" onClick={focus.close}>
-          取消定位
-        </Button>
+          {t("取消定位")}
+</Button>
       </div>
     </div>
   );

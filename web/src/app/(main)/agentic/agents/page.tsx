@@ -71,17 +71,17 @@ function AgentGridCard({
           <span className="text-muted-foreground font-mono text-xs">{agent.key}</span>
           {agent.builtin ? (
             <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-              内置
-            </Badge>
+              {t("内置")}
+</Badge>
           ) : (
             <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-              自定义
-            </Badge>
+              {t("自定义")}
+</Badge>
           )}
           {!agent.enabled && (
             <Badge variant="outline" className="text-destructive px-1.5 py-0 text-[10px]">
-              已停用
-            </Badge>
+              {t("已停用")}
+</Badge>
           )}
         </div>
         <p className="text-muted-foreground line-clamp-2 min-h-8 text-xs">
@@ -108,8 +108,8 @@ function AgentGridCard({
             <AlertDialogHeader>
               <AlertDialogTitle>删除 Agent「{agent.name}」？</AlertDialogTitle>
               <AlertDialogDescription>
-                将一并删除它的提示词、变量、可见性与工具绑定。此操作不可撤销。
-              </AlertDialogDescription>
+                {t("将一并删除它的提示词、变量、可见性与工具绑定。此操作不可撤销。")}
+</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
@@ -160,8 +160,8 @@ function CreateAgentDialog({ onCreated }: { onCreated: (key: string) => void }) 
         <DialogHeader>
           <DialogTitle>{t("新建自定义 Agent")}</DialogTitle>
           <DialogDescription>
-            创建一个会话型助手。key 用于内部标识，创建后不可更改；名称与描述用于识别。
-          </DialogDescription>
+            {t("创建一个会话型助手。key 用于内部标识，创建后不可更改；名称与描述用于识别。")}
+</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <div className="grid gap-1.5">
@@ -199,8 +199,8 @@ function CreateAgentDialog({ onCreated }: { onCreated: (key: string) => void }) 
         </div>
         <DialogFooter>
           <Button onClick={create} disabled={!canCreate}>
-            创建
-          </Button>
+            {t("创建")}
+</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -226,8 +226,8 @@ export default function AgentsPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Agent</h1>
           <p className="text-muted-foreground text-sm">
-            内置 Agent 的提示词/配置，以及自定义会话 Agent 的创建与管理
-          </p>
+            {t("内置 Agent 的提示词/配置，以及自定义会话 Agent 的创建与管理")}
+</p>
         </div>
         <CreateAgentDialog
           onCreated={(key) => {
@@ -268,8 +268,8 @@ export default function AgentsPage() {
                   <span className="text-muted-foreground font-mono text-xs">{editing.key}</span>
                   {!editing.builtin && (
                     <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-                      自定义
-                    </Badge>
+                      {t("自定义")}
+</Badge>
                   )}
                 </SheetTitle>
                 <SheetDescription>{editing.description || "提示词、配置、可见资源与工具绑定"}</SheetDescription>

@@ -133,8 +133,8 @@ export function LinkTrafficDialog({
         </div>
         <div className="flex items-center justify-between gap-2">
           <Button variant="outline" size="sm" disabled={loading || page <= 1} onClick={() => setPage((p) => p - 1)}>
-            上一页
-          </Button>
+            {t("上一页")}
+</Button>
           <span className="text-xs">
             第 {page} 页 · 共 {data?.total ?? 0} 条
           </span>
@@ -144,16 +144,16 @@ export function LinkTrafficDialog({
             disabled={loading || page * 20 >= (data?.total ?? 0)}
             onClick={() => setPage((p) => p + 1)}
           >
-            下一页
-          </Button>
+            {t("下一页")}
+</Button>
         </div>
         <p className="text-sm">
           {selected ? `已选漏洞：#${selected.finding_id} ${selected.name || selected.vulnclass}` : "请选择一个漏洞"}
         </p>
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={onClose}>
-            取消
-          </Button>
+            {t("取消")}
+</Button>
           <Button disabled={busy || !selected} onClick={() => void save()}>
             {busy ? "保存中…" : "确认关联"}
           </Button>

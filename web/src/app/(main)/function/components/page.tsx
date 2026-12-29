@@ -298,8 +298,8 @@ export default function ComponentsPage() {
             <PackageIcon className="size-5" /> 组件库
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            固件解包出来的组件：一行 = 一个可指认组件（服务 / 二进制 / 配置 / 启动脚本）。
-          </p>
+            {t("固件解包出来的组件：一行 = 一个可指认组件（服务 / 二进制 / 配置 / 启动脚本）。")}
+</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
@@ -320,8 +320,8 @@ export default function ComponentsPage() {
             {allChecked ? "取消本页全选" : "全选本页"}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
-            清空
-          </Button>
+            {t("清空")}
+</Button>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Select
               value={batchStatus}
@@ -713,8 +713,8 @@ export default function ComponentsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>删除 {selected.length} 个组件？</AlertDialogTitle>
             <AlertDialogDescription>
-              硬删除、作用于全局组件库（跨任务共享），不可撤销。漏洞上记录的组件引用会变成孤立 id。
-            </AlertDialogDescription>
+              {t("硬删除、作用于全局组件库（跨任务共享），不可撤销。漏洞上记录的组件引用会变成孤立 id。")}
+</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
@@ -728,8 +728,8 @@ export default function ComponentsPage() {
           <SheetHeader>
             <SheetTitle>{t("新增组件")}</SheetTitle>
             <SheetDescription>
-              手工登记一个固件里的可指认组件；同 (固件 sha256, 类型, 组件名, 版本) 会合并到同一行。
-            </SheetDescription>
+              {t("手工登记一个固件里的可指认组件；同 (固件 sha256, 类型, 组件名, 版本) 会合并到同一行。")}
+</SheetDescription>
           </SheetHeader>
           <div className="mt-4 flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
@@ -791,8 +791,8 @@ export default function ComponentsPage() {
             </label>
             <div className="mt-2 flex justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => setAddOpen(false)} disabled={saving}>
-                取消
-              </Button>
+                {t("取消")}
+</Button>
               <Button size="sm" onClick={() => void submitAdd()} disabled={saving}>
                 {saving ? "保存中…" : "保存"}
               </Button>

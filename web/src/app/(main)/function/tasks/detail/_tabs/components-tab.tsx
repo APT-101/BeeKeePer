@@ -309,8 +309,8 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
             <PackageIcon className="size-4" /> 组件（{totalAll}）
           </CardTitle>
           <CardDescription>
-            本任务从固件里解出并登记的组件。状态即挖掘进度：待挖 → 挖掘中 → 已挖完 / 不挖。
-          </CardDescription>
+            {t("本任务从固件里解出并登记的组件。状态即挖掘进度：待挖 → 挖掘中 → 已挖完 / 不挖。")}
+</CardDescription>
         </div>
         <div className="flex flex-row items-center gap-2">
           <input
@@ -373,8 +373,8 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
               {allChecked ? "取消本页全选" : "全选本页"}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setSelected([])}>
-              清空
-            </Button>
+              {t("清空")}
+</Button>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Select value={batchStatus} onValueChange={(v) => setBatchStatus(v as ComponentStatus)}>
                 <SelectTrigger className="h-8 w-32">
@@ -389,8 +389,8 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                 </SelectContent>
               </Select>
               <Button size="sm" disabled={!batchStatus || bulkSaving} onClick={() => void applyBatchStatus()}>
-                应用
-              </Button>
+                {t("应用")}
+</Button>
               <Button
                 variant="outline"
                 size="sm"

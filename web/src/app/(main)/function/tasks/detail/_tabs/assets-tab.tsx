@@ -197,8 +197,8 @@ function AssetCard({
     tableRows = (
       <TableRow>
         <TableCell colSpan={cols.length} className="py-10 text-center text-muted-foreground text-sm">
-          当前分类暂无测试资产
-        </TableCell>
+          {t("当前分类暂无测试资产")}
+</TableCell>
       </TableRow>
     );
   }
@@ -314,8 +314,8 @@ function AddTaskAssetsSheet({
         <SheetHeader>
           <SheetTitle>{t("新增测试资产")}</SheetTitle>
           <SheetDescription>
-            直接填写测试范围。域名和 IP 会创建或复用全局资产；CIDR、ICP 和关键词作为 Agent 范围上下文。
-          </SheetDescription>
+            {t("直接填写测试范围。域名和 IP 会创建或复用全局资产；CIDR、ICP 和关键词作为 Agent 范围上下文。")}
+</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
           <ScopeTextEditor
@@ -329,8 +329,8 @@ function AddTaskAssetsSheet({
         </div>
         <SheetFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            取消
-          </Button>
+            {t("取消")}
+</Button>
           <Button
             onClick={() => void attach()}
             disabled={saving || parsedScope.rules.length === 0 || parsedScope.errors.length > 0}
@@ -487,8 +487,8 @@ export function AssetsTab({ taskId }: { taskId: string }) {
         </div>
         <Button size="sm" onClick={() => setAddOpen(true)}>
           <PlusIcon data-icon="inline-start" />
-          新增测试资产
-        </Button>
+          {t("新增测试资产")}
+</Button>
       </div>
 
       <Tabs

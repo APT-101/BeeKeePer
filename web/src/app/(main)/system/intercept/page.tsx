@@ -249,8 +249,8 @@ function JudgeCard() {
                   <p className="text-xs text-muted-foreground">{t("模型据此判定 ALLOW / ASK / DENY，可直接编辑")}</p>
                 </div>
                 <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={restorePrompt} disabled={saving}>
-                  恢复默认模板
-                </Button>
+                  {t("恢复默认模板")}
+</Button>
               </div>
               <Textarea
                 className="min-h-[22rem] flex-1 resize-none font-mono text-xs leading-relaxed"
@@ -517,8 +517,8 @@ export default function InterceptPage() {
         <div>
           <h1 className="text-lg font-semibold leading-tight">{t("命令拦截")}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            工具执行前先按拦截规则匹配；未命中的命令可交由模型兜底判定
-          </p>
+            {t("工具执行前先按拦截规则匹配；未命中的命令可交由模型兜底判定")}
+</p>
         </div>
       </div>
 
@@ -535,8 +535,8 @@ export default function InterceptPage() {
           <span className="shrink-0 font-medium">{t("拦截范围")}</span>
           {scopeTools.length === 0 ? (
             <span className="text-amber-700 dark:text-amber-500">
-              未启用任何工具 — 拦截规则与模型兜底均不会生效
-            </span>
+              {t("未启用任何工具 — 拦截规则与模型兜底均不会生效")}
+</span>
           ) : (
             <>
               <Badge variant="secondary" className="shrink-0">{scopeTools.length} 个工具</Badge>
@@ -553,8 +553,8 @@ export default function InterceptPage() {
           onClick={openScope}
         >
           <ListFilterIcon className="h-4 w-4" />
-          调整范围
-        </Button>
+          {t("调整范围")}
+</Button>
       </div>
 
       <Tabs defaultValue="rules" className="flex-1">
@@ -567,12 +567,12 @@ export default function InterceptPage() {
         <TabsContent value="rules" className="mt-4 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
-              按优先级（数字越大越先）逐条匹配，首条命中的规则生效
-            </p>
+              {t("按优先级（数字越大越先）逐条匹配，首条命中的规则生效")}
+</p>
             <Button onClick={openNew} size="sm" className="shrink-0">
               <PlusIcon className="h-4 w-4" />
-              新建规则
-            </Button>
+              {t("新建规则")}
+</Button>
           </div>
 
           <Card>
@@ -585,8 +585,8 @@ export default function InterceptPage() {
               <p className="text-sm text-muted-foreground">{t("暂无规则")}</p>
               <Button size="sm" variant="outline" onClick={openNew}>
                 <PlusIcon className="h-4 w-4" />
-                新建第一条规则
-              </Button>
+                {t("新建第一条规则")}
+</Button>
             </div>
           ) : (
             <Table>
@@ -671,8 +671,8 @@ export default function InterceptPage() {
           <SheetHeader className="border-b px-6 py-4">
             <SheetTitle>{editing ? "编辑规则" : "新建规则"}</SheetTitle>
             <SheetDescription className="text-xs">
-              优先级越大越先匹配；首条命中规则生效，后续跳过
-            </SheetDescription>
+              {t("优先级越大越先匹配；首条命中规则生效，后续跳过")}
+</SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
@@ -834,11 +834,11 @@ export default function InterceptPage() {
           <DialogHeader className="shrink-0 border-b px-6 py-4">
             <DialogTitle className="flex items-center gap-2">
               <ListFilterIcon className="h-4 w-4" />
-              拦截范围
-            </DialogTitle>
+              {t("拦截范围")}
+</DialogTitle>
             <DialogDescription className="text-xs">
-              只有启用拦截的工具才会进入规则匹配；其余工具直接放行
-            </DialogDescription>
+              {t("只有启用拦截的工具才会进入规则匹配；其余工具直接放行")}
+</DialogDescription>
           </DialogHeader>
 
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-5">

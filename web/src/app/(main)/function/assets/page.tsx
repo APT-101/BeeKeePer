@@ -415,8 +415,8 @@ export default function AssetsPage() {
                   {companies.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={4} className="py-10 text-center text-sm text-muted-foreground">
-                        还没有企业。点击右上角「新增企业」并填写资产范围，系统会自动认领命中的资产。
-                      </TableCell>
+                        {t("还没有企业。点击右上角「新增企业」并填写资产范围，系统会自动认领命中的资产。")}
+</TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -855,8 +855,8 @@ export default function AssetsPage() {
                     onCheckedChange={(v) => setCompanyDeleteAssets(!!v)}
                   />
                   <span className="text-sm leading-snug">
-                    同时删除该企业下的所有资产
-                    <span className="block text-xs text-muted-foreground">{t("不勾选则保留资产，仅取消归属关系")}</span>
+                    {t("同时删除该企业下的所有资产")}
+<span className="block text-xs text-muted-foreground">{t("不勾选则保留资产，仅取消归属关系")}</span>
                   </span>
                 </label>
               </div>
@@ -1111,8 +1111,8 @@ function CompanyDialog({ onSaved }: { onSaved: () => void }) {
         </div>
         <SheetFooter className="flex-row justify-end gap-2 border-t p-4">
           <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
-            取消
-          </Button>
+            {t("取消")}
+</Button>
           <Button onClick={submit} disabled={busy || !name.trim() || parsedScope.errors.length > 0}>
             {busy ? "保存中…" : "保存"}
           </Button>
@@ -1165,15 +1165,15 @@ function EditScopeDialog({ company, onSaved }: { company: Company; onSaved: () =
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-7">
-          编辑
-        </Button>
+          {t("编辑")}
+</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>编辑资产范围 · {company.name}</DialogTitle>
           <DialogDescription>
-            编辑后将替换全部现有范围。ICP 精确匹配资产，企业关键词仅作为 Agent 提示。
-          </DialogDescription>
+            {t("编辑后将替换全部现有范围。ICP 精确匹配资产，企业关键词仅作为 Agent 提示。")}
+</DialogDescription>
         </DialogHeader>
         <FieldGroup className="py-2">
           <ScopeTextEditor
@@ -1194,8 +1194,8 @@ function EditScopeDialog({ company, onSaved }: { company: Company; onSaved: () =
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
-            取消
-          </Button>
+            {t("取消")}
+</Button>
           <Button onClick={submit} disabled={busy || parsedScope.errors.length > 0}>
             {busy ? "保存中…" : "覆盖保存"}
           </Button>
@@ -1248,8 +1248,8 @@ function AppendScopeDialog({ company, onSaved }: { company: Company; onSaved: ()
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-7">
-          追加
-        </Button>
+          {t("追加")}
+</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -1275,8 +1275,8 @@ function AppendScopeDialog({ company, onSaved }: { company: Company; onSaved: ()
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
-            取消
-          </Button>
+            {t("取消")}
+</Button>
           <Button onClick={submit} disabled={busy || parsedScope.rules.length === 0 || parsedScope.errors.length > 0}>
             {busy ? "保存中…" : "追加"}
           </Button>

@@ -223,10 +223,10 @@ export function DecompileTab({ taskId }: { taskId: string }) {
     >
       <div className="text-muted-foreground flex items-center gap-2 text-xs">
         <BinaryIcon className="size-4" />
-        IDA 无头导出产物；只列本任务的组件，导出后点左侧看函数与代码
-        <Button variant="outline" size="sm" className="ml-auto h-7" disabled={loading} onClick={() => void load()}>
-          刷新
-        </Button>
+        {t("IDA 无头导出产物；只列本任务的组件，导出后点左侧看函数与代码")}
+<Button variant="outline" size="sm" className="ml-auto h-7" disabled={loading} onClick={() => void load()}>
+          {t("刷新")}
+</Button>
       </div>
 
       <div
@@ -286,8 +286,8 @@ export function DecompileTab({ taskId }: { taskId: string }) {
                         className="ml-auto h-6 shrink-0 px-1.5 text-[11px]"
                         onClick={() => void exportComp(c)}
                       >
-                        导出
-                      </Button>
+                        {t("导出")}
+</Button>
                     )}
                   </div>
                 </div>

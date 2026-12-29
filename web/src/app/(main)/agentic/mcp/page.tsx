@@ -240,22 +240,22 @@ export default function MCPPage() {
               variant={form.transport === "stdio" ? "default" : "outline"}
               onClick={() => setF({ transport: "stdio" })}
             >
-              stdio（本地）
-            </Button>
+              {t("stdio（本地）")}
+</Button>
             <Button
               type="button"
               variant={form.transport === "http" ? "default" : "outline"}
               onClick={() => setF({ transport: "http" })}
             >
-              http（远程）
-            </Button>
+              {t("http（远程）")}
+</Button>
             <Button
               type="button"
               variant={form.transport === "sse" ? "default" : "outline"}
               onClick={() => setF({ transport: "sse" })}
             >
-              sse（旧版）
-            </Button>
+              {t("sse（旧版）")}
+</Button>
           </div>
         </div>
         <div className="grid gap-2">
@@ -305,8 +305,8 @@ export default function MCPPage() {
                 checked={form.insecure}
                 onCheckedChange={(v) => setF({ insecure: v === true })}
               />
-              跳过 TLS 证书校验（自签证书）
-            </label>
+              {t("跳过 TLS 证书校验（自签证书）")}
+</label>
           </div>
         )}
         <div className="grid gap-2">
@@ -438,8 +438,8 @@ export default function MCPPage() {
           <SheetHeader>
             <SheetTitle>{editing ? editing.name : "添加 MCP 服务器"}</SheetTitle>
             <SheetDescription>
-              stdio（本地起进程）或 http（远程 Streamable HTTP）
-            </SheetDescription>
+              {t("stdio（本地起进程）或 http（远程 Streamable HTTP）")}
+</SheetDescription>
           </SheetHeader>
 
           {editing ? (
@@ -458,8 +458,8 @@ export default function MCPPage() {
                 {renderForm()}
                 <div className="flex gap-2 pt-2 pb-6">
                   <Button onClick={saveForm} disabled={saving}>
-                    保存
-                  </Button>
+                    {t("保存")}
+</Button>
                 </div>
               </TabsContent>
               <TabsContent value="tools" className="min-h-0 flex-1 overflow-y-auto">
