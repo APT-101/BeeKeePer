@@ -963,7 +963,7 @@ export default function FindingsPage() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-tight">{t("发现")}</h1>
+          <h1 className="text-[20px] font-semibold tracking-tight">{t("漏洞管理")}</h1>
           <p className="mt-1 text-[11.5px] text-muted-foreground">{t("跨任务漏洞汇总")}</p>
         </div>
         <Tabs value={view} onValueChange={(v) => setView(v as FindingView)}>
