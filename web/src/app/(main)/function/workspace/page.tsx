@@ -98,7 +98,7 @@ export default function WorkspacePage() {
 
   const crumbs = React.useMemo(() => {
     const parts = path ? path.split("/") : [];
-    const acc: { name: string; path: string }[] = [{ name: "工作空间", path: "" }];
+    const acc: { name: string; path: string }[] = [{ name: t("工作空间"), path: "" }];
     let cur = "";
     for (const part of parts) {
       cur = cur ? `${cur}/${part}` : part;
@@ -131,7 +131,7 @@ export default function WorkspacePage() {
   };
 
   const del = (e: WorkspaceEntry) => {
-    if (!window.confirm(`确认删除 ${e.dir ? "目录" : "文件"} “${e.name}”？${e.dir ? "（含其下所有内容）" : ""}`)) return;
+    if (!window.confirm(`确认删除 ${e.dir ? t("目录") : t("文件")} “${e.name}”？${e.dir ? t("（含其下所有内容）") : ""}`)) return;
     api
       .workspaceDelete(e.path)
       .then(() => {
@@ -227,7 +227,7 @@ export default function WorkspacePage() {
               {entries.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-muted-foreground py-10 text-center text-sm">
-                    {loading ? "加载中…" : "空目录"}
+                    {loading ? t("加载中…") : t("空目录")}
                   </TableCell>
                 </TableRow>
               )}
@@ -300,7 +300,7 @@ export default function WorkspacePage() {
               {edit.file.binary || edit.file.too_large ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
                   <p className="text-muted-foreground text-sm">
-                    {edit.file.too_large ? "文件过大，不支持在线预览/编辑。" : "二进制文件，不支持在线预览/编辑。"}
+                    {edit.file.too_large ? t("文件过大，不支持在线预览/编辑。") : t("二进制文件，不支持在线预览/编辑。")}
                   </p>
                   <Button variant="outline" onClick={() => api.workspaceDownload(edit.file.path)}>
                     <DownloadIcon /> 下载文件
@@ -317,7 +317,7 @@ export default function WorkspacePage() {
                     />
                   </div>
                   <SheetFooter className="flex-row items-center justify-between border-t p-3">
-                    <span className="text-muted-foreground text-xs">{edit.dirty ? "未保存的修改" : "已同步"}</span>
+                    <span className="text-muted-foreground text-xs">{edit.dirty ? t("未保存的修改") : t("已同步")}</span>
                     <div className="flex gap-2">
                       <Button
                         variant="outline"
@@ -326,7 +326,7 @@ export default function WorkspacePage() {
                         <DownloadIcon /> 下载
                       </Button>
                       <Button onClick={saveFile} disabled={!edit.dirty || edit.saving}>
-                        <SaveIcon /> {edit.saving ? "保存中…" : "保存"}
+                        <SaveIcon /> {edit.saving ? t("保存中…") : t("保存")}
                       </Button>
                     </div>
                   </SheetFooter>

@@ -218,7 +218,7 @@ export default function TrafficPage() {
         if (alive) setDetail(d);
       })
       .catch(() => {
-        if (alive) setDetail({ req: "（无法加载报文）", resp: "" });
+        if (alive) setDetail({ req: t("（无法加载报文）"), resp: "" });
       })
       .finally(() => {
         if (alive) setDetailLoading(false);
@@ -251,7 +251,7 @@ export default function TrafficPage() {
             )}
           >
             <RadioTowerIcon className="size-3.5" />
-            {traffic?.enabled ? "录制中" : "已停用"}
+            {traffic?.enabled ? t("录制中") : t("已停用")}
           </span>
           {traffic?.proxy && <span className="font-mono text-xs text-muted-foreground">{traffic.proxy}</span>}
           <span className="text-xs text-muted-foreground">
@@ -266,7 +266,7 @@ export default function TrafficPage() {
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-8">
               <ListChecksIcon className="size-3.5" />
-              {selectedHosts.length > 0 ? `选择目标（${selectedHosts.length}）` : "选择目标…"}
+              {selectedHosts.length > 0 ? `选择目标（${selectedHosts.length}）` : t("选择目标…")}
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -286,14 +286,14 @@ export default function TrafficPage() {
                         onClick={() => setHostCountSortDirection((current) => (current === "desc" ? "asc" : "desc"))}
                         aria-label={
                           hostCountSortDirection === "desc"
-                            ? "数据包数量当前倒序，点击切换为正序"
-                            : "数据包数量当前正序，点击切换为倒序"
+                            ? t("数据包数量当前倒序，点击切换为正序")
+                            : t("数据包数量当前正序，点击切换为倒序")
                         }
                       >
                         {hostCountSortDirection === "desc" ? <ArrowDownWideNarrowIcon /> : <ArrowUpNarrowWideIcon />}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>按数据包数量{hostCountSortDirection === "desc" ? "倒序" : "正序"}</TooltipContent>
+                    <TooltipContent>按数据包数量{hostCountSortDirection === "desc" ? t("倒序") : t("正序")}</TooltipContent>
                   </Tooltip>
                 )}
                 {hosts.length > 0 && (
@@ -303,7 +303,7 @@ export default function TrafficPage() {
                     className="h-6 px-2 text-xs"
                     onClick={() => setSelectedHosts(allSelected ? [] : hosts.map((h) => h.host))}
                   >
-                    {allSelected ? "取消全选" : "全选"}
+                    {allSelected ? t("取消全选") : t("全选")}
                   </Button>
                 )}
               </div>
@@ -357,7 +357,7 @@ export default function TrafficPage() {
           size="sm"
           className="h-8"
           disabled={!hostQ || deleting}
-          title={hostQ ? undefined : "先在左侧选择目标或输入 host"}
+          title={hostQ ? undefined : t("先在左侧选择目标或输入 host")}
           onClick={() => setDeleteMode("filter")}
         >
           <Trash2Icon className="size-3.5" />
@@ -511,7 +511,7 @@ export default function TrafficPage() {
                 {exchanges.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={8} className="py-12 text-center text-sm text-muted-foreground">
-                      {traffic === null ? "加载中…" : "没有匹配的流量。"}
+                      {traffic === null ? t("加载中…") : t("没有匹配的流量。")}
                     </TableCell>
                   </TableRow>
                 )}
@@ -585,7 +585,7 @@ export default function TrafficPage() {
             <AlertDialogTitle>
               {deleteMode === "selected"
                 ? `删除选中的 ${selectedHosts.length} 个目标的全部流量？`
-                : "删除该目标的全部流量？"}
+                : t("删除该目标的全部流量？")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {deleteMode === "selected" ? (
@@ -615,7 +615,7 @@ export default function TrafficPage() {
               disabled={deleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleting ? "删除中…" : "确认删除"}
+              {deleting ? t("删除中…") : t("确认删除")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

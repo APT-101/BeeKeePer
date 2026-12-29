@@ -132,7 +132,7 @@ function groupByAgent(conversations: Conversation[], agentByKey: Map<string, Age
   return [...groups.values()];
 }
 
-// LiveBadge is the small pulsing "实时" chip reused from the task's main-agent
+// LiveBadge is the small pulsing t("实时") chip reused from the task's main-agent
 // console — shown while a turn is streaming.
 function LiveBadge() {
   return (
@@ -325,7 +325,7 @@ function LLMProfileRow({
               selected == null && "bg-accent",
             )}
           >
-            <span className="text-sm">默认{activeDefault ? `（${activeDefault.name}）` : ""}</span>
+            <span className="text-smt(">默认{activeDefault ? `（${activeDefault.name}）` : ")"}</span>
             {activeDefault && (
               <span className="text-muted-foreground text-[11px]">
                 {activeDefault.format} · {activeDefault.model}
@@ -393,7 +393,7 @@ function DraftChat({
       await api.sendConversationMessage(c.id, msg);
       onStarted(c);
     } catch (e) {
-      toast.error("发送失败：" + (e as Error).message);
+      toast.error(t("发送失败：") + (e as Error).message);
       setSending(false);
     }
   }
@@ -411,7 +411,7 @@ function DraftChat({
       const r = await api.chatUpload("session", `conv-${c.id}`, Array.from(files));
       onStarted(c, { input, attachments: r.attachments });
     } catch (e) {
-      toast.error("上传失败：" + (e as Error).message);
+      toast.error(t("上传失败：") + (e as Error).message);
       setUploading(false);
     }
   }
@@ -448,7 +448,7 @@ function DraftChat({
         <div className="bg-primary/10 flex size-12 items-center justify-center rounded-full">
           <Bot className="text-primary size-6" />
         </div>
-        <div className="text-sm font-medium">开始和「{agent?.name ?? "Agent"}」对话</div>
+        <div className="text-sm font-mediumt(">开始和「{agent?.name ?? ")Agent"}」对话</div>
         {agent?.description && <p className="text-muted-foreground max-w-md text-xs">{agent.description}</p>}
       </div>
 
@@ -516,7 +516,7 @@ function ChatView({
       await api.updateConversationProfile(conv.id, id);
       onConvUpdated();
     } catch (e) {
-      toast.error("切换 LLM 失败：" + (e as Error).message);
+      toast.error(t("切换 LLM 失败：") + (e as Error).message);
     }
   }
 
@@ -714,7 +714,7 @@ function ChatView({
       const r = await api.chatUpload("session", `conv-${conv.id}`, Array.from(files));
       setAttachments((prev) => [...prev, ...r.attachments]);
     } catch (e) {
-      toast.error("上传失败：" + (e as Error).message);
+      toast.error(t("上传失败：") + (e as Error).message);
     } finally {
       setUploading(false);
     }
@@ -734,7 +734,7 @@ function ChatView({
       // fetch avoids racing a separate post-send request against the poller.
       setRunning(true);
     } catch (e) {
-      toast.error("发送失败：" + (e as Error).message);
+      toast.error(t("发送失败：") + (e as Error).message);
       setInput(msg); // restore so the user doesn't lose their text
       setAttachments(atts); // and their attachments
     } finally {
@@ -751,7 +751,7 @@ function ChatView({
     try {
       await api.stopConversation(conv.id);
     } catch (e) {
-      toast.error("停止失败：" + (e as Error).message);
+      toast.error(t("停止失败：") + (e as Error).message);
     } finally {
       setStopping(false);
     }
@@ -814,7 +814,7 @@ function ChatView({
         onSend={send}
         disabled={running}
         allowBtw
-        placeholder={running ? "Agent 正在回复，可输入 /btw 提问…" : "输入消息，Enter 发送，Shift+Enter 换行"}
+        placeholder={running ? t("Agent 正在回复，可输入 /btw 提问…") : t("输入消息，Enter 发送，Shift+Enter 换行")}
         running={running}
         onStop={stop}
         stopDisabled={stopping}
@@ -895,7 +895,7 @@ const ConversationItem = React.memo(function ConversationItem({
         <Checkbox
           checked={selectedForDelete}
           onCheckedChange={(checked) => onSelectedForDeleteChange(conv.id, checked === true)}
-          aria-label={`选择对话「${conv.title || "新对话"}」`}
+          aria-label={`选择对话「${conv.title || t("新对话")}」`}
           className="ml-1 shrink-0"
         />
       )}
@@ -927,7 +927,7 @@ const ConversationItem = React.memo(function ConversationItem({
         >
           <div className="flex min-w-0 items-center gap-1.5">
             {pinned && <PinIcon className="text-primary size-3 shrink-0" aria-label={t("已置顶")} />}
-            <div className="truncate text-sm">{conv.title || "新对话"}</div>
+            <div className="truncate text-sm">{conv.title || t("新对话")}</div>
             {conv.running ? (
               <Badge variant="secondary" className="shrink-0 gap-1" title={t("Agent 正在运行")}>
                 <Spinner className="size-3" aria-hidden="true" />
@@ -961,7 +961,7 @@ const ConversationItem = React.memo(function ConversationItem({
             variant="ghost"
             size="icon-sm"
             className="text-muted-foreground shrink-0"
-            aria-label={`管理对话「${conv.title || "新对话"}」`}
+            aria-label={`管理对话「${conv.title || t("新对话")}」`}
           >
             <MoreHorizontalIcon />
           </Button>
@@ -974,7 +974,7 @@ const ConversationItem = React.memo(function ConversationItem({
 </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => onTogglePinned(conv)}>
               {pinned ? <PinOffIcon /> : <PinIcon />}
-              {pinned ? "取消置顶" : "置顶"}
+              {pinned ? t("取消置顶") : t("置顶")}
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
@@ -989,7 +989,7 @@ const ConversationItem = React.memo(function ConversationItem({
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除对话「{conv.title || "新对话"}」？</AlertDialogTitle>
+            <AlertDialogTitle>删除对话「{conv.title || t("新对话")}」？</AlertDialogTitle>
             <AlertDialogDescription>{t("此操作不可撤销。")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1062,7 +1062,7 @@ export default function ChatPage() {
   const [renameText, setRenameText] = React.useState("");
   const [selectedConversationIds, setSelectedConversationIds] = React.useState<Set<number>>(() => new Set());
   // selectionMode gates the multi-select UI: off by default (clean list, no
-  // checkboxes); the header "多选" button turns it on, "完成" turns it off and
+  // checkboxes); the header t("多选") button turns it on, t("完成") turns it off and
   // clears the selection.
   const [selectionMode, setSelectionMode] = React.useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
@@ -1263,7 +1263,7 @@ export default function ChatPage() {
         });
         void reloadConvs();
       } catch (e) {
-        toast.error("删除失败：" + (e as Error).message);
+        toast.error(t("删除失败：") + (e as Error).message);
       }
     },
     [reloadConvs],
@@ -1280,7 +1280,7 @@ export default function ChatPage() {
         const result = await api.deleteConversations(ids.slice(offset, offset + 100));
         for (const item of result.items) {
           if (item.ok) deleted.add(item.id);
-          else failed.push({ id: item.id, error: item.error ?? "对话不存在" });
+          else failed.push({ id: item.id, error: item.error ?? t("对话不存在") });
         }
       }
       if (deleted.has(selectedId ?? -1)) selectConversation(null);
@@ -1295,7 +1295,7 @@ export default function ChatPage() {
           .slice(0, 3)
           .map((item) => `#${item.id}（${item.error}）`)
           .join("；");
-        toast.error(`${failed.length} 个对话删除失败：${details}${failed.length > 3 ? " 等" : ""}`);
+        toast.error(`${failed.length} 个对话删除失败：${details}${failed.length > 3 ? t(" 等") : ""}`);
       }
       setBulkDeleteOpen(false);
       // Fully successful → return to the clean list; keep selection mode on if
@@ -1317,7 +1317,7 @@ export default function ChatPage() {
         await api.pinConversation(conversation.id, !pinned);
         void reloadConvs();
       } catch (e) {
-        toast.error(`${pinned ? "取消置顶" : "置顶"}失败：${(e as Error).message}`);
+        toast.error(`${pinned ? t("取消置顶") : t("置顶")}失败：${(e as Error).message}`);
       }
     },
     [reloadConvs],
@@ -1336,7 +1336,7 @@ export default function ChatPage() {
         await api.renameConversation(id, title);
         void reloadConvs();
       } catch (e) {
-        toast.error("重命名失败：" + (e as Error).message);
+        toast.error(t("重命名失败：") + (e as Error).message);
       }
     },
     [reloadConvs],
@@ -1428,7 +1428,7 @@ export default function ChatPage() {
             <div className="flex min-w-0 flex-col gap-0.5 p-2">
               {filteredConversations.length === 0 && (
                 <p className="text-muted-foreground px-2 py-6 text-center text-xs">
-                  {agentFilter === null ? "暂无对话" : "该 Agent 暂无对话"}
+                  {agentFilter === null ? t("暂无对话") : t("该 Agent 暂无对话")}
                 </p>
               )}
               {pinnedConversations.map((c) => (
@@ -1515,7 +1515,7 @@ export default function ChatPage() {
             />
           ) : sourceRequested ? (
             <div role="status" className="p-6 text-sm text-muted-foreground">
-              {convsLoaded ? "对话已被删除" : "正在加载对应对话…"}
+              {convsLoaded ? t("对话已被删除") : t("正在加载对应对话…")}
             </div>
           ) : (
             <DraftChat
@@ -1557,7 +1557,7 @@ export default function ChatPage() {
               }}
             >
               {bulkDeleting && <Loader2Icon data-icon="inline-start" className="animate-spin" />}
-              {bulkDeleting ? "删除中" : "确认删除"}
+              {bulkDeleting ? t("删除中") : t("确认删除")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

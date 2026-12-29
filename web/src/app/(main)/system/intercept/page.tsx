@@ -64,20 +64,20 @@ function sdkTool(key: string, description: string): Tool {
 }
 
 const SDK_EXEC: Tool[] = [
-  sdkTool("Bash",        "在 shell 中执行命令"),
-  sdkTool("WebFetch",    "发起 HTTP/HTTPS 请求（含代理支持）"),
-  sdkTool("web_search",  "网络搜索"),
-  sdkTool("shell_open",  "开启持久 PTY 交互会话"),
-  sdkTool("shell_send",  "向交互会话发送输入"),
-  sdkTool("shell_read",  "读取交互会话输出"),
-  sdkTool("shell_close", "关闭交互会话"),
-  sdkTool("shell_list",  "列出所有交互会话"),
+  sdkTool("Bash",        t("在 shell 中执行命令")),
+  sdkTool("WebFetch",    t("发起 HTTP/HTTPS 请求（含代理支持）")),
+  sdkTool("web_search",  t("网络搜索")),
+  sdkTool("shell_open",  t("开启持久 PTY 交互会话")),
+  sdkTool("shell_send",  t("向交互会话发送输入")),
+  sdkTool("shell_read",  t("读取交互会话输出")),
+  sdkTool("shell_close", t("关闭交互会话")),
+  sdkTool("shell_list",  t("列出所有交互会话")),
 ];
 
 const SDK_WRITE: Tool[] = [
-  sdkTool("Write",     "写入文件"),
-  sdkTool("Edit",      "编辑文件（精确替换）"),
-  sdkTool("MultiEdit", "批量编辑文件"),
+  sdkTool("Write",     t("写入文件")),
+  sdkTool("Edit",      t("编辑文件（精确替换）")),
+  sdkTool("MultiEdit", t("批量编辑文件")),
 ];
 
 const SDK_KEYS = new Set([...SDK_EXEC, ...SDK_WRITE].map((t) => t.key));
@@ -90,10 +90,10 @@ function groupTools(dbTools: Tool[]) {
     else          custom.push(t);
   }
   return [
-    { label: "执行类",      tools: SDK_EXEC },
-    { label: "写入/编辑类", tools: SDK_WRITE },
-    { label: "系统工具",    tools: sys },
-    { label: "自定义工具",  tools: custom },
+    { label: t("执行类"),      tools: SDK_EXEC },
+    { label: t("写入/编辑类"), tools: SDK_WRITE },
+    { label: t("系统工具"),    tools: sys },
+    { label: t("自定义工具"),  tools: custom },
   ].filter((g) => g.tools.length > 0);
 }
 
@@ -173,7 +173,7 @@ function JudgeCard() {
       setCfg(j);
       setProfiles(ps);
     } catch (e) {
-      toast.error("加载模型兜底配置失败: " + (e as Error).message);
+      toast.error(t("加载模型兜底配置失败: ") + (e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -194,7 +194,7 @@ function JudgeCard() {
       toast.success(t("模型兜底配置已保存"));
       await load(); // 回读:提示词若清空则回填内置模板
     } catch (e) {
-      toast.error("保存失败: " + (e as Error).message);
+      toast.error(t("保存失败: ") + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -209,7 +209,7 @@ function JudgeCard() {
       setCfg(j);
       toast.success(t("已恢复内置默认模板"));
     } catch (e) {
-      toast.error("恢复失败: " + (e as Error).message);
+      toast.error(t("恢复失败: ") + (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -233,7 +233,7 @@ function JudgeCard() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="text-xs text-muted-foreground">{cfg.enabled ? "已启用" : "未启用"}</span>
+          <span className="text-xs text-muted-foreground">{cfg.enabled ? t("已启用") : t("未启用")}</span>
           <Switch checked={cfg.enabled} disabled={loading} onCheckedChange={(v) => patch({ enabled: v })} />
         </div>
       </div>
@@ -336,7 +336,7 @@ function JudgeCard() {
 
       <div className="flex justify-end">
         <Button size="sm" onClick={save} disabled={saving || loading}>
-          {saving ? "保存中…" : "保存配置"}
+          {saving ? t("保存中…") : t("保存配置")}
         </Button>
       </div>
     </div>
@@ -476,7 +476,7 @@ export default function InterceptPage() {
       setAllTools(tools);
       setEnabledTools(new Set(cfg.enabled_tools));
     } catch (e) {
-      toast.error("加载失败: " + (e as Error).message);
+      toast.error(t("加载失败: ") + (e as Error).message);
     } finally {
       setScopeLoading(false);
     }
@@ -498,7 +498,7 @@ export default function InterceptPage() {
       setScopeTools([...enabledTools]);
       setScopeOpen(false);
     } catch (e) {
-      toast.error("保存失败: " + (e as Error).message);
+      toast.error(t("保存失败: ") + (e as Error).message);
     } finally {
       setScopeSaving(false);
     }
@@ -611,12 +611,12 @@ export default function InterceptPage() {
                     <TableCell className="font-medium text-sm">{rule.name}</TableCell>
                     <TableCell>
                       <span className="text-xs text-muted-foreground">
-                        {rule.match_target === "tool_name" ? "工具名" : "输入内容"}
+                        {rule.match_target === "tool_name" ? t("工具名") : t("输入内容")}
                       </span>
                     </TableCell>
                     <TableCell>
                       <span className="text-xs text-muted-foreground">
-                        {rule.match_type === "regex" ? "正则" : "字符串"}
+                        {rule.match_type === "regex" ? t("正则") : t("字符串")}
                       </span>
                     </TableCell>
                     <TableCell className="max-w-[220px]">
@@ -669,7 +669,7 @@ export default function InterceptPage() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right" className="flex flex-col gap-0 p-0 sm:max-w-md">
           <SheetHeader className="border-b px-6 py-4">
-            <SheetTitle>{editing ? "编辑规则" : "新建规则"}</SheetTitle>
+            <SheetTitle>{editing ? t("编辑规则") : t("新建规则")}</SheetTitle>
             <SheetDescription className="text-xs">
               {t("优先级越大越先匹配；首条命中规则生效，后续跳过")}
 </SheetDescription>
@@ -752,9 +752,9 @@ export default function InterceptPage() {
             </Field>
 
             {form.action !== "allow" && (
-              <Field label={form.action === "deny" ? "拒绝消息（返回给模型）" : "审批说明（可选）"}>
+              <Field label={form.action === "deny" ? t("拒绝消息（返回给模型）") : t("审批说明（可选）")}>
                 <Textarea
-                  placeholder={form.action === "deny" ? "操作被安全策略阻止" : ""}
+                  placeholder={form.action === "deny" ? t("操作被安全策略阻止") : ""}
                   value={form.message}
                   onChange={(e) => set({ message: e.target.value })}
                   rows={2}
@@ -822,7 +822,7 @@ export default function InterceptPage() {
           <SheetFooter className="border-t px-6 py-4 flex-row justify-end gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>{t("取消")}</Button>
             <Button onClick={handleSave} disabled={saving || !!regexErr}>
-              {saving ? "保存中…" : "保存"}
+              {saving ? t("保存中…") : t("保存")}
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -881,7 +881,7 @@ export default function InterceptPage() {
           <div className="shrink-0 border-t px-6 py-3 flex justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => setScopeOpen(false)}>{t("取消")}</Button>
             <Button size="sm" onClick={saveScope} disabled={scopeSaving || scopeLoading}>
-              {scopeSaving ? "保存中…" : "保存"}
+              {scopeSaving ? t("保存中…") : t("保存")}
             </Button>
           </div>
         </DialogContent>

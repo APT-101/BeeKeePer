@@ -279,15 +279,15 @@ export default function CommandsPage() {
           <DialogHeader>
             <DialogTitle>{t("工具调用统计")}</DialogTitle>
             <DialogDescription>
-              {taskFilter || queryQ ? "当前筛选条件下的全部记录" : "全部工具执行记录"}
+              {taskFilter || queryQ ? t("当前筛选条件下的全部记录") : t("全部工具执行记录")}
               {stats.length > 0 && (
                 <>
                   {" · "}
-                  <span className="tabular-nums">{stats.length}</span> 个工具 ·{" "}
+                  <span className="tabular-numst(">{stats.length}</span> 个工具 ·{") "}
                   <span className="tabular-nums">{statsTotal}</span> 次调用
                   {statsErrors > 0 && (
                     <>
-                      {" · 失败 "}
+                      {t(" · 失败 ")}
                       <span className="tabular-nums text-red-600 dark:text-red-400">{statsErrors}</span>
                     </>
                   )}
@@ -379,7 +379,7 @@ export default function CommandsPage() {
                         selected.is_error && "text-red-600 dark:text-red-400",
                       )}
                     >
-                      {selected.output || "（空）"}
+                      {selected.output || t("（空）")}
                     </pre>
                   </div>
                 </div>
