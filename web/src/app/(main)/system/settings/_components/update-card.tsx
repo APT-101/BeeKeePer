@@ -136,9 +136,9 @@ export function UpdateCard() {
     const from = info.current;
     const ok = window.confirm(
       `确定更新到 ${info.latest}？\n\n` +
-        t("更新会重启程序，正在运行的任务会被中断。\\n") +
+        t("更新会重启程序，正在运行的任务会被中断。\n") +
         (info.mode === "docker"
-          ? t("\\n注意：容器内更新只替换程序本身，不会更新镜像里的 playwright / nmap 等工具链；") +
+          ? t("\n注意：容器内更新只替换程序本身，不会更新镜像里的 playwright / nmap 等工具链；") +
             t("若新版本依赖新工具，请改用 docker compose pull。")
           : ""),
     );
@@ -159,7 +159,7 @@ export function UpdateCard() {
     if (!info) return;
     if (
       !window.confirm(
-        t("回滚到上一版本？\\n\\n程序会重启，正在运行的任务会被中断。\\n注意：数据库结构不会回退，旧版本可能无法识别新版写入的数据。"),
+        t("回滚到上一版本？\n\n程序会重启，正在运行的任务会被中断。\n注意：数据库结构不会回退，旧版本可能无法识别新版写入的数据。"),
       )
     )
       return;

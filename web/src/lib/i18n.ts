@@ -1669,4 +1669,7 @@ const EN_DICT: Record<string, string> = {
   "已配置（Key ": "Configured (Key ",
   "（需填写 Brave API Key）、": "(requires Brave API Key), ",
   "，可带": ", may carry",
+  "更新会重启程序，正在运行的任务会被中断。\n": "Updating restarts the program and interrupts running tasks.\n",
+  "\n注意：容器内更新只替换程序本身，不会更新镜像里的 playwright / nmap 等工具链；": "\nNote: in-container updates replace only the program itself, not playwright / nmap toolchains in the image;",
+  "回滚到上一版本？\n\n程序会重启，正在运行的任务会被中断。\n注意：数据库结构不会回退，旧版本可能无法识别新版写入的数据。": "Roll back to the previous version?\n\nThe program will restart and running tasks will be interrupted.\nNote: the database schema will not be reverted; the old version may not read data written by the new one.",
 };
