@@ -72,8 +72,19 @@ export function V8Shell({ children }: { children: ReactNode }) {
   const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath || "/";
   const full = isFullBleed(pathname);
   const group = GROUP_RIBBONS.find((g) => g.match(pathname));
-  // 弱点/发现模块暗色下走 Horizon3 皮肤 B（深海蓝）
-  const skinB = pathname === "/function/findings" || pathname.startsWith("/function/findings/");
+  // 模块皮肤按主导航顺序红/青交替（Skin A 酒红 ↔ Skin B 深海蓝）：
+  // 总览(红) → 评估任务(青) → 资产管理(红) → 漏洞管理(青) → 报告管理(红)
+  // → 会话管理(青) → AI 原生(红) → 系统(青)，保持整条主导航红/青交替。
+  // 同一模块的子页面继承模块颜色，避免只有“漏洞管理”一个模块是青色而像 bug。
+  const starts = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  const skinB =
+    starts("/function/tasks") ||
+    starts("/system/intercept/approvals") ||
+    starts("/function/findings") ||
+    ["/chat", "/function/commands", "/function/traffic", "/function/llm-records", "/function/workspace"].some(
+      (base) => starts(base),
+    ) ||
+    starts("/system");
   return (
     <div className={cn("flex min-h-svh flex-col bg-background text-foreground", skinB && "hz-skin-b")}>
       <TopNav />
