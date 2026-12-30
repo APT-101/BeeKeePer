@@ -160,7 +160,8 @@ interface SLink {
   th: number;
 }
 
-const H = 420;
+const H = 296;
+const NODE_H = 32;
 const PAD_Y = 6;
 const GAP = 10;
 
@@ -170,13 +171,16 @@ function buildLayout(
   w: number,
 ) {
   const total = nodes.reduce((s, n) => s + n.value, 0) || 1;
-  // Equal node heights per column, stretched to fill the chart height (NodeZero
-  // style): counts live in labels/values, ribbons carry proportional flow width.
-  const uniform = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
+  // Fixed modest node height for every node; each column distributes its nodes
+  // evenly to span the full chart height (sparse columns get wider gaps, not
+  // giant slabs). H is sized to the tallest column, so the card has no dead space.
+  const fit = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
+  const uniform = Math.min(NODE_H, fit);
+  const spacing = nodes.length > 1 ? (H - PAD_Y * 2 - nodes.length * uniform) / (nodes.length - 1) : 0;
   let y = PAD_Y;
   const out: SNode[] = nodes.map((n) => {
     const node: SNode = { ...n, y, h: uniform, x, w };
-    y += uniform + GAP;
+    y += uniform + spacing;
     return node;
   });
   return { nodes: out, total };
