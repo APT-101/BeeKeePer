@@ -301,10 +301,10 @@ function Sankey({
       {model.c1.nodes.map((n) => (
         <g key={`t-${n.key}`}>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff">
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
             {n.label.length > 8 ? `${n.label.slice(0, 7)}…` : n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={600}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
@@ -329,10 +329,10 @@ function Sankey({
             strokeOpacity={0.55}
             strokeWidth={1.5}
           />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff">
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
             {n.label.length > 9 ? `${n.label.slice(0, 8)}…` : n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={600}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
@@ -340,10 +340,10 @@ function Sankey({
       {model.c3.nodes.map((n) => (
         <g key={`s-${n.key}`}>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff">
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
             {n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={600}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
