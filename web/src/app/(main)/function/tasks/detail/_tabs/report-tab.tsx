@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 import Link from "next/link";
 
 import { DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
@@ -255,11 +256,13 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
       setCompanies(Array.isArray(arr) ? arr : []);
     }).catch(() => {});
   }, []);
+  const [docxListLoading, setDocxListLoading] = React.useState(true);
   const loadDocxList = React.useCallback(() => {
+    setDocxListLoading(true);
     api.reportDocxList(Number(taskId), 50).then((r) => {
       const arr = Array.isArray(r) ? r : (r.reports ?? []);
       setDocxReports(arr);
-    }).catch(() => setDocxReports([]));
+    }).catch(() => setDocxReports([])).finally(() => setDocxListLoading(false));
   }, [taskId]);
   React.useEffect(() => {
     loadDocxList();
@@ -667,6 +670,12 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           </div>
         </div>
           </>
+        )}
+        {docxListLoading && docxReports.length === 0 && (
+          <LoadingBlock label={t("加载中…")} />
+        )}
+        {!docxListLoading && docxReports.length === 0 && (
+          <SimpleEmpty title={t("当前任务还没有历史报告。")} className="py-6" />
         )}
         {docxReports.length > 0 && (
           <div className="grid min-w-0 gap-1">

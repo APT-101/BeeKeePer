@@ -2183,4 +2183,5 @@ const EN_DICT: Record<string, string> = {
   "加载更早的 Worker": "Load earlier Workers",
   "缓存读取": "cache read",
   "缓存写入": "cache write",
+  "当前任务还没有历史报告。": "No report history for this task yet.",
 };

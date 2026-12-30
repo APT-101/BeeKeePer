@@ -367,7 +367,7 @@ function SessionItem({
   return (
     <div
       className={cn(
-        "group/session flex w-full items-center rounded-md transition-colors",
+        "group/session flex w-full items-center rounded-[8px] transition-colors",
         active ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
       )}
     >
