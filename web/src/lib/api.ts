@@ -4,6 +4,7 @@
 // are passed through and formatted at the call site.
 
 import { MOCK } from "@/lib/mock/enabled";
+import { getLang } from "@/lib/i18n";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
   ActiveFindingRetest,
@@ -119,6 +120,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     headers: {
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Accept-Language": getLang() === "en" ? "en" : "zh",
       ...(init?.headers as Record<string, string> | undefined),
     },
   });

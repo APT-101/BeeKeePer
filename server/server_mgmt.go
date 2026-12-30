@@ -238,6 +238,10 @@ func (s *Server) pgListAgents(w http.ResponseWriter, r *http.Request) {
 			dtos[i].ToolCount = tools[ags[i].Key]
 		}
 	}
+	for i := range dtos {
+		dtos[i].Name = localizeSeedText(r, dtos[i].Name)
+		dtos[i].Description = localizeSeedText(r, dtos[i].Description)
+	}
 	writeJSON(w, 200, map[string]any{"agents": dtos})
 }
 
@@ -471,6 +475,8 @@ func (s *Server) pgGetAgent(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	a.Name = localizeSeedText(r, a.Name)
+	a.Description = localizeSeedText(r, a.Description)
 	cur, _ := pg.CurrentPrompt(a.ID)
 	vars, _ := pg.PromptVars(a.ID)
 	vars = withGlobalVars(vars)
@@ -766,6 +772,9 @@ func (s *Server) pgListTools(w http.ResponseWriter, r *http.Request) {
 		for _, tool := range ts {
 			tool.Calls = counts[tool.Key]
 		}
+	}
+	for _, tool := range ts {
+		tool.Description = localizeSeedText(r, tool.Description)
 	}
 	writeJSON(w, 200, map[string]any{"tools": ts})
 }

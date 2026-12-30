@@ -106,6 +106,9 @@ func (s *Server) interceptListRules(w http.ResponseWriter, r *http.Request) {
 	if rules == nil {
 		rules = []db.InterceptRule{}
 	}
+	for i := range rules {
+		rules[i].Name = localizeSeedText(r, rules[i].Name)
+	}
 	writeJSON(w, 200, map[string]any{"rules": rules})
 }
 
