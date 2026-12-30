@@ -815,6 +815,7 @@ type FindingFlow struct {
 	Severity  string `json:"severity"`
 	AssetID   int64  `json:"asset_id"`
 	Asset     string `json:"asset"`
+	CWE       string `json:"cwe"`
 	Count     int    `json:"count"`
 }
 
