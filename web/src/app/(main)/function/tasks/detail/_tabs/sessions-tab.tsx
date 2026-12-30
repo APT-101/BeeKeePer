@@ -374,40 +374,49 @@ function SessionItem({
       <button
         type="button"
         onClick={onClick}
-        className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5 text-left text-sm"
+        className="flex min-w-0 flex-1 flex-col gap-1 px-2 py-1.5 text-left"
       >
-        {icon ?? <span className="size-3.5 shrink-0" />}
-        {s.intent_id && (
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
-            #{s.intent_id}
+        <span className="flex w-full items-center gap-1.5">
+          {icon ?? <span className="size-3.5 shrink-0" />}
+          <span
+            className={cn(
+              "min-w-0 flex-1 truncate text-[13px] font-medium",
+              deleted && "text-muted-foreground line-through",
+            )}
+          >
+            {displayTitle}
           </span>
-        )}
-        {s.inherited && s.source_task_id && (
-          <Badge variant="outline" className="shrink-0">
-            来源 #{s.source_task_id}
-          </Badge>
-        )}
-        <span
-          className={cn("min-w-0 flex-1 truncate text-sm font-medium", deleted && "text-muted-foreground line-through")}
-        >
-          {displayTitle}
+          {!active && unread ? (
+            <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-blue-500/15 px-1 text-[10px] font-medium tabular-nums text-blue-600 dark:text-blue-400">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          ) : null}
+          {s.live && (
+            <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
+              <span className="size-1 animate-pulse rounded-full bg-blue-500" />
+              {t("实时")}
+            </span>
+          )}
         </span>
-        {deleted && (
-          <Badge variant="outline" className="shrink-0 border-destructive/40 text-destructive">
-            {t("已删除")}
-</Badge>
-        )}
-        {hasPending && <ShieldAlertIcon className="size-3.5 shrink-0 text-amber-500" />}
-        {!active && unread ? (
-          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-blue-500/15 px-1 text-[10px] font-medium tabular-nums text-blue-600 dark:text-blue-400">
-            {unread > 99 ? "99+" : unread}
+        {(s.intent_id || (s.inherited && s.source_task_id) || deleted || hasPending) && (
+          <span className="flex w-full items-center gap-1.5 pl-5 text-[11px] text-muted-foreground">
+            {s.intent_id && (
+              <span className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[10px] tabular-nums">
+                #{s.intent_id}
+              </span>
+            )}
+            {s.inherited && s.source_task_id && (
+              <Badge variant="outline" className="shrink-0">
+                {t("来源")} #{s.source_task_id}
+              </Badge>
+            )}
+            {deleted && (
+              <Badge variant="outline" className="shrink-0 border-destructive/40 text-destructive">
+                {t("已删除")}
+              </Badge>
+            )}
+            {hasPending && <ShieldAlertIcon className="size-3.5 shrink-0 text-amber-500" />}
           </span>
-        ) : null}
-        {s.live && (
-          <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
-            <span className="size-1 animate-pulse rounded-full bg-blue-500" />
-            {t("实时")}
-</span>
         )}
       </button>
       {cancellable && (
