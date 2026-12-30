@@ -2187,7 +2187,7 @@ const EN_DICT: Record<string, string> = {
   "(探索链路图)探索态势蒸馏摘要：资产计数、无接口的站点、frontier、发现、hints(人类/主 agent 的战略提示，生成意图时须纳入)。规划时先调它。": "(Exploration graph) distilled exploration situation summary: asset counts, sites without endpoints, frontier, findings, hints (strategic hints from human/main agent, must be included when generating intents). Call it first when planning.",
   "列出指定任务里跑过哪些 work(意图) + 各自步数，用于发现哪些 work 值得翻看(再用 get_task_worker_trace)。": "List which work (intents) have run in a task + step counts, to find work worth inspecting (then use get_task_worker_trace).",
   "对反连设备全屏截图（PNG）。产物由网关聚合落 tasks/<id>/mobile/，返回 file_path——作为 finding 证据或人工核查。": "Take a full-screen screenshot (PNG) of the connected device. Output aggregated by the gateway into tasks/<id>/mobile/, returns file_path — as finding evidence or manual review.",
-  "任务、资产、CWE、严重度 Top 5": "Top 5 Tasks, Assets, CWEs, and Severity",
+  "任务、资产、CWE、严重度": "Tasks, Assets, CWEs, and Severity",
   "未关联资产": "Unassigned asset",
   "查看 CWE 定义": "View CWE definition",
   "按发现数排列；灰色节点为未归类项": "Ordered by finding count; gray nodes are unclassified",

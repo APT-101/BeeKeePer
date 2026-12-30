@@ -169,13 +169,14 @@ function buildLayout(
   nodes: { key: string; label: string; value: number; fill: string; selectable?: boolean }[],
   x: number,
   w: number,
+  nodeH: number = NODE_H,
 ) {
   const total = nodes.reduce((s, n) => s + n.value, 0) || 1;
   // Fixed modest node height for every node; each column distributes its nodes
   // evenly to span the full chart height (sparse columns get wider gaps, not
   // giant slabs). H is sized to the tallest column, so the card has no dead space.
   const fit = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
-  const uniform = Math.min(NODE_H, fit);
+  const uniform = Math.min(nodeH, fit);
   const spacing = nodes.length > 1 ? (H - PAD_Y * 2 - nodes.length * uniform) / (nodes.length - 1) : 0;
   let y = PAD_Y;
   const out: SNode[] = nodes.map((n) => {
@@ -231,15 +232,16 @@ function Sankey({
       rawAsset.set(asset, (rawAsset.get(asset) ?? 0) + f.count);
       rawCwe.set(cwe, (rawCwe.get(cwe) ?? 0) + f.count);
     }
-    const pickTop = (m: Map<string, number>, special: string) =>
+    const pickTop = (m: Map<string, number>, special: string, n: number) =>
       [...m.entries()]
         .filter(([k]) => k !== special)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
+        .slice(0, n)
         .map(([k]) => k);
-    const topTaskKeys = pickTop(rawTask, UNTASK);
-    const topAssetKeys = pickTop(rawAsset, UNASSET);
-    const topCweKeys = pickTop(rawCwe, UNCWE);
+    // 每列按内容密度取不同 Top N：任务名长、Top5；资产/CWE Top4
+    const topTaskKeys = pickTop(rawTask, UNTASK, 5);
+    const topAssetKeys = pickTop(rawAsset, UNASSET, 4);
+    const topCweKeys = pickTop(rawCwe, UNCWE, 4);
     const taskTopSet = new Set(topTaskKeys);
     const assetTopSet = new Set(topAssetKeys);
     const cweTopSet = new Set(topCweKeys);
@@ -287,23 +289,24 @@ function Sankey({
 
     const c1 = buildLayout(
       topTasks.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#2563EB", UNTASK) })),
-      26,
-      220,
+      35,
+      200,
     );
     const c2 = buildLayout(
       topAssets.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#0E7490", UNASSET) })),
-      290,
-      220,
+      295,
+      200,
     );
     const c3 = buildLayout(
       topCwes.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#7C3AED", UNCWE), selectable: true })),
-      554,
-      180,
+      555,
+      170,
     );
     const c4 = buildLayout(
       sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
-      778,
-      156,
+      785,
+      140,
+      48,
     );
 
     const links12: SLink[] = [];
@@ -360,7 +363,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度 Top 5")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -368,9 +371,9 @@ function Sankey({
           <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
         </linearGradient>
       </defs>
-      {model.links12.map((l) => ribbon(l, 246, 290))}
-      {model.links23.map((l) => ribbon(l, 510, 554))}
-      {model.links34.map((l) => ribbon(l, 734, 778))}
+      {model.links12.map((l) => ribbon(l, 235, 295))}
+      {model.links23.map((l) => ribbon(l, 495, 555))}
+      {model.links34.map((l) => ribbon(l, 725, 785))}
 
       {model.c1.nodes.map((n) => (
         <g
@@ -383,7 +386,7 @@ function Sankey({
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
+            {n.label.length > 15 ? `${n.label.slice(0, 14)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
@@ -401,7 +404,7 @@ function Sankey({
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
+            {n.label.length > 15 ? `${n.label.slice(0, 14)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
@@ -432,7 +435,7 @@ function Sankey({
             strokeWidth={1.5}
           />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 12 ? `${n.label.slice(0, 11)}…` : n.label}
+            {n.label.length > 11 ? `${n.label.slice(0, 10)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
@@ -704,7 +707,7 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-1 text-[13px] font-semibold text-foreground">
-                {t("任务、资产、CWE、严重度 Top 5")}
+                {t("任务、资产、CWE、严重度")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
