@@ -47,7 +47,7 @@ export default function SetupPage() {
     try {
       const { token } = await api.initPassword(password);
       auth.setToken(token);
-      router.replace("/function/tasks");
+      router.replace("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("初始化失败"));
     } finally {
