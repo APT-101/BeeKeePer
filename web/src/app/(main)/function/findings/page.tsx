@@ -298,6 +298,11 @@ export default function FindingsPage() {
     // ⌘J 搜索的t("查看全部")深链：带 ?q= 检索词
     const urlView = params.get("view");
     if (urlView && FINDING_VIEWS.includes(urlView as FindingView)) setView(urlView as FindingView);
+    const urlAssetScope = params.get("asset_scope");
+    if (urlAssetScope) {
+      setAssetScope(urlAssetScope);
+      setView("asset");
+    }
     const urlVulnclass = params.get("vulnclass");
     if (urlVulnclass) setVulnclass(urlVulnclass);
     const urlSort = params.get("sort");
@@ -320,6 +325,7 @@ export default function FindingsPage() {
     setOrDel("vulnclass", vulnclass, "all");
     setOrDel("sort", sort, "severity");
     setOrDel("view", view, "flat");
+    setOrDel("asset_scope", assetScope ?? "", "");
     const qNow = search.trim();
     if (qNow) sp.set("q", qNow);
     else sp.delete("q");
@@ -328,7 +334,7 @@ export default function FindingsPage() {
     if (next !== window.location.pathname + window.location.search + window.location.hash) {
       window.history.replaceState(null, "", next);
     }
-  }, [preferencesHydrated, severity, status, task, vulnclass, sort, view, search]);
+  }, [preferencesHydrated, severity, status, task, vulnclass, sort, view, search, assetScope]);
 
   React.useEffect(() => {
     if (!preferencesHydrated) return;

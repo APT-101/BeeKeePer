@@ -160,8 +160,7 @@ interface SLink {
   th: number;
 }
 
-const H = 470;
-const NODE_H = 30;
+const H = 420;
 const PAD_Y = 6;
 const GAP = 10;
 
@@ -171,13 +170,10 @@ function buildLayout(
   w: number,
 ) {
   const total = nodes.reduce((s, n) => s + n.value, 0) || 1;
-  // Uniform node size across the whole chart (NodeZero style): every node gets
-  // the same height regardless of its count; counts live in labels/values and
-  // ribbons still carry proportional flow width. Columns are vertically centered.
-  const fit = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
-  const uniform = Math.min(NODE_H, fit);
-  const colH = nodes.length * uniform + GAP * Math.max(0, nodes.length - 1);
-  let y = PAD_Y + Math.max(0, (H - PAD_Y * 2 - colH) / 2);
+  // Equal node heights per column, stretched to fill the chart height (NodeZero
+  // style): counts live in labels/values, ribbons carry proportional flow width.
+  const uniform = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
+  let y = PAD_Y;
   const out: SNode[] = nodes.map((n) => {
     const node: SNode = { ...n, y, h: uniform, x, w };
     y += uniform + GAP;
@@ -235,7 +231,7 @@ function Sankey({
       [...m.entries()]
         .filter(([k]) => k !== special)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 8)
+        .slice(0, 5)
         .map(([k]) => k);
     const topTaskKeys = pickTop(rawTask, UNTASK);
     const topAssetKeys = pickTop(rawAsset, UNASSET);
@@ -360,7 +356,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度 Top 8")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度 Top 5")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -373,7 +369,13 @@ function Sankey({
       {model.links34.map((l) => ribbon(l, 705, 765))}
 
       {model.c1.nodes.map((n) => (
-        <g key={`t-${n.key}`}>
+        <g
+          key={`t-${n.key}`}
+          onClick={n.label === t("未归属任务") ? () => { window.location.href = `/function/findings?task=__unassigned__`; } : undefined}
+          style={n.label === t("未归属任务") ? { cursor: "pointer" } : undefined}
+          role={n.label === t("未归属任务") ? "button" : undefined}
+          aria-label={n.label === t("未归属任务") ? n.label : undefined}
+        >
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
@@ -385,7 +387,13 @@ function Sankey({
         </g>
       ))}
       {model.c2.nodes.map((n) => (
-        <g key={`a-${n.key}`}>
+        <g
+          key={`a-${n.key}`}
+          onClick={n.label === t("未关联资产") ? () => { window.location.href = `/function/findings?view=asset&asset_scope=__none__`; } : undefined}
+          style={n.label === t("未关联资产") ? { cursor: "pointer" } : undefined}
+          role={n.label === t("未关联资产") ? "button" : undefined}
+          aria-label={n.label === t("未关联资产") ? n.label : undefined}
+        >
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
@@ -696,10 +704,10 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-1 text-[13px] font-semibold text-foreground">
-                {t("任务、资产、CWE、严重度 Top 8")}
+                {t("任务、资产、CWE、严重度 Top 5")}
               </div>
               <div className="mb-2 text-[11px] text-muted-foreground">
-                {t("每列按发现数取 Top 8，其余合并为「其他」；灰色为未归类项")}
+                {t("每列按发现数取 Top 5，其余合并为「其他」；灰色为未归类项")}
               </div>
               {topRiskFlow && (
                 <div className="mb-2 text-[11.5px] leading-relaxed text-muted-foreground">
