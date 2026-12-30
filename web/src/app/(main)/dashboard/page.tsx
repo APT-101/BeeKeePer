@@ -219,65 +219,69 @@ function Sankey({
     const UNTASK = t("未归属任务");
     const UNASSET = t("未关联资产");
     const UNCWE = t("未分类");
-    // Overall totals per entity (all findings) — used for ranking & node counts.
-    const rawTask = new Map<string, number>();
-    const rawAsset = new Map<string, number>();
-    const rawCwe = new Map<string, number>();
-    const rawSev = new Map<string, number>();
-    for (const f of flows) {
-      const task = taskLabelOf(f);
-      const asset = assetLabelOf(f);
-      const cwe = cweLabelOf(f);
-      rawTask.set(task, (rawTask.get(task) ?? 0) + f.count);
-      rawAsset.set(asset, (rawAsset.get(asset) ?? 0) + f.count);
-      rawCwe.set(cwe, (rawCwe.get(cwe) ?? 0) + f.count);
-      rawSev.set(f.severity, (rawSev.get(f.severity) ?? 0) + f.count);
-    }
     const pickTop = (m: Map<string, number>, special: string, n: number) =>
       [...m.entries()]
         .filter(([k]) => k !== special)
         .sort((a, b) => b[1] - a[1])
         .slice(0, n)
         .map(([k]) => k);
-    // 每列按内容密度取不同 Top N：任务 5 / 资产 4 / CWE 4（严格 N 行，无聚合桶）
-    const topTaskKeys = pickTop(rawTask, UNTASK, 5);
-    const topAssetKeys = pickTop(rawAsset, UNASSET, 4);
-    const topCweKeys = pickTop(rawCwe, UNCWE, 4);
-    const taskSet = new Set(topTaskKeys);
-    const assetSet = new Set(topAssetKeys);
-    const cweSet = new Set(topCweKeys);
+    const addCount = (m: Map<string, number>, k: string, n: number) => m.set(k, (m.get(k) ?? 0) + n);
 
-    const topTasks = topTaskKeys.map((k) => [k, rawTask.get(k) ?? 0] as [string, number]);
-    const topAssets = topAssetKeys.map((k) => [k, rawAsset.get(k) ?? 0] as [string, number]);
-    const topCwes = topCweKeys.map((k) => [k, rawCwe.get(k) ?? 0] as [string, number]);
-    const sevs = SEV_ORDER.filter((sv) => (rawSev.get(sv) ?? 0) > 0).map((sv) => [sv, rawSev.get(sv) ?? 0] as [string, number]);
+    // Sequential Top-N selection so every displayed node is really connected:
+    // 1) Top 4 assets overall → 2) Top 5 tasks on those assets → 3) Top 4 CWEs
+    // on those task/asset flows. Row counts stay 5/4/4/4, but the ranking
+    // context is the displayed flow (no isolated "top" nodes).
+    const assetAll = new Map<string, number>();
+    for (const f of flows) addCount(assetAll, assetLabelOf(f), f.count);
+    const topAssetKeys = pickTop(assetAll, UNASSET, 4);
+    const assetSet = new Set(topAssetKeys);
+    const flowsA = flows.filter((f) => assetSet.has(assetLabelOf(f)));
+
+    const taskOnA = new Map<string, number>();
+    for (const f of flowsA) addCount(taskOnA, taskLabelOf(f), f.count);
+    const topTaskKeys = pickTop(taskOnA, UNTASK, 5);
+    const taskSet = new Set(topTaskKeys);
+    const flowsTA = flowsA.filter((f) => taskSet.has(taskLabelOf(f)));
+
+    const cweOnTA = new Map<string, number>();
+    for (const f of flowsTA) addCount(cweOnTA, cweLabelOf(f), f.count);
+    const topCweKeys = pickTop(cweOnTA, UNCWE, 4);
+    const cweSet = new Set(topCweKeys);
+    const finalFlows = flowsTA.filter((f) => cweSet.has(cweLabelOf(f)));
+
+    // Node values and links all come from the final displayed flow set → the
+    // Sankey is internally consistent (every ribbon contributes to both ends).
+    const taskTotals = new Map<string, number>();
+    const assetTotals = new Map<string, number>();
+    const cweTotals = new Map<string, number>();
+    const sevTotals = new Map<string, number>();
+    const taskAsset = new Map<string, number>();
+    const assetCwe = new Map<string, number>();
+    const cweSev = new Map<string, number>();
+    for (const f of finalFlows) {
+      const task = taskLabelOf(f);
+      const asset = assetLabelOf(f);
+      const cwe = cweLabelOf(f);
+      addCount(taskTotals, task, f.count);
+      addCount(assetTotals, asset, f.count);
+      addCount(cweTotals, cwe, f.count);
+      addCount(sevTotals, f.severity, f.count);
+      addCount(taskAsset, `${task}\u0000${asset}`, f.count);
+      addCount(assetCwe, `${asset}\u0000${cwe}`, f.count);
+      addCount(cweSev, `${cwe}\u0000${f.severity}`, f.count);
+    }
+    const rowsOf = (keys: string[], totals: Map<string, number>): [string, number][] =>
+      keys
+        .map((k) => [k, totals.get(k) ?? 0] as [string, number])
+        .filter(([, v]) => v > 0);
+    const topTasks = rowsOf(topTaskKeys, taskTotals);
+    const topAssets = rowsOf(topAssetKeys, assetTotals);
+    const topCwes = rowsOf(topCweKeys, cweTotals);
+    const sevs = SEV_ORDER.filter((sv) => (sevTotals.get(sv) ?? 0) > 0).map((sv) => [sv, sevTotals.get(sv) ?? 0] as [string, number]);
 
     // Chart height follows the data: the tallest column decides (5 rows → 212).
     const maxRows = Math.max(topTasks.length, topAssets.length, topCwes.length, sevs.length, 1);
     const height = PAD_Y * 2 + maxRows * NODE_H + Math.max(0, maxRows - 1) * GAP;
-
-    // Links: only connections between the displayed adjacent Top entities
-    // (partial Top-N view; nodes still show their overall counts).
-    const taskAsset = new Map<string, number>();
-    const assetCwe = new Map<string, number>();
-    const cweSev = new Map<string, number>();
-    for (const f of flows) {
-      const task = taskLabelOf(f);
-      const asset = assetLabelOf(f);
-      const cwe = cweLabelOf(f);
-      if (taskSet.has(task) && assetSet.has(asset)) {
-        const tk = `${task}\u0000${asset}`;
-        taskAsset.set(tk, (taskAsset.get(tk) ?? 0) + f.count);
-      }
-      if (assetSet.has(asset) && cweSet.has(cwe)) {
-        const ck = `${asset}\u0000${cwe}`;
-        assetCwe.set(ck, (assetCwe.get(ck) ?? 0) + f.count);
-      }
-      if (cweSet.has(cwe)) {
-        const ak = `${cwe}\u0000${f.severity}`;
-        cweSev.set(ak, (cweSev.get(ak) ?? 0) + f.count);
-      }
-    }
 
     const c1 = buildLayout(
       topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#2563EB" })),
