@@ -2246,4 +2246,7 @@ const EN_DICT: Record<string, string> = {
   "跨站脚本（XSS）": "Cross-site Scripting (XSS)",
   "硬编码凭据": "Hard-coded Credentials",
   "移动端组件暴露": "Improper Export of Android Application Components",
+  "主要风险": "Top risk",
+  "主要受影响资产": "Top affected asset",
+  "主要涉及任务": "Top task",
 };
