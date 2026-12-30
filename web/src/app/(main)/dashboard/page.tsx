@@ -151,7 +151,7 @@ interface SLink {
   th: number;
 }
 
-const H = 390;
+const H = 500;
 const PAD_Y = 6;
 const GAP = 10;
 
@@ -223,19 +223,19 @@ function Sankey({
     const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
 
     const c1 = buildLayout(
-      topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#1E4E8C" })),
-      0,
-      148,
+      topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#2563EB" })),
+      35,
+      210,
     );
     const c2 = buildLayout(
-      topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#5B4BE8", selectable: true })),
-      388,
-      168,
+      topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#7C3AED", selectable: true })),
+      345,
+      230,
     );
     const c3 = buildLayout(
-      sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#5B4BE8" })),
-      768,
-      180,
+      sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
+      675,
+      250,
     );
 
     const links12: SLink[] = [];
@@ -268,7 +268,7 @@ function Sankey({
         fill="none"
         stroke="url(#ribbonGrad)"
         strokeWidth={Math.max(1.4, Math.min(l.fh, l.th))}
-        opacity={0.42}
+        opacity={0.5}
       />
     );
   };
@@ -284,7 +284,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("漏洞与影响 Top 10")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、漏洞与严重度 Top 10")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -292,14 +292,17 @@ function Sankey({
           <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
         </linearGradient>
       </defs>
-      {model.links12.map((l) => ribbon(l, 148, 388))}
-      {model.links23.map((l) => ribbon(l, 556, 768))}
+      {model.links12.map((l) => ribbon(l, 245, 345))}
+      {model.links23.map((l) => ribbon(l, 575, 675))}
 
       {model.c1.nodes.map((n) => (
         <g key={`t-${n.key}`}>
-          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={6} fill={n.fill} opacity={0.92} />
-          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff">
-            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
+          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={12} fill="#fff">
+            {n.label.length > 12 ? `${n.label.slice(0, 11)}…` : n.label}
+          </text>
+          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={12} fill="#fff" textAnchor="end" fontWeight={600}>
+            {n.value}
           </text>
         </g>
       ))}
@@ -323,34 +326,25 @@ function Sankey({
             strokeOpacity={0.55}
             strokeWidth={1.5}
           />
-          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff">
-            {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
+          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={12} fill="#fff">
+            {n.label.length > 17 ? `${n.label.slice(0, 16)}…` : n.label}
           </text>
-          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={600}>
+          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={12} fill="#fff" textAnchor="end" fontWeight={600}>
             {n.value}
           </text>
         </g>
       ))}
       {model.c3.nodes.map((n) => (
         <g key={`s-${n.key}`}>
-          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={6} fill={n.fill} opacity={0.92} />
-          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff">
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
+          <text x={n.x + 10} y={n.y + n.h / 2 + 4} fontSize={12} fill="#fff">
             {n.label}
           </text>
-          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={600}>
+          <text x={n.x + n.w - 10} y={n.y + n.h / 2 + 4} fontSize={12} fill="#fff" textAnchor="end" fontWeight={600}>
             {n.value}
           </text>
         </g>
       ))}
-      <text x={0} y={H - 3} fontSize={10.5} fontWeight={600} fill="currentColor" opacity={0.65}>
-        {t("任务")}
-      </text>
-      <text x={388} y={H - 3} fontSize={10.5} fontWeight={600} fill="currentColor" opacity={0.65}>
-        {t("漏洞")}
-      </text>
-      <text x={768} y={H - 3} fontSize={10.5} fontWeight={600} fill="currentColor" opacity={0.65}>
-        {t("严重度")}
-      </text>
     </svg>
   );
 }
@@ -572,8 +566,8 @@ export default function DashboardPage() {
               className="rounded-[12px] border border-border bg-card p-4"
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
-              <div className="mb-2 text-[12px] font-medium text-foreground">
-                {t("漏洞与影响 Top 10")}
+              <div className="mb-2 text-[13px] font-semibold text-foreground">
+                {t("任务、漏洞与严重度 Top 10")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
