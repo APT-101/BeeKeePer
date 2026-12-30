@@ -2190,4 +2190,5 @@ const EN_DICT: Record<string, string> = {
   "任务、资产、CWE、严重度 Top 10": "Top 10 Tasks, Assets, CWEs, and Severity",
   "未关联资产": "Unassigned asset",
   "查看 CWE 定义": "View CWE definition",
+  "按发现数排列；灰色节点为未归类项": "Ordered by finding count; gray nodes are unclassified",
 };

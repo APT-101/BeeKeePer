@@ -159,7 +159,7 @@ interface SLink {
   th: number;
 }
 
-const H = 420;
+const H = 470;
 const NODE_H = 30;
 const PAD_Y = 6;
 const GAP = 10;
@@ -236,18 +236,26 @@ function Sankey({
       const ak = `${cwe}\u0000${f.severity}`;
       cweSev.set(ak, (cweSev.get(ak) ?? 0) + f.count);
     }
-    const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const topCwes = [...cweTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const topAssets = [...assetTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    // Top 10 normal entities + pin the "unassigned/unclassified" bucket last, so
+    // data-quality bins never compete with real tasks/assets/CWEs for ranking.
+    const pickTop = (m: Map<string, number>, special: string): [string, number][] => {
+      const entries = [...m.entries()].sort((a, b) => b[1] - a[1]);
+      const normal = entries.filter(([k]) => k !== special).slice(0, 10);
+      const bucket = entries.find(([k]) => k === special);
+      return bucket ? [...normal, bucket] : normal;
+    };
+    const topTasks = pickTop(taskTotals, t("未归属任务"));
+    const topCwes = pickTop(cweTotals, t("未分类"));
+    const topAssets = pickTop(assetTotals, t("未关联资产"));
     const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
 
     const c1 = buildLayout(
-      topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#2563EB" })),
+      topTasks.map(([label, value]) => ({ key: label, label, value, fill: label === t("未归属任务") ? "#6B7280" : "#2563EB" })),
       60,
       150,
     );
     const c2 = buildLayout(
-      topAssets.map(([label, value]) => ({ key: label, label, value, fill: "#0E7490" })),
+      topAssets.map(([label, value]) => ({ key: label, label, value, fill: label === t("未关联资产") ? "#6B7280" : "#0E7490" })),
       290,
       150,
     );
@@ -623,8 +631,11 @@ export default function DashboardPage() {
               className="rounded-[12px] border border-border bg-card p-4"
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
-              <div className="mb-2 text-[13px] font-semibold text-foreground">
+              <div className="mb-1 text-[13px] font-semibold text-foreground">
                 {t("任务、资产、CWE、严重度 Top 10")}
+              </div>
+              <div className="mb-2 text-[11px] text-muted-foreground">
+                {t("按发现数排列；灰色节点为未归类项")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>

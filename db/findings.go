@@ -872,14 +872,14 @@ func (d *DB) FindingSummary(days int) (*FindingSummary, error) {
 		}
 	}
 	strows.Close()
-	// task → vulnclass → severity → asset 流向（Sankey 用，Top 200）。
+	// task → vulnclass → severity → asset 流向（Sankey 用，Top 2000）。
 	// 资产取该发现的首个 asset_id；标签由 server 端统一解析（assetLabel）。
 	out.Flows = []FindingFlow{}
 	frows, err := d.Query(`SELECT COALESCE(f.task_id,0), COALESCE(NULLIF(t.name,''), NULLIF(t.description,''), ''),
 		COALESCE(NULLIF(f.vulnclass,''),'(none)'), COALESCE(NULLIF(f.severity,''),'unknown'),
 		COALESCE(NULLIF(f.asset_ids->>0,''),'0')::bigint, COUNT(*)
 		FROM findings f LEFT JOIN tasks t ON t.id = f.task_id
-		GROUP BY 1,2,3,4,5 ORDER BY COUNT(*) DESC LIMIT 200`)
+		GROUP BY 1,2,3,4,5 ORDER BY COUNT(*) DESC LIMIT 2000`)
 	if err != nil {
 		return nil, err
 	}
