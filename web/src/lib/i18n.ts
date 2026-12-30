@@ -2258,4 +2258,13 @@ const EN_DICT: Record<string, string> = {
   "AI 原生安全评估": "AI-native security assessment",
   "AI 原生安全评估平台": "AI-native security assessment platform",
   "欢迎回来，请输入密码以继续使用 NS-5": "Welcome back — enter your password to continue using NS-5",
+  "两次输入的密码不一致": "The two passwords do not match",
+  "保存中...": "Saving...",
+  "初始化失败": "Initialization failed",
+  "密码长度至少 8 位": "Password must be at least 8 characters",
+  "显示密码": "Show password",
+  "正在检查初始化状态…": "Checking setup status…",
+  "设置密码并登录": "Set password and sign in",
+  "隐藏密码": "Hide password",
+  "首次使用 NS-5，请为账户设置一个登录密码（至少 8 位）": "Welcome to NS-5 — set a sign-in password for this account (at least 8 characters)",
 };
