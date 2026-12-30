@@ -24,6 +24,7 @@ func (s *Server) findingsSummary(w http.ResponseWriter, r *http.Request) {
 	for i := range sum.Flows {
 		if st := mapVulnStandards(sum.Flows[i].VulnClass, ""); st != nil {
 			sum.Flows[i].CWE = st.CWE
+			sum.Flows[i].CWEName = st.CWEName
 		}
 	}
 	// Resolve the primary asset label for each flow (Sankey 4th column).

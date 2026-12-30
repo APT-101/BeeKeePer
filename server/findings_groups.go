@@ -28,13 +28,23 @@ func findingPaginationParam(raw string, fallback, upperBound int) int {
 // findingFilterFromQuery builds the shared findings filter from a request's
 // query string. 列表 / 分组 / 资产树 / 导出走同一份解析,新增筛选项只改这里。
 func findingFilterFromQuery(q url.Values) db.FindingFilter {
+	query := q.Get("q")
+	var queryAny []string
+	// 「q=CWE-89」形式：按 CWE 规则反查关键词，匹配 vulnclass/name（-/_ 归一）。
+	if m := cweQueryRe.FindStringSubmatch(query); len(m) == 2 {
+		if kws := cweKeywords("CWE-" + m[1]); len(kws) > 0 {
+			queryAny = kws
+			query = ""
+		}
+	}
 	return db.FindingFilter{
 		Severity:  normFilter(q.Get("severity")),
 		Status:    normFilter(q.Get("status")),
 		VulnClass: normFilter(q.Get("vulnclass")),
 		// task_id(独立于会切到「按任务节点」分支的 task 参数):全局表按任务筛选。
 		TaskID:     normFilter(q.Get("task_id")),
-		Query:      q.Get("q"),
+		Query:      query,
+		QueryAny:   queryAny,
 		Sort:       q.Get("sort"),
 		AssetScope: strings.TrimSpace(q.Get("asset_scope")),
 	}

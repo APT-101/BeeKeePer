@@ -13,7 +13,7 @@ import { t } from "@/lib/i18n";
 import type { Finding, Task, TrafficResp } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Flow = { task_id: number; task: string; vulnclass: string; severity: string; asset_id?: number; asset?: string; cwe?: string; count: number };
+type Flow = { task_id: number; task: string; vulnclass: string; severity: string; asset_id?: number; asset?: string; cwe?: string; cwe_name?: string; count: number };
 
 type Summary = {
   total: number;
@@ -120,7 +120,8 @@ function assetLabelOf(f: Flow) {
 }
 
 function cweLabelOf(f: Flow) {
-  return (f.cwe && f.cwe.trim()) || t("未分类");
+  if (!f.cwe) return t("未分类");
+  return f.cwe_name ? t(f.cwe_name) : f.cwe;
 }
 
 function taskLabelOf(f: Flow) {
@@ -214,21 +215,54 @@ function Sankey({
   onSelect: (cls: string) => void;
 }) {
   const model = React.useMemo(() => {
-    const taskTotals = new Map<string, number>();
-    const cweTotals = new Map<string, number>();
-    const sevTotals = new Map<string, number>();
-    const assetTotals = new Map<string, number>();
-    const taskAsset = new Map<string, number>();
-    const assetCwe = new Map<string, number>();
-    const cweSev = new Map<string, number>();
+    const OTHER = t("其他");
+    const UNTASK = t("未归属任务");
+    const UNASSET = t("未关联资产");
+    const UNCWE = t("未分类");
+    // pass 1: raw totals → pick Top 8 normal entities per column
+    const rawTask = new Map<string, number>();
+    const rawAsset = new Map<string, number>();
+    const rawCwe = new Map<string, number>();
     for (const f of flows) {
       const task = taskLabelOf(f);
       const asset = assetLabelOf(f);
       const cwe = cweLabelOf(f);
+      rawTask.set(task, (rawTask.get(task) ?? 0) + f.count);
+      rawAsset.set(asset, (rawAsset.get(asset) ?? 0) + f.count);
+      rawCwe.set(cwe, (rawCwe.get(cwe) ?? 0) + f.count);
+    }
+    const pickTop = (m: Map<string, number>, special: string) =>
+      [...m.entries()]
+        .filter(([k]) => k !== special)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([k]) => k);
+    const topTaskKeys = pickTop(rawTask, UNTASK);
+    const topAssetKeys = pickTop(rawAsset, UNASSET);
+    const topCweKeys = pickTop(rawCwe, UNCWE);
+    const taskTopSet = new Set(topTaskKeys);
+    const assetTopSet = new Set(topAssetKeys);
+    const cweTopSet = new Set(topCweKeys);
+    const taskKeyOf = (k: string) => (taskTopSet.has(k) ? k : k === UNTASK ? UNTASK : OTHER);
+    const assetKeyOf = (k: string) => (assetTopSet.has(k) ? k : k === UNASSET ? UNASSET : OTHER);
+    const cweKeyOf = (k: string) => (cweTopSet.has(k) ? k : k === UNCWE ? UNCWE : OTHER);
+
+    // pass 2: aggregate with display keys (Top 8 + Others + pinned unclassified bucket)
+    const taskTotals = new Map<string, number>();
+    const assetTotals = new Map<string, number>();
+    const cweTotals = new Map<string, number>();
+    const sevTotals = new Map<string, number>();
+    const taskAsset = new Map<string, number>();
+    const assetCwe = new Map<string, number>();
+    const cweSev = new Map<string, number>();
+    for (const f of flows) {
+      const task = taskKeyOf(taskLabelOf(f));
+      const asset = assetKeyOf(assetLabelOf(f));
+      const cwe = cweKeyOf(cweLabelOf(f));
       taskTotals.set(task, (taskTotals.get(task) ?? 0) + f.count);
+      assetTotals.set(asset, (assetTotals.get(asset) ?? 0) + f.count);
       cweTotals.set(cwe, (cweTotals.get(cwe) ?? 0) + f.count);
       sevTotals.set(f.severity, (sevTotals.get(f.severity) ?? 0) + f.count);
-      assetTotals.set(asset, (assetTotals.get(asset) ?? 0) + f.count);
       const tk = `${task}\u0000${asset}`;
       taskAsset.set(tk, (taskAsset.get(tk) ?? 0) + f.count);
       const ck = `${asset}\u0000${cwe}`;
@@ -236,37 +270,33 @@ function Sankey({
       const ak = `${cwe}\u0000${f.severity}`;
       cweSev.set(ak, (cweSev.get(ak) ?? 0) + f.count);
     }
-    // Top 10 normal entities + pin the "unassigned/unclassified" bucket last, so
-    // data-quality bins never compete with real tasks/assets/CWEs for ranking.
-    const pickTop = (m: Map<string, number>, special: string): [string, number][] => {
-      const entries = [...m.entries()].sort((a, b) => b[1] - a[1]);
-      const normal = entries.filter(([k]) => k !== special).slice(0, 10);
-      const bucket = entries.find(([k]) => k === special);
-      return bucket ? [...normal, bucket] : normal;
+    const columnRows = (keys: string[], special: string, totals: Map<string, number>): [string, number][] => {
+      const rows: [string, number][] = keys.map((k) => [k, totals.get(k) ?? 0]);
+      const other = totals.get(OTHER);
+      if (other) rows.push([OTHER, other]);
+      const bucket = totals.get(special);
+      if (bucket) rows.push([special, bucket]);
+      return rows;
     };
-    const topTasks = pickTop(taskTotals, t("未归属任务"));
-    const topCwes = pickTop(cweTotals, t("未分类"));
-    const topAssets = pickTop(assetTotals, t("未关联资产"));
+    const topTasks = columnRows(topTaskKeys, UNTASK, taskTotals);
+    const topAssets = columnRows(topAssetKeys, UNASSET, assetTotals);
+    const topCwes = columnRows(topCweKeys, UNCWE, cweTotals);
     const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
+    const fillOf = (label: string, base: string, special: string) =>
+      label === OTHER || label === special ? "#6B7280" : base;
 
     const c1 = buildLayout(
-      topTasks.map(([label, value]) => ({ key: label, label, value, fill: label === t("未归属任务") ? "#6B7280" : "#2563EB" })),
+      topTasks.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#2563EB", UNTASK) })),
       60,
       150,
     );
     const c2 = buildLayout(
-      topAssets.map(([label, value]) => ({ key: label, label, value, fill: label === t("未关联资产") ? "#6B7280" : "#0E7490" })),
+      topAssets.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#0E7490", UNASSET) })),
       290,
       150,
     );
     const c3 = buildLayout(
-      topCwes.map(([label, value]) => ({
-        key: label,
-        label,
-        value,
-        fill: label === t("未分类") ? "#6B7280" : "#7C3AED",
-        selectable: true,
-      })),
+      topCwes.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#7C3AED", UNCWE), selectable: true })),
       520,
       150,
     );
@@ -330,7 +360,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度 Top 10")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度 Top 8")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -364,13 +394,15 @@ function Sankey({
           </text>
         </g>
       ))}
-      {model.c3.nodes.map((n) => (
+      {model.c3.nodes.map((n) => {
+        const selectable = n.label !== t("其他") && n.label !== t("未分类");
+        return (
         <g
           key={`c-${n.key}`}
-          onClick={() => onSelect(n.label)}
-          style={{ cursor: "pointer" }}
-          role="button"
-          aria-label={n.label}
+          onClick={selectable ? () => onSelect(n.label) : undefined}
+          style={selectable ? { cursor: "pointer" } : undefined}
+          role={selectable ? "button" : undefined}
+          aria-label={selectable ? n.label : undefined}
         >
           <rect
             x={n.x}
@@ -385,13 +417,14 @@ function Sankey({
             strokeWidth={1.5}
           />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
+            {n.label.length > 9 ? `${n.label.slice(0, 8)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
-      ))}
+        );
+      })}
       {model.c4.nodes.map((n) => (
         <g key={`a-${n.key}`}>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
@@ -518,6 +551,7 @@ export default function DashboardPage() {
     return m;
   })();
   const selectedMaxSev = SEV_ORDER.find((s) => (selectedSev[s] ?? 0) > 0) ?? "";
+  const selectedCweCode = selectedFlows.find((f) => (f.cwe || "").trim())?.cwe ?? "";
 
   const ribbonChips: { label: string; value?: number; href?: string; active?: boolean }[] = [
     { label: t("发现"), value: total, href: "/function/findings" },
@@ -632,10 +666,10 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-1 text-[13px] font-semibold text-foreground">
-                {t("任务、资产、CWE、严重度 Top 10")}
+                {t("任务、资产、CWE、严重度 Top 8")}
               </div>
               <div className="mb-2 text-[11px] text-muted-foreground">
-                {t("按发现数排列；灰色节点为未归类项")}
+                {t("每列按发现数取 Top 8，其余合并为「其他」；灰色为未归类项")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
@@ -649,6 +683,9 @@ export default function DashboardPage() {
               {selectedClass ? (
                 <>
                   <h3 className="text-[15px] font-semibold">{selectedClass}</h3>
+                  {selectedCweCode && (
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">{selectedCweCode}</div>
+                  )}
                   <p className="mt-2 text-[11.5px] leading-[1.6] text-muted-foreground">
                     {`${t("共")} ${selectedCount} ${t("条发现，涉及")} ${selectedTasks} ${t("个任务。")}`}
                   </p>
@@ -666,16 +703,23 @@ export default function DashboardPage() {
                       <b style={{ color: SEV_COLOR[selectedMaxSev] }}>{SEV_LABEL[selectedMaxSev]}</b>
                     </div>
                   )}
-                  {/^CWE-\d+$/.test(selectedClass) ? (
-                    <Button asChild variant="outline" size="sm" className="mt-auto w-full">
-                      <a
-                        href={`https://cwe.mitre.org/data/definitions/${selectedClass.slice(4)}.html`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {t("查看 CWE 定义")} ↗
-                      </a>
-                    </Button>
+                  {selectedCweCode ? (
+                    <div className="mt-auto grid w-full gap-2">
+                      <Button asChild size="sm" className="w-full">
+                        <Link prefetch={false} href={`/function/findings?q=${encodeURIComponent(selectedCweCode)}`}>
+                          {t("查看该类发现")} →
+                        </Link>
+                      </Button>
+                      <Button asChild variant="outline" size="sm" className="w-full">
+                        <a
+                          href={`https://cwe.mitre.org/data/definitions/${selectedCweCode.slice(4)}.html`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t("查看 CWE 定义")} ↗
+                        </a>
+                      </Button>
+                    </div>
                   ) : null}
                 </>
               ) : (

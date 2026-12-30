@@ -164,6 +164,8 @@ type FindingFilter struct {
 	assetIDs  []int64 // 子树里所有资产 id
 	assetNone bool    // 只要「未关联资产」的发现
 	assetMiss bool    // 选中的节点在当前筛选下不存在 → 结果恒空
+	// QueryAny 是按 CWE 反查的关键词集合（vulnclass/name 规范化后 OR ILIKE）。
+	QueryAny []string
 }
 
 // FindingUnassignedTask is the task filter sentinel for findings whose task is
@@ -224,6 +226,25 @@ func (f FindingFilter) where() (string, []any) {
 			f.evidence ILIKE %s ESCAPE '\' OR
 			COALESCE(f.report, '') ILIKE %s ESCAPE '\'
 		)`, placeholder, placeholder, placeholder, placeholder, placeholder))
+	}
+	if len(f.QueryAny) > 0 {
+		var ors []string
+		for _, kw := range f.QueryAny {
+			kw = strings.ToLower(strings.TrimSpace(kw))
+			if kw == "" {
+				continue
+			}
+			escaped := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(kw)
+			args = append(args, "%"+escaped+"%")
+			placeholder := fmt.Sprintf("$%d", len(args))
+			ors = append(ors, fmt.Sprintf(`(
+				replace(lower(COALESCE(f.name, '')), '-', '_') ILIKE %s ESCAPE '\' OR
+				replace(lower(COALESCE(f.vulnclass, '')), '-', '_') ILIKE %s ESCAPE '\'
+			)`, placeholder, placeholder))
+		}
+		if len(ors) > 0 {
+			conds = append(conds, "("+strings.Join(ors, " OR ")+")")
+		}
 	}
 	if len(conds) == 0 {
 		return "", args
@@ -816,6 +837,7 @@ type FindingFlow struct {
 	AssetID   int64  `json:"asset_id"`
 	Asset     string `json:"asset"`
 	CWE       string `json:"cwe"`
+	CWEName   string `json:"cwe_name"`
 	Count     int    `json:"count"`
 }
 

@@ -124,6 +124,20 @@ type vulnStandard struct {
 // 两轮匹配：① vulnclass 精确优先 ② 名称关键词兜底。未命中 → nil（不编造）。
 var cweRefRe = regexp.MustCompile(`(?i)cwe-(\d+)`)
 
+// cweQueryRe matches a whole q value that is a CWE code (e.g. "CWE-89").
+var cweQueryRe = regexp.MustCompile(`(?i)^\s*cwe-(\d+)\s*$`)
+
+// cweKeywords returns the vulnclass/name keywords of a CWE code, or nil when
+// the code has no mapping rule.
+func cweKeywords(cwe string) []string {
+	for i := range cweRules {
+		if strings.EqualFold(cweRules[i].CWE, cwe) {
+			return cweRules[i].Keywords
+		}
+	}
+	return nil
+}
+
 func mapVulnStandards(vulnclass, name string) *vulnStandard {
 	// 显式 CWE 引用（如 "Android-Insecure-Data-Storage / CWE-312"）优先直取。
 	if m := cweRefRe.FindStringSubmatch(vulnclass); len(m) == 2 {
