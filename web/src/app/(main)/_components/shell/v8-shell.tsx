@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
+import { MORE_GROUPS, TOP_NAV } from "./nav-config";
 import { TopNav } from "./top-nav";
 
 // 「更多」里的分组（会话执行 / AI 原生）也走同一套子模块 ribbon，和总览模块对齐。
@@ -72,19 +73,21 @@ export function V8Shell({ children }: { children: ReactNode }) {
   const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath || "/";
   const full = isFullBleed(pathname);
   const group = GROUP_RIBBONS.find((g) => g.match(pathname));
-  // 模块皮肤按主导航顺序红/青交替（Skin A 酒红 ↔ Skin B 深海蓝）：
-  // 总览(红) → 评估任务(青) → 资产管理(红) → 漏洞管理(青) → 报告管理(红)
-  // → 会话管理(青) → AI 原生(红) → 系统(青)，保持整条主导航红/青交替。
-  // 同一模块的子页面继承模块颜色，避免只有“漏洞管理”一个模块是青色而像 bug。
+  // 皮肤按“主导航顺序”循环取色（Skin A 酒红 ↔ Skin B 深海蓝）：
+  // 不再逐条写死路径列表 —— 从 TOP_NAV + MORE_GROUPS 的实际展示顺序
+  // 求出当前模块的序号，偶数=红、奇数=青（后续新增模块会自动接上循环）。
+  // 同一模块的子页面继承模块颜色；匹配不到的路径回退红色。
   const starts = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  const skinB =
-    starts("/function/tasks") ||
-    starts("/system/intercept/approvals") ||
-    starts("/function/findings") ||
-    ["/chat", "/function/commands", "/function/traffic", "/function/llm-records", "/function/workspace"].some(
-      (base) => starts(base),
-    ) ||
-    starts("/system");
+  const moduleOrder = [
+    ...TOP_NAV.filter((item) => item.id !== "system"),
+    ...MORE_GROUPS,
+    ...TOP_NAV.filter((item) => item.id === "system"),
+  ];
+  const moduleIndex = moduleOrder.findIndex((item) => {
+    if ("items" in item) return item.items.some((it) => starts(it.url));
+    return item.match ? item.match(pathname) : starts(item.url);
+  });
+  const skinB = moduleIndex >= 0 && moduleIndex % 2 === 1;
   return (
     <div className={cn("flex min-h-svh flex-col bg-background text-foreground", skinB && "hz-skin-b")}>
       <TopNav />
