@@ -778,6 +778,30 @@ export default function SystemSettingsPage() {
         <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
+              <FlaskConicalIcon className="size-4" />
+              {t("实验功能")}
+</CardTitle>
+            <CardDescription>
+              {t("尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。")}
+<br />
+              <b>{t("noa 上下文压缩")}</b>：<b>{t("开启")}</b>{t("= Agent 自己决定压哪段历史（模型驱动）；")}<b>{t("关闭（默认）")}</b>{t("= 系统按上下文窗口自动压缩（摘要仍由模型生成）。 两者互斥。压缩原文归档在 &lt;数据目录&gt;/noa/ 下，对之后启动的运行生效。")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between gap-4">
+            <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
+              {t("noa 上下文压缩")}{noaCompaction ? t(" · 已开启") : t(" · 已关闭")}
+            </Label>
+            <Switch
+              id="noa-compaction"
+              aria-label={t("noa 上下文压缩")}
+              checked={noaCompaction}
+              disabled={!loaded}
+              onCheckedChange={toggleNoaCompaction}
+            />
+          </CardContent>
+        </Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
               <BinaryIcon className="size-4" />
               {t("反编译导出（固件组件伪 C 代码 · IDA 无头模式）")}
 </CardTitle>
@@ -869,30 +893,6 @@ export default function SystemSettingsPage() {
           </CardContent>
         </Card>
         <EnginesCard />
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FlaskConicalIcon className="size-4" />
-              {t("实验功能")}
-</CardTitle>
-            <CardDescription>
-              {t("尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。")}
-<br />
-              <b>{t("noa 上下文压缩")}</b>：<b>{t("开启")}</b>{t("= Agent 自己决定压哪段历史（模型驱动）；")}<b>{t("关闭（默认）")}</b>{t("= 系统按上下文窗口自动压缩（摘要仍由模型生成）。 两者互斥。压缩原文归档在 &lt;数据目录&gt;/noa/ 下，对之后启动的运行生效。")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
-              {t("noa 上下文压缩")}{noaCompaction ? t(" · 已开启") : t(" · 已关闭")}
-            </Label>
-            <Switch
-              id="noa-compaction"
-              aria-label={t("noa 上下文压缩")}
-              checked={noaCompaction}
-              disabled={!loaded}
-              onCheckedChange={toggleNoaCompaction}
-            />
-          </CardContent>
-        </Card>
         <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
