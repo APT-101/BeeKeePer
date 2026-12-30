@@ -1,0 +1,87 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NS-5 · Sonny Logo 概念预览</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; background:#f4f6fa; color:#0f172a; }
+  header { padding:28px 32px 8px; }
+  h1 { margin:0 0 6px; font-size:22px; }
+  header p { margin:0; color:#5b6678; font-size:13px; line-height:1.7; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap:18px; padding:20px 32px 36px; }
+  .card { background:#fff; border:1px solid #e2e8f2; border-radius:16px; padding:18px; box-shadow:0 8px 30px -18px rgba(15,23,42,.25); }
+  .card h2 { margin:0 0 4px; font-size:16px; }
+  .card .desc { margin:0 0 12px; color:#5b6678; font-size:12px; line-height:1.6; }
+  .stage { border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:14px; align-items:center; justify-content:center; }
+  .light { background:#eef3fa; border:1px solid #dde5f0; }
+  .dark { background:#0b1220; border:1px solid #1c2a44; }
+  .row { display:flex; align-items:flex-end; gap:18px; }
+  .sizes { display:flex; align-items:center; gap:14px; font-size:11px; color:#6b768a; }
+  .sizes figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .tag { font-size:11px; color:#6b768a; }
+  .current { display:flex; align-items:center; gap:14px; }
+  .current img { width:64px; height:64px; object-fit:contain; }
+  .current .lightbg { background:#eef3fa; padding:8px; border-radius:10px; }
+  .current .darkbg { background:#0b1220; padding:8px; border-radius:10px; }
+  .note { margin:0 32px 34px; padding:14px 16px; border-left:3px solid #2b7de0; background:#eaf2fd; border-radius:8px; font-size:12px; line-height:1.7; color:#2c405e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NS-5 · Sonny Logo 概念预览</h1>
+  <p>致敬《I, Robot》中的 NS-5 机器人 Sonny —— 回眸、眨眼、微笑。以下为两版候选（均为原创矢量，非电影剧照直接截取）。当前线上 logo 暂未更换，确认后我再替换顶部栏 / 侧栏 / 登录页 / favicon。</p>
+</header>
+<div class="grid">
+  <div class="card">
+    <h2>A · 回眸一笑（推荐主标）</h2>
+    <p class="desc">头部微微侧转 -12°、右侧动势弧 + 肩部，传递“回眸”；一只蓝眼睁开、一只眨眼，配上微笑。圆形深蓝徽章 + 青色描边，明暗背景都能看清。</p>
+    <div class="stage light">
+      <img src="/logo-preview/sonny-lookback.svg" width="200" height="200" alt="回眸一笑版"/>
+      <div class="sizes">
+        <figure><img src="/logo-preview/sonny-lookback.svg" width="44" height="44" alt=""/><figcaption>44px</figcaption></figure>
+        <figure><img src="/logo-preview/sonny-lookback.svg" width="32" height="32" alt=""/><figcaption>32px</figcaption></figure>
+        <figure><img src="/logo-preview/sonny-lookback.svg" width="25" height="25" alt=""/><figcaption>25px</figcaption></figure>
+      </div>
+    </div>
+    <div class="stage dark" style="margin-top:12px">
+      <img src="/logo-preview/sonny-lookback.svg" width="140" height="140" alt=""/>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>B · 正面眨眼（备选 / 更简洁）</h2>
+    <p class="desc">正面大头、单眼眨眼 + 微笑，适合 25px 小尺寸与 favicon；但“回眸”的动势不如 A 强。</p>
+    <div class="stage light">
+      <img src="/logo-preview/sonny-wink.svg" width="200" height="200" alt="正面眨眼版"/>
+      <div class="sizes">
+        <figure><img src="/logo-preview/sonny-wink.svg" width="44" height="44" alt=""/><figcaption>44px</figcaption></figure>
+        <figure><img src="/logo-preview/sonny-wink.svg" width="32" height="32" alt=""/><figcaption>32px</figcaption></figure>
+        <figure><img src="/logo-preview/sonny-wink.svg" width="25" height="25" alt=""/><figcaption>25px</figcaption></figure>
+      </div>
+    </div>
+    <div class="stage dark" style="margin-top:12px">
+      <img src="/logo-preview/sonny-wink.svg" width="140" height="140" alt=""/>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>当前 Logo（对照）</h2>
+    <p class="desc">即将被替换的蜜蜂标</p>
+    <div class="stage light">
+      <div class="current">
+        <figure class="lightbg" style="margin:0"><img src="/logo-light.png" alt="当前浅色 logo"/></figure>
+        <figure class="darkbg" style="margin:0"><img src="/logo.png" alt="当前深色 logo"/></figure>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="note">
+  <strong>设计说明：</strong>“NS-5”正是《I, Robot》里的机器人型号，Sonny 即 NS-5 —— 所以新 logo 用机器人脸、蓝色眼睛与“回眸 + 眨眼 + 微笑”作为品牌记忆点。<br/>
+  方案 A 的头部侧转与肩部/弧线负责“回眸”，眨眼弧与微笑负责“一笑”；徽章式底形保证放在顶部栏深色条、亮色卡片、登录页照片背景上都成立。<br/>
+  确认方向后，我会生成 1024/512/256 的 PNG 版本（含圆角透明底），并替换 logo.png、logo-light.png、logo-dark.png 与 favicon；也会同步缩小号（25px）的专用简化版。
+</p>
+</body>
+</html>

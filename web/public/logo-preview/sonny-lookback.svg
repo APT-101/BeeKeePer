@@ -1,0 +1,43 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="22%" r="85%">
+      <stop offset="0" stop-color="#1B4F92"/>
+      <stop offset="0.55" stop-color="#0D2B52"/>
+      <stop offset="1" stop-color="#07172E"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FE8FF"/>
+      <stop offset="1" stop-color="#1C6CC4"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#DCE8F7"/>
+      <stop offset="1" stop-color="#A8BEDC"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="115" fill="none" stroke="url(#rim)" stroke-width="4" opacity="0.95"/>
+
+  <!-- 回眸动势弧 -->
+  <path d="M 196 66 C 222 92 228 132 213 166" fill="none" stroke="#63DAFF" stroke-width="4.5" stroke-linecap="round" opacity="0.55"/>
+
+  <g transform="rotate(-12 118 128)">
+    <!-- 肩部（暗示转身） -->
+    <path d="M 50 234 C 74 204 100 194 128 194 C 160 194 190 204 214 234 Z" fill="#0A2A50"/>
+    <!-- 颈 -->
+    <rect x="111" y="168" width="38" height="36" rx="15" fill="#93AFD2"/>
+    <!-- 侧耳/传感器 -->
+    <rect x="180" y="92" width="22" height="60" rx="11" fill="#1DA7E8"/>
+    <rect x="185" y="104" width="5" height="36" rx="2.5" fill="#9BEFFF" opacity="0.8"/>
+    <!-- 头 -->
+    <path d="M 76 138 C 66 92 88 50 128 46 C 168 42 196 68 198 108 C 200 150 176 184 134 188 C 102 190 82 170 76 138 Z" fill="url(#face)"/>
+    <!-- 睁眼（蓝光） -->
+    <ellipse cx="106" cy="112" rx="13" ry="15" fill="#0A1B2E"/>
+    <circle cx="106" cy="112" r="8" fill="#54E4FF"/>
+    <circle cx="103" cy="108" r="3" fill="#FFFFFF"/>
+    <!-- 眨眼（wink） -->
+    <path d="M 144 116 Q 156 98 169 114" fill="none" stroke="#0A1B2E" stroke-width="10" stroke-linecap="round"/>
+    <!-- 微笑 -->
+    <path d="M 104 150 Q 132 170 160 150" fill="none" stroke="#0A1B2E" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>
