@@ -2253,4 +2253,9 @@ const EN_DICT: Record<string, string> = {
   "评估任务尚未产出发现": "No findings yet",
   "任务正在运行或尚未完成；完成后这里会自动展示发现、漏洞与影响流向。": "Tasks are running or not finished yet; findings and impact flow will appear here once they complete.",
   "查看评估任务": "View assessments",
+  "无法连接到后端服务": "Unable to connect to the backend service",
+  "切换主题": "Toggle theme",
+  "AI 原生安全评估": "AI-native security assessment",
+  "AI 原生安全评估平台": "AI-native security assessment platform",
+  "欢迎回来，请输入密码以继续使用 NS-5": "Welcome back — enter your password to continue using NS-5",
 };
