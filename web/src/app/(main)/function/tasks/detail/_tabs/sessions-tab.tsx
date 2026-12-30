@@ -1638,6 +1638,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                     <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                       <Meta.icon className="size-3.5" />
                       {Meta.label}
+                      <span className="tabular-nums">{items.length}</span>
                       {role === "mainagent" && (
                         <button
                           type="button"

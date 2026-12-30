@@ -82,6 +82,9 @@ jobs:
     needs: binaries
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: pkg-*
@@ -90,12 +93,31 @@ jobs:
       - name: Generate checksums
         working-directory: dist
         run: sha256sum *.zip > SHA256SUMS
+      - name: Extract release notes from CHANGELOG
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          tag = os.environ.get("GITHUB_REF_NAME", "")
+          version = tag.lstrip("v")
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n.*?(?=^## \[|\Z)", text, re.M | re.S)
+          body = m.group(0).strip() if m else f"# NS-5 {tag}"
+          prev = subprocess.run(
+              ["git", "describe", "--tags", "--abbrev=0", f"{tag}^"],
+              capture_output=True, text=True,
+          ).stdout.strip()
+          repo = os.environ.get("GITHUB_REPOSITORY", "")
+          if prev:
+              body += f"\n\n**Full Changelog**: https://github.com/{repo}/compare/{prev}...{tag}"
+          open("release-notes.md", "w", encoding="utf-8").write(body)
+          PY
       - uses: softprops/action-gh-release@v2
         with:
+          name: NS-5 ${{ github.ref_name }}
+          body_path: release-notes.md
           files: |
             dist/*.zip
             dist/SHA256SUMS
-          generate_release_notes: true
 
   # ④ 多架构镜像 → 推 Docker Hub（复用 binaries 编好的 Linux 二进制，
   #    镜像里只装工具 + 放二进制；arm64 仅需模拟 apt 层，构建快很多）

@@ -660,11 +660,21 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
         )}
         {docxReports.length > 0 && (
           <div className="grid min-w-0 gap-1">
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+              {t("历史报告")}
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_10rem_auto] items-center gap-2 border-b px-3 pb-1 text-[11px] font-medium text-muted-foreground">
+              <span>{t("标题")}</span>
+              <span>{t("时间")}</span>
+              <span className="text-right">{t("操作")}</span>
+            </div>
             {docxReports.map((rp) => (
-              <div key={rp.id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-xs">
+              <div key={rp.id} className="grid grid-cols-[minmax(0,1fr)_10rem_auto] items-center gap-2 rounded-md border px-3 py-1.5 text-xs">
                 <span className="truncate">{rp.title}</span>
-                <span className="flex items-center gap-1 text-muted-foreground">
+                <span className="truncate tabular-nums text-muted-foreground">
                   {rp.created_at ? new Date(rp.created_at).toLocaleString() : ""}
+                </span>
+                <span className="flex items-center justify-end gap-1 text-muted-foreground">
                   <Button
                     variant="ghost"
                     size="sm"
