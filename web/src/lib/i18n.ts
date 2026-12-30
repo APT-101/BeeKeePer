@@ -2239,4 +2239,11 @@ const EN_DICT: Record<string, string> = {
   "使用未维护的第三方组件": "Use of Unmaintained Third Party Components",
   "依赖存在漏洞的第三方组件": "Dependency on Vulnerable Third-Party Component",
   "LLM 提示注入": "LLM Prompt Injection",
+  "访问控制不当": "Improper Access Control",
+  "敏感信息明文存储": "Cleartext Storage of Sensitive Information",
+  "密码签名验证不当": "Improper Verification of Cryptographic Signature",
+  "用户界面误导表示": "UI Misrepresentation of Critical Information",
+  "跨站脚本（XSS）": "Cross-site Scripting (XSS)",
+  "硬编码凭据": "Hard-coded Credentials",
+  "移动端组件暴露": "Improper Export of Android Application Components",
 };
