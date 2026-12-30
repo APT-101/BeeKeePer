@@ -1553,7 +1553,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
         沿用 13rem 会白白吃掉 3rem 的记录高度。 */}
       <div
         className={cn(
-          "grid h-[calc(100svh-10rem)] min-h-0 grid-cols-1 gap-4",
+          "grid h-[calc(100svh-10rem)] min-h-0 grid-cols-1 gap-4 transition-[grid-template-rows] duration-200 ease-out",
           listOpen ? "grid-rows-[minmax(0,40svh)_minmax(0,1fr)]" : "grid-rows-[auto_minmax(0,1fr)]",
           "lg:h-[calc(100svh-13rem)] lg:grid-cols-[18rem_1fr] lg:grid-rows-[minmax(0,1fr)]",
         )}

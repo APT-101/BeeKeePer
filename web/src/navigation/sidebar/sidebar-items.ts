@@ -97,7 +97,7 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 4,
-    label: t("会话执行"),
+    label: t("会话管理"),
     items: [
       { id: "chat", title: t("对话"), url: "/chat", icon: MessageSquare },
       { id: "commands", title: t("工具执行"), url: "/function/commands", icon: Terminal },
