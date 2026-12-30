@@ -364,7 +364,7 @@ function Sankey({
   return (
     <svg viewBox={`0 0 960 ${model.height}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度")}>
       <defs>
-        <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id="ribbonGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
           <stop offset="0.5" stopColor="#7A66F0" stopOpacity="0.5" />
           <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
