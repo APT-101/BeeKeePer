@@ -813,6 +813,8 @@ type FindingFlow struct {
 	Task      string `json:"task"`
 	VulnClass string `json:"vulnclass"`
 	Severity  string `json:"severity"`
+	AssetID   int64  `json:"asset_id"`
+	Asset     string `json:"asset"`
 	Count     int    `json:"count"`
 }
 
@@ -869,18 +871,20 @@ func (d *DB) FindingSummary(days int) (*FindingSummary, error) {
 		}
 	}
 	strows.Close()
-	// task → vulnclass → severity 流向（Sankey 用，Top 120）。
+	// task → vulnclass → severity → asset 流向（Sankey 用，Top 200）。
+	// 资产取该发现的首个 asset_id；标签由 server 端统一解析（assetLabel）。
 	out.Flows = []FindingFlow{}
 	frows, err := d.Query(`SELECT COALESCE(f.task_id,0), COALESCE(NULLIF(t.name,''), NULLIF(t.description,''), ''),
-		COALESCE(NULLIF(f.vulnclass,''),'(none)'), COALESCE(NULLIF(f.severity,''),'unknown'), COUNT(*)
+		COALESCE(NULLIF(f.vulnclass,''),'(none)'), COALESCE(NULLIF(f.severity,''),'unknown'),
+		COALESCE(NULLIF(f.asset_ids->>0,''),'0')::bigint, COUNT(*)
 		FROM findings f LEFT JOIN tasks t ON t.id = f.task_id
-		GROUP BY 1,2,3,4 ORDER BY COUNT(*) DESC LIMIT 120`)
+		GROUP BY 1,2,3,4,5 ORDER BY COUNT(*) DESC LIMIT 200`)
 	if err != nil {
 		return nil, err
 	}
 	for frows.Next() {
 		var flow FindingFlow
-		if err := frows.Scan(&flow.TaskID, &flow.Task, &flow.VulnClass, &flow.Severity, &flow.Count); err == nil {
+		if err := frows.Scan(&flow.TaskID, &flow.Task, &flow.VulnClass, &flow.Severity, &flow.AssetID, &flow.Count); err == nil {
 			out.Flows = append(out.Flows, flow)
 		}
 	}

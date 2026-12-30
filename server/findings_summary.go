@@ -20,6 +20,21 @@ func (s *Server) findingsSummary(w http.ResponseWriter, r *http.Request) {
 	for _, f := range fs {
 		recent = append(recent, findingFromDB(f, assets))
 	}
+	// Resolve the primary asset label for each flow (Sankey 4th column).
+	var flowAssetIDs []int64
+	for _, f := range sum.Flows {
+		if f.AssetID > 0 {
+			flowAssetIDs = append(flowAssetIDs, f.AssetID)
+		}
+	}
+	if len(flowAssetIDs) > 0 {
+		assets := s.resolveAssetIDs(flowAssetIDs)
+		for i := range sum.Flows {
+			if a := assets[sum.Flows[i].AssetID]; a != nil {
+				sum.Flows[i].Asset = assetLabel(a)
+			}
+		}
+	}
 	writeJSON(w, 200, map[string]any{
 		"total":       sum.Total,
 		"by_severity": sum.BySeverity,
