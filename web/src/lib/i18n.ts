@@ -2250,4 +2250,7 @@ const EN_DICT: Record<string, string> = {
   "主要受影响资产": "Top affected asset",
   "主要涉及任务": "Top task",
   "按 CWE": "By CWE",
+  "评估任务尚未产出发现": "No findings yet",
+  "任务正在运行或尚未完成；完成后这里会自动展示发现、漏洞与影响流向。": "Tasks are running or not finished yet; findings and impact flow will appear here once they complete.",
+  "查看评估任务": "View assessments",
 };

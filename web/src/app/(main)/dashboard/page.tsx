@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { SimpleEmpty } from "@/components/simple-empty";
+import { LoadingBlock, SimpleEmpty } from "@/components/simple-empty";
 
 import Link from "next/link";
 
@@ -160,7 +160,6 @@ interface SLink {
   th: number;
 }
 
-const H = 296;
 const NODE_H = 32;
 const PAD_Y = 6;
 const GAP = 10;
@@ -169,15 +168,16 @@ function buildLayout(
   nodes: { key: string; label: string; value: number; fill: string; selectable?: boolean }[],
   x: number,
   w: number,
+  height: number,
   nodeH: number = NODE_H,
 ) {
   const total = nodes.reduce((s, n) => s + n.value, 0) || 1;
   // Fixed modest node height for every node; each column distributes its nodes
   // evenly to span the full chart height (sparse columns get wider gaps, not
   // giant slabs). H is sized to the tallest column, so the card has no dead space.
-  const fit = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
+  const fit = nodes.length > 0 ? (height - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
   const uniform = Math.min(nodeH, fit);
-  const spacing = nodes.length > 1 ? (H - PAD_Y * 2 - nodes.length * uniform) / (nodes.length - 1) : 0;
+  const spacing = nodes.length > 1 ? (height - PAD_Y * 2 - nodes.length * uniform) / (nodes.length - 1) : 0;
   let y = PAD_Y;
   const out: SNode[] = nodes.map((n) => {
     const node: SNode = { ...n, y, h: uniform, x, w };
@@ -216,14 +216,14 @@ function Sankey({
   onSelect: (cls: string) => void;
 }) {
   const model = React.useMemo(() => {
-    const OTHER = t("其他");
     const UNTASK = t("未归属任务");
     const UNASSET = t("未关联资产");
     const UNCWE = t("未分类");
-    // pass 1: raw totals → pick Top 8 normal entities per column
+    // Overall totals per entity (all findings) — used for ranking & node counts.
     const rawTask = new Map<string, number>();
     const rawAsset = new Map<string, number>();
     const rawCwe = new Map<string, number>();
+    const rawSev = new Map<string, number>();
     for (const f of flows) {
       const task = taskLabelOf(f);
       const asset = assetLabelOf(f);
@@ -231,6 +231,7 @@ function Sankey({
       rawTask.set(task, (rawTask.get(task) ?? 0) + f.count);
       rawAsset.set(asset, (rawAsset.get(asset) ?? 0) + f.count);
       rawCwe.set(cwe, (rawCwe.get(cwe) ?? 0) + f.count);
+      rawSev.set(f.severity, (rawSev.get(f.severity) ?? 0) + f.count);
     }
     const pickTop = (m: Map<string, number>, special: string, n: number) =>
       [...m.entries()]
@@ -238,75 +239,69 @@ function Sankey({
         .sort((a, b) => b[1] - a[1])
         .slice(0, n)
         .map(([k]) => k);
-    // 每列按内容密度取不同 Top N：任务名长、Top5；资产/CWE Top4
+    // 每列按内容密度取不同 Top N：任务 5 / 资产 4 / CWE 4（严格 N 行，无聚合桶）
     const topTaskKeys = pickTop(rawTask, UNTASK, 5);
     const topAssetKeys = pickTop(rawAsset, UNASSET, 4);
     const topCweKeys = pickTop(rawCwe, UNCWE, 4);
-    const taskTopSet = new Set(topTaskKeys);
-    const assetTopSet = new Set(topAssetKeys);
-    const cweTopSet = new Set(topCweKeys);
-    const taskKeyOf = (k: string) => (taskTopSet.has(k) ? k : k === UNTASK ? UNTASK : OTHER);
-    const assetKeyOf = (k: string) => (assetTopSet.has(k) ? k : k === UNASSET ? UNASSET : OTHER);
-    const cweKeyOf = (k: string) => (cweTopSet.has(k) ? k : k === UNCWE ? UNCWE : OTHER);
+    const taskSet = new Set(topTaskKeys);
+    const assetSet = new Set(topAssetKeys);
+    const cweSet = new Set(topCweKeys);
 
-    // pass 2: aggregate with display keys (Top 8 + Others + pinned unclassified bucket)
-    const taskTotals = new Map<string, number>();
-    const assetTotals = new Map<string, number>();
-    const cweTotals = new Map<string, number>();
-    const sevTotals = new Map<string, number>();
+    const topTasks = topTaskKeys.map((k) => [k, rawTask.get(k) ?? 0] as [string, number]);
+    const topAssets = topAssetKeys.map((k) => [k, rawAsset.get(k) ?? 0] as [string, number]);
+    const topCwes = topCweKeys.map((k) => [k, rawCwe.get(k) ?? 0] as [string, number]);
+    const sevs = SEV_ORDER.filter((sv) => (rawSev.get(sv) ?? 0) > 0).map((sv) => [sv, rawSev.get(sv) ?? 0] as [string, number]);
+
+    // Chart height follows the data: the tallest column decides (5 rows → 212).
+    const maxRows = Math.max(topTasks.length, topAssets.length, topCwes.length, sevs.length, 1);
+    const height = PAD_Y * 2 + maxRows * NODE_H + Math.max(0, maxRows - 1) * GAP;
+
+    // Links: only connections between the displayed adjacent Top entities
+    // (partial Top-N view; nodes still show their overall counts).
     const taskAsset = new Map<string, number>();
     const assetCwe = new Map<string, number>();
     const cweSev = new Map<string, number>();
     for (const f of flows) {
-      const task = taskKeyOf(taskLabelOf(f));
-      const asset = assetKeyOf(assetLabelOf(f));
-      const cwe = cweKeyOf(cweLabelOf(f));
-      taskTotals.set(task, (taskTotals.get(task) ?? 0) + f.count);
-      assetTotals.set(asset, (assetTotals.get(asset) ?? 0) + f.count);
-      cweTotals.set(cwe, (cweTotals.get(cwe) ?? 0) + f.count);
-      sevTotals.set(f.severity, (sevTotals.get(f.severity) ?? 0) + f.count);
-      const tk = `${task}\u0000${asset}`;
-      taskAsset.set(tk, (taskAsset.get(tk) ?? 0) + f.count);
-      const ck = `${asset}\u0000${cwe}`;
-      assetCwe.set(ck, (assetCwe.get(ck) ?? 0) + f.count);
-      const ak = `${cwe}\u0000${f.severity}`;
-      cweSev.set(ak, (cweSev.get(ak) ?? 0) + f.count);
+      const task = taskLabelOf(f);
+      const asset = assetLabelOf(f);
+      const cwe = cweLabelOf(f);
+      if (taskSet.has(task) && assetSet.has(asset)) {
+        const tk = `${task}\u0000${asset}`;
+        taskAsset.set(tk, (taskAsset.get(tk) ?? 0) + f.count);
+      }
+      if (assetSet.has(asset) && cweSet.has(cwe)) {
+        const ck = `${asset}\u0000${cwe}`;
+        assetCwe.set(ck, (assetCwe.get(ck) ?? 0) + f.count);
+      }
+      if (cweSet.has(cwe)) {
+        const ak = `${cwe}\u0000${f.severity}`;
+        cweSev.set(ak, (cweSev.get(ak) ?? 0) + f.count);
+      }
     }
-    const columnRows = (keys: string[], special: string, totals: Map<string, number>): [string, number][] => {
-      const rows: [string, number][] = keys.map((k) => [k, totals.get(k) ?? 0]);
-      const other = totals.get(OTHER);
-      if (other) rows.push([OTHER, other]);
-      const bucket = totals.get(special);
-      if (bucket) rows.push([special, bucket]);
-      return rows;
-    };
-    const topTasks = columnRows(topTaskKeys, UNTASK, taskTotals);
-    const topAssets = columnRows(topAssetKeys, UNASSET, assetTotals);
-    const topCwes = columnRows(topCweKeys, UNCWE, cweTotals);
-    const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
-    const fillOf = (label: string, base: string, special: string) =>
-      label === OTHER || label === special ? "#6B7280" : base;
 
     const c1 = buildLayout(
-      topTasks.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#2563EB", UNTASK) })),
+      topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#2563EB" })),
       35,
       200,
+      height,
     );
     const c2 = buildLayout(
-      topAssets.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#0E7490", UNASSET) })),
+      topAssets.map(([label, value]) => ({ key: label, label, value, fill: "#0E7490" })),
       295,
       200,
+      height,
     );
     const c3 = buildLayout(
-      topCwes.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#7C3AED", UNCWE), selectable: true })),
+      topCwes.map(([label, value]) => ({ key: label, label, value, fill: "#7C3AED", selectable: true })),
       555,
       170,
+      height,
     );
     const c4 = buildLayout(
       sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
       785,
       140,
-      48,
+      height,
     );
 
     const links12: SLink[] = [];
@@ -333,7 +328,7 @@ function Sankey({
     stackLinks(links23, c3.nodes, "to");
     stackLinks(links34, c3.nodes, "from");
     stackLinks(links34, c4.nodes, "to");
-    return { c1, c2, c3, c4, links12, links23, links34 };
+    return { c1, c2, c3, c4, links12, links23, links34, height };
   }, [flows]);
 
   const ribbon = (l: SLink, x1: number, x2: number) => {
@@ -363,7 +358,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度")}>
+    <svg viewBox={`0 0 960 ${model.height}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、CWE、严重度")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -376,13 +371,7 @@ function Sankey({
       {model.links34.map((l) => ribbon(l, 725, 785))}
 
       {model.c1.nodes.map((n) => (
-        <g
-          key={`t-${n.key}`}
-          onClick={n.label === t("未归属任务") ? () => { window.location.href = `/function/findings?task=__unassigned__`; } : undefined}
-          style={n.label === t("未归属任务") ? { cursor: "pointer" } : undefined}
-          role={n.label === t("未归属任务") ? "button" : undefined}
-          aria-label={n.label === t("未归属任务") ? n.label : undefined}
-        >
+        <g key={`t-${n.key}`}>
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
@@ -394,13 +383,7 @@ function Sankey({
         </g>
       ))}
       {model.c2.nodes.map((n) => (
-        <g
-          key={`a-${n.key}`}
-          onClick={n.label === t("未关联资产") ? () => { window.location.href = `/function/findings?view=asset&asset_scope=__none__`; } : undefined}
-          style={n.label === t("未关联资产") ? { cursor: "pointer" } : undefined}
-          role={n.label === t("未关联资产") ? "button" : undefined}
-          aria-label={n.label === t("未关联资产") ? n.label : undefined}
-        >
+        <g key={`a-${n.key}`}>
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
@@ -606,7 +589,7 @@ export default function DashboardPage() {
     { label: t("任务"), value: tasks.length, href: "/function/tasks" },
   ];
 
-  const empty = !loading && total === 0 && tasks.length === 0;
+  const empty = !loading && total === 0;
 
   return (
     <div className="mx-auto w-full max-w-[1680px]">
@@ -652,15 +635,21 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {empty ? (
+      {loading && !updatedAt ? (
+        <LoadingBlock label={t("加载中…")} className="py-24" />
+      ) : empty ? (
         <div className="rounded-[12px] border border-border bg-card p-8 text-center" style={{ boxShadow: "var(--v8-card-shadow)" }}>
-          <div className="text-[15px] font-medium">{t("还没有评估数据")}</div>
+          <div className="text-[15px] font-medium">
+            {tasks.length > 0 ? t("评估任务尚未产出发现") : t("还没有评估数据")}
+          </div>
           <p className="mx-auto mt-2 max-w-md text-[12px] text-muted-foreground">
-            {t("从「评估任务」创建一个新任务：选择模板、填写目标与目标资产，NS-5 会自动规划并执行。完成后这里会出现发现、漏洞与影响流向。")}
+            {tasks.length > 0
+              ? t("任务正在运行或尚未完成；完成后这里会自动展示发现、漏洞与影响流向。")
+              : t("从「评估任务」创建一个新任务：选择模板、填写目标与目标资产，NS-5 会自动规划并执行。完成后这里会出现发现、漏洞与影响流向。")}
           </p>
           <Button asChild size="sm" className="mt-4">
             <Link prefetch={false} href="/function/tasks">
-              {t("去创建评估")} →
+              {tasks.length > 0 ? t("查看评估任务") : t("去创建评估")} →
             </Link>
           </Button>
         </div>
