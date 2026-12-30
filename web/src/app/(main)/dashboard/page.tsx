@@ -277,7 +277,7 @@ function Sankey({
   if (!hasData) {
     return (
       <SimpleEmpty
-        title={t("暂无发现——运行评估任务后此处展示弱点与影响流向")}
+        title={t("暂无发现——运行评估任务后此处展示漏洞与影响流向")}
         className="h-[300px]"
       />
     );
@@ -346,7 +346,7 @@ function Sankey({
         {t("任务")}
       </text>
       <text x={388} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
-        {t("弱点")}
+        {t("漏洞")}
       </text>
       <text x={768} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
         {t("影响")}
@@ -522,7 +522,7 @@ export default function DashboardPage() {
         <div className="rounded-[12px] border border-border bg-card p-8 text-center" style={{ boxShadow: "var(--v8-card-shadow)" }}>
           <div className="text-[15px] font-medium">{t("还没有评估数据")}</div>
           <p className="mx-auto mt-2 max-w-md text-[12px] text-muted-foreground">
-            {t("从「评估任务」创建一个新任务：选择模板、填写目标与目标资产，NS-5 会自动规划并执行。完成后这里会出现发现、弱点与影响流向。")}
+            {t("从「评估任务」创建一个新任务：选择模板、填写目标与目标资产，NS-5 会自动规划并执行。完成后这里会出现发现、漏洞与影响流向。")}
           </p>
           <Button asChild size="sm" className="mt-4">
             <Link prefetch={false} href="/function/tasks">
