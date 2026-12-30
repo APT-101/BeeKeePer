@@ -397,10 +397,9 @@ export default function SystemSettingsPage() {
           的 key 输入是条件渲染）。grid 会按最高的一张撑满整行、在旁边留下大片空白，
           多列则自动按内容高度平衡填充。卡片间距靠 mb 而非 gap——多列布局下
           column-gap 只管列间距，行间距要由子元素自己给。 */}
-      <div className="grid gap-4 md:gap-6 lg:grid-cols-2 items-start">
+      <div className="columns-1 gap-x-6 lg:columns-2">
         {/* ---- 网络与运行时 ---- */}
-        <div className="flex flex-col gap-4 md:gap-6">
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -423,7 +422,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -448,7 +447,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -480,7 +479,7 @@ export default function SystemSettingsPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <SearchIcon className="size-4" />
@@ -657,7 +656,7 @@ export default function SystemSettingsPage() {
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -683,7 +682,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <CpuIcon className="size-4" />
@@ -710,7 +709,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <KeyboardIcon className="size-4" />
@@ -738,10 +737,8 @@ export default function SystemSettingsPage() {
             </Select>
           </CardContent>
         </Card>
-      </div>
         {/* ---- 引擎与高级能力 ---- */}
-        <div className="flex flex-col gap-4 md:gap-6">
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
@@ -778,7 +775,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BinaryIcon className="size-4" />
@@ -872,7 +869,7 @@ export default function SystemSettingsPage() {
           </CardContent>
         </Card>
         <EnginesCard />
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <FlaskConicalIcon className="size-4" />
@@ -896,7 +893,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card>
+        <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
@@ -966,7 +963,6 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        </div>
       </div>
       </div>
   );
