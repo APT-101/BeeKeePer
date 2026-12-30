@@ -869,7 +869,7 @@ export default function LLMPage() {
             )}
           </Button>
           <Button size="sm" variant="outline" onClick={() => openEditor(null)}>
-            <PlusIcon /> 新建
+            <PlusIcon /> {t("新建")}
           </Button>
         </div>
       </div>
