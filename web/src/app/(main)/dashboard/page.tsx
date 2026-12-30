@@ -218,8 +218,8 @@ function Sankey({
       const ck = `${f.vulnclass}\u0000${f.severity}`;
       classSev.set(ck, (classSev.get(ck) ?? 0) + f.count);
     }
-    const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
 
     const c1 = buildLayout(
@@ -284,7 +284,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、漏洞与严重度 Top 10")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、漏洞与严重度 Top 5")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -567,7 +567,7 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-2 text-[13px] font-semibold text-foreground">
-                {t("任务、漏洞与严重度 Top 10")}
+                {t("任务、漏洞与严重度 Top 5")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
