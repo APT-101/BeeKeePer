@@ -198,7 +198,7 @@ export default function WorkspacePage() {
             <FolderPlusIcon /> {t("新建文件夹")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => uploadRef.current?.click()}>
-            <UploadIcon /> 上传
+            <UploadIcon /> {t("上传")}
           </Button>
           <Button variant="ghost" size="icon" className="size-8" onClick={() => load(path)} title={t("刷新")}>
             <RefreshCwIcon className={cn("size-4", loading && "animate-spin")} />

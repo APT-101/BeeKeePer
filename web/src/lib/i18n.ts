@@ -2184,4 +2184,11 @@ const EN_DICT: Record<string, string> = {
   "缓存读取": "cache read",
   "缓存写入": "cache write",
   "当前任务还没有历史报告。": "No report history for this task yet.",
+  "上传": "Upload",
+  "行": "lines",
+  "错误": "errors",
+  "读指定任务的探索图总览(同 graph_overview：资产计数/frontier/发现/覆盖等)，用 task_id 指定任务。": "Read the exploration graph overview of a task (same as graph_overview: asset counts/frontier/findings/coverage), specify task_id.",
+  "(探索链路图)探索态势蒸馏摘要：资产计数、无接口的站点、frontier、发现、hints(人类/主 agent 的战略提示，生成意图时须纳入)。规划时先调它。": "(Exploration graph) distilled exploration situation summary: asset counts, sites without endpoints, frontier, findings, hints (strategic hints from human/main agent, must be included when generating intents). Call it first when planning.",
+  "列出指定任务里跑过哪些 work(意图) + 各自步数，用于发现哪些 work 值得翻看(再用 get_task_worker_trace)。": "List which work (intents) have run in a task + step counts, to find work worth inspecting (then use get_task_worker_trace).",
+  "对反连设备全屏截图（PNG）。产物由网关聚合落 tasks/<id>/mobile/，返回 file_path——作为 finding 证据或人工核查。": "Take a full-screen screenshot (PNG) of the connected device. Output aggregated by the gateway into tasks/<id>/mobile/, returns file_path — as finding evidence or manual review.",
 };

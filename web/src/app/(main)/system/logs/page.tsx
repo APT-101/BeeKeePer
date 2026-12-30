@@ -179,15 +179,15 @@ export default function LogsPage() {
             className="h-8"
             onClick={() => setPaused((p) => !p)}
           >
-            {paused ? "已暂停" : "暂停"}
+            {paused ? t("已暂停") : t("暂停")}
           </Button>
           <Button size="sm" variant="outline" className="h-8" onClick={() => setLines([])}>
             {t("清空")}
 </Button>
           <span className="ml-auto text-xs text-muted-foreground">
-            {counts.total} 行 ·{" "}
+            {counts.total} {t("行")} ·{" "}
             <span className="text-amber-600 dark:text-amber-400">{counts.warn} {t("警告")}</span> ·{" "}
-            <span className="text-red-600 dark:text-red-400">{counts.error} 错误</span>
+            <span className="text-red-600 dark:text-red-400">{counts.error} {t("错误")}</span>
           </span>
         </div>
 

@@ -936,7 +936,7 @@ export default function LLMPage() {
                       {/* 轮询相关的两个字段只在轮询开着时才有意义，关着时不占版面 */}
                       {poolOn &&
                         !p.is_default &&
-                        (p.pool_exclude ? <span>{t("不参与轮询")}</span> : <span>优先级 {p.priority ?? 0}</span>)}
+                        (p.pool_exclude ? <span>{t("不参与轮询")}</span> : <span>{t("优先级")} {p.priority ?? 0}</span>)}
                     </div>
 
                     <div className="mt-1 flex gap-2">

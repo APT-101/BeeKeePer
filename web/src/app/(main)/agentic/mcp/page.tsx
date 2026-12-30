@@ -422,7 +422,7 @@ export default function MCPPage() {
                         checked={(visibility[s.id] ?? []).includes(a.id)}
                         onCheckedChange={() => toggleVisibility(s.id, a.id, a.name)}
                       />
-                      {a.name}
+                      {t(a.name)}
                     </label>
                   ))}
                 </div>
