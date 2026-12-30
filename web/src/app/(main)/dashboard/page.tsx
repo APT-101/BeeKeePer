@@ -214,9 +214,9 @@ function Sankey({
     const classTotals = new Map<string, number>();
     const sevTotals = new Map<string, number>();
     const assetTotals = new Map<string, number>();
-    const taskClass = new Map<string, number>();
-    const classAsset = new Map<string, number>();
-    const assetSev = new Map<string, number>();
+    const taskAsset = new Map<string, number>();
+    const assetClass = new Map<string, number>();
+    const classSev = new Map<string, number>();
     for (const f of flows) {
       const task = taskLabelOf(f);
       const asset = assetLabelOf(f);
@@ -224,12 +224,12 @@ function Sankey({
       classTotals.set(f.vulnclass, (classTotals.get(f.vulnclass) ?? 0) + f.count);
       sevTotals.set(f.severity, (sevTotals.get(f.severity) ?? 0) + f.count);
       assetTotals.set(asset, (assetTotals.get(asset) ?? 0) + f.count);
-      const tk = `${task}\u0000${f.vulnclass}`;
-      taskClass.set(tk, (taskClass.get(tk) ?? 0) + f.count);
-      const ck = `${f.vulnclass}\u0000${asset}`;
-      classAsset.set(ck, (classAsset.get(ck) ?? 0) + f.count);
-      const ak = `${asset}\u0000${f.severity}`;
-      assetSev.set(ak, (assetSev.get(ak) ?? 0) + f.count);
+      const tk = `${task}\u0000${asset}`;
+      taskAsset.set(tk, (taskAsset.get(tk) ?? 0) + f.count);
+      const ck = `${asset}\u0000${f.vulnclass}`;
+      assetClass.set(ck, (assetClass.get(ck) ?? 0) + f.count);
+      const ak = `${f.vulnclass}\u0000${f.severity}`;
+      classSev.set(ak, (classSev.get(ak) ?? 0) + f.count);
     }
     const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
     const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -242,12 +242,12 @@ function Sankey({
       150,
     );
     const c2 = buildLayout(
-      topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#7C3AED", selectable: true })),
+      topAssets.map(([label, value]) => ({ key: label, label, value, fill: "#0E7490" })),
       290,
       150,
     );
     const c3 = buildLayout(
-      topAssets.map(([label, value]) => ({ key: label, label, value, fill: "#0E7490" })),
+      topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#7C3AED", selectable: true })),
       520,
       150,
     );
@@ -258,22 +258,22 @@ function Sankey({
     );
 
     const links12: SLink[] = [];
-    for (const [tk, value] of taskClass) {
-      const [task, cls] = tk.split("\u0000");
-      if (!c1.nodes.some((n) => n.key === task) || !c2.nodes.some((n) => n.key === cls)) continue;
-      links12.push({ from: task, to: cls, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    for (const [tk, value] of taskAsset) {
+      const [task, asset] = tk.split("\u0000");
+      if (!c1.nodes.some((n) => n.key === task) || !c2.nodes.some((n) => n.key === asset)) continue;
+      links12.push({ from: task, to: asset, value, fy: 0, fh: 0, ty: 0, th: 0 });
     }
     const links23: SLink[] = [];
-    for (const [ck, value] of classAsset) {
-      const [cls, asset] = ck.split("\u0000");
-      if (!c2.nodes.some((n) => n.key === cls) || !c3.nodes.some((n) => n.key === asset)) continue;
-      links23.push({ from: cls, to: asset, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    for (const [ck, value] of assetClass) {
+      const [asset, cls] = ck.split("\u0000");
+      if (!c2.nodes.some((n) => n.key === asset) || !c3.nodes.some((n) => n.key === cls)) continue;
+      links23.push({ from: asset, to: cls, value, fy: 0, fh: 0, ty: 0, th: 0 });
     }
     const links34: SLink[] = [];
-    for (const [ak, value] of assetSev) {
-      const [asset, sev] = ak.split("\u0000");
-      if (!c3.nodes.some((n) => n.key === asset) || !c4.nodes.some((n) => n.key === sev)) continue;
-      links34.push({ from: asset, to: sev, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    for (const [ak, value] of classSev) {
+      const [cls, sev] = ak.split("\u0000");
+      if (!c3.nodes.some((n) => n.key === cls) || !c4.nodes.some((n) => n.key === sev)) continue;
+      links34.push({ from: cls, to: sev, value, fy: 0, fh: 0, ty: 0, th: 0 });
     }
     stackLinks(links12, c1.nodes, "from");
     stackLinks(links12, c2.nodes, "to");
@@ -311,7 +311,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、漏洞、资产、严重度 Top 10")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、资产、漏洞、严重度 Top 10")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -335,6 +335,17 @@ function Sankey({
         </g>
       ))}
       {model.c2.nodes.map((n) => (
+        <g key={`a-${n.key}`}>
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
+            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
+          </text>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
+            {n.value}
+          </text>
+        </g>
+      ))}
+      {model.c3.nodes.map((n) => (
         <g
           key={`c-${n.key}`}
           onClick={() => onSelect(n.label)}
@@ -354,17 +365,6 @@ function Sankey({
             strokeOpacity={0.55}
             strokeWidth={1.5}
           />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
-          </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
-            {n.value}
-          </text>
-        </g>
-      ))}
-      {model.c3.nodes.map((n) => (
-        <g key={`s-${n.key}`}>
-          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
             {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
           </text>
@@ -606,7 +606,7 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-2 text-[13px] font-semibold text-foreground">
-                {t("任务、漏洞、资产、严重度 Top 10")}
+                {t("任务、资产、漏洞、严重度 Top 10")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
