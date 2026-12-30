@@ -215,8 +215,8 @@ function Sankey({
     const sevTotals = new Map<string, number>();
     const assetTotals = new Map<string, number>();
     const taskClass = new Map<string, number>();
-    const classSev = new Map<string, number>();
-    const sevAsset = new Map<string, number>();
+    const classAsset = new Map<string, number>();
+    const assetSev = new Map<string, number>();
     for (const f of flows) {
       const task = taskLabelOf(f);
       const asset = assetLabelOf(f);
@@ -226,10 +226,10 @@ function Sankey({
       assetTotals.set(asset, (assetTotals.get(asset) ?? 0) + f.count);
       const tk = `${task}\u0000${f.vulnclass}`;
       taskClass.set(tk, (taskClass.get(tk) ?? 0) + f.count);
-      const ck = `${f.vulnclass}\u0000${f.severity}`;
-      classSev.set(ck, (classSev.get(ck) ?? 0) + f.count);
-      const ak = `${f.severity}\u0000${asset}`;
-      sevAsset.set(ak, (sevAsset.get(ak) ?? 0) + f.count);
+      const ck = `${f.vulnclass}\u0000${asset}`;
+      classAsset.set(ck, (classAsset.get(ck) ?? 0) + f.count);
+      const ak = `${asset}\u0000${f.severity}`;
+      assetSev.set(ak, (assetSev.get(ak) ?? 0) + f.count);
     }
     const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
     const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -238,23 +238,23 @@ function Sankey({
 
     const c1 = buildLayout(
       topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#2563EB" })),
-      130,
-      100,
+      60,
+      150,
     );
     const c2 = buildLayout(
       topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#7C3AED", selectable: true })),
-      330,
-      100,
+      290,
+      150,
     );
     const c3 = buildLayout(
-      sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
-      530,
-      100,
+      topAssets.map(([label, value]) => ({ key: label, label, value, fill: "#0E7490" })),
+      520,
+      150,
     );
     const c4 = buildLayout(
-      topAssets.map(([label, value]) => ({ key: label, label, value, fill: "#0E7490" })),
-      730,
-      100,
+      sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
+      750,
+      150,
     );
 
     const links12: SLink[] = [];
@@ -264,16 +264,16 @@ function Sankey({
       links12.push({ from: task, to: cls, value, fy: 0, fh: 0, ty: 0, th: 0 });
     }
     const links23: SLink[] = [];
-    for (const [ck, value] of classSev) {
-      const [cls, sev] = ck.split("\u0000");
-      if (!c2.nodes.some((n) => n.key === cls) || !c3.nodes.some((n) => n.key === sev)) continue;
-      links23.push({ from: cls, to: sev, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    for (const [ck, value] of classAsset) {
+      const [cls, asset] = ck.split("\u0000");
+      if (!c2.nodes.some((n) => n.key === cls) || !c3.nodes.some((n) => n.key === asset)) continue;
+      links23.push({ from: cls, to: asset, value, fy: 0, fh: 0, ty: 0, th: 0 });
     }
     const links34: SLink[] = [];
-    for (const [ak, value] of sevAsset) {
-      const [sev, asset] = ak.split("\u0000");
-      if (!c3.nodes.some((n) => n.key === sev) || !c4.nodes.some((n) => n.key === asset)) continue;
-      links34.push({ from: sev, to: asset, value, fy: 0, fh: 0, ty: 0, th: 0 });
+    for (const [ak, value] of assetSev) {
+      const [asset, sev] = ak.split("\u0000");
+      if (!c3.nodes.some((n) => n.key === asset) || !c4.nodes.some((n) => n.key === sev)) continue;
+      links34.push({ from: asset, to: sev, value, fy: 0, fh: 0, ty: 0, th: 0 });
     }
     stackLinks(links12, c1.nodes, "from");
     stackLinks(links12, c2.nodes, "to");
@@ -311,7 +311,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、漏洞、严重度与资产 Top 10")}>
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("任务、漏洞、资产、严重度 Top 10")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -319,17 +319,17 @@ function Sankey({
           <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
         </linearGradient>
       </defs>
-      {model.links12.map((l) => ribbon(l, 230, 330))}
-      {model.links23.map((l) => ribbon(l, 430, 530))}
-      {model.links34.map((l) => ribbon(l, 630, 730))}
+      {model.links12.map((l) => ribbon(l, 210, 290))}
+      {model.links23.map((l) => ribbon(l, 440, 520))}
+      {model.links34.map((l) => ribbon(l, 670, 750))}
 
       {model.c1.nodes.map((n) => (
         <g key={`t-${n.key}`}>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
-            {n.label.length > 8 ? `${n.label.slice(0, 7)}…` : n.label}
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
+            {n.label.length > 12 ? `${n.label.slice(0, 11)}…` : n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
@@ -354,10 +354,10 @@ function Sankey({
             strokeOpacity={0.55}
             strokeWidth={1.5}
           />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
-            {n.label.length > 9 ? `${n.label.slice(0, 8)}…` : n.label}
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
+            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
@@ -365,10 +365,10 @@ function Sankey({
       {model.c3.nodes.map((n) => (
         <g key={`s-${n.key}`}>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
-            {n.label}
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
+            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
@@ -376,10 +376,10 @@ function Sankey({
       {model.c4.nodes.map((n) => (
         <g key={`a-${n.key}`}>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
-          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={10.5} fontWeight={600} fill="#fff">
-            {n.label.length > 11 ? `${n.label.slice(0, 10)}…` : n.label}
+          <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
+            {n.label}
           </text>
-          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={10.5} fill="#fff" textAnchor="end" fontWeight={700}>
+          <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
           </text>
         </g>
@@ -606,7 +606,7 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-2 text-[13px] font-semibold text-foreground">
-                {t("任务、漏洞、严重度与资产 Top 10")}
+                {t("任务、漏洞、资产、严重度 Top 10")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
