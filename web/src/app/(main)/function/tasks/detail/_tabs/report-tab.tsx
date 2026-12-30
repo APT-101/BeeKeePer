@@ -82,6 +82,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
   const [mdReportId, setMdReportId] = React.useState(0);
   const [editing, setEditing] = React.useState(false);
   const [savingMD, setSavingMD] = React.useState(false);
+  const [mdBase, setMdBase] = React.useState("");
   const [convertingWord, setConvertingWord] = React.useState(false);
   // 已导出格式徽章（P1-B——旁车产物存在即亮：W/H/P）
   const [fmtFlags, setFmtFlags] = React.useState<Record<number, string[]>>({});
@@ -586,7 +587,10 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setEditing(true)}
+                onClick={() => {
+                setMdBase(mdPreview);
+                setEditing(true);
+              }}
                 disabled={editing}
               >
                 <PencilIcon className="size-4" /> {t("编辑")}
@@ -620,11 +624,16 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
                   <Markdown text={mdPreview} />
                 </div>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex items-center justify-end gap-2">
+                {mdPreview !== mdBase && (
+                  <span className="mr-auto text-xs text-amber-600 dark:text-amber-400">
+                    {t("未保存的修改")}
+                  </span>
+                )}
                 <Button variant="outline" size="sm" onClick={cancelEdit}>
                   {t("取消")}
                 </Button>
-                <Button size="sm" onClick={saveMD} disabled={savingMD}>
+                <Button size="sm" onClick={saveMD} disabled={savingMD || mdPreview === mdBase}>
                   {savingMD ? t("保存中…") : t("保存修改")}
                 </Button>
               </div>
