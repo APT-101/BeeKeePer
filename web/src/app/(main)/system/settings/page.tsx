@@ -15,7 +15,6 @@ import { api } from "@/lib/api";
 import { CHAT_SEND_MODE_OPTIONS, type ChatSendMode, setChatSendMode, useChatSendMode } from "@/lib/chat-send-mode";
 import type { Settings } from "@/lib/types";
 
-import { UpdateCard } from "./_components/update-card";
 import { EnginesCard } from "./_components/engine-card";
 import { t } from "@/lib/i18n";
 
@@ -401,8 +400,7 @@ export default function SystemSettingsPage() {
       <div className="grid gap-4 md:gap-6 lg:grid-cols-2 items-start">
         {/* ---- 网络与运行时 ---- */}
         <div className="flex flex-col gap-4 md:gap-6">
-        <UpdateCard />
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -425,7 +423,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -450,7 +448,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -482,7 +480,7 @@ export default function SystemSettingsPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <SearchIcon className="size-4" />
@@ -659,7 +657,7 @@ export default function SystemSettingsPage() {
             )}
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -685,7 +683,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <CpuIcon className="size-4" />
@@ -712,7 +710,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <KeyboardIcon className="size-4" />
@@ -741,10 +739,9 @@ export default function SystemSettingsPage() {
           </CardContent>
         </Card>
       </div>
-        </div>
         {/* ---- 引擎与高级能力 ---- */}
         <div className="flex flex-col gap-4 md:gap-6">
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
@@ -781,7 +778,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BinaryIcon className="size-4" />
@@ -875,7 +872,7 @@ export default function SystemSettingsPage() {
           </CardContent>
         </Card>
         <EnginesCard />
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <FlaskConicalIcon className="size-4" />
@@ -899,7 +896,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
@@ -970,6 +967,7 @@ export default function SystemSettingsPage() {
           </CardContent>
         </Card>
         </div>
+      </div>
       </div>
   );
 }

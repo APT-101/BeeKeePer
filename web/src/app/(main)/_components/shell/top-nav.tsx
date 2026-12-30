@@ -24,7 +24,6 @@ import { cn } from "@/lib/utils";
 import { AccountSwitcher } from "../sidebar/account-switcher";
 import { SearchDialog } from "../sidebar/search-dialog";
 import { ThemeSwitcher } from "../sidebar/theme-switcher";
-import { UpdateBadge } from "../update-badge";
 import {
   DENSITY_STORAGE_KEY,
   MORE_GROUPS,
@@ -231,8 +230,7 @@ export function TopNav() {
         </Button>
         <ThemeSwitcher />
         <LangSwitch />
-        <UpdateBadge />
-        <AccountSwitcher users={[currentUser]} />
+          <AccountSwitcher users={[currentUser]} />
       </div>
     </header>
   );
