@@ -161,14 +161,14 @@ function buildLayout(
   w: number,
 ) {
   const total = nodes.reduce((s, n) => s + n.value, 0) || 1;
-  const avail = H - PAD_Y * 2 - GAP * Math.max(0, nodes.length - 1);
-  let heights = nodes.map((n) => Math.max(18, (n.value / total) * avail));
-  const sum = heights.reduce((a, b) => a + b, 0);
-  if (sum > avail) heights = heights.map((h) => (h * avail) / sum);
+  // Equal node heights per column (NodeZero style): every node in a column gets
+  // the same height regardless of its count; the count lives in the label/value
+  // and the ribbons still carry the proportional flow width.
+  const uniform = nodes.length > 0 ? (H - PAD_Y * 2 - GAP * (nodes.length - 1)) / nodes.length : 0;
   let y = PAD_Y;
-  const out: SNode[] = nodes.map((n, i) => {
-    const node: SNode = { ...n, y, h: heights[i], x, w };
-    y += heights[i] + GAP;
+  const out: SNode[] = nodes.map((n) => {
+    const node: SNode = { ...n, y, h: uniform, x, w };
+    y += uniform + GAP;
     return node;
   });
   return { nodes: out, total };
@@ -224,18 +224,18 @@ function Sankey({
 
     const c1 = buildLayout(
       topTasks.map(([label, value]) => ({ key: label, label, value, fill: "#2563EB" })),
-      35,
+      65,
       210,
     );
     const c2 = buildLayout(
       topClasses.map(([label, value]) => ({ key: label, label, value, fill: "#7C3AED", selectable: true })),
-      345,
-      230,
+      375,
+      210,
     );
     const c3 = buildLayout(
       sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
-      675,
-      250,
+      685,
+      210,
     );
 
     const links12: SLink[] = [];
@@ -292,8 +292,8 @@ function Sankey({
           <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
         </linearGradient>
       </defs>
-      {model.links12.map((l) => ribbon(l, 245, 345))}
-      {model.links23.map((l) => ribbon(l, 575, 675))}
+      {model.links12.map((l) => ribbon(l, 275, 375))}
+      {model.links23.map((l) => ribbon(l, 585, 685))}
 
       {model.c1.nodes.map((n) => (
         <g key={`t-${n.key}`}>
