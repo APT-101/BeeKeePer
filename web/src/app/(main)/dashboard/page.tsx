@@ -490,19 +490,24 @@ export default function DashboardPage() {
   const flows = summary?.flows ?? [];
   const total = summary?.total ?? 0;
 
-  // default selected weakness = top CWE (from flows; byCategory is the free-form tag)
+  // Default selected weakness = top mapped CWE (never the "未分类" bucket):
+  // the right detail card must open on a real CWE that also has an action, not
+  // the data-quality catch-all. If the current selection disappears after a
+  // refresh (or was 未分类), fall back to the top mapped CWE.
   const cweTotalsForSelect = React.useMemo(() => {
     const m = new Map<string, number>();
+    const uncwe = t("未分类");
     for (const f of flows) {
       const c = cweLabelOf(f);
+      if (c === uncwe) continue;
       m.set(c, (m.get(c) ?? 0) + f.count);
     }
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [flows]);
   React.useEffect(() => {
-    if (!selectedClass && cweTotalsForSelect.length) {
-      setSelectedClass(cweTotalsForSelect[0][0]);
-    }
+    const top = cweTotalsForSelect[0]?.[0] ?? "";
+    const valid = !!top && cweTotalsForSelect.some(([c]) => c === selectedClass);
+    if (!valid) setSelectedClass(top);
   }, [cweTotalsForSelect, selectedClass]);
 
   const assetTotal = Object.values(assetCounts).reduce((a, b) => a + b, 0);
@@ -764,7 +769,9 @@ export default function DashboardPage() {
                   ) : null}
                 </>
               ) : (
-                <div className="text-[12px] text-muted-foreground">{t("暂无数据")}</div>
+                <div className="text-[12px] leading-relaxed text-muted-foreground">
+              {cweTotalsForSelect.length ? t("选择左侧 CWE 查看详情") : t("暂无可归类的 CWE")}
+            </div>
               )}
             </div>
           </section>

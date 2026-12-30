@@ -2267,4 +2267,6 @@ const EN_DICT: Record<string, string> = {
   "设置密码并登录": "Set password and sign in",
   "隐藏密码": "Hide password",
   "首次使用 NS-5，请为账户设置一个登录密码（至少 8 位）": "Welcome to NS-5 — set a sign-in password for this account (at least 8 characters)",
+  "选择左侧 CWE 查看详情": "Select a CWE on the left to view details",
+  "暂无可归类的 CWE": "No classified CWE yet",
 };
