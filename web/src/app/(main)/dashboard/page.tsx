@@ -287,23 +287,23 @@ function Sankey({
 
     const c1 = buildLayout(
       topTasks.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#2563EB", UNTASK) })),
-      85,
-      180,
+      26,
+      220,
     );
     const c2 = buildLayout(
       topAssets.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#0E7490", UNASSET) })),
-      325,
-      180,
+      290,
+      220,
     );
     const c3 = buildLayout(
       topCwes.map(([label, value]) => ({ key: label, label, value, fill: fillOf(label, "#7C3AED", UNCWE), selectable: true })),
-      565,
-      140,
+      554,
+      180,
     );
     const c4 = buildLayout(
       sevs.map(([sev, value]) => ({ key: sev, label: SEV_LABEL[sev] || sev, value, fill: SEV_NODE[sev] || "#7C3AED" })),
-      765,
-      110,
+      778,
+      156,
     );
 
     const links12: SLink[] = [];
@@ -368,9 +368,9 @@ function Sankey({
           <stop offset="1" stopColor="#B23A4A" stopOpacity="0.5" />
         </linearGradient>
       </defs>
-      {model.links12.map((l) => ribbon(l, 265, 325))}
-      {model.links23.map((l) => ribbon(l, 505, 565))}
-      {model.links34.map((l) => ribbon(l, 705, 765))}
+      {model.links12.map((l) => ribbon(l, 246, 290))}
+      {model.links23.map((l) => ribbon(l, 510, 554))}
+      {model.links34.map((l) => ribbon(l, 734, 778))}
 
       {model.c1.nodes.map((n) => (
         <g
@@ -383,7 +383,7 @@ function Sankey({
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
+            {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
@@ -401,7 +401,7 @@ function Sankey({
           <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
+            {n.label.length > 16 ? `${n.label.slice(0, 15)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
@@ -432,7 +432,7 @@ function Sankey({
             strokeWidth={1.5}
           />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
-            {n.label.length > 11 ? `${n.label.slice(0, 10)}…` : n.label}
+            {n.label.length > 12 ? `${n.label.slice(0, 11)}…` : n.label}
           </text>
           <text x={n.x + n.w - 8} y={n.y + n.h / 2 + 4} fontSize={11} fill="#fff" textAnchor="end" fontWeight={700}>
             {n.value}
@@ -515,10 +515,6 @@ export default function DashboardPage() {
     }
   }, [cweTotalsForSelect, selectedClass]);
 
-  const topRiskFlow = React.useMemo(() => {
-    const ranked = [...flows].sort((a, b) => b.count - a.count);
-    return ranked.find((f) => f.severity === "critical" || f.severity === "high") ?? ranked[0];
-  }, [flows]);
   const assetTotal = Object.values(assetCounts).reduce((a, b) => a + b, 0);
   const trafficCount = traffic?.count ?? 0;
 
@@ -710,16 +706,6 @@ export default function DashboardPage() {
               <div className="mb-1 text-[13px] font-semibold text-foreground">
                 {t("任务、资产、CWE、严重度 Top 5")}
               </div>
-              <div className="mb-2 text-[11px] text-muted-foreground">
-                {t("每列按发现数取 Top 5，其余合并为「其他」；灰色为未归类项")}
-              </div>
-              {topRiskFlow && (
-                <div className="mb-2 text-[11.5px] leading-relaxed text-muted-foreground">
-                  <span className="font-semibold text-foreground">{t("主要风险")}：</span>
-                  {cweLabelOf(topRiskFlow)} · {assetLabelOf(topRiskFlow)} · {SEV_LABEL[topRiskFlow.severity]}{" "}
-                  {topRiskFlow.count} {t("条")}
-                </div>
-              )}
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
             <div
