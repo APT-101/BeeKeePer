@@ -397,9 +397,8 @@ export default function SystemSettingsPage() {
           的 key 输入是条件渲染）。grid 会按最高的一张撑满整行、在旁边留下大片空白，
           多列则自动按内容高度平衡填充。卡片间距靠 mb 而非 gap——多列布局下
           column-gap 只管列间距，行间距要由子元素自己给。 */}
-      <div className="columns-1 gap-x-6 lg:columns-2">
-        {/* ---- 网络与运行时 ---- */}
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -422,7 +421,7 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
@@ -447,39 +446,112 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <RadioTowerIcon className="size-4" />
-              {t("全局代理")}
+              {t("自定义脚本 · Python 解释器")}
 </CardTitle>
-            <CardDescription>{t("所有 Agent 的")}<b>{t("目标流量")}</b>{t("经此代理出网（隐藏源 IP / 走跳板）。支持")} <b>http / https / socks5</b>{t("，可带")}{" "}
-              <code>user:pass</code>{t("认证。留空=直连。")}<br />{t("开启")}<b>{t("流量捕获")}</b>{t("时，它作为记录代理的")}<b>{t("上游")}</b>{t("（流量仍全量落库，再经此代理出网）；关闭捕获时，直接注入 Agent 的 bash / WebFetch 出网。与网络搜索代理、LLM 代理相互独立。")}<br />
-              <b>{t("提示")}</b>{t("：socks5 在")}<b>{t("关闭捕获")}</b>{t("时依赖各命令行工具对")} <code>ALL_PROXY</code>{t("的支持（curl 可用，部分工具可能忽略）； 若主要用 socks5，建议开启流量捕获——此路径由 MITM 亲自拨号，工具无感知、稳定生效。")}</CardDescription>
+            <CardDescription>{t("自定义")}<b>script</b>{t("类型工具用它跑 Python。开机会自动检测（python3 优先）；此处可手填 venv / 特定版本的绝对路径，留空则运行时自动检测。")}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            <Label htmlFor="global-proxy" className="text-sm font-normal text-muted-foreground">
-              {t("代理地址")}
-</Label>
+          <CardContent className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Input
-                id="global-proxy"
-                autoComplete="off"
-                placeholder={t("socks5://user:pass@host:1080 或 http://host:port（留空=直连）")}
-                value={globalProxyInput}
-                disabled={!loaded || savingGlobalProxy}
-                onChange={(e) => setGlobalProxyInput(e.target.value)}
+                className="font-mono text-sm"
+                placeholder={t("/usr/bin/python3（留空=自动检测）")}
+                value={pyInterp}
+                disabled={!loaded || saving}
+                onChange={(e) => setPyInterp(e.target.value)}
               />
-              <Button type="button" onClick={saveGlobalProxy} disabled={!loaded || savingGlobalProxy}>
+              <Button variant="outline" onClick={detectPython} disabled={!loaded || saving}>
+                {t("重新检测")}
+</Button>
+              <Button onClick={savePython} disabled={!loaded || saving}>
                 {t("保存")}
 </Button>
             </div>
-            <p className="text-muted-foreground text-xs">
-              {globalProxyInput.trim() ? t("已配置 · 所有目标流量经此代理出网") : t("未配置 · 目标流量直连出网")}
-            </p>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CpuIcon className="size-4" />
+              {t("工作并发 · Work Agent 数")}
+</CardTitle>
+            <CardDescription>
+              {t("每个任务并发运行的工作 agent 数量（默认 3）。数值越大并发探测越多、消耗也越高。修改后")}
+<b>{t("对之后启动的任务生效")}</b>{t("，正在运行的任务不受影响。")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                min={1}
+                className="w-32 font-mono text-sm"
+                placeholder="3"
+                value={workers}
+                disabled={!loaded || savingWorkers}
+                onChange={(e) => setWorkers(e.target.value)}
+              />
+              <Button onClick={saveWorkers} disabled={!loaded || savingWorkers}>
+                {t("保存")}
+</Button>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <KeyboardIcon className="size-4" />
+              {t("会话输入框发送键位")}
+</CardTitle>
+            <CardDescription>
+              {t("对话页与任务详情的主 Agent 会话输入框共用此设置，选择后立即生效、无需保存。")}
+<br />{t("该偏好")}<b>{t("只存在本浏览器")}</b>{t("，不随账号同步，换浏览器或清理站点数据后需重新设置。")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between gap-4">
+            <Label htmlFor="chat-send-mode" className="text-sm font-normal text-muted-foreground">
+              {t("发送方式")}
+</Label>
+            <Select value={sendMode} onValueChange={(v) => setChatSendMode(v as ChatSendMode)}>
+              <SelectTrigger id="chat-send-mode" className="w-72">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CHAT_SEND_MODE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <FlaskConicalIcon className="size-4" />
+              {t("实验功能")}
+</CardTitle>
+            <CardDescription>
+              {t("尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。")}
+<br />
+              <b>{t("noa 上下文压缩")}</b>：<b>{t("开启")}</b>{t("= Agent 自己决定压哪段历史（模型驱动）；")}<b>{t("关闭（默认）")}</b>{t("= 系统按上下文窗口自动压缩（摘要仍由模型生成）。 两者互斥。压缩原文归档在 &lt;数据目录&gt;/noa/ 下，对之后启动的运行生效。")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between gap-4">
+            <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
+              {t("noa 上下文压缩")}{noaCompaction ? t(" · 已开启") : t(" · 已关闭")}
+            </Label>
+            <Switch
+              id="noa-compaction"
+              aria-label={t("noa 上下文压缩")}
+              checked={noaCompaction}
+              disabled={!loaded}
+              onCheckedChange={toggleNoaCompaction}
+            />
+          </CardContent>
+        </Card>
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <SearchIcon className="size-4" />
@@ -656,89 +728,7 @@ export default function SystemSettingsPage() {
             )}
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RadioTowerIcon className="size-4" />
-              {t("自定义脚本 · Python 解释器")}
-</CardTitle>
-            <CardDescription>{t("自定义")}<b>script</b>{t("类型工具用它跑 Python。开机会自动检测（python3 优先）；此处可手填 venv / 特定版本的绝对路径，留空则运行时自动检测。")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Input
-                className="font-mono text-sm"
-                placeholder={t("/usr/bin/python3（留空=自动检测）")}
-                value={pyInterp}
-                disabled={!loaded || saving}
-                onChange={(e) => setPyInterp(e.target.value)}
-              />
-              <Button variant="outline" onClick={detectPython} disabled={!loaded || saving}>
-                {t("重新检测")}
-</Button>
-              <Button onClick={savePython} disabled={!loaded || saving}>
-                {t("保存")}
-</Button>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CpuIcon className="size-4" />
-              {t("工作并发 · Work Agent 数")}
-</CardTitle>
-            <CardDescription>
-              {t("每个任务并发运行的工作 agent 数量（默认 3）。数值越大并发探测越多、消耗也越高。修改后")}
-<b>{t("对之后启动的任务生效")}</b>{t("，正在运行的任务不受影响。")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min={1}
-                className="w-32 font-mono text-sm"
-                placeholder="3"
-                value={workers}
-                disabled={!loaded || savingWorkers}
-                onChange={(e) => setWorkers(e.target.value)}
-              />
-              <Button onClick={saveWorkers} disabled={!loaded || savingWorkers}>
-                {t("保存")}
-</Button>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <KeyboardIcon className="size-4" />
-              {t("会话输入框发送键位")}
-</CardTitle>
-            <CardDescription>
-              {t("对话页与任务详情的主 Agent 会话输入框共用此设置，选择后立即生效、无需保存。")}
-<br />{t("该偏好")}<b>{t("只存在本浏览器")}</b>{t("，不随账号同步，换浏览器或清理站点数据后需重新设置。")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="chat-send-mode" className="text-sm font-normal text-muted-foreground">
-              {t("发送方式")}
-</Label>
-            <Select value={sendMode} onValueChange={(v) => setChatSendMode(v as ChatSendMode)}>
-              <SelectTrigger id="chat-send-mode" className="w-72">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CHAT_SEND_MODE_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </CardContent>
-        </Card>
-        {/* ---- 引擎与高级能力 ---- */}
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
@@ -775,31 +765,40 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <FlaskConicalIcon className="size-4" />
-              {t("实验功能")}
+              <RadioTowerIcon className="size-4" />
+              {t("全局代理")}
 </CardTitle>
-            <CardDescription>
-              {t("尚在验证中的机制，默认关闭。可能改变 Agent 行为或影响稳定性，请在了解影响后启用。")}
-<br />
-              <b>{t("noa 上下文压缩")}</b>：<b>{t("开启")}</b>{t("= Agent 自己决定压哪段历史（模型驱动）；")}<b>{t("关闭（默认）")}</b>{t("= 系统按上下文窗口自动压缩（摘要仍由模型生成）。 两者互斥。压缩原文归档在 &lt;数据目录&gt;/noa/ 下，对之后启动的运行生效。")}</CardDescription>
+            <CardDescription>{t("所有 Agent 的")}<b>{t("目标流量")}</b>{t("经此代理出网（隐藏源 IP / 走跳板）。支持")} <b>http / https / socks5</b>{t("，可带")}{" "}
+              <code>user:pass</code>{t("认证。留空=直连。")}<br />{t("开启")}<b>{t("流量捕获")}</b>{t("时，它作为记录代理的")}<b>{t("上游")}</b>{t("（流量仍全量落库，再经此代理出网）；关闭捕获时，直接注入 Agent 的 bash / WebFetch 出网。与网络搜索代理、LLM 代理相互独立。")}<br />
+              <b>{t("提示")}</b>{t("：socks5 在")}<b>{t("关闭捕获")}</b>{t("时依赖各命令行工具对")} <code>ALL_PROXY</code>{t("的支持（curl 可用，部分工具可能忽略）； 若主要用 socks5，建议开启流量捕获——此路径由 MITM 亲自拨号，工具无感知、稳定生效。")}</CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
-              {t("noa 上下文压缩")}{noaCompaction ? t(" · 已开启") : t(" · 已关闭")}
-            </Label>
-            <Switch
-              id="noa-compaction"
-              aria-label={t("noa 上下文压缩")}
-              checked={noaCompaction}
-              disabled={!loaded}
-              onCheckedChange={toggleNoaCompaction}
-            />
+          <CardContent className="flex flex-col gap-2">
+            <Label htmlFor="global-proxy" className="text-sm font-normal text-muted-foreground">
+              {t("代理地址")}
+</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="global-proxy"
+                autoComplete="off"
+                placeholder={t("socks5://user:pass@host:1080 或 http://host:port（留空=直连）")}
+                value={globalProxyInput}
+                disabled={!loaded || savingGlobalProxy}
+                onChange={(e) => setGlobalProxyInput(e.target.value)}
+              />
+              <Button type="button" onClick={saveGlobalProxy} disabled={!loaded || savingGlobalProxy}>
+                {t("保存")}
+</Button>
+            </div>
+            <p className="text-muted-foreground text-xs">
+              {globalProxyInput.trim() ? t("已配置 · 所有目标流量经此代理出网") : t("未配置 · 目标流量直连出网")}
+            </p>
           </CardContent>
         </Card>
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <EnginesCard />
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <BinaryIcon className="size-4" />
@@ -892,8 +891,7 @@ export default function SystemSettingsPage() {
             </div>
           </CardContent>
         </Card>
-        <EnginesCard />
-        <Card className="mb-4 break-inside-avoid md:mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <ShieldAlertIcon className="size-4" />
