@@ -426,7 +426,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
   return (
     <div className="flex flex-col gap-4">
       {coverage?.slicing && (
-        <Card>
+        <Card className="order-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <FileTextIcon className="size-4" /> 覆盖账本（B1 切片覆盖证明）
@@ -482,7 +482,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           </Link>
         </Button>
       </div>
-    <Card>
+    <Card className="order-1">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm">
           <FileTextIcon className="size-4" /> {t("报告交付")}

@@ -2180,4 +2180,7 @@ const EN_DICT: Record<string, string> = {
   "在报告管理中查看全部报告": "View all reports in Reports",
   "报告在评估任务的「报告」页签生成与预览，这里是集中管理与导出。": "Reports are generated and previewed in the task Report tab; manage and export them here.",
   "读取重试策略…": "Reading retry policy…",
+  "加载更早的 Worker": "Load earlier Workers",
+  "缓存读取": "cache read",
+  "缓存写入": "cache write",
 };
