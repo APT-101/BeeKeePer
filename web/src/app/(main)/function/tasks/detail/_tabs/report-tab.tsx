@@ -508,7 +508,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
         {/* 阶段一：参数表单（有内容时收起——生成后内容主导） */}
         {!mdMode || !mdPreview ? (
           <>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <div className="grid gap-1.5">
             <Label>{t("项目名")}</Label>
             <Input value={docxProject} onChange={(e) => setDocxProject(e.target.value)} placeholder={t("XX项目")} />
@@ -609,7 +609,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           </div>
           {editing ? (
             <div className="grid min-w-0 gap-2 p-3">
-              <div className="grid min-w-0 grid-cols-2 gap-2">
+              <div className="grid min-w-0 grid-cols-1 gap-2 lg:grid-cols-2">
                 <textarea
                   className="h-[560px] w-full rounded-md border bg-background p-3 font-mono text-xs leading-relaxed"
                   value={mdPreview}
@@ -682,15 +682,15 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
             <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
               {t("历史报告")}
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_10rem_auto] items-center gap-2 border-b px-3 pb-1 text-[11px] font-medium text-muted-foreground">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b px-3 pb-1 text-[11px] font-medium text-muted-foreground sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
               <span>{t("标题")}</span>
-              <span>{t("时间")}</span>
+              <span className="hidden sm:block">{t("时间")}</span>
               <span className="text-right">{t("操作")}</span>
             </div>
             {docxReports.map((rp) => (
-              <div key={rp.id} className="grid grid-cols-[minmax(0,1fr)_10rem_auto] items-center gap-2 rounded-md border px-3 py-1.5 text-xs">
+              <div key={rp.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border px-3 py-1.5 text-xs sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
                 <span className="truncate">{rp.title}</span>
-                <span className="truncate tabular-nums text-muted-foreground">
+                <span className="hidden truncate tabular-nums text-muted-foreground sm:block">
                   {rp.created_at ? new Date(rp.created_at).toLocaleString() : ""}
                 </span>
                 <span className="flex items-center justify-end gap-1 text-muted-foreground">
