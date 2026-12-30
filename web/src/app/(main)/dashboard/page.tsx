@@ -151,7 +151,7 @@ interface SLink {
   th: number;
 }
 
-const H = 336;
+const H = 390;
 const PAD_Y = 6;
 const GAP = 10;
 
@@ -218,8 +218,8 @@ function Sankey({
       const ck = `${f.vulnclass}\u0000${f.severity}`;
       classSev.set(ck, (classSev.get(ck) ?? 0) + f.count);
     }
-    const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-    const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topTasks = [...taskTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const topClasses = [...classTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
     const sevs = SEV_ORDER.filter((s) => (sevTotals.get(s) ?? 0) > 0).map((s) => [s, sevTotals.get(s) ?? 0] as [string, number]);
 
     const c1 = buildLayout(
@@ -284,7 +284,7 @@ function Sankey({
   }
 
   return (
-    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label="Top weaknesses and impacts">
+    <svg viewBox={`0 0 960 ${H}`} className="h-auto w-full" role="img" aria-label={t("漏洞与影响 Top 10")}>
       <defs>
         <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#3E7BD6" stopOpacity="0.55" />
@@ -342,14 +342,14 @@ function Sankey({
           </text>
         </g>
       ))}
-      <text x={0} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
+      <text x={0} y={H - 3} fontSize={10.5} fontWeight={600} fill="currentColor" opacity={0.65}>
         {t("任务")}
       </text>
-      <text x={388} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
+      <text x={388} y={H - 3} fontSize={10.5} fontWeight={600} fill="currentColor" opacity={0.65}>
         {t("漏洞")}
       </text>
-      <text x={768} y={H - 1} fontSize={9.5} fill="currentColor" opacity={0.55}>
-        {t("影响")}
+      <text x={768} y={H - 3} fontSize={10.5} fontWeight={600} fill="currentColor" opacity={0.65}>
+        {t("严重度")}
       </text>
     </svg>
   );
@@ -573,7 +573,7 @@ export default function DashboardPage() {
               style={{ boxShadow: "var(--v8-card-shadow)" }}
             >
               <div className="mb-2 text-[12px] font-medium text-foreground">
-                {t("Top Weaknesses and Impacts")}
+                {t("漏洞与影响 Top 10")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
             </div>
