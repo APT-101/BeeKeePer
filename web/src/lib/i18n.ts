@@ -2249,4 +2249,5 @@ const EN_DICT: Record<string, string> = {
   "主要风险": "Top risk",
   "主要受影响资产": "Top affected asset",
   "主要涉及任务": "Top task",
+  "按 CWE": "By CWE",
 };

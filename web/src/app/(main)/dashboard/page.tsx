@@ -374,6 +374,7 @@ function Sankey({
 
       {model.c1.nodes.map((n) => (
         <g key={`t-${n.key}`}>
+          <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
             {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
@@ -385,6 +386,7 @@ function Sankey({
       ))}
       {model.c2.nodes.map((n) => (
         <g key={`a-${n.key}`}>
+          <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
             {n.label.length > 14 ? `${n.label.slice(0, 13)}…` : n.label}
@@ -404,6 +406,7 @@ function Sankey({
           role={selectable ? "button" : undefined}
           aria-label={selectable ? n.label : undefined}
         >
+          <title>{`${n.label} · ${n.value}`}</title>
           <rect
             x={n.x}
             y={n.y}
@@ -427,6 +430,7 @@ function Sankey({
       })}
       {model.c4.nodes.map((n) => (
         <g key={`a-${n.key}`}>
+          <title>{`${n.label} · ${n.value}`}</title>
           <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill={n.fill} opacity={0.95} />
           <text x={n.x + 7} y={n.y + n.h / 2 + 4} fontSize={11} fontWeight={600} fill="#fff">
             {n.label}
@@ -480,7 +484,6 @@ export default function DashboardPage() {
     return () => window.clearInterval(timer);
   }, [load]);
 
-  const byCategory = summary?.by_category ?? {};
   const byState = summary?.by_state ?? {};
   const flows = summary?.flows ?? [];
   const total = summary?.total ?? 0;
@@ -515,11 +518,24 @@ export default function DashboardPage() {
     href: `/function/findings?severity=${k}`,
   }));
 
-  const categoryRows = topEntries(byCategory, 4).map(([name, n]) => ({
-    label: name,
-    value: n,
+  // 「按类型」条形卡与 Sankey 的 CWE 口径保持一致（Top 4 CWE，点击按 CWE 过滤）
+  const cweRowsForCard = (() => {
+    const m = new Map<string, { name: string; code: string; n: number }>();
+    for (const f of flows) {
+      const code = (f.cwe || "").trim();
+      if (!code) continue;
+      const cur = m.get(code) ?? { name: cweLabelOf(f), code, n: 0 };
+      cur.name = cweLabelOf(f);
+      cur.n += f.count;
+      m.set(code, cur);
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 4);
+  })();
+  const categoryRows = cweRowsForCard.map((r) => ({
+    label: r.name,
+    value: r.n,
     color: "#7B5CF0",
-    href: `/function/findings?q=${encodeURIComponent(name)}`,
+    href: `/function/findings?q=${encodeURIComponent(r.code)}`,
   }));
 
   // by task aggregated from flows
@@ -666,7 +682,7 @@ export default function DashboardPage() {
               </div>
               <div className="grid flex-1 grid-cols-1 gap-[13px] sm:grid-cols-2 xl:grid-cols-4">
                 <BarCard title={t("按严重度")} rows={sevRows.map(({ key, ...r }) => r)} hue="red" />
-                <BarCard title={t("按类型")} rows={categoryRows} hue="purple" />
+                <BarCard title={t("按 CWE")} rows={categoryRows} hue="purple" />
                 <BarCard title={t("按任务")} rows={taskRows} hue="blue" />
                 <BarCard title={t("按状态")} rows={stateRows} hue="yellow" />
               </div>
