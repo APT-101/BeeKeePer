@@ -76,6 +76,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
   const [companies, setCompanies] = React.useState<{ id: number; name: string }[]>([]);
   // MD 智能模式（LLM 叙述章节——当前只出 Markdown 内容验收）
   const [mdMode, setMdMode] = React.useState(true);
+  const [coverageOpen, setCoverageOpen] = React.useState(false);
   const [mdPreview, setMdPreview] = React.useState("");
   const [mdReportId, setMdReportId] = React.useState(0);
   const [editing, setEditing] = React.useState(false);
@@ -430,6 +431,13 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
               <FileTextIcon className="size-4" /> 覆盖账本（B1 切片覆盖证明）
+              <button
+                type="button"
+                onClick={() => setCoverageOpen((o) => !o)}
+                className="ml-auto rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+              >
+                {coverageOpen ? t("收起") : t("展开")}
+              </button>
             </CardTitle>
             <CardDescription>
               切片并行审计的覆盖证明：共 {coverage.total_slices} 片 / 已完成{" "}
@@ -437,6 +445,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
               与发现清单互补（覆盖证明了{t("查了什么")}，发现证明了{t("查到什么")}）。
             </CardDescription>
           </CardHeader>
+          {coverageOpen && (
           <CardContent>
             <div className="overflow-x-auto rounded-md border">
               <table className="w-full text-xs">
@@ -473,6 +482,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
               </table>
             </div>
           </CardContent>
+          )}
         </Card>
       )}
       <div className="flex items-center justify-end">
