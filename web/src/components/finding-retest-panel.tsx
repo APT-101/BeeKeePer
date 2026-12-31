@@ -107,7 +107,8 @@ export function FindingRetestPanel({
         {error ? (
           <Alert variant="destructive">
             <AlertDescription>
-              加载复测记录失败：{error}
+              
+              {t("加载复测记录失败：")}{error}
               <Button variant="outline" size="sm" onClick={() => void load()}>
                 {t("重试")}
 </Button>
@@ -153,7 +154,8 @@ export function FindingRetestPanel({
                 ) : null}
                 {item.notes ? (
                   <p className="whitespace-pre-wrap break-words text-muted-foreground text-xs">
-                    补充说明：{item.notes}
+                    
+                    {t("补充说明：")}{item.notes}
                   </p>
                 ) : null}
                 {item.status === "completed" && item.evidence ? (

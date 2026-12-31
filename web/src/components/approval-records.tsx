@@ -172,7 +172,8 @@ function ModelReviewContext({ input }: { input: InterceptReviewInput }) {
       <div className="flex flex-col gap-2">
         <h3 className="font-medium text-sm">{t("模型审查上下文")}</h3>
         <p className="text-muted-foreground text-xs">
-          以下为本次实际发送给审查模型的输入快照。背景仅用于理解当前动作，裁决依据为审查策略。
+          
+          {t("以下为本次实际发送给审查模型的输入快照。背景仅用于理解当前动作，裁决依据为审查策略。")}
           {input.version < 4 ? t("此记录使用旧版输入，保留当时实际发送的内容。") : null}
         </p>
       </div>
@@ -350,7 +351,8 @@ export function ApprovalDetail({
             </Collapsible>
           ) : null}
           <p className="text-muted-foreground text-xs">
-            执行结果：<span className="text-foreground">{detail ? execution : t("加载中…")}</span>
+            
+            {t("执行结果：")}<span className="text-foreground">{detail ? execution : t("加载中…")}</span>
           </p>
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:border-l lg:pl-5">
@@ -365,7 +367,7 @@ export function ApprovalDetail({
             {current.reason?.replace(/^\[模型\]\s*/, "") || t("未记录审批理由")}
           </p>
           {audit?.decision_reason ? <p className="text-sm">{audit.decision_reason}</p> : null}
-          {audit?.effective_action ? <p className="text-sm">最终动作：{actionLabels[audit.effective_action]}</p> : null}
+          {audit?.effective_action ? <p className="text-sm">{t("最终动作：")}{actionLabels[audit.effective_action]}</p> : null}
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
             <dt className="text-muted-foreground">{t("来源")}</dt>
             <dd className="break-words">
@@ -395,7 +397,7 @@ export function ApprovalDetail({
         <Alert variant="destructive">
           <AlertDescription>
             <div className="flex flex-wrap items-center gap-2">
-              <span>详情加载失败：{error}</span>
+              <span>{t("详情加载失败：")}{error}</span>
               <Button variant="outline" size="sm" onClick={() => setRetry((v) => v + 1)}>
                 {t("重试详情")}
 </Button>
@@ -452,7 +454,8 @@ export function ApprovalDetail({
                       <section className="flex min-w-0 flex-col gap-3">
                         <h3 className="font-medium text-muted-foreground text-xs">{t("可见会话上下文")}</h3>
                         <p className="text-muted-foreground text-xs">
-                          保存于 {fmtTime(audit.captured_at)} 的会话记录片段。模型实际使用的内容以“模型审查输入”为准。
+                          
+                          {t("保存于")} {fmtTime(audit.captured_at)}  {t("的会话记录片段。模型实际使用的内容以“模型审查输入”为准。")}
                         </p>
                         {audit.context_truncated ? (
                           <p className="text-muted-foreground text-xs">{t("仅保存最近的上下文，部分内容已截断。")}</p>
@@ -493,11 +496,11 @@ export function ApprovalDetail({
                 </Alert>
               ) : null}
               <dl className="grid gap-2 text-muted-foreground text-xs [overflow-wrap:anywhere]">
-                <div>工具调用 ID：{audit.tool_use_id || t("未记录")}</div>
-                <div>参数摘要 SHA-256：{audit.input_digest}</div>
-                <div>审查配置指纹 SHA-256：{audit.config_digest || t("未记录")}</div>
-                {audit.model_input_digest ? <div>模型审查输入 SHA-256：{audit.model_input_digest}</div> : null}
-                {audit.execution_ended_at ? <div>结果记录时间：{fmtTime(audit.execution_ended_at)}</div> : null}
+                <div>{t("工具调用 ID：")}{audit.tool_use_id || t("未记录")}</div>
+                <div>{t("参数摘要 SHA-256：")}{audit.input_digest}</div>
+                <div>{t("审查配置指纹 SHA-256：")}{audit.config_digest || t("未记录")}</div>
+                {audit.model_input_digest ? <div>{t("模型审查输入 SHA-256：")}{audit.model_input_digest}</div> : null}
+                {audit.execution_ended_at ? <div>{t("结果记录时间：")}{fmtTime(audit.execution_ended_at)}</div> : null}
               </dl>
             </div>
           </CollapsibleContent>
@@ -728,7 +731,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
         <div className="flex items-center gap-2">
           <ClipboardListIcon className="size-5 text-muted-foreground" />
           <h1 className="font-semibold text-xl">{title}</h1>
-          {pending.length ? <Badge variant="secondary">{pending.length} 待审批</Badge> : null}
+          {pending.length ? <Badge variant="secondary">{pending.length}  {t("待审批")}</Badge> : null}
         </div>
         <Button variant="outline" size="sm" onClick={() => void load(true)} disabled={loading || refreshing}>
           <RefreshCwIcon data-icon="inline-start" className={cn(refreshing && "animate-spin")} />
@@ -738,14 +741,15 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
       <p className="text-muted-foreground text-sm">{t("展开记录查看工具请求和审批裁决，以及当时的上下文与执行结果。")}</p>
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>记录加载失败：{error}。请点击刷新重试。</AlertDescription>
+          <AlertDescription>{t("记录加载失败：")}{error}{t("。请点击刷新重试。")}</AlertDescription>
         </Alert>
       ) : null}
       {pending.length ? (
         <section className="overflow-hidden rounded-xl border">
           <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3 font-medium text-sm">
             <ShieldAlertIcon className="size-4" />
-            待处理（{pending.length}）<span className="text-muted-foreground text-xs">{t("展开后允许或拒绝")}</span>
+            
+            {t("待处理（")}{pending.length}）<span className="text-muted-foreground text-xs">{t("展开后允许或拒绝")}</span>
           </div>
           <ApprovalTable rows={pending} busy={deciding} decide={decide} revision={revision} label={t("待处理审批")} />
         </section>

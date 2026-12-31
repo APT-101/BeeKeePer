@@ -240,7 +240,8 @@ export function TrafficPickerDialog({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm">
-              已选 {selected.size} 条 · 共 {data?.total ?? 0} 条
+              
+              {t("已选")} {selected.size}  {t("条 · 共")} {data?.total ?? 0}  {t("条")}
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -251,7 +252,7 @@ export function TrafficPickerDialog({
               >
                 {t("上一页")}
 </Button>
-              <span className="text-xs">第 {page + 1} 页</span>
+              <span className="text-xs">{t("第")} {page + 1}  {t("页")}</span>
               <Button
                 variant="outline"
                 size="sm"

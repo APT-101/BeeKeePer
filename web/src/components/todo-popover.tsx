@@ -124,7 +124,8 @@ export function TodoPopover({
               )}
               {t.depends && t.depends.length > 0 && (
                 <span title={ti(ti("依赖的前置步骤"))} className="shrink-0 text-[11px] text-muted-foreground">
-                  依赖 {t.depends.map((d) => `#${d}`).join(",")}
+                  
+                  {ti("依赖")} {t.depends.map((d) => `#${d}`).join(",")}
                 </span>
               )}
             </li>

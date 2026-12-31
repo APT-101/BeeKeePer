@@ -91,7 +91,8 @@ export function TrafficEvidenceViewer({
               <TabsContent key={side} value={side}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground">
-                    正文 {detail[side].total.toLocaleString()} 字节{detail[side].truncated ? " · 当前为预览" : ""}
+                    
+                    {t("正文")} {detail[side].total.toLocaleString()}  {t("字节")}{detail[side].truncated ? " · 当前为预览" : ""}
                   </span>
                   <Button
                     variant="outline"
@@ -102,7 +103,8 @@ export function TrafficEvidenceViewer({
                         .catch((e: Error) => toast.error(e.message))
                     }
                   >
-                    下载完整{side === "request" ? "请求" : "响应"}正文
+                    
+                    {t("下载完整")}{side === "request" ? "请求" : "响应"}{t("正文")}
                   </Button>
                 </div>
                 <HttpCodeBlock
@@ -154,7 +156,7 @@ export function CapturedTrafficViewer({ id, onClose }: { id: string | null; onCl
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{t("预览流量")}</DialogTitle>
-          <DialogDescription>流量 ID：{id}。绑定时会保存完整正文。</DialogDescription>
+          <DialogDescription>{t("流量 ID：")}{id}{t("。绑定时会保存完整正文。")}</DialogDescription>
         </DialogHeader>
         {error ? (
           <Alert variant="destructive">
