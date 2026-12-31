@@ -206,6 +206,40 @@ function stackLinks(links: SLink[], nodes: SNode[], side: "from" | "to") {
   }
 }
 
+const SANKEY_TOP = { assets: 4, tasks: 5, cwes: 4 } as const;
+
+/** Shared Sankey scope: Top assets → Top tasks on them → Top CWEs on those flows. */
+function selectSankeyFlows(flows: Flow[]) {
+  const UNTASK = t("未归属任务");
+  const UNASSET = t("未关联资产");
+  const UNCWE = t("未分类");
+  const pickTop = (m: Map<string, number>, special: string, n: number) =>
+    [...m.entries()]
+      .filter(([k]) => k !== special)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, n)
+      .map(([k]) => k);
+  const addCount = (m: Map<string, number>, k: string, n: number) => m.set(k, (m.get(k) ?? 0) + n);
+  const assetAll = new Map<string, number>();
+  for (const f of flows) addCount(assetAll, assetLabelOf(f), f.count);
+  const topAssetKeys = pickTop(assetAll, UNASSET, SANKEY_TOP.assets);
+  const assetSet = new Set(topAssetKeys);
+  const flowsA = flows.filter((f) => assetSet.has(assetLabelOf(f)));
+
+  const taskOnA = new Map<string, number>();
+  for (const f of flowsA) addCount(taskOnA, taskLabelOf(f), f.count);
+  const topTaskKeys = pickTop(taskOnA, UNTASK, SANKEY_TOP.tasks);
+  const taskSet = new Set(topTaskKeys);
+  const flowsTA = flowsA.filter((f) => taskSet.has(taskLabelOf(f)));
+
+  const cweOnTA = new Map<string, number>();
+  for (const f of flowsTA) addCount(cweOnTA, cweLabelOf(f), f.count);
+  const topCweKeys = pickTop(cweOnTA, UNCWE, SANKEY_TOP.cwes);
+  const cweSet = new Set(topCweKeys);
+  const finalFlows = flowsTA.filter((f) => cweSet.has(cweLabelOf(f)));
+  return { finalFlows, topTaskKeys, topAssetKeys, topCweKeys };
+}
+
 function Sankey({
   flows,
   selected,
@@ -216,38 +250,8 @@ function Sankey({
   onSelect: (cls: string) => void;
 }) {
   const model = React.useMemo(() => {
-    const UNTASK = t("未归属任务");
-    const UNASSET = t("未关联资产");
-    const UNCWE = t("未分类");
-    const pickTop = (m: Map<string, number>, special: string, n: number) =>
-      [...m.entries()]
-        .filter(([k]) => k !== special)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, n)
-        .map(([k]) => k);
+    const { finalFlows, topTaskKeys, topAssetKeys, topCweKeys } = selectSankeyFlows(flows);
     const addCount = (m: Map<string, number>, k: string, n: number) => m.set(k, (m.get(k) ?? 0) + n);
-
-    // Sequential Top-N selection so every displayed node is really connected:
-    // 1) Top 4 assets overall → 2) Top 5 tasks on those assets → 3) Top 4 CWEs
-    // on those task/asset flows. Row counts stay 5/4/4/4, but the ranking
-    // context is the displayed flow (no isolated "top" nodes).
-    const assetAll = new Map<string, number>();
-    for (const f of flows) addCount(assetAll, assetLabelOf(f), f.count);
-    const topAssetKeys = pickTop(assetAll, UNASSET, 4);
-    const assetSet = new Set(topAssetKeys);
-    const flowsA = flows.filter((f) => assetSet.has(assetLabelOf(f)));
-
-    const taskOnA = new Map<string, number>();
-    for (const f of flowsA) addCount(taskOnA, taskLabelOf(f), f.count);
-    const topTaskKeys = pickTop(taskOnA, UNTASK, 5);
-    const taskSet = new Set(topTaskKeys);
-    const flowsTA = flowsA.filter((f) => taskSet.has(taskLabelOf(f)));
-
-    const cweOnTA = new Map<string, number>();
-    for (const f of flowsTA) addCount(cweOnTA, cweLabelOf(f), f.count);
-    const topCweKeys = pickTop(cweOnTA, UNCWE, 4);
-    const cweSet = new Set(topCweKeys);
-    const finalFlows = flowsTA.filter((f) => cweSet.has(cweLabelOf(f)));
 
     // Node values and links all come from the final displayed flow set → the
     // Sankey is internally consistent (every ribbon contributes to both ends).
@@ -490,25 +494,30 @@ export default function DashboardPage() {
   const flows = summary?.flows ?? [];
   const total = summary?.total ?? 0;
 
-  // Default selected weakness = top mapped CWE (never the "未分类" bucket):
-  // the right detail card must open on a real CWE that also has an action, not
-  // the data-quality catch-all. If the current selection disappears after a
-  // refresh (or was 未分类), fall back to the top mapped CWE.
+  // The chart is a Top-N cross-flow view. Derive its exact scope here too so
+  // the right detail card can show "in chart X / all Y" without guessing.
+  const chartScope = React.useMemo(() => selectSankeyFlows(flows), [flows]);
+  const chartTotal = chartScope.finalFlows.reduce((sum, f) => sum + f.count, 0);
+  // Default selected weakness = top CWE inside the chart scope (never 未分类).
+  // If the current selection disappears after a refresh, fall back to chart top.
   const cweTotalsForSelect = React.useMemo(() => {
     const m = new Map<string, number>();
     const uncwe = t("未分类");
-    for (const f of flows) {
+    for (const f of chartScope.finalFlows) {
       const c = cweLabelOf(f);
       if (c === uncwe) continue;
       m.set(c, (m.get(c) ?? 0) + f.count);
     }
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
-  }, [flows]);
+  }, [chartScope]);
   React.useEffect(() => {
-    const top = cweTotalsForSelect[0]?.[0] ?? "";
-    const valid = !!top && cweTotalsForSelect.some(([c]) => c === selectedClass);
-    if (!valid) setSelectedClass(top);
-  }, [cweTotalsForSelect, selectedClass]);
+    const top = chartScope.topCweKeys[0] ?? "";
+    if (!top) {
+      if (selectedClass) setSelectedClass("");
+      return;
+    }
+    if (!chartScope.topCweKeys.includes(selectedClass)) setSelectedClass(top);
+  }, [chartScope, selectedClass]);
 
   const assetTotal = Object.values(assetCounts).reduce((a, b) => a + b, 0);
   const trafficCount = traffic?.count ?? 0;
@@ -567,6 +576,9 @@ export default function DashboardPage() {
   // selected CWE details
   const selectedFlows = flows.filter((f) => cweLabelOf(f) === selectedClass);
   const selectedCount = selectedFlows.reduce((s, f) => s + f.count, 0);
+  const selectedChartCount = chartScope.finalFlows
+    .filter((f) => cweLabelOf(f) === selectedClass)
+    .reduce((s, f) => s + f.count, 0);
   const selectedTasks = new Set(selectedFlows.map(taskLabelOf)).size;
   const selectedSev = (() => {
     const m: Record<string, number> = {};
@@ -708,6 +720,9 @@ export default function DashboardPage() {
                 {t("任务、资产、CWE、严重度")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
+              <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                {`${t("图表口径：Top 4 资产 × Top 5 任务 × Top 4 CWE 交叉流量")} · ${t("图中")} ${chartTotal} / ${t("全部发现")} ${total}`}
+              </div>
             </div>
             <div
               className="flex flex-col rounded-[12px] border border-border bg-card p-4"
@@ -723,7 +738,7 @@ export default function DashboardPage() {
                     <div className="mt-0.5 text-[11px] text-muted-foreground">{selectedCweCode}</div>
                   )}
                   <p className="mt-2 text-[11.5px] leading-[1.6] text-muted-foreground">
-                    {`${t("共")} ${selectedCount} ${t("条发现，涉及")} ${selectedTasks} ${t("个任务。")}`}
+                    {`${t("图中")} ${selectedChartCount} / ${t("全部")} ${selectedCount} ${t("条发现，涉及")} ${selectedTasks} ${t("个任务。")}`}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
                     {SEV_ORDER.filter((s) => (selectedSev[s] ?? 0) > 0).map((s) => (

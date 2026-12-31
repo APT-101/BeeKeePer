@@ -2269,4 +2269,6 @@ const EN_DICT: Record<string, string> = {
   "首次使用 NS-5，请为账户设置一个登录密码（至少 8 位）": "Welcome to NS-5 — set a sign-in password for this account (at least 8 characters)",
   "选择左侧 CWE 查看详情": "Select a CWE on the left to view details",
   "暂无可归类的 CWE": "No classified CWE yet",
+  "图表口径：Top 4 资产 × Top 5 任务 × Top 4 CWE 交叉流量": "Chart scope: cross-flows among Top 4 assets × Top 5 tasks × Top 4 CWEs",
+  "图中": "In chart",
 };
