@@ -1334,7 +1334,7 @@ const TaskRow = React.memo(function TaskRow({
         <Checkbox
           checked={selected}
           onCheckedChange={(checked) => onSelectedChange(task.id, checked === true)}
-          aria-label={`选择任务 ${task.id}`}
+          aria-label={`${t("选择任务")} ${task.id}`}
         />
       </TableCell>
       <TableCell>
@@ -1351,7 +1351,7 @@ const TaskRow = React.memo(function TaskRow({
             {task.description}
           </div>
         )}
-        {task.goal && (
+        {task.goal && task.goal !== task.description && (
           <div className="text-muted-foreground max-w-xs truncate text-xs" title={task.goal}>
             {task.goal}
           </div>
@@ -1370,7 +1370,7 @@ const TaskRow = React.memo(function TaskRow({
       <TableCell>
         <StatusBadge domain="task" value={task.status} dot />
         {!!task.in_flight && task.in_flight > 0 && (
-          <div className="text-muted-foreground mt-1 text-xs tabular-nums">运行中 {task.in_flight}</div>
+          <div className="text-muted-foreground mt-1 text-xs tabular-nums">{t("运行中")} {task.in_flight}</div>
         )}
       </TableCell>
       <TableCell className="text-muted-foreground text-center text-xs tabular-nums">

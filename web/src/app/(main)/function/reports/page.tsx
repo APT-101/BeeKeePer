@@ -210,7 +210,7 @@ function ReportsTab() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px]">MD</Badge>
+                    <Badge variant="outline" className="text-[11px]">MD</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground text-xs">
                     {r.created_at ? formatDateTime(r.created_at) : ""}

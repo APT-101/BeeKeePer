@@ -418,7 +418,7 @@ export function TaskTemplateControls({
                     <div className="flex items-center gap-1.5">
                       <p className="truncate font-medium text-sm">{template.name}</p>
                       {template.category_id && categoryNameById?.get(template.category_id) && (
-                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
                           {categoryNameById.get(template.category_id)}
                         </span>
                       )}

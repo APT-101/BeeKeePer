@@ -267,7 +267,7 @@ function JudgeCard() {
           <Card className="lg:col-span-2">
             <CardContent className="space-y-5 p-4">
               <div className="space-y-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("判定模型与策略")}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("判定模型与策略")}</p>
                 <Field label={t("审批模型")}>
                   <Select value={String(cfg.profile_id || 0)} onValueChange={(v) => patch({ profile_id: Number(v) })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -307,7 +307,7 @@ function JudgeCard() {
               <Separator />
 
               <div className="space-y-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("人工审批（模型判为「转人工」时）")}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t("人工审批（模型判为「转人工」时）")}</p>
                 <Field label={t("审批等待超时（秒）")}>
                   <Input
                     type="number"
@@ -849,7 +849,7 @@ export default function InterceptPage() {
               toolGroups.map((group, gi) => (
                 <div key={group.label}>
                   {gi > 0 && <Separator className="mb-5" />}
-                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                     {group.label}
                   </p>
                   <div className="space-y-0.5">
@@ -864,7 +864,7 @@ export default function InterceptPage() {
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono text-sm">{t.key}</span>
                             {(t.kind && t.kind !== "builtin") && (
-                              <Badge variant="outline" className="px-1 py-0 text-[10px]">{t.kind}</Badge>
+                              <Badge variant="outline" className="px-1 py-0 text-[11px]">{t.kind}</Badge>
                             )}
                           </div>
                           {t.description && (

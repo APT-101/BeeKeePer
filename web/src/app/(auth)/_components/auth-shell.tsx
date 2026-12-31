@@ -111,7 +111,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             <img src="/logo.png" alt="NS-5" width={44} height={44} className="size-11 object-contain" />
             <div className="min-w-0">
               <div className="ns5-wordmark text-[20px] leading-none tracking-tight">NS-5</div>
-              <div className="mt-1 text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+              <div className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 {t("AI 原生安全评估")}
               </div>
             </div>
@@ -122,7 +122,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
           <div className="mt-8">{children}</div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-black/5 pt-4 text-[10.5px] text-muted-foreground dark:border-white/10">
+          <div className="mt-6 flex items-center justify-between border-t border-black/5 pt-4 text-[11px] text-muted-foreground dark:border-white/10">
             <span>{t("AI 原生安全评估平台")}</span>
             {version && <span className="font-mono">{version.startsWith("v") ? version : `v${version}`}</span>}
           </div>

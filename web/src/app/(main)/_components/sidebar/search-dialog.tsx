@@ -205,7 +205,7 @@ export function SearchDialog() {
       >
         <Search className="size-3.5" />
         <span className="hidden sm:inline">Search</span>
-        <kbd className="ml-1 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px] sm:inline-flex">
+        <kbd className="ml-1 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[11px] sm:inline-flex">
           <span className="text-xs">{isMac ? "⌘" : "Ctrl+"}</span>J
         </kbd>
       </Button>

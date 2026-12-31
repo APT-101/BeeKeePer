@@ -1069,8 +1069,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 <span
                   className={
                     ev.satisfied
-                      ? "inline-flex shrink-0 items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-500"
-                      : "inline-flex shrink-0 items-center gap-1 rounded border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[10px] text-red-500"
+                      ? "inline-flex shrink-0 items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[11px] text-emerald-500"
+                      : "inline-flex shrink-0 items-center gap-1 rounded border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-[11px] text-red-500"
                   }
                 >
                   {ev.satisfied ? <CheckIcon className="size-3" /> : <XIcon className="size-3" />}

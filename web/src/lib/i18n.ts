@@ -2290,4 +2290,5 @@ const EN_DICT: Record<string, string> = {
   "任务详情": "Task details",
   "发现详情": "Finding details",
   "未找到发现": "Finding not found",
+  "选择任务": "Select task",
 };

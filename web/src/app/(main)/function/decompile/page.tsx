@@ -332,12 +332,12 @@ export default function DecompilePage() {
                       {j ? (
                         <Badge
                           variant="secondary"
-                          className={`ml-auto shrink-0 text-[10px] ${STATUS_CLASS[j.status]}`}
+                          className={`ml-auto shrink-0 text-[11px] ${STATUS_CLASS[j.status]}`}
                         >
                           {STATUS_LABEL[j.status]}
                         </Badge>
                       ) : (
-                        <Badge variant="secondary" className="ml-auto shrink-0 text-[10px]">
+                        <Badge variant="secondary" className="ml-auto shrink-0 text-[11px]">
                           {t("未导出")}
 </Badge>
                       )}
@@ -388,7 +388,7 @@ export default function DecompilePage() {
                     <span className="truncate text-xs font-medium" title={label}>
                       {label}
                     </span>
-                    <span className="text-muted-foreground text-[10px]">（{list.length}）</span>
+                    <span className="text-muted-foreground text-[11px]">（{list.length}）</span>
                     {running && <span className="ml-auto size-1.5 rounded-full bg-blue-400" />}
                   </button>
                   {!folded &&
@@ -408,7 +408,7 @@ export default function DecompilePage() {
                           <span className="truncate font-mono text-xs">{j.binary_path.split("/").pop()}</span>
                           <Badge
                             variant="secondary"
-                            className={`ml-auto shrink-0 text-[10px] ${STATUS_CLASS[j.status]}`}
+                            className={`ml-auto shrink-0 text-[11px] ${STATUS_CLASS[j.status]}`}
                           >
                             {STATUS_LABEL[j.status]}
                           </Badge>
@@ -490,7 +490,7 @@ export default function DecompilePage() {
                       }`}
                     >
                       <span className="truncate font-mono text-xs">{f.name}</span>
-                      <span className="text-muted-foreground ml-auto shrink-0 font-mono text-[10px]">
+                      <span className="text-muted-foreground ml-auto shrink-0 font-mono text-[11px]">
                         0x{f.addr} · {humanSize(f.size)}
                       </span>
                     </button>

@@ -179,7 +179,7 @@ export function TopNav() {
             ))}
             {MORE_GROUPS.map((group) => (
               <div key={group.id} className="border-border mt-2 border-t pt-2">
-                <div className="text-muted-foreground px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                <div className="text-muted-foreground px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
                   {group.label}
                 </div>
                 {group.items.map((it) => (
@@ -197,7 +197,7 @@ export function TopNav() {
               </div>
             ))}
             <div className="border-border mt-2 border-t pt-2">
-              <div className="text-muted-foreground px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+              <div className="text-muted-foreground px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
                 {TOP_NAV.find((item) => item.id === "system")?.title}
               </div>
               {(SUBNAV_AREAS.find((a) => a.id === "system")?.items ?? []).map((it) => (

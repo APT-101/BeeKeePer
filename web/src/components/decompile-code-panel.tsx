@@ -228,7 +228,7 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
               <span className="text-muted-foreground font-mono text-[11px]">0x{code.addr}</span>
               <span className="text-muted-foreground text-[11px]">{humanSize(code.size)}</span>
               {code.truncated && (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-[11px]">
                   {t("已截断")}
 </Badge>
               )}

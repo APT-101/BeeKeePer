@@ -117,13 +117,13 @@ export function TodoPopover({
               {t.fact_id != null && t.fact_id > 0 && (
                 <span
                   title={ti(ti("由 fact 节点满足（satisfied_by_fact_id）"))}
-                  className="shrink-0 rounded bg-primary/10 px-1 text-[10px] text-primary"
+                  className="shrink-0 rounded bg-primary/10 px-1 text-[11px] text-primary"
                 >
                   fact #{t.fact_id}
                 </span>
               )}
               {t.depends && t.depends.length > 0 && (
-                <span title={ti(ti("依赖的前置步骤"))} className="shrink-0 text-[10px] text-muted-foreground">
+                <span title={ti(ti("依赖的前置步骤"))} className="shrink-0 text-[11px] text-muted-foreground">
                   依赖 {t.depends.map((d) => `#${d}`).join(",")}
                 </span>
               )}

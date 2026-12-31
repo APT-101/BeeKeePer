@@ -82,7 +82,7 @@ function MethodBadge({ method }: { method: string }) {
   return (
     <span
       className={cn(
-        "inline-block rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none",
+        "inline-block rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none",
         METHOD_COLOR[m] ?? "bg-muted text-muted-foreground",
       )}
     >
@@ -630,7 +630,7 @@ export default function AssetsPage() {
                     <Checkbox checked={selected.has(a.id)} onCheckedChange={() => toggleSelect(a.id)} />
                   </TableCell>
                   <TableCell className="text-xs">
-                    <Badge variant={isHttp ? "default" : "secondary"} className="font-mono text-[10px]">
+                    <Badge variant={isHttp ? "default" : "secondary"} className="font-mono text-[11px]">
                       {svc || "—"}
                     </Badge>
                   </TableCell>
@@ -767,14 +767,14 @@ export default function AssetsPage() {
                     {a.extra && typeof a.extra === "object" ? (
                       <>
                         {a.extra.sha256 ? (
-                          <Badge variant="outline" className="font-mono text-[10px]">
+                          <Badge variant="outline" className="font-mono text-[11px]">
                             {String(a.extra.sha256).slice(0, 12)}…
                           </Badge>
                         ) : null}
                         {Object.entries(a.extra as Record<string, unknown>)
                           .filter(([k]) => k !== "sha256")
                           .map(([k, v]) => (
-                            <Badge key={k} variant="secondary" className="font-mono text-[10px]">
+                            <Badge key={k} variant="secondary" className="font-mono text-[11px]">
                               {k}={String(v)}
                             </Badge>
                           ))}
@@ -1000,7 +1000,7 @@ function Chips({ items, mono }: { items: string[]; mono?: boolean }) {
   return (
     <div className="flex flex-wrap gap-1">
       {clean.map((s, i) => (
-        <Badge key={i} variant="outline" className={cn("text-[10px]", mono && "font-mono")}>
+        <Badge key={i} variant="outline" className={cn("text-[11px]", mono && "font-mono")}>
           {s}
         </Badge>
       ))}

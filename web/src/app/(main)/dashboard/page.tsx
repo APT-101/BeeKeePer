@@ -636,7 +636,7 @@ export default function DashboardPage() {
           <p className="mt-1 text-[11.5px] text-muted-foreground">
             {t("跨任务全局态势 · 每 5 秒刷新 · 所有数字由 SQL 聚合")}
             {updatedAt && (
-              <span className="ml-2 font-mono text-[10.5px] text-muted-foreground/80">
+              <span className="ml-2 font-mono text-[12px] text-muted-foreground/80">
                 {`${String(updatedAt.getHours()).padStart(2, "0")}:${String(updatedAt.getMinutes()).padStart(2, "0")}:${String(updatedAt.getSeconds()).padStart(2, "0")}`}
               </span>
             )}
@@ -718,7 +718,7 @@ export default function DashboardPage() {
                 {t("任务、资产、CWE、严重度")}
               </div>
               <Sankey flows={flows} selected={selectedClass} onSelect={setSelectedClass} />
-              <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              <div className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
                 {`${t("图表口径：Top 4 资产 × Top 5 任务 × Top 4 CWE 交叉流量")} · ${t("图中")} ${chartTotal} / ${t("全部发现")} ${total}`}
               </div>
             </div>
@@ -733,12 +733,12 @@ export default function DashboardPage() {
                 <>
                   <h3 className="text-[15px] font-semibold">{selectedClass}</h3>
                   {selectedCweCode && (
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">{selectedCweCode}</div>
+                    <div className="mt-0.5 text-[12px] text-muted-foreground">{selectedCweCode}</div>
                   )}
                   <p className="mt-2 text-[11.5px] leading-[1.6] text-muted-foreground">
                     {`${t("图中")} ${selectedChartCount} / ${t("全部")} ${selectedCount} ${t("条发现，涉及")} ${selectedTasks} ${t("个任务。")}`}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                  <div className="mt-3 flex flex-wrap gap-2 text-[12px]">
                     {SEV_ORDER.filter((s) => (selectedSev[s] ?? 0) > 0).map((s) => (
                       <span key={s} className="inline-flex items-center gap-1.5 rounded-[6px] border border-border px-2 py-1">
                         <i className="inline-block size-2 rounded-full" style={{ background: SEV_COLOR[s] }} />
@@ -747,18 +747,18 @@ export default function DashboardPage() {
                     ))}
                   </div>
                   {selectedMaxSev && (
-                    <div className="mt-3 text-[11px] text-muted-foreground">
+                    <div className="mt-3 text-[12px] text-muted-foreground">
                       {`${t("最高严重度")}：`}
                       <b style={{ color: SEV_COLOR[selectedMaxSev] }}>{SEV_LABEL[selectedMaxSev]}</b>
                     </div>
                   )}
                   {selectedTopAsset && (
-                    <div className="mt-2 truncate text-[11px] text-muted-foreground">
+                    <div className="mt-2 truncate text-[12px] text-muted-foreground">
                       {t("主要受影响资产")}：<b className="font-medium text-foreground">{selectedTopAsset[0]}</b>
                     </div>
                   )}
                   {selectedTopTask && (
-                    <div className="mt-1 truncate text-[11px] text-muted-foreground">
+                    <div className="mt-1 truncate text-[12px] text-muted-foreground">
                       {t("主要涉及任务")}：<b className="font-medium text-foreground">{selectedTopTask[0]}</b>
                     </div>
                   )}
@@ -796,7 +796,7 @@ export default function DashboardPage() {
           >
             <div className="flex items-center gap-3 border-b border-border px-4 py-3">
               <span className="text-[13px] font-medium">{t("最近发现")}</span>
-              <span className="text-[11px] text-muted-foreground">{`${t("共")} ${total}`}</span>
+              <span className="text-[12px] text-muted-foreground">{`${t("共")} ${total}`}</span>
               <Link
                 prefetch={false}
                 href="/function/findings"
@@ -808,7 +808,7 @@ export default function DashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-[12.5px]">
                 <thead>
-                  <tr className="text-[9.5px] uppercase tracking-[0.11em] text-muted-foreground">
+                  <tr className="text-[12px] uppercase tracking-[0.11em] text-muted-foreground">
                     <th className="px-4 py-2.5 font-medium">{t("严重度")}</th>
                     <th className="px-4 py-2.5 font-medium">ID</th>
                     <th className="px-4 py-2.5 font-medium">{t("名称")}</th>
@@ -823,13 +823,13 @@ export default function DashboardPage() {
                     <tr key={`${f.id}-${f.finding_id ?? ""}`} className="border-t border-border/60 hover:bg-muted/40">
                       <td className="px-4 py-2.5 align-top">
                         <span
-                          className="inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase"
+                          className="inline-block rounded px-1.5 py-0.5 text-[12px] font-semibold uppercase"
                           style={{ background: SEV_COLOR[f.severity] || "#64748b", color: f.severity === "critical" ? "#fff" : "#0B1220" }}
                         >
                           {SEV_LABEL[f.severity] || f.severity}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 align-top font-mono text-[10.5px] text-muted-foreground">
+                      <td className="px-4 py-2.5 align-top font-mono text-[12px] text-muted-foreground">
                         {f.finding_id ?? f.id}
                       </td>
                       <td className="max-w-[420px] px-4 py-2.5 align-top">
@@ -840,18 +840,18 @@ export default function DashboardPage() {
                         >
                           {f.name || f.vulnclass}
                         </Link>
-                        <div className="mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">{f.summary}</div>
+                        <div className="mt-0.5 line-clamp-1 text-[12px] text-muted-foreground">{f.summary}</div>
                       </td>
                       <td className="px-4 py-2.5 align-top text-[11.5px] text-muted-foreground">{f.vulnclass}</td>
-                      <td className="max-w-[200px] truncate px-4 py-2.5 align-top text-[11px] text-muted-foreground">
+                      <td className="max-w-[200px] truncate px-4 py-2.5 align-top text-[12px] text-muted-foreground">
                         {f.task_description || (f.task_id ? `#${f.task_id}` : "—")}
                       </td>
                       <td className="px-4 py-2.5 align-top">
-                        <span className="inline-block rounded-[4px] border border-border px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">
+                        <span className="inline-block rounded-[4px] border border-border px-1.5 py-0.5 text-[12px] uppercase tracking-wide text-muted-foreground">
                           {statusMeta("finding", f.status || "pending").label}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 align-top font-mono text-[10.5px] text-muted-foreground">
+                      <td className="px-4 py-2.5 align-top font-mono text-[12px] text-muted-foreground">
                         {fmtTime(f.ts)}
                       </td>
                     </tr>
@@ -866,7 +866,7 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-center gap-2 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 border-t border-border px-4 py-2.5 text-[12px] text-muted-foreground">
               <span>{`${t("Showing")} 1 - ${Math.min(8, summary?.recent.length ?? 0)} ${t("of")} ${total}`}</span>
             </div>
           </section>

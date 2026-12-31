@@ -266,7 +266,7 @@ export function DecompileTab({ taskId }: { taskId: string }) {
                     </span>
                     <Badge
                       variant="secondary"
-                      className={`ml-auto shrink-0 text-[10px] ${j ? STATUS_CLASS[j.status] : ""}`}
+                      className={`ml-auto shrink-0 text-[11px] ${j ? STATUS_CLASS[j.status] : ""}`}
                     >
                       {j ? STATUS_LABEL[j.status] : t("未导出")}
                     </Badge>
@@ -337,11 +337,11 @@ export function DecompileTab({ taskId }: { taskId: string }) {
                 }`}
               >
                 <span className="min-w-0 truncate font-mono text-xs">{f.name}</span>
-                <span className="text-muted-foreground ml-auto shrink-0 font-mono text-[10px]">0x{f.addr}</span>
+                <span className="text-muted-foreground ml-auto shrink-0 font-mono text-[11px]">0x{f.addr}</span>
               </button>
             ))}
           </div>
-          <div className="text-muted-foreground border-t px-2 py-1 text-[10px] tabular-nums">
+          <div className="text-muted-foreground border-t px-2 py-1 text-[11px] tabular-nums">
             {job ? `${funcs.length}/${total} 个函数` : "—"}
           </div>
         </section>

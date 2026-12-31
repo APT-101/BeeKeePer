@@ -254,7 +254,7 @@ export default function AssetCollectPage() {
                       <span className="font-mono">{d.subdomain}</span>
                       <span className="text-muted-foreground">
                         {d.record_type} → {d.record_value}
-                        <span className="ml-1 text-[10px]">({d.source})</span>
+                        <span className="ml-1 text-[11px]">({d.source})</span>
                       </span>
                     </div>
                   ))}
