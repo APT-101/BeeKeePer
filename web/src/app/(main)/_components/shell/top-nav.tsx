@@ -19,6 +19,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LangSwitch } from "@/components/lang-switch";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { AccountSwitcher } from "../sidebar/account-switcher";
@@ -81,7 +82,7 @@ export function TopNav() {
         <span className="ns5-wordmark text-[19px] leading-none text-foreground">NS-5</span>
       </Link>
 
-      <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label="主导航">
+      <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label={t("主导航")}>
         {([
           ...TOP_NAV.filter((item) => item.id !== "system").map((item) => ({
             id: item.id,
@@ -156,13 +157,13 @@ export function TopNav() {
       </nav>
       <Sheet open={navOpen} onOpenChange={setNavOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="md:hidden" aria-label="打开导航">
+          <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("打开导航")}>
             <Menu className="size-5" />
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="w-[300px] overflow-y-auto p-4">
           <SheetHeader className="p-0">
-            <SheetTitle className="text-left">导航</SheetTitle>
+            <SheetTitle className="text-left">{t("导航")}</SheetTitle>
           </SheetHeader>
           <div className="mt-3 flex flex-col gap-0.5">
             {TOP_NAV.filter((item) => item.id !== "system").map((item) => (

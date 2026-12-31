@@ -122,11 +122,11 @@ function DataSourceCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
-          <PlugZapIcon className="size-4" /> 数据源状态
+          <PlugZapIcon className="size-4" /> {t("数据源状态")}
           <StatusBadge status={status} loading={loading} />
         </CardTitle>
         <Button variant="ghost" size="sm" onClick={onChanged} disabled={loading}>
-          <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} /> 刷新
+          <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} /> {t("刷新")}
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -41,6 +41,7 @@ import { statusMeta } from "@/lib/status";
 import type { ActiveFindingRetest, Finding, FindingStatus, Severity } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/date-format";
 
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 
@@ -80,12 +81,7 @@ export function isSameFinding(left: Finding, right: Finding): boolean {
 }
 
 export function fmtTime(ts: string) {
-  return new Date(ts).toLocaleString("zh-CN", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(ts);
 }
 
 const COLUMN_COUNT = 9;

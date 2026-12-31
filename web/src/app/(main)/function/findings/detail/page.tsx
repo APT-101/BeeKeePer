@@ -28,6 +28,7 @@ import type { Finding, FindingStatus, Severity } from "@/lib/types";
 
 import { FindingLineageView } from "./lineage";
 import { t } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/date-format";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 const FINDING_STATUSES: FindingStatus[] = [
@@ -43,7 +44,7 @@ const FINDING_STATUSES: FindingStatus[] = [
 ];
 
 function fmtTime(ts: string) {
-  return new Date(ts).toLocaleString("zh-CN");
+  return formatDateTime(ts);
 }
 
 // FieldRow is one label/value line in the right-hand status panel.
@@ -120,7 +121,7 @@ function FindingDetailInner() {
         {loaded && (
           <Button asChild variant="outline">
             <Link href="/function/findings" aria-label={t("返回发现列表")}>
-              <ArrowLeftIcon /> 返回发现列表
+              <ArrowLeftIcon /> {t("返回发现列表")}
             </Link>
           </Button>
         )}

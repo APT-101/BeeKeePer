@@ -899,7 +899,7 @@ export default function FindingsPage() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([name, n]) => ({
-      label: name,
+      label: statusMeta("finding", name).label,
       value: n,
       color: "#2FE0C0",
       onClick: FINDING_STATUSES.includes(name as FindingStatus) ? () => setStatus(name as FindingStatus) : undefined,

@@ -316,11 +316,13 @@ function TaskDetailInner() {
   if (!task) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
-        <p className="text-muted-foreground">{loaded ? `任务 ${id} 已被删除、归档或不存在` : "加载中…"}</p>
+        <p className="text-muted-foreground">
+          {loaded ? `${t("任务")} ${id} ${t("已被删除、归档或不存在")}` : t("加载中…")}
+        </p>
         {loaded && (
           <Button asChild variant="outline">
             <Link href="/function/tasks" aria-label={t("返回任务列表")}>
-              <ArrowLeftIcon /> 返回任务列表
+              <ArrowLeftIcon /> {t("返回任务列表")}
             </Link>
           </Button>
         )}

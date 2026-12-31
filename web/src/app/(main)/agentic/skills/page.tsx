@@ -46,15 +46,11 @@ import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import type { Agent, SkillItem, MCPServer, SkillCall, MissingSkill } from "@/lib/types";
 import { t } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/date-format";
 
 function fmtTime(ts?: string) {
   if (!ts) return t("从未调用");
-  return new Date(ts).toLocaleString("zh-CN", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(ts);
 }
 
 // ── Tree node ──────────────────────────────────────────────────────────────

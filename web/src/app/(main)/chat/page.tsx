@@ -1354,7 +1354,7 @@ export default function ChatPage() {
         <div className="bg-card flex flex-col overflow-hidden rounded-lg border">
           <div className="flex flex-col gap-2 border-b p-2">
             <Button size="sm" className="w-full" onClick={() => selectConversation(null)}>
-              <PlusIcon /> 新建对话
+              <PlusIcon /> {t("新建对话")}
             </Button>
             <Select
               value={agentFilter === null ? "all" : `agent:${agentFilter}`}

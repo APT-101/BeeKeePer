@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, getToken } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/date-format";
 
 type ReportDocx = {
   id: number;
@@ -212,7 +213,7 @@ function ReportsTab() {
                     <Badge variant="outline" className="text-[10px]">MD</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground text-xs">
-                    {r.created_at ? new Date(r.created_at).toLocaleString() : ""}
+                    {r.created_at ? formatDateTime(r.created_at) : ""}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

@@ -145,9 +145,9 @@ export const SUBNAV_AREAS: SubNavArea[] = [
     items: [
       { id: "settings", title: t("系统配置"), url: "/system/settings", icon: Settings2 },
       { id: "tools", title: t("工具"), url: "/system/tools", icon: Wrench },
-      { id: "kb", title: t("知识条目"), url: "/system/kb", icon: BookOpen },
+      { id: "kb", title: t("知识库"), url: "/system/kb", icon: BookOpen },
       { id: "vault", title: t("凭据管理"), url: "/system/vault", icon: KeyRound },
-      { id: "intercept", title: t("拦截规则"), url: "/system/intercept", icon: ShieldAlert },
+      { id: "intercept", title: t("命令拦截"), url: "/system/intercept", icon: ShieldAlert },
       { id: "logs", title: t("日志"), url: "/system/logs", icon: ScrollText },
     ],
   },

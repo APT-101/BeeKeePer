@@ -12,6 +12,8 @@ import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import type { Finding, Task, TrafficResp } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/date-format";
+import { statusMeta } from "@/lib/status";
 
 type Flow = { task_id: number; task: string; vulnclass: string; severity: string; asset_id?: number; asset?: string; cwe?: string; cwe_name?: string; count: number };
 
@@ -130,11 +132,7 @@ function taskLabelOf(f: Flow) {
 }
 
 function fmtTime(ts?: string) {
-  if (!ts) return "";
-  const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return ts;
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return formatDateTime(ts);
 }
 
 /* ---------------- Sankey ---------------- */
@@ -567,7 +565,7 @@ export default function DashboardPage() {
   }));
 
   const stateRows = topEntries(byState, 4).map(([name, n]) => ({
-    label: name,
+    label: statusMeta("finding", name).label,
     value: n,
     color: "#2FE0C0",
     href: `/function/findings?status=${encodeURIComponent(name)}`,
@@ -828,7 +826,7 @@ export default function DashboardPage() {
                           className="inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase"
                           style={{ background: SEV_COLOR[f.severity] || "#64748b", color: f.severity === "critical" ? "#fff" : "#0B1220" }}
                         >
-                          {f.severity}
+                          {SEV_LABEL[f.severity] || f.severity}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 align-top font-mono text-[10.5px] text-muted-foreground">
@@ -850,7 +848,7 @@ export default function DashboardPage() {
                       </td>
                       <td className="px-4 py-2.5 align-top">
                         <span className="inline-block rounded-[4px] border border-border px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">
-                          {f.status || "pending"}
+                          {statusMeta("finding", f.status || "pending").label}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 align-top font-mono text-[10.5px] text-muted-foreground">

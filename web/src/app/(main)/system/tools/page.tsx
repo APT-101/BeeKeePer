@@ -300,10 +300,10 @@ function ToolEditor({
       <Separator className="mt-4" />
       <div className="flex flex-wrap gap-2 p-4">
         <Button size="sm" onClick={save} disabled={saving}>
-          <SaveIcon /> 保存
+          <SaveIcon /> {t("保存")}
         </Button>
         <Button size="sm" variant="outline" onClick={reset}>
-          <RotateCcwIcon /> 恢复默认
+          <RotateCcwIcon /> {t("恢复默认")}
         </Button>
       </div>
     </div>
@@ -326,7 +326,7 @@ function ToolGridCard({ tool, onClick }: { tool: Tool; onClick: () => void }) {
 </Badge>
         ) : (
           <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-            自定义·{tool.kind}
+            {t("自定义")}·{tool.kind}
           </Badge>
         )}
         {tool.deferred && (
@@ -429,8 +429,8 @@ export default function ToolsPage() {
               <CardTitle>{t("系统工具")}</CardTitle>
               <CardDescription>
                 {query.trim()
-                  ? `${systemTools.length} / ${allSystemCount} 个匹配，点击卡片编辑描述、参数默认值与 Agent 绑定`
-                  : `共 ${allSystemCount} 个，点击卡片编辑描述、参数默认值与 Agent 绑定`}
+                  ? `${systemTools.length} / ${allSystemCount} ${t("个匹配，点击卡片编辑描述、参数默认值与 Agent 绑定")}`
+                  : `${t("共")} ${allSystemCount} ${t("个，点击卡片编辑描述、参数默认值与 Agent 绑定")}`}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -457,12 +457,12 @@ export default function ToolsPage() {
                   <CardTitle>{t("自定义工具")}</CardTitle>
                   <CardDescription>
                     {query.trim()
-                      ? `shell/command/script/http，${customTools.length} / ${allCustomCount} 个匹配，点击卡片编辑`
-                      : `shell(bash 声明) / command(命令) / script(Python) / http(API)，共 ${allCustomCount} 个，点击卡片编辑`}
+                      ? `shell/command/script/http，${customTools.length} / ${allCustomCount} ${t("个匹配，点击卡片编辑")}`
+                      : `${t("shell(bash 声明) / command(命令) / script(Python) / http(API)，共")} ${allCustomCount} ${t("个，点击卡片编辑")}`}
                   </CardDescription>
                 </div>
                 <Button size="sm" onClick={() => setCustomEdit("new")}>
-                  <PlusIcon /> 新建自定义工具
+                  <PlusIcon /> {t("新建自定义工具")}
                 </Button>
               </div>
             </CardHeader>
