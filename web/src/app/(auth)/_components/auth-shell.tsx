@@ -21,7 +21,7 @@ export function AuthBackdrop() {
     <>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[url('/login-bg-light.jpg')] bg-cover bg-center dark:bg-[url('/login-bg-dark.jpg')]"
+        className="absolute inset-0 bg-[url('/login-bg-light.webp')] bg-cover bg-center dark:bg-[url('/login-bg-dark.webp')]"
       />
       <div
         aria-hidden="true"

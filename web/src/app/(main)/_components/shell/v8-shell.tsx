@@ -2,7 +2,7 @@
 
 import { t } from "@/lib/i18n";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -88,6 +88,17 @@ export function V8Shell({ children }: { children: ReactNode }) {
     return item.match ? item.match(pathname) : starts(item.url);
   });
   const skinB = moduleIndex >= 0 && moduleIndex % 2 === 1;
+  // Per-route document title: makes multiple tabs distinguishable.
+  const activeModule = moduleIndex >= 0 ? moduleOrder[moduleIndex] : null;
+  const moduleTitle = activeModule && ("title" in activeModule ? activeModule.title : activeModule.label) || "";
+  useEffect(() => {
+    // Next's metadata manager writes the root title shortly after hydration;
+    // apply ours just after that so the per-module title sticks.
+    const timer = window.setTimeout(() => {
+      document.title = moduleTitle ? `${moduleTitle} · NS-5` : "NS-5 — 自主渗透测试系统";
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [moduleTitle]);
   return (
     <div className={cn("flex min-h-svh flex-col bg-background text-foreground", skinB && "hz-skin-b")}>
       <TopNav />
