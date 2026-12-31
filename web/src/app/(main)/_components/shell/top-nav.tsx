@@ -19,6 +19,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LangSwitch } from "@/components/lang-switch";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { FINDINGS_RESET_EVENT } from "@/lib/finding-events";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -105,6 +106,7 @@ export function TopNav() {
               key={item.id}
               prefetch={false}
               href={item.url}
+              onClick={item.id === "findings" ? () => window.dispatchEvent(new Event(FINDINGS_RESET_EVENT)) : undefined}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
@@ -171,7 +173,10 @@ export function TopNav() {
                 key={item.id}
                 prefetch={false}
                 href={item.url}
-                onClick={() => setNavOpen(false)}
+                onClick={() => {
+                  setNavOpen(false);
+                  if (item.id === "findings") window.dispatchEvent(new Event(FINDINGS_RESET_EVENT));
+                }}
                 className="hover:bg-muted rounded-[8px] px-2 py-2 text-[14px] font-medium"
               >
                 {item.title}

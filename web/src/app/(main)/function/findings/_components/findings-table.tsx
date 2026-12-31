@@ -148,6 +148,7 @@ export function FindingsTable({
               checked={headerChecked}
               onCheckedChange={(checked) => onToggleSelectedPage(selectableIds, checked === true)}
               aria-label={selectAllLabel}
+              className="size-[18px] border-[2px]"
             />
           </TableHead>
           <TableHead className="w-8" />
@@ -168,7 +169,7 @@ export function FindingsTable({
           return (
             <React.Fragment key={rowKey}>
               <TableRow
-                className="cursor-pointer"
+                className={cn("cursor-pointer", f.finding_id && selectedIds.has(f.finding_id) && "bg-primary/[0.07]")}
                 role="button"
                 tabIndex={0}
                 aria-expanded={open}
@@ -185,6 +186,7 @@ export function FindingsTable({
                       checked={selectedIds.has(f.finding_id)}
                       onCheckedChange={(c) => onToggleSelected(f.finding_id as string, c === true)}
                       aria-label={t("选择该漏洞")}
+                      className="size-[18px] border-[2px]"
                     />
                   )}
                 </TableCell>

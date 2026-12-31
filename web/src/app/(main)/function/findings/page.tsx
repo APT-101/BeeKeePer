@@ -48,7 +48,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { api } from "@/lib/api";
-import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 import { statusMeta } from "@/lib/status";
 import type {
   ActiveFindingRetest,
@@ -74,8 +73,8 @@ import {
   UNASSIGNED_TASK,
 } from "./_components/findings-table";
 import { t } from "@/lib/i18n";
+import { FINDINGS_RESET_EVENT } from "@/lib/finding-events";
 
-const FINDING_LIST_PREFERENCE_KEY = "artex_finding_list_preferences";
 
 // 列表视图:flat = 跨任务平铺大表(默认);grouped = 按任务分组折叠;
 // asset = 左侧资产树 + 右侧该子树下的发现。
@@ -262,32 +261,9 @@ export default function FindingsPage() {
     };
   }, []);
 
+  // URL/query is the source of truth for finding filters (no hidden localStorage
+  // memory: opening "漏洞管理" from the module nav must show the unfiltered page).
   React.useEffect(() => {
-    const raw = getLocalStorageValue(FINDING_LIST_PREFERENCE_KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as {
-          view?: unknown;
-          severity?: unknown;
-          status?: unknown;
-          vulnclass?: unknown;
-          task?: unknown;
-          sort?: unknown;
-        };
-        if (FINDING_VIEWS.includes(parsed.view as FindingView)) setView(parsed.view as FindingView);
-        if (parsed.severity === "all" || SEVERITIES.includes(parsed.severity as Severity)) {
-          setSeverity(parsed.severity as "all" | Severity);
-        }
-        if (parsed.status === "all" || FINDING_STATUSES.includes(parsed.status as FindingStatus)) {
-          setStatus(parsed.status as "all" | FindingStatus);
-        }
-        if (typeof parsed.vulnclass === "string" && parsed.vulnclass) setVulnclass(parsed.vulnclass);
-        if (typeof parsed.task === "string" && parsed.task) setTask(parsed.task);
-        if (parsed.sort === "severity" || parsed.sort === "time") setSort(parsed.sort);
-      } catch {
-        // Ignore malformed or legacy preferences and retain the defaults.
-      }
-    }
     setPreferencesHydrated(true);
   }, []);
 
@@ -346,13 +322,7 @@ export default function FindingsPage() {
     }
   }, [preferencesHydrated, severity, status, task, vulnclass, sort, view, search, assetScope]);
 
-  React.useEffect(() => {
-    if (!preferencesHydrated) return;
-    setLocalStorageValue(
-      FINDING_LIST_PREFERENCE_KEY,
-      JSON.stringify({ view, severity, status, vulnclass, task, sort }),
-    );
-  }, [preferencesHydrated, severity, sort, status, task, view, vulnclass]);
+
 
   React.useEffect(() => {
     const timer = window.setTimeout(() => setQuery(search.trim()), 300);
@@ -429,6 +399,7 @@ export default function FindingsPage() {
   const groupRequests = React.useRef<Record<string, number>>({});
   const groupsRequest = React.useRef(0);
   const flatStateRef = React.useRef(flat);
+  const lastFlatFilterRef = React.useRef("");
   const expandedGroupsRef = React.useRef(expandedGroups);
   const groupFindingsRef = React.useRef(groupFindings);
   const visibleGroupKeysRef = React.useRef<Set<string>>(new Set());
@@ -625,6 +596,31 @@ export default function FindingsPage() {
     [loadAssetTree, loadFlat, loadGroup, refreshGroups, view],
   );
 
+  // Clicking the top-level "漏洞管理" nav item resets the module to its clean
+  // default state (no filters, flat view, first page, no selection).
+  React.useEffect(() => {
+    const reset = () => {
+      setView("flat");
+      setSeverity("all");
+      setStatus("all");
+      setVulnclass("all");
+      setTask("all");
+      setSort("severity");
+      setSearch("");
+      setQuery("");
+      setExpanded(null);
+      setExpandedGroups(new Set());
+      setSelectedIds(new Set());
+      setFlatPage(1);
+      setFlat(EMPTY_FLAT_STATE);
+      setAssetScope(null);
+      setAssetTree(EMPTY_ASSET_TREE);
+      setGroupFindings({});
+    };
+    window.addEventListener(FINDINGS_RESET_EVENT, reset);
+    return () => window.removeEventListener(FINDINGS_RESET_EVENT, reset);
+  }, []);
+
   // Reset every view's pagination and expansion when a shared finding filter changes.
   React.useEffect(() => {
     void filterFingerprint;
@@ -661,7 +657,14 @@ export default function FindingsPage() {
     void activeRetestFingerprint; // 包括不定时轮询的资产视图，也在复测结束后刷新处置状态。
     const refresh = () => {
       if (view === "flat" || view === "asset") {
-        if (!flatStateRef.current.loading) void loadFlat();
+        // A filter change must force a fetch even when the previous request is
+        // still in flight; otherwise deep-link params can leave an empty list
+        // until the next 5s poll.
+        const filterChanged = lastFlatFilterRef.current !== filterFingerprint;
+        if (filterChanged || !flatStateRef.current.loading) {
+          lastFlatFilterRef.current = filterFingerprint;
+          void loadFlat();
+        }
         return;
       }
       void refreshGroups();
@@ -675,7 +678,7 @@ export default function FindingsPage() {
     if (view === "asset") return;
     const timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
     return () => clearInterval(timer);
-  }, [activeRetestFingerprint, loadFlat, loadGroup, preferencesHydrated, refreshGroups, view]);
+  }, [activeRetestFingerprint, filterFingerprint, loadFlat, loadGroup, preferencesHydrated, refreshGroups, view]);
 
   React.useEffect(() => {
     const lastPage = Math.max(1, Math.ceil(groupTotal / pageSize));
