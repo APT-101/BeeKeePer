@@ -471,7 +471,8 @@ export default function LLMRecordsPage() {
               </Badge>
               {selected.task_id && (
                 <Badge variant="outline" className="text-xs font-mono">
-                  任务 #{selected.task_id}
+                  
+                  {t("任务 #")}{selected.task_id}
                 </Badge>
               )}
               <span className="text-xs text-muted-foreground">
@@ -555,7 +556,7 @@ export default function LLMRecordsPage() {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除任务「{pickedTask}」的全部 LLM 对话？</AlertDialogTitle>
+            <AlertDialogTitle>{t("删除任务「")}{pickedTask}{t("」的全部 LLM 对话？")}</AlertDialogTitle>
             <AlertDialogDescription>
               {t("将永久删除该任务的所有 LLM 调用记录（含请求/响应原文），此操作不可撤销。")}
 </AlertDialogDescription>

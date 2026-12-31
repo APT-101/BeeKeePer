@@ -814,7 +814,8 @@ export default function SystemSettingsPage() {
                 </span>
               ) : (
                 <span className="text-red-500">
-                  不可用：{decompStatus?.error || t("尚未检测")}（建导出任务会直接报错）
+                  
+                  {t("不可用：")}{decompStatus?.error || t("尚未检测")}{t("（建导出任务会直接报错）")}
                 </span>
               )}
             </div>

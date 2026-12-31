@@ -356,7 +356,7 @@ export default function DecompilePage() {
                         className="mt-0.5 h-7 self-start text-xs"
                         onClick={() => void exportComponent(c)}
                       >
-                        <BinaryIcon className="size-3.5" /> 导出反编译
+                        <BinaryIcon className="size-3.5" />  {t("导出反编译")}
                       </Button>
                     )}
                   </div>
@@ -443,7 +443,8 @@ export default function DecompilePage() {
         <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border">
           <div className="flex items-center gap-2 border-b px-3 py-2">
             <span className="text-muted-foreground text-xs">
-              函数 {job?.status === "completed" ? `${funcTotal} 个` : "—"}
+              
+              {t("函数")} {job?.status === "completed" ? `${funcTotal} 个` : "—"}
             </span>
             <div className="relative ml-auto w-40">
               <SearchIcon className="text-muted-foreground pointer-events-none absolute top-2 left-2 size-3.5" />

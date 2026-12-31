@@ -806,8 +806,10 @@ export default function AssetsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("确认删除")}</AlertDialogTitle>
             <AlertDialogDescription>
-              将永久删除 <span className="font-semibold tabular-nums">{deleteIds.length}</span>{" "}
-              条资产记录，此操作不可撤销。
+              
+              {t("将永久删除")} <span className="font-semibold tabular-nums">{deleteIds.length}</span>{" "}
+              
+              {t("条资产记录，此操作不可撤销。")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -837,7 +839,7 @@ export default function AssetsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除企业 · {companyDeleteTarget?.name}</AlertDialogTitle>
+            <AlertDialogTitle>{t("删除企业 ·")} {companyDeleteTarget?.name}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3">
                 <p>{t("此操作将永久删除该企业及其资产范围配置，不可撤销。")}</p>
@@ -1166,7 +1168,7 @@ function EditScopeDialog({ company, onSaved }: { company: Company; onSaved: () =
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>编辑资产范围 · {company.name}</DialogTitle>
+          <DialogTitle>{t("编辑资产范围 ·")} {company.name}</DialogTitle>
           <DialogDescription>
             {t("编辑后将替换全部现有范围。ICP 精确匹配资产，企业关键词仅作为 Agent 提示。")}
 </DialogDescription>
@@ -1249,7 +1251,7 @@ function AppendScopeDialog({ company, onSaved }: { company: Company; onSaved: ()
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>追加资产范围 · {company.name}</DialogTitle>
+          <DialogTitle>{t("追加资产范围 ·")} {company.name}</DialogTitle>
           <DialogDescription>{t("新范围会追加到现有范围。ICP 精确匹配资产，企业关键词仅作为 Agent 提示。")}</DialogDescription>
         </DialogHeader>
         <FieldGroup className="py-2">

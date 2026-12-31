@@ -228,7 +228,8 @@ function JudgeCard() {
           <div>
             <p className="text-sm font-semibold leading-tight">{t("模型兜底审批")}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              在<span className="font-medium text-foreground">{t("拦截范围")}</span>{t("内、且")}<span className="font-medium text-foreground">{t("没有任何拦截规则命中")}</span>的命令，才由模型做语义判断（放行 / 转人工 / 拦截）
+              
+              {t("在")}<span className="font-medium text-foreground">{t("拦截范围")}</span>{t("内、且")}<span className="font-medium text-foreground">{t("没有任何拦截规则命中")}</span>{t("的命令，才由模型做语义判断（放行 / 转人工 / 拦截）")}
             </p>
           </div>
         </div>
@@ -259,7 +260,7 @@ function JudgeCard() {
                 placeholder={t("留空使用内置模板")}
                 spellCheck={false}
               />
-              <p className="text-right text-[11px] text-muted-foreground">{cfg.prompt.length} 字</p>
+              <p className="text-right text-[11px] text-muted-foreground">{cfg.prompt.length}  {t("字")}</p>
             </CardContent>
           </Card>
 

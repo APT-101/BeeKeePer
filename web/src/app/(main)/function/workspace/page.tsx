@@ -300,7 +300,7 @@ export default function WorkspacePage() {
                     {edit.file.too_large ? t("文件过大，不支持在线预览/编辑。") : t("二进制文件，不支持在线预览/编辑。")}
                   </p>
                   <Button variant="outline" onClick={() => api.workspaceDownload(edit.file.path)}>
-                    <DownloadIcon /> 下载文件
+                    <DownloadIcon />  {t("下载文件")}
                   </Button>
                 </div>
               ) : (
@@ -320,7 +320,7 @@ export default function WorkspacePage() {
                         variant="outline"
                         onClick={() => api.workspaceDownload(edit.file.path)}
                       >
-                        <DownloadIcon /> 下载
+                        <DownloadIcon />  {t("下载")}
                       </Button>
                       <Button onClick={saveFile} disabled={!edit.dirty || edit.saving}>
                         <SaveIcon /> {edit.saving ? t("保存中…") : t("保存")}

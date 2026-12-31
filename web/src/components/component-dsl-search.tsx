@@ -67,8 +67,8 @@ export function ComponentDslSearch({
       {open && (
         <div className="bg-popover absolute top-full left-0 z-30 mt-2 w-full rounded-md border p-3 text-xs shadow-lg">
           <p className="text-muted-foreground mb-2">
-            语法：<code>{t("field=值")}</code> {t("模糊 /")} <code>{t("field==值")}</code> {t("精确 /")} <code>{t("field!=值")}</code> 排除；
-            数字支持 <code>&gt; &gt;= &lt; &lt;=</code>；裸词全文模糊；AND 优先于 OR，可加括号。
+            
+            {t("语法：")}<code>{t("field=值")}</code> {t("模糊 /")} <code>{t("field==值")}</code> {t("精确 /")} <code>{t("field!=值")}</code>  {t("排除； 数字支持")} <code>&gt; &gt;= &lt; &lt;=</code>{t("；裸词全文模糊；AND 优先于 OR，可加括号。")}
           </p>
           <div className="grid gap-1">
             {DSL_FIELDS.map((f) => (

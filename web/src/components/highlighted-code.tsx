@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { t } from "@/lib/i18n";
 
 // 语法高亮代码块（纯正则 tokenizer，无外部高亮库依赖）。
 // 从 PoC 查看器抽出为共享组件：固件反编译页用它渲染 .c 伪代码，
@@ -123,7 +124,7 @@ export function HighlightedCode({
           <span className="size-2 rounded-full bg-emerald-500/70" />
           <span className="font-mono tracking-wide">{LANG_LABEL[lang]}</span>
         </span>
-        <span className="tabular-nums">{lines.length} 行</span>
+        <span className="tabular-nums">{lines.length}  {t("行")}</span>
       </div>
       <div className="bg-card overflow-x-auto">
         <pre className="font-mono text-xs leading-6">

@@ -274,19 +274,20 @@ export const DecompileCodePanel = React.forwardRef<DecompileCodePanelHandle, Dec
           )}
           {job && (job.status === "failed" || job.status === "canceled") && onRetry && (
             <Button variant="outline" size="sm" className="ml-auto" onClick={onRetry}>
-              <RotateCcwIcon className="size-4" /> 重试
+              <RotateCcwIcon className="size-4" />  {t("重试")}
             </Button>
           )}
           {job && job.status !== "running" && job.status !== "pending" && onDelete && (
             <Button variant="ghost" size="sm" className="ml-auto text-red-400" onClick={onDelete}>
-              <Trash2Icon className="size-4" /> 删除
+              <Trash2Icon className="size-4" />  {t("删除")}
             </Button>
           )}
         </div>
 
         {job?.status === "completed" && (
           <div className="text-muted-foreground border-b px-3 py-1 text-[11px]">
-            已完成 · {job.func_done} 个函数
+            
+            {t("已完成 ·")} {job.func_done}  {t("个函数")}
             {job.finished_at ? ` · ${new Date(job.finished_at).toLocaleString()}` : ""}
             {detail?.artifact_bytes ? ` · ${humanSize(detail.artifact_bytes)}` : ""}
           </div>

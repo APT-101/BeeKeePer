@@ -169,7 +169,7 @@ function DataSourceCard({
                 {t("保存并启用")}
 </Button>
               {status.enabled && status.tools.length > 0 && (
-                <span className="text-muted-foreground text-xs">已发现 {status.tools.length} 个工具</span>
+                <span className="text-muted-foreground text-xs">{t("已发现")} {status.tools.length}  {t("个工具")}</span>
               )}
             </div>
           </>
@@ -187,12 +187,12 @@ function StatusBadge({ status, loading }: { status: SSStatus | null; loading: bo
   if (status.reachable)
     return (
       <Badge className="bg-emerald-600 hover:bg-emerald-600">
-        <CheckCircle2Icon className="mr-1 size-3" /> 已连接
+        <CheckCircle2Icon className="mr-1 size-3" />  {t("已连接")}
       </Badge>
     );
   return (
     <Badge variant="destructive">
-      <AlertCircleIcon className="mr-1 size-3" /> 不可达
+      <AlertCircleIcon className="mr-1 size-3" />  {t("不可达")}
     </Badge>
   );
 }
@@ -382,7 +382,7 @@ function SyncWorkbench() {
           <div className="flex-1" />
           <span className="text-muted-foreground text-xs">{t("已选")} {selected.size}</span>
           <Button onClick={runSync} disabled={syncing || selected.size === 0}>
-            <DownloadIcon className={syncing ? "size-4 animate-pulse" : "size-4"} /> 同步选中
+            <DownloadIcon className={syncing ? "size-4 animate-pulse" : "size-4"} />  {t("同步选中")}
           </Button>
         </div>
 
@@ -417,7 +417,7 @@ function SyncWorkbench() {
           <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
             {t("上一页")}
 </Button>
-          <span className="text-muted-foreground text-xs">第 {page} 页</span>
+          <span className="text-muted-foreground text-xs">{t("第")} {page}  {t("页")}</span>
           <Button
             variant="outline"
             size="sm"
@@ -448,7 +448,7 @@ function SyncResult({ result }: { result: Awaited<ReturnType<typeof api.ssSync>>
         ))}
       </div>
       {result.companies && result.companies.length > 0 && (
-        <p className="text-muted-foreground">新建/更新企业：{result.companies.join("、")}</p>
+        <p className="text-muted-foreground">{t("新建/更新企业：")}{result.companies.join("、")}</p>
       )}
       {result.warnings && result.warnings.length > 0 && (
         <ul className="list-inside list-disc text-amber-600 dark:text-amber-500">

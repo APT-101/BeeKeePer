@@ -67,7 +67,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             variant="ghost"
             size="xs"
             className="shrink-0 text-[11px] text-muted-foreground"
-            title="切换到新版顶部导航（UI v8）"
+            title={t("切换到新版顶部导航（UI v8）")}
             onClick={() => {
               try {
                 window.localStorage.setItem(SHELL_STORAGE_KEY, "v8");

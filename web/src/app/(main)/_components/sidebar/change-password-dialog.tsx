@@ -67,7 +67,8 @@ export function ChangePasswordDialog({
           <DialogHeader>
             <DialogTitle>{t("修改密码")}</DialogTitle>
             <DialogDescription>
-              用户名固定为 <b>admin</b>。需先输入当前密码验证；修改后已签发的登录 token 仍有效直至过期。
+              
+              {t("用户名固定为")} <b>admin</b>{t("。需先输入当前密码验证；修改后已签发的登录 token 仍有效直至过期。")}
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 py-4">

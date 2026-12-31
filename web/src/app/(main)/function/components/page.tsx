@@ -296,7 +296,7 @@ export default function ComponentsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold">
-            <PackageIcon className="size-5" /> 组件库
+            <PackageIcon className="size-5" />  {t("组件库")}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             {t("固件解包出来的组件：一行 = 一个可指认组件（服务 / 二进制 / 配置 / 启动脚本）。")}
@@ -304,10 +304,10 @@ export default function ComponentsPage() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
-            <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} /> 刷新
+            <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} />  {t("刷新")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
-            <PlusIcon className="size-4" /> 新增组件
+            <PlusIcon className="size-4" />  {t("新增组件")}
           </Button>
         </div>
       </div>
@@ -340,14 +340,14 @@ export default function ComponentsPage() {
               </SelectContent>
             </Select>
             <Button size="sm" disabled={!batchStatus || bulkSaving} onClick={() => void applyBatchStatus()}>
-              {bulkSaving ? <RefreshCwIcon className="size-4 animate-spin" /> : null} 应用
+              {bulkSaving ? <RefreshCwIcon className="size-4 animate-spin" /> : null}  {t("应用")}
             </Button>
             <Button
               variant="destructive"
               size="sm"
               onClick={() => setConfirmDelete(true)}
             >
-              <Trash2Icon className="size-4" /> 删除选中（{selected.length}）
+              <Trash2Icon className="size-4" />  {t("删除选中（")}{selected.length}）
             </Button>
           </div>
         </div>
@@ -691,7 +691,8 @@ export default function ComponentsPage() {
 
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">
-          共 {total} 个组件（第 {page}/{pages} 页）
+          
+          {t("共")} {total}  {t("个组件（第")} {page}/{pages}  {t("页）")}
         </span>
         <div className="flex items-center gap-2">
           <Button
@@ -700,7 +701,7 @@ export default function ComponentsPage() {
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            <ChevronLeftIcon className="size-4" /> 上一页
+            <ChevronLeftIcon className="size-4" />  {t("上一页")}
           </Button>
           <Button
             variant="outline"
@@ -708,7 +709,8 @@ export default function ComponentsPage() {
             disabled={page >= pages}
             onClick={() => setPage((p) => p + 1)}
           >
-            下一页 <ChevronRightIcon className="size-4" />
+            
+            {t("下一页")} <ChevronRightIcon className="size-4" />
           </Button>
         </div>
       </div>
@@ -716,7 +718,7 @@ export default function ComponentsPage() {
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除 {selected.length} 个组件？</AlertDialogTitle>
+            <AlertDialogTitle>{t("删除")} {selected.length}  {t("个组件？")}</AlertDialogTitle>
             <AlertDialogDescription>
               {t("硬删除、作用于全局组件库（跨任务共享），不可撤销。漏洞上记录的组件引用会变成孤立 id。")}
 </AlertDialogDescription>

@@ -288,7 +288,7 @@ export default function TrafficPage() {
                         {hostCountSortDirection === "desc" ? <ArrowDownWideNarrowIcon /> : <ArrowUpNarrowWideIcon />}
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>按数据包数量{hostCountSortDirection === "desc" ? t("倒序") : t("正序")}</TooltipContent>
+                    <TooltipContent>{t("按数据包数量")}{hostCountSortDirection === "desc" ? t("倒序") : t("正序")}</TooltipContent>
                   </Tooltip>
                 )}
                 {hosts.length > 0 && (
@@ -339,7 +339,8 @@ export default function TrafficPage() {
                   setPickerOpen(false);
                 }}
               >
-                删除选中（{selectedHosts.length}）
+                
+                {t("删除选中（")}{selectedHosts.length}）
               </Button>
             </div>
           </PopoverContent>
@@ -587,7 +588,8 @@ export default function TrafficPage() {
             <AlertDialogDescription>
               {deleteMode === "selected" ? (
                 <>
-                  将永久删除 <span className="font-semibold tabular-nums">{selectedHosts.length}</span> 个目标（
+                  
+                  {t("将永久删除")} <span className="font-semibold tabular-nums">{selectedHosts.length}</span>  {t("个目标（")}
                   <span className="font-mono">
                     {selectedHosts.slice(0, 3).join("、")}
                     {selectedHosts.length > 3 ? "…" : ""}
@@ -596,8 +598,10 @@ export default function TrafficPage() {
 </>
               ) : (
                 <>
-                  将永久删除 host 包含 <span className="font-mono font-semibold">{hostQ}</span>{" "}
-                  的所有流量记录（含请求/响应原文），此操作不可撤销。
+                  
+                  {t("将永久删除 host 包含")} <span className="font-mono font-semibold">{hostQ}</span>{" "}
+                  
+                  {t("的所有流量记录（含请求/响应原文），此操作不可撤销。")}
                 </>
               )}
             </AlertDialogDescription>
