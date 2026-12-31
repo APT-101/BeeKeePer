@@ -767,7 +767,7 @@ export default function DashboardPage() {
                   {selectedCweCode ? (
                     <div className="mt-auto grid w-full gap-2">
                       <Button asChild size="sm" className="w-full">
-                        <Link prefetch={false} href={`/function/findings?q=${encodeURIComponent(selectedCweCode)}`}>
+                        <Link prefetch={false} href={`/function/findings?vulnclass=${encodeURIComponent(selectedCweCode)}`}>
                           {t("查看该类发现")} →
                         </Link>
                       </Button>

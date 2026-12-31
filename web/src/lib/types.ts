@@ -491,6 +491,8 @@ export interface Finding {
   id: string;
   finding_id?: string; // 独立 findings 表的行 id,状态更新的句柄(任务内旧节点可能缺失)
   vulnclass: string;
+  cwe?: string; // canonical CWE id (backend deterministic mapping)
+  cwe_name?: string;
   name?: string; // 漏洞名称;为空时展示回退到 vulnclass
   severity: Severity;
   status: FindingStatus;

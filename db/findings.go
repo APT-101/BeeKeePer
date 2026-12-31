@@ -166,6 +166,9 @@ type FindingFilter struct {
 	assetMiss bool    // 选中的节点在当前筛选下不存在 → 结果恒空
 	// QueryAny 是按 CWE 反查的关键词集合（vulnclass/name 规范化后 OR ILIKE）。
 	QueryAny []string
+	// VulnClassAny 仅按 vulnclass 匹配的关键词集合（CWE 分类下拉用；与
+	// mapVulnStandards 对 vulnclass 的判定口径保持一致，避免 name 关键词串类）。
+	VulnClassAny []string
 }
 
 // FindingUnassignedTask is the task filter sentinel for findings whose task is
@@ -241,6 +244,22 @@ func (f FindingFilter) where() (string, []any) {
 				replace(lower(COALESCE(f.name, '')), '-', '_') ILIKE %s ESCAPE '\' OR
 				replace(lower(COALESCE(f.vulnclass, '')), '-', '_') ILIKE %s ESCAPE '\'
 			)`, placeholder, placeholder))
+		}
+		if len(ors) > 0 {
+			conds = append(conds, "("+strings.Join(ors, " OR ")+")")
+		}
+	}
+	if len(f.VulnClassAny) > 0 {
+		var ors []string
+		for _, kw := range f.VulnClassAny {
+			kw = strings.ToLower(strings.TrimSpace(kw))
+			if kw == "" {
+				continue
+			}
+			escaped := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(kw)
+			args = append(args, "%"+escaped+"%")
+			placeholder := fmt.Sprintf("$%d", len(args))
+			ors = append(ors, fmt.Sprintf(`replace(lower(COALESCE(f.vulnclass, '')), '-', '_') ILIKE %s ESCAPE '\'`, placeholder))
 		}
 		if len(ors) > 0 {
 			conds = append(conds, "("+strings.Join(ors, " OR ")+")")

@@ -301,9 +301,11 @@ type FindingDTO struct {
 	ID        string `json:"id"`
 	FindingID string `json:"finding_id,omitempty"` // standalone findings-table id — the handle for status updates
 	VulnClass string `json:"vulnclass"`
-	Name      string `json:"name,omitempty"` // 漏洞名称;为空时前端回退展示 vulnclass
-	Severity  string `json:"severity"`       // critical | high | medium | low
-	Status    string `json:"status"`         // pending | in_progress | confirmed | resolved | fixed | false_positive | ignored | duplicate | risk_accepted
+	CWE       string `json:"cwe,omitempty"`      // canonical CWE id (e.g. CWE-89)
+	CWEName   string `json:"cwe_name,omitempty"` // canonical CWE display name
+	Name      string `json:"name,omitempty"`     // 漏洞名称;为空时前端回退展示 vulnclass
+	Severity  string `json:"severity"`           // critical | high | medium | low
+	Status    string `json:"status"`             // pending | in_progress | confirmed | resolved | fixed | false_positive | ignored | duplicate | risk_accepted
 	Summary   string `json:"summary"`
 	Evidence  string `json:"evidence"`
 	Report    string `json:"report,omitempty"` // 详细报告(Markdown);仅详情接口返回,列表为空
@@ -366,6 +368,14 @@ type findingPayload struct {
 	Evidence  json.RawMessage `json:"evidence"`
 }
 
+// attachFindingStandards fills canonical CWE fields from the shared deterministic mapping.
+func attachFindingStandards(d *FindingDTO) {
+	if st := mapVulnStandards(d.VulnClass, d.Name); st != nil {
+		d.CWE = st.CWE
+		d.CWEName = st.CWEName
+	}
+}
+
 func findingDTO(n *db.Node) FindingDTO {
 	var p findingPayload
 	_ = json.Unmarshal(n.Payload, &p)
@@ -383,6 +393,7 @@ func findingDTO(n *db.Node) FindingDTO {
 		d.SourceTaskID = i64s(n.SourceTaskID)
 	}
 	d.Inherited = n.Inherited
+	attachFindingStandards(&d)
 	return d
 }
 
@@ -454,6 +465,7 @@ func findingFromDB(f *db.DBFinding, assets map[int64]*db.Asset) FindingDTO {
 	if f.NodeID != nil {
 		d.IntentID = "" // node_id is the finding node, not the intent; keep IntentID empty
 	}
+	attachFindingStandards(&d)
 	return d
 }
 

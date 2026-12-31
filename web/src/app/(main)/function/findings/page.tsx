@@ -208,6 +208,7 @@ export default function FindingsPage() {
   const [statsLoaded, setStatsLoaded] = React.useState(false);
   const [summary, setSummary] = React.useState<{
     by_category: Record<string, number>;
+    by_cwe: { cwe: string; name: string; count: number }[];
     by_state: Record<string, number>;
   } | null>(null);
   const [preferencesHydrated, setPreferencesHydrated] = React.useState(false);
@@ -696,7 +697,7 @@ export default function FindingsPage() {
       api
         .findingsSummary()
         .then((sm) => {
-          if (alive) setSummary({ by_category: sm.by_category, by_state: sm.by_state });
+          if (alive) setSummary({ by_category: sm.by_category, by_cwe: sm.by_cwe, by_state: sm.by_state });
         })
         .catch(() => {
           // 聚合摘要尽力而为
@@ -712,7 +713,7 @@ export default function FindingsPage() {
 
   React.useEffect(() => {
     if (!statsLoaded) return;
-    if (vulnclass !== "all" && !stats.vulnclasses.includes(vulnclass)) setVulnclass("all");
+    if (summary && vulnclass !== "all" && !summary.by_cwe.some((c) => c.cwe === vulnclass)) setVulnclass("all");
     if (
       task !== "all" &&
       task !== UNASSIGNED_TASK &&
@@ -720,7 +721,7 @@ export default function FindingsPage() {
     ) {
       setTask("all");
     }
-  }, [stats, statsLoaded, task, vulnclass]);
+  }, [stats, statsLoaded, task, vulnclass, summary]);
 
   // updateStatus optimistically flips one finding's triage state, reverting on error.
   const updateStatus = React.useCallback(
@@ -882,15 +883,12 @@ export default function FindingsPage() {
     { label: t("中危"), value: stats.medium, color: sevColor("medium"), onClick: () => setSeverity("medium") },
     { label: t("低危"), value: stats.low, color: sevColor("low"), onClick: () => setSeverity("low") },
   ];
-  const categoryBarRows: V8Bar[] = Object.entries(summary?.by_category ?? {})
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([name, n]) => ({
-      label: name,
-      value: n,
-      color: "#7B5CF0",
-      onClick: stats.vulnclasses.includes(name) ? () => setVulnclass(name) : undefined,
-    }));
+  const categoryBarRows: V8Bar[] = (summary?.by_cwe ?? []).slice(0, 4).map((c) => ({
+    label: t(c.name || c.cwe),
+    value: c.count,
+    color: "#7B5CF0",
+    onClick: () => setVulnclass(c.cwe),
+  }));
   const taskBarRows: V8Bar[] = (stats.tasks ?? []).slice(0, 4).map((tk) => ({
     label: tk.name || tk.description || `#${tk.id}`,
     value: tk.count,
@@ -1095,9 +1093,9 @@ export default function FindingsPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("全部类型")}</SelectItem>
-              {stats.vulnclasses.map((vc) => (
-                <SelectItem key={vc} value={vc}>
-                  {vc}
+              {(summary?.by_cwe ?? []).map((c) => (
+                <SelectItem key={c.cwe} value={c.cwe}>
+                  {t(c.name || c.cwe)}
                 </SelectItem>
               ))}
             </SelectContent>

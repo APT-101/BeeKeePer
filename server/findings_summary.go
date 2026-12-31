@@ -1,6 +1,9 @@
 package server
 
-import "net/http"
+import (
+	"net/http"
+	"sort"
+)
 
 // findingsSummary GET /api/exploration/findings/summary —— 仪表盘聚合摘要：
 // 总数 / 严重度分布 / 近 30 天每日新增 / 最近 8 条。
@@ -27,6 +30,35 @@ func (s *Server) findingsSummary(w http.ResponseWriter, r *http.Request) {
 			sum.Flows[i].CWEName = st.CWEName
 		}
 	}
+	// Canonical CWE categories for the findings filter (raw vulnclass aliases like
+	// sqli / sql-injection merge into CWE-89 instead of becoming separate options).
+	type cweCategory struct {
+		CWE   string `json:"cwe"`
+		Name  string `json:"name"`
+		Count int    `json:"count"`
+	}
+	byCWEMap := map[string]*cweCategory{}
+	for _, flow := range sum.Flows {
+		if flow.CWE == "" {
+			continue
+		}
+		item := byCWEMap[flow.CWE]
+		if item == nil {
+			item = &cweCategory{CWE: flow.CWE, Name: flow.CWEName}
+			byCWEMap[flow.CWE] = item
+		}
+		item.Count += flow.Count
+	}
+	byCWE := make([]*cweCategory, 0, len(byCWEMap))
+	for _, item := range byCWEMap {
+		byCWE = append(byCWE, item)
+	}
+	sort.Slice(byCWE, func(i, j int) bool {
+		if byCWE[i].Count != byCWE[j].Count {
+			return byCWE[i].Count > byCWE[j].Count
+		}
+		return byCWE[i].CWE < byCWE[j].CWE
+	})
 	// Resolve the primary asset label for each flow (Sankey 4th column).
 	var flowAssetIDs []int64
 	for _, f := range sum.Flows {
@@ -46,6 +78,7 @@ func (s *Server) findingsSummary(w http.ResponseWriter, r *http.Request) {
 		"total":       sum.Total,
 		"by_severity": sum.BySeverity,
 		"by_category": sum.ByCategory,
+		"by_cwe":      byCWE,
 		"by_state":    sum.ByState,
 		"flows":       sum.Flows,
 		"trend":       sum.Trend,

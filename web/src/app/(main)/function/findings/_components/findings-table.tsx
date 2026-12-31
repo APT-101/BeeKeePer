@@ -215,7 +215,14 @@ export function FindingsTable({
                       <span className="truncate font-medium">{f.name || f.vulnclass || "未分类"}</span>
                     )}
                     <span className="truncate text-xs text-muted-foreground">{f.summary}</span>
-                    <Badge variant="outline">{t("流量证据")} {f.traffic_count ?? 0} {t("条")}</Badge>
+                    <div className="flex flex-wrap gap-1">
+                      <Badge variant="outline">{t("流量证据")} {f.traffic_count ?? 0} {t("条")}</Badge>
+                      {f.cwe && (
+                        <Badge variant="outline" title={t(f.cwe_name || f.cwe)}>
+                          {f.cwe}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 </TableCell>
                 <TableCell>

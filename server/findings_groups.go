@@ -37,16 +37,28 @@ func findingFilterFromQuery(q url.Values) db.FindingFilter {
 			query = ""
 		}
 	}
+	// A CWE id can also arrive via the category dropdown (vulnclass=CWE-89):
+	// translate it to the same keyword OR-matching used by q=CWE-89 so legacy
+	// raw aliases (sqli/sql-injection) merge into one canonical category.
+	vulnclass := normFilter(q.Get("vulnclass"))
+	var vulnClassAny []string
+	if m := cweQueryRe.FindStringSubmatch(vulnclass); len(m) == 2 {
+		if kws := cweKeywords("CWE-" + m[1]); len(kws) > 0 {
+			vulnClassAny = kws
+			vulnclass = ""
+		}
+	}
 	return db.FindingFilter{
 		Severity:  normFilter(q.Get("severity")),
 		Status:    normFilter(q.Get("status")),
-		VulnClass: normFilter(q.Get("vulnclass")),
+		VulnClass: vulnclass,
 		// task_id(独立于会切到「按任务节点」分支的 task 参数):全局表按任务筛选。
-		TaskID:     normFilter(q.Get("task_id")),
-		Query:      query,
-		QueryAny:   queryAny,
-		Sort:       q.Get("sort"),
-		AssetScope: strings.TrimSpace(q.Get("asset_scope")),
+		TaskID:       normFilter(q.Get("task_id")),
+		Query:        query,
+		QueryAny:     queryAny,
+		VulnClassAny: vulnClassAny,
+		Sort:         q.Get("sort"),
+		AssetScope:   strings.TrimSpace(q.Get("asset_scope")),
 	}
 }
 

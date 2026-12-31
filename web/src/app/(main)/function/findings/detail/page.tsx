@@ -305,8 +305,19 @@ function FindingDetailInner() {
 
                 {/* 漏洞类型 */}
                 <FieldRow label={t("漏洞类型")}>
-                  {finding.vulnclass ? (
-                    <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{finding.vulnclass}</code>
+                  {finding.vulnclass || finding.cwe ? (
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      {finding.cwe && (
+                        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs" title={t(finding.cwe_name || finding.cwe)}>
+                          {finding.cwe}
+                        </code>
+                      )}
+                      {finding.vulnclass && (
+                        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+                          {finding.vulnclass}
+                        </code>
+                      )}
+                    </div>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
