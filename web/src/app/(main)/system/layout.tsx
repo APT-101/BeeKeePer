@@ -21,8 +21,24 @@ const ITEMS = [
 export default function SystemLayout({ children }: { children: ReactNode }) {
   const raw = usePathname() || "";
   const path = raw.length > 1 ? raw.replace(/\/+$/, "") : raw;
-  // 审批记录在导航上归「评估任务」，不套系统子模块条
-  if (path.startsWith("/system/intercept/approvals")) return <>{children}</>;
+  // 审批记录在导航上归「评估任务」：保留评估任务的子导航条（任务 ↔ 审批记录），
+  // 否则从任务页进入审批记录后没有返回任务概览的入口，只能再点一次顶部大模块。
+  if (path.startsWith("/system/intercept/approvals")) {
+    return (
+      <>
+        <div className="hz-ribbon -mx-4 mb-4 md:-mx-6">
+          <span className="hz-ribbon-label">{t("概览")}</span>
+          <Link prefetch={false} href="/function/tasks" className="hz-chip">
+            {t("任务")}
+          </Link>
+          <Link prefetch={false} href="/system/intercept/approvals" className="hz-chip on">
+            {t("审批记录")}
+          </Link>
+        </div>
+        {children}
+      </>
+    );
+  }
   const active = [...ITEMS]
     .sort((a, b) => b.url.length - a.url.length)
     .find((it) => path === it.url || path.startsWith(`${it.url}/`));

@@ -51,10 +51,15 @@ export function AuthStatus({ children }: { children: React.ReactNode }) {
 
 /** 主题 + 语言切换。 */
 export function AuthToolbar() {
-  const themeMode = usePreferencesStore((s) => s.themeMode);
   const setThemeMode = usePreferencesStore((s) => s.setThemeMode);
   const toggleTheme = () => {
-    const next = themeMode === "dark" ? "light" : "dark";
+    // Flip the *actually visible* theme, not the stored mode. A stored mode of
+    // "system" (set from the in-app theme switcher) can resolve to light/dark
+    // depending on the OS; deciding from the DOM guarantees that one click
+    // changes what the user sees and, more importantly, that the explicit
+    // light/dark cookie used after login matches the selected theme.
+    const isDark = document.documentElement.classList.contains("dark");
+    const next = isDark ? "light" : "dark";
     setThemeMode(next);
     void persistPreference("theme_mode", next);
   };
