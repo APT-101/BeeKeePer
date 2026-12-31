@@ -4,7 +4,7 @@
 
 **AI 自主渗透测试系统** —— LLM 驱动的多域安全评估平台（Go 后端 + Next.js 前端）
 
-![Version](https://img.shields.io/badge/version-v1.0.16-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
+![Version](https://img.shields.io/badge/version-v1.0.17-blue) ![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go) ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js) ![License](https://img.shields.io/badge/license-内部使用-orange)
 
 **在线 Demo**：[https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
 
@@ -66,13 +66,17 @@ deception_check 9 类信号三级评分 → 机制代登记 → 判定即终止 
 
 ### 界面与体验（Horizon3 风格 v8）
 
-- **双主题一致**：暗色（石墨 + 酒红顶栏，Skin A）与亮色共享同一套结构/排版（53px 顶栏、15px/600 导航、13px 大写表头、卡片圆角 10、正文 13px），只有颜色走 token；漏洞管理模块暗色/亮色均为 Skin B 深海蓝。
+- **双主题一致**：暗色（石墨 + 酒红顶栏，Skin A）与亮色共享同一套结构/排版（53px 顶栏、15px/600 导航、13px 大写表头、卡片圆角 10、正文 13px），只有颜色走 token；模块主题按主导航顺序红/青交替（总览红 → 评估任务青 → 资产管理红 → 漏洞管理青 → 报告管理红 → 会话管理青 → AI 原生红 → 系统青），子页面继承模块皮肤。
+- **登录与初始化**：全屏明/暗双主题背景（WebP）、毛玻璃登录卡、NS-5 字标、主题切换、EN/中文切换、密码显示/隐藏；登录与初始化共用 AuthShell，成功后统一进入总览。
 - **顶栏信息架构**：总览 · 评估任务 · 资产管理 · 漏洞管理 · 报告管理 · 会话管理 · AI 原生 · 系统（下拉）；中英双语，英文导航使用短名（Assets / Vulnerabilities / Reports / Sessions）。
 - **视图条**：各模块顶部统一 44px ribbon（「概览 / Overview」区段标签 + 视图/筛选 chip）；<768px 自动切换 ☰ 抽屉导航。
-- **密度与响应式**：舒适/紧凑密度切换（ribbon/chip/表格/标题联动）；≤1600px 导航自动降字号；找到的筛选条件会写回 URL（如 `/function/findings?severity=critical`）。
+- **搜索与标题**：Ctrl/⌘+K 打开命令面板；浏览器标题按当前模块生成（如「漏洞管理 · NS-5」），多标签可区分。
+- **密度与响应式**：舒适/紧凑密度切换（ribbon/chip/表格/标题联动）；≤1600px 导航自动降字号；筛选条件写回 URL（如 `/function/findings?severity=critical`），刷新和分享可保留；漏洞管理不保存隐藏的本地筛选，点击顶栏「漏洞管理」回到默认列表。
+- **总览**：Sankey 采用任务 → 资产 → CWE → 严重度四列，固定 Top 5 任务 × Top 4 资产 × Top 4 CWE 交叉流量（无聚合桶、无孤立节点）；图下标注口径与图中/全部发现数，右侧 CWE 详情显示图中/全部数量并支持跳转该类发现；加载与空态完整。
+- **漏洞管理**：漏洞类型归一为 CWE（列表/筛选/详情/总览同口径）；支持勾选后批量标记处置状态（小批次并发，统计与当前视图自动刷新）；勾选框为 18px / 2px 边框 + 选中行高亮；筛选深链可分享、刷新保留。
 - **视觉资产**：NS-5 字标使用本地内嵌 Bahnschrift（DIN 风格）；探索链路使用单色线稿图标集与凭证标注；卡片标题统一 13px 大写 + 单色图标。
-- **全站 i18n（中/英）**：`t()` 字典缺失 0；英文界面覆盖导航、表格、按钮、空态、设置说明与后端 seed 文案（工具/规则/Agent 模板）。
-- **无障碍与细节**：无名称控件 0（开关/复选框/返回链接补 aria-label）；复选框热区 28px；空态/加载态统一 `SimpleEmpty` / `LoadingBlock`；页面不可见时暂停轮询。
+- **全站 i18n（中/英）**：`t()` 字典缺失 0；JSX 文本/属性硬编码中文清零（四批覆盖 AI 原生/聊天、任务全模块、漏洞/资产/工具/设置/组件等，新增约 250 条翻译）；英文界面覆盖导航、表格、按钮、空态、设置说明与后端 seed 文案（工具/规则/Agent 模板）；非 JSX 的动态模板/Toast 仍有少量待清理。
+- **无障碍与细节**：无名称控件 0；各主路由均有 H1；任务/发现/Agent 缺少 id 时显示友好空态；空态/加载态统一 `SimpleEmpty` / `LoadingBlock`；页面不可见时暂停轮询；任务/漏洞/流量等页面的行内小按钮仍有 24px 以下热区，后续统一增大。
 
 ---
 
@@ -113,8 +117,8 @@ deception_check 9 类信号三级评分 → 机制代登记 → 判定即终止 
 ### 方式一：一键安装脚本（推荐）
 
 ```bash
-git clone https://github.com/Autumn-27/ARTEX.git
-cd ARTEX
+git clone https://github.com/APT-101/BeeKeePer.git
+cd BeeKeePer
 ./install.sh
 ```
 
@@ -128,8 +132,8 @@ cd ARTEX
 ### 方式二：Docker Compose
 
 ```bash
-git clone https://github.com/Autumn-27/ARTEX.git
-cd ARTEX
+git clone https://github.com/APT-101/BeeKeePer.git
+cd BeeKeePer
 cp .env.example .env          # 填 POSTGRES_PASSWORD、可选 ANTHROPIC_API_KEY
 docker compose up -d          # 拉取 autumn27/artex 镜像 + postgres
 # → http://localhost:8787
@@ -146,7 +150,7 @@ cp config.example.json config.json   # 填好 database 连接
 ./start.sh                           # → http://localhost:8787
 ```
 
-> 请用 `start.sh` / `start.bat` 启动——它是守护脚本：程序退出后按退出码决定是否重新拉起，**页面上的[一键更新](#-更新升级)靠它完成换装**。后台常驻：`nohup ./start.sh >artex.log 2>&1 &`
+> 请用 `start.sh` / `start.bat` 启动——它是守护脚本：程序退出后按退出码决定是否重新拉起。后台常驻：`nohup ./start.sh >artex.log 2>&1 &`
 
 ### 方式四：从源码编译
 
@@ -175,30 +179,24 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 
 > 升级只换程序、不动数据：Postgres 数据卷、`./data`、`./skills` 都会保留。**数据库迁移无需手动执行**——`artex` 每次启动幂等重跑 `schema.sql`（"重启即迁移"）。升级前建议备份。
 
-### 方式一：页面一键更新（推荐）
+> 系统配置页的「版本与更新」入口已移除，请使用下面的方式升级。
 
-**系统配置** 页 →「版本与更新」卡片 → 检查并安装新版本（无需登录服务器）：
-
-- 下载发布包 → 比对 SHA256 → 冒烟测试 → 换装（失败自动丢弃/回滚 `artex.old`）
-- 更新会中断运行中任务，请在空闲时进行
-- 需要代理时在同一页配置**全局代理**（更新链路走它，仅 GitHub 域名 + 强制 HTTPS）
-
-### 方式二：一键更新脚本
+### 方式一：一键更新脚本
 
 ```bash
-cd ARTEX && ./update.sh
+cd BeeKeePer && ./update.sh
 ```
 
 可选 `git pull` → 选 **① Docker 更新** 或 **② 本地编译更新**（与 install.sh 对应）。
 
-### 方式三：Docker Compose
+### 方式二：Docker Compose
 
 ```bash
 git pull
 docker compose pull artex && docker compose up -d artex   # 换新镜像重启即自动迁移
 ```
 
-### 方式四：预编译二进制
+### 方式三：预编译二进制
 
 [Releases](https://github.com/APT-101/BeeKeePer/releases) 下载新版 zip → 停旧进程 → 覆盖 `artex` 与 `skills/`（保留 `config.json` 与 `data/`）→ `./start.sh`。
 
@@ -342,6 +340,7 @@ planner 多轮规划（goal 分解 → intent 派发）
 
 | 版本 | 核心 |
 |---|---|
+| **v1.0.17** | 登录/初始化重设计与统一入口；模块主题红/青交替；总览 Sankey 口径统一；漏洞分类归一 CWE、批量状态处置、勾选框与选中行、模块返回默认筛选、深链首屏竞态；全站 JSX 文案英文化清零（新增约 250 条翻译）；日期/状态/术语统一、字号下限 11px、Ctrl+K 搜索、按模块设置标题、无 id 详情空态与无障碍补全、WebP 登录背景；移除页面一键更新入口与临时概念页 |
 | **v1.0.16** | 界面体系与多语言大版本：Horizon3 风格 v8（双主题结构一致、Skin A/B、8 模块顶栏与命名、44px 视图条、密度切换、NS-5 Bahnschrift 字标）；顶栏/窄屏导航与模块 IA 重整（资产管理/漏洞管理/报告管理/会话管理/AI 原生/系统）；全站 t() 英文化 0 缺失 + 后端 seed 词典化；筛选条件写回 URL、轮询可见性暂停、空态/加载态统一、aria-label/热区等可访问性修复；trailingSlash / t() 字面量渲染 / 布局溢出修复 |
 | **v1.0.15** | 修复与加固：ResultVerifier 三态改写 payload.state（原写 node.state 违反 ck_node_state 约束、一直静默失效）；worker 流量提示禁止 --noproxy 绕过记录代理（自动绑定恢复，task 366 回归 3/3）；M4-1 worker system 静态前缀可缓存；Harness 阈值可在设置页配置；任务 findings 上限 200→2000；GoalJudge 证据包 30→50；noa 归档 30 天自动清理 |
 | **v1.0.14** | Harness 增强三件套：GoalJudge 完成判定外部评估 / ResultVerifier 结算前证据验收 / LoopGuard 重复调用防护（+ ping-pong）；上下文组成观测（kind=context）；norma v0.4.4 升级；修复仪表盘与 ⌘J 搜索 500 条截断；⌘J「查看全部」深链 |
