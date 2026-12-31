@@ -220,7 +220,12 @@ export default function AssetCollectPage() {
               </Button>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Checkbox id="brute" checked={brute} onCheckedChange={(v) => setBrute(v === true)} />
+              <Checkbox
+              id="brute"
+              checked={brute}
+              onCheckedChange={(v) => setBrute(v === true)}
+              aria-label={t("启用 DNS 字典爆破（约 200 常用前缀——补证书日志未收录的内部域）")}
+            />
               <Label htmlFor="brute" className="text-muted-foreground">
                 {t("启用 DNS 字典爆破（约 200 常用前缀——补证书日志未收录的内部域）")}
               </Label>

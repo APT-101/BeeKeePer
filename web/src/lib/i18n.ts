@@ -2283,4 +2283,11 @@ const EN_DICT: Record<string, string> = {
   "主导航": "Main navigation",
   "打开导航": "Open navigation",
   "导航": "Navigation",
+  "缺少任务 ID": "Missing task ID",
+  "缺少 Agent 标识": "Missing Agent key",
+  "返回 Agent 列表": "Back to Agent list",
+  "录制 LLM 请求": "Record LLM requests",
+  "任务详情": "Task details",
+  "发现详情": "Finding details",
+  "未找到发现": "Finding not found",
 };

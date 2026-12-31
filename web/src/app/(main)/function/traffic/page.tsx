@@ -401,6 +401,7 @@ export default function TrafficPage() {
             variant="outline"
             size="icon"
             className="size-8"
+            aria-label={t("上一页")}
             disabled={page <= 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
           >
@@ -413,6 +414,7 @@ export default function TrafficPage() {
             variant="outline"
             size="icon"
             className="size-8"
+            aria-label={t("下一页")}
             disabled={page + 1 >= pageCount}
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
           >

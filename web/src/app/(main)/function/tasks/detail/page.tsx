@@ -235,6 +235,7 @@ function TaskDetailInner() {
   }, []);
 
   React.useEffect(() => {
+    if (!id) return;
     let alive = true;
     const load = () =>
       api
@@ -255,6 +256,10 @@ function TaskDetailInner() {
 
   const taskLoadInFlight = React.useRef<string | null>(null);
   const load = React.useCallback(() => {
+    if (!id) {
+      setLoaded(true);
+      return;
+    }
     if (taskLoadInFlight.current === id) return;
     taskLoadInFlight.current = id;
     Promise.all([api.task(id), api.stats(id).catch(() => null)])
@@ -316,8 +321,13 @@ function TaskDetailInner() {
   if (!task) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+        <h1 className="sr-only">{t("任务详情")}</h1>
         <p className="text-muted-foreground">
-          {loaded ? `${t("任务")} ${id} ${t("已被删除、归档或不存在")}` : t("加载中…")}
+          {loaded
+            ? id
+              ? `${t("任务")} ${id} ${t("已被删除、归档或不存在")}`
+              : t("缺少任务 ID")
+            : t("加载中…")}
         </p>
         {loaded && (
           <Button asChild variant="outline">

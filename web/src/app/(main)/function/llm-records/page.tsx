@@ -326,6 +326,7 @@ export default function LLMRecordsPage() {
         <div className="flex items-center gap-2 rounded-md border px-2.5 py-1">
           <Switch
             id="llm-rec-toggle"
+            aria-label={t("录制 LLM 请求")}
             size="sm"
             checked={recEnabled}
             onCheckedChange={toggleRecording}
@@ -350,6 +351,7 @@ export default function LLMRecordsPage() {
             variant="outline"
             size="icon"
             className="size-8"
+            aria-label={t("上一页")}
             disabled={page <= 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
           >
@@ -362,6 +364,7 @@ export default function LLMRecordsPage() {
             variant="outline"
             size="icon"
             className="size-8"
+            aria-label={t("下一页")}
             disabled={page + 1 >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
           >

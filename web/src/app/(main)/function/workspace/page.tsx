@@ -168,6 +168,7 @@ export default function WorkspacePage() {
 
   return (
     <div className="flex flex-col gap-4">
+      <h1 className="sr-only">{t("工作空间")}</h1>
       {/* 头部：面包屑 + 操作 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1 text-sm">

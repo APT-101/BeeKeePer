@@ -117,7 +117,8 @@ function FindingDetailInner() {
   if (!finding) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
-        <p className="text-muted-foreground">{loaded ? `未找到发现 ${id}` : "加载中…"}</p>
+        <h1 className="sr-only">{t("发现详情")}</h1>
+        <p className="text-muted-foreground">{loaded ? `${t("未找到发现")} ${id}` : t("加载中…")}</p>
         {loaded && (
           <Button asChild variant="outline">
             <Link href="/function/findings" aria-label={t("返回发现列表")}>
