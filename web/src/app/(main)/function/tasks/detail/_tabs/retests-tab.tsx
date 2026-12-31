@@ -74,7 +74,8 @@ export function RetestsTab({ taskId }: { taskId: string }) {
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>
-            加载任务漏洞失败：{error}
+            
+            {t("加载任务漏洞失败：")}{error}
             <Button variant="outline" size="sm" onClick={refresh}>
               {t("重试")}
 </Button>
@@ -84,7 +85,7 @@ export function RetestsTab({ taskId }: { taskId: string }) {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
         <Card className="min-w-0">
           <CardHeader>
-            <CardTitle>选择漏洞{data ? ` · ${data.total}` : ""}</CardTitle>
+            <CardTitle>{t("选择漏洞")}{data ? ` · ${data.total}` : ""}</CardTitle>
             <CardDescription>{t("查看本任务漏洞的复测记录，或发起新的复测。")}</CardDescription>
           </CardHeader>
           <CardContent className="flex max-h-[32rem] flex-col overflow-y-auto">
@@ -128,7 +129,8 @@ export function RetestsTab({ taskId }: { taskId: string }) {
                 <ChevronLeftIcon />
               </Button>
               <span className="text-muted-foreground text-xs">
-                第 {page} / {Math.ceil(data.total / PAGE_SIZE)} 页
+                
+                {t("第")} {page} / {Math.ceil(data.total / PAGE_SIZE)}  {t("页")}
               </span>
               <Button
                 variant="outline"
@@ -149,7 +151,8 @@ export function RetestsTab({ taskId }: { taskId: string }) {
                 <h2 className="min-w-0 flex-1 break-words font-medium">{findingLabel(selected)}</h2>
                 <Button asChild variant="ghost" size="sm">
                   <Link href={`/function/findings/detail?id=${selected.finding_id || selected.id}`}>
-                    漏洞详情 <ArrowUpRightIcon data-icon="inline-end" />
+                    
+                    {t("漏洞详情")} <ArrowUpRightIcon data-icon="inline-end" />
                   </Link>
                 </Button>
               </div>

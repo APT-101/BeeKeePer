@@ -434,7 +434,7 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
         <Card className="order-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <FileTextIcon className="size-4" /> 覆盖账本（B1 切片覆盖证明）
+              <FileTextIcon className="size-4" />  {t("覆盖账本（B1 切片覆盖证明）")}
               <button
                 type="button"
                 onClick={() => setCoverageOpen((o) => !o)}
@@ -444,9 +444,9 @@ export function ReportTab({ taskId, initialReportId }: { taskId: string; initial
               </button>
             </CardTitle>
             <CardDescription>
-              切片并行审计的覆盖证明：共 {coverage.total_slices} 片 / 已完成{" "}
-              {coverage.done_slices} 片 / 累计审计路由 {coverage.routes_total} 条——
-              与发现清单互补（覆盖证明了{t("查了什么")}，发现证明了{t("查到什么")}）。
+              
+              {t("切片并行审计的覆盖证明：共")} {coverage.total_slices}  {t("片 / 已完成")}{" "}
+              {coverage.done_slices}  {t("片 / 累计审计路由")} {coverage.routes_total}  {t("条—— 与发现清单互补（覆盖证明了")}{t("查了什么")}{t("，发现证明了")}{t("查到什么")}）。
             </CardDescription>
           </CardHeader>
           {coverageOpen && (

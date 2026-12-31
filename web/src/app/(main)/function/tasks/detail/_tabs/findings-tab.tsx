@@ -68,7 +68,8 @@ function Row({
               <span className="truncate font-medium">{findingLabel(f)}</span>
               {f.inherited && f.source_task_id && (
                 <Badge variant="outline" className="shrink-0">
-                  来源 #{f.source_task_id} · 只读
+                  
+                  {t("来源 #")}{f.source_task_id}  {t("· 只读")}
                 </Badge>
               )}
             </div>

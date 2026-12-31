@@ -236,7 +236,8 @@ export function DecompileTab({ taskId }: { taskId: string }) {
         {/* 组件 */}
         <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border">
           <div className="bg-muted/40 text-muted-foreground border-b px-2 py-1.5 text-[11px]">
-            任务内组件（{comps.length}）
+            
+            {t("任务内组件（")}{comps.length}）
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {comps.length === 0 && (

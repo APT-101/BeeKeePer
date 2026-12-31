@@ -398,7 +398,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                 onClick={() => void exportDecompile(selected)}
                 title={t("对选中组件逐个导出反编译（IDA 无头，串行执行）")}
               >
-                <BinaryIcon className="size-4" /> 导出反编译（{selected.length}）
+                <BinaryIcon className="size-4" />  {t("导出反编译（")}{selected.length}）
               </Button>
               <Button
                 variant="outline"
@@ -406,7 +406,7 @@ export function ComponentsTab({ taskId }: { taskId: string }) {
                 disabled={bulkSaving}
                 onClick={() => void detachSelected()}
               >
-                <UnlinkIcon className="size-4" /> 移除选中（{selected.length}）
+                <UnlinkIcon className="size-4" />  {t("移除选中（")}{selected.length}）
               </Button>
             </div>
           </div>

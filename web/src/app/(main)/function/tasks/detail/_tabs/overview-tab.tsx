@@ -449,7 +449,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card className="xl:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <TargetIcon className="size-4 text-muted-foreground" /> 任务描述与目标
+            <TargetIcon className="size-4 text-muted-foreground" />  {t("任务描述与目标")}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -468,7 +468,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card className="xl:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ListChecksIcon className="size-4 text-muted-foreground" /> 目标管理
+            <ListChecksIcon className="size-4 text-muted-foreground" />  {t("目标管理")}
             <span className="text-muted-foreground text-xs font-normal">
               {t("（最终可核验的目标，共")} {goals.length} {t("条；新增/修改会通知规划者并复活任务）")}
             </span>
@@ -498,7 +498,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               disabled={goalBusy}
             />
             <Button size="sm" variant="outline" disabled={goalBusy || !goalText.trim()} onClick={() => void addGoal()}>
-              <PlusIcon className="size-3.5" /> 添加
+              <PlusIcon className="size-3.5" />  {t("添加")}
             </Button>
             {goalErr && <span className="text-xs text-red-500">{goalErr}</span>}
           </div>
@@ -591,9 +591,10 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldAlertIcon className="size-4 text-muted-foreground" /> 操作约束
+            <ShieldAlertIcon className="size-4 text-muted-foreground" />  {t("操作约束")}
             <span className="text-muted-foreground text-xs font-normal">
-              （框定 planner/worker 的探索边界，共 {constraints.length} 条；改动下一轮规划生效）
+              
+              {t("（框定 planner/worker 的探索边界，共")} {constraints.length}  {t("条；改动下一轮规划生效）")}
             </span>
           </CardTitle>
         </CardHeader>
@@ -624,7 +625,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               disabled={conBusy || !conText.trim()}
               onClick={() => void addConstraint()}
             >
-              <PlusIcon className="size-3.5" /> 添加
+              <PlusIcon className="size-3.5" />  {t("添加")}
             </Button>
             {conErr && <span className="text-xs text-red-500">{conErr}</span>}
           </div>
@@ -717,7 +718,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TargetIcon className="size-4 text-muted-foreground" /> 资产测试覆盖度
+              <TargetIcon className="size-4 text-muted-foreground" />  {t("资产测试覆盖度")}
               <span className="text-muted-foreground text-xs font-normal">{t("（粗估，仅供参考）")}</span>
             </CardTitle>
           </CardHeader>
@@ -727,7 +728,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 {coverage.pct != null ? Math.round(coverage.pct * 100) + "%" : "—"}
               </span>
               <span className="text-muted-foreground text-sm">
-                已测 {coverage.tested} / 范围内 {coverage.denominator}
+                
+                {t("已测")} {coverage.tested}  {t("/ 范围内")} {coverage.denominator}
               </span>
             </div>
             {coverage.pct != null && <Progress value={Math.round(coverage.pct * 100)} />}
@@ -750,9 +752,10 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <CoinsIcon className="size-4 text-muted-foreground" /> LLM Token 用量
+            <CoinsIcon className="size-4 text-muted-foreground" />  {t("LLM Token 用量")}
             <span className="text-muted-foreground text-xs font-normal">
-              （按模型统计{tokenTotals.calls > 0 ? `，共 ${tokenTotals.calls} 次调用` : ""}）
+              
+              {t("（按模型统计")}{tokenTotals.calls > 0 ? `${t("，共")} ${tokenTotals.calls} ${t("次调用")}` : ""}{t("）")}
             </span>
           </CardTitle>
         </CardHeader>
@@ -821,9 +824,10 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheckIcon className="size-4 text-muted-foreground" /> 测试范围
+            <ShieldCheckIcon className="size-4 text-muted-foreground" />  {t("测试范围")}
             <span className="text-muted-foreground text-xs font-normal">
-              （覆盖度分母 + 授权边界，共 {scope.length} 条）
+              
+              {t("（覆盖度分母 + 授权边界，共")} {scope.length}  {t("条）")}
             </span>
           </CardTitle>
         </CardHeader>
@@ -869,7 +873,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               disabled={scopeBusy || !scopeValueInput.trim()}
               onClick={() => void addScope()}
             >
-              <PlusIcon className="size-3.5" /> 添加
+              <PlusIcon className="size-3.5" />  {t("添加")}
             </Button>
             {scopeErr && <span className="text-xs text-red-500">{scopeErr}</span>}
           </div>
@@ -907,7 +911,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ActivityIcon className="size-4 text-muted-foreground" /> 心跳
+            <ActivityIcon className="size-4 text-muted-foreground" />  {t("心跳")}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -933,7 +937,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           </div>
           <div>
             <div className="text-xs text-muted-foreground">
-              目标 {task?.goals_met ?? 0}/{task?.goals_total ?? 0}
+              
+              {t("目标")} {task?.goals_met ?? 0}/{task?.goals_total ?? 0}
             </div>
             <Progress value={goalsPct} className="mt-2" />
           </div>
@@ -954,7 +959,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <TargetIcon className="size-4" /> 进行中意图
+              <TargetIcon className="size-4" />  {t("进行中意图")}
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -971,7 +976,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <AlertTriangleIcon className="size-4 text-muted-foreground" /> 需要关注
+              <AlertTriangleIcon className="size-4 text-muted-foreground" />  {t("需要关注")}
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 text-sm">
@@ -997,7 +1002,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <BugIcon className="size-4 text-muted-foreground" /> 最近发现
+              <BugIcon className="size-4 text-muted-foreground" />  {t("最近发现")}
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -1018,8 +1023,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
         <Card className="border-red-500/30 xl:col-span-2">
           <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
             <CardTitle className="flex items-center gap-2 text-sm">
-              <AlertTriangleIcon className="size-4 text-muted-foreground" /> 被拦/出错意图
-              <span className="text-xs font-normal text-muted-foreground">（共 {blocked.length} 条，可重跑）</span>
+              <AlertTriangleIcon className="size-4 text-muted-foreground" />  {t("被拦/出错意图")}
+              <span className="text-xs font-normal text-muted-foreground">{t("（共")} {blocked.length}  {t("条，可重跑）")}</span>
             </CardTitle>
             <Button size="sm" variant="outline" disabled={rerunning.has("__all__")} onClick={() => void rerunAll()}>
               <RefreshCwIcon className={`size-3.5 ${rerunning.has("__all__") ? "animate-spin" : ""}`} />
@@ -1045,7 +1050,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             ))}
             {blocked.length > 20 && (
               <p className="text-xs text-muted-foreground">
-                仅显示前 20 条，点「全部重跑」处理剩余 {blocked.length - 20} 条。
+                
+                {t("仅显示前 20 条，点「全部重跑」处理剩余")} {blocked.length - 20}  {t("条。")}
               </p>
             )}
           </CardContent>

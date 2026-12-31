@@ -151,7 +151,7 @@ function SourceCell({ asset }: { asset: Asset }) {
           <span className="font-medium">{taskAssetSourceLabel(source)}</span>
           <span className="[overflow-wrap:anywhere]">{summary}</span>
           {asset.task_source_node_id ? (
-            <span className="font-mono opacity-80">来源节点 #{asset.task_source_node_id}</span>
+            <span className="font-mono opacity-80">{t("来源节点 #")}{asset.task_source_node_id}</span>
           ) : null}
         </div>
       </TooltipContent>
@@ -336,7 +336,8 @@ function AddTaskAssetsSheet({
             disabled={saving || parsedScope.rules.length === 0 || parsedScope.errors.length > 0}
           >
             {saving ? <Spinner data-icon="inline-start" /> : <PlusIcon data-icon="inline-start" />}
-            登记 {parsedScope.rules.length > 0 ? parsedScope.rules.length : ""} 条
+            
+            {t("登记")} {parsedScope.rules.length > 0 ? parsedScope.rules.length : ""}  {t("条")}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -688,7 +689,8 @@ export function AssetsTab({ taskId }: { taskId: string }) {
             <AlertDialogTitle>{t("移出当前任务？")}</AlertDialogTitle>
             <AlertDialogDescription className="[overflow-wrap:anywhere]">
               {removeTarget ? `将“${assetLabel(removeTarget)}”从当前任务的测试资产中移出。` : ""}
-              全局资产、关联流量和历史黑板锚点会继续保留。
+              
+              {t("全局资产、关联流量和历史黑板锚点会继续保留。")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -458,7 +458,7 @@ function WorkerAssetBadge({ assets }: { assets: IntentAsset[] }) {
     <Tooltip>
       <TooltipTrigger asChild>
         <Badge variant="outline" className="max-w-60 shrink-0 font-normal" title={firstRawLabel}>
-          <span className="truncate">当前资产：{firstLabel}</span>
+          <span className="truncate">{t("当前资产：")}{firstLabel}</span>
           {displayAssets.length > 1 && <span className="shrink-0 tabular-nums">+{displayAssets.length - 1}</span>}
         </Badge>
       </TooltipTrigger>
@@ -1662,7 +1662,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                           ) : (
                             <PlusIcon className="size-3.5" />
                           )}
-                          新建
+                          
+                          {t("新建")}
                         </button>
                       )}
                     </div>
@@ -1766,7 +1767,7 @@ export function SessionsTab({ taskId }: { taskId: string }) {
               )}
               {activeAssets && activeAssets.length > 0 && <WorkerAssetBadge assets={activeAssets} />}
               {active.inherited && active.source_task_id && (
-                <Badge variant="outline">来源任务 #{active.source_task_id} · 只读历史</Badge>
+                <Badge variant="outline">{t("来源任务 #")}{active.source_task_id}  {t("· 只读历史")}</Badge>
               )}
               {active.live && (
                 <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
@@ -1802,9 +1803,10 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      输入 {activeTokens.input_tokens.toLocaleString()} · 输出{" "}
-                      {activeTokens.output_tokens.toLocaleString()} · 缓存读取{" "}
-                      {activeTokens.cache_read_tokens.toLocaleString()} · 缓存写入{" "}
+                      
+                      {t("输入")} {activeTokens.input_tokens.toLocaleString()}  {t("· 输出")}{" "}
+                      {activeTokens.output_tokens.toLocaleString()}  {t("· 缓存读取")}{" "}
+                      {activeTokens.cache_read_tokens.toLocaleString()}  {t("· 缓存写入")}{" "}
                       {activeTokens.cache_write_tokens.toLocaleString()}
                     </TooltipContent>
                   </Tooltip>
@@ -1863,7 +1865,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 ) : activeState?.error ? (
                   <div className="flex items-center gap-2 pl-9 text-xs text-red-500">
                     <CircleXIcon className="size-3.5" />
-                    加载失败：{activeState.error}
+                    
+                    {t("加载失败：")}{activeState.error}
                     <Button
                       size="sm"
                       variant="ghost"
@@ -2088,11 +2091,12 @@ export function SessionsTab({ taskId }: { taskId: string }) {
         >
           <AlertDialogContent className="max-w-[min(32rem,calc(100vw-2rem))]">
             <AlertDialogHeader>
-              <AlertDialogTitle>删除 Worker #{cancelIntent?.intent_id}？</AlertDialogTitle>
+              <AlertDialogTitle>{t("删除 Worker #")}{cancelIntent?.intent_id}？</AlertDialogTitle>
               <AlertDialogDescription className="break-words whitespace-normal">
-                删除会<strong>{t("停止该意图")}</strong>
+                
+                {t("删除会")}<strong>{t("停止该意图")}</strong>
                 {t("（不再执行），并把删除原因作为一条事实挂到该意图上；意图、执行记录、已登记的事实和漏洞")}
-<strong>{t("都会保留")}</strong>。规划者会收到「该意图由用户删除 + 原因」并据此重新规划。
+<strong>{t("都会保留")}</strong>{t("。规划者会收到「该意图由用户删除 + 原因」并据此重新规划。")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="grid gap-2 py-1">
@@ -2116,7 +2120,8 @@ export function SessionsTab({ taskId }: { taskId: string }) {
                 onClick={() => cancelIntent && void controlWorker(cancelIntent, "cancel", cancelReason)}
               >
                 {controllingIntent ? <Loader2Icon className="animate-spin" /> : <Trash2Icon />}
-                确认删除
+                
+                {t("确认删除")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
