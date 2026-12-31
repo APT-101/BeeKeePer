@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import {
   ArrowUpRightIcon,
+  ChevronDownIcon,
   BugIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -22,6 +23,14 @@ import { StatusBadge } from "@/components/status-badge";
 import { TablePagination } from "@/components/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -369,6 +378,7 @@ export default function FindingsPage() {
   const [exportScope, setExportScope] = React.useState<"filtered" | "all" | "selected">("filtered");
   const [exportFormat, setExportFormat] = React.useState<"md-single" | "md-zip" | "csv" | "json">("md-single");
   const [exporting, setExporting] = React.useState(false);
+  const [bulkStatusSaving, setBulkStatusSaving] = React.useState(false);
 
   const toggleSelected = React.useCallback((id: string, checked: boolean) => {
     setSelectedIds((prev) => {
@@ -751,6 +761,47 @@ export default function FindingsPage() {
       }
     },
     [refreshAfterMutation, setFindings, status],
+  );
+
+  // 批量处置：选中项逐个写入找同状态，再刷新统计与当前视图。后端暂无批量接口，
+  // 这里按小批次并发，避免一次打爆服务。
+  const bulkUpdateStatus = React.useCallback(
+    async (next: FindingStatus) => {
+      if (bulkStatusSaving || selectedIds.size === 0) return;
+      const ids = [...selectedIds];
+      setBulkStatusSaving(true);
+      let ok = 0;
+      let failed = 0;
+      try {
+        for (let i = 0; i < ids.length; i += 8) {
+          const chunk = ids.slice(i, i + 8);
+          const results = await Promise.allSettled(chunk.map((id) => api.setFindingStatus(id, next)));
+          for (const r of results) {
+            if (r.status === "fulfilled") ok++;
+            else failed++;
+          }
+        }
+        if (ok > 0) toast.success(`${t("已标记")} ${ok} ${t("条为")} ${statusMeta("finding", next).label}`);
+        if (failed > 0) toast.error(`${failed} ${t("条更新失败")}`);
+        if (ok > 0) {
+          setSelectedIds(new Set());
+          api.findingStats().then(setStats).catch(() => {});
+          if (view === "grouped") {
+            void refreshGroups();
+            for (const key of expandedGroupsRef.current) {
+              const grp = groupFindingsRef.current[key];
+              if (grp?.loaded) void loadGroup(key, grp.page, grp.pageSize);
+            }
+          } else {
+            void loadFlat();
+            if (view === "asset") void loadAssetTree();
+          }
+        }
+      } finally {
+        setBulkStatusSaving(false);
+      }
+    },
+    [bulkStatusSaving, expandedGroupsRef, groupFindingsRef, loadAssetTree, loadFlat, loadGroup, refreshGroups, selectedIds, view],
   );
 
   // 行内展开的详细报告缓存按全局稳定行键存。report 是大段 Markdown,列表查询不带它,
@@ -1141,6 +1192,26 @@ export default function FindingsPage() {
           <div className="ml-auto flex items-center gap-3">
             {selectedIds.size > 0 && (
               <span className="text-xs text-muted-foreground tabular-nums">{t("已选")} {selectedIds.size} {t("条")}</span>
+            )}
+            {selectedIds.size > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="outline" disabled={bulkStatusSaving}>
+                    {bulkStatusSaving ? <Spinner data-icon="inline-start" /> : <ChevronDownIcon className="size-4" />}
+                    {t("批量标记")}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>{t("标记为")}</DropdownMenuLabel>
+                  <DropdownMenuGroup>
+                    {FINDING_STATUSES.map((st) => (
+                      <DropdownMenuItem key={st} onSelect={() => void bulkUpdateStatus(st)}>
+                        {statusMeta("finding", st).label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
             <Button size="sm" variant="outline" onClick={openExport}>
               <DownloadIcon /> {t("导出")}

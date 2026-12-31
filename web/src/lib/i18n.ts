@@ -2536,4 +2536,9 @@ const EN_DICT: Record<string, string> = {
   "。需先输入当前密码验证；修改后已签发的登录 token 仍有效直至过期。": ". Enter the current password to verify first; tokens already issued remain valid until they expire after the change.",
   "切换到新版顶部导航（UI v8）": "Switch to the new top navigation (UI v8)",
   "备用": "Standby",
+  "批量标记": "Bulk status",
+  "标记为": "Mark as",
+  "已标记": "Marked",
+  "条为": " items as",
+  "条更新失败": " failed to update",
 };
