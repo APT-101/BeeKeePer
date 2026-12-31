@@ -226,7 +226,7 @@ export function RetryRuleFields({
           <span className="text-muted-foreground text-xs">{human ? `固定 ${human}` : meta.defInterval}</span>
         </div>
       </div>
-      {!compact && <p className="text-muted-foreground text-xs">留空 = 用默认；{meta.offHint}。</p>}
+      {!compact && <p className="text-muted-foreground text-xs">{t("留空 = 用默认；")}{meta.offHint}。</p>}
     </div>
   );
 }
@@ -244,8 +244,8 @@ export function ProfileRetryFields({
       <div className="grid gap-0.5">
         <Label className="text-sm">{t("重试覆盖")}</Label>
         <p className="text-muted-foreground text-xs">
-          只对这个配置生效，覆盖「重试与退避」里的全局默认。每格留空 = 跟随全局；次数填 -1 = 关掉这层重试；
-          间隔填了就用固定间隔取代指数退避。熔断与意图重跑是进程级的，只能在全局那页调。
+          
+          {t("只对这个配置生效，覆盖「重试与退避」里的全局默认。每格留空 = 跟随全局；次数填 -1 = 关掉这层重试； 间隔填了就用固定间隔取代指数退避。熔断与意图重跑是进程级的，只能在全局那页调。")}
         </p>
       </div>
       {(["connect", "empty", "stream"] as const).map((k) => (
@@ -317,8 +317,8 @@ export function RetryPolicyPanel() {
 <span className="text-foreground"> {t("建连 → 空响应 → 同 provider 安全窗口 → 轮询熔断 → 意图重跑")}</span>
         {t("。内层用尽才轮到外层，所以次数是")}
 <span className="text-foreground">{t("相乘")}</span>
-        的——把每层都拉满，一次抖动能烧掉几十次请求。
-        全部留空即当前默认值，与没有这页时的行为完全一致。前三层可以在每个模型配置里单独覆盖。
+        
+        {t("的——把每层都拉满，一次抖动能烧掉几十次请求。 全部留空即当前默认值，与没有这页时的行为完全一致。前三层可以在每个模型配置里单独覆盖。")}
       </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -330,7 +330,8 @@ export function RetryPolicyPanel() {
       <div className="flex gap-2">
         <Button onClick={save} disabled={saving}>
           {saving ? <Loader2Icon className="animate-spin" /> : <SaveIcon />}
-          保存
+          
+          {t("保存")}
         </Button>
         <Button variant="outline" onClick={() => setPolicy(ZERO_POLICY)} disabled={saving}>
           {t("全部恢复默认")}

@@ -778,7 +778,7 @@ function ChatView({
         <div className="text-muted-foreground ml-auto flex min-w-0 max-w-full items-center justify-end gap-x-3 gap-y-1 text-xs max-sm:w-full max-sm:flex-wrap">
           {tokenTotal.turns > 0 && (
             <span title={t("agent 循环轮次（模型调用次数）")} className="tabular-nums">
-              {tokenTotal.turns} 轮
+              {tokenTotal.turns}  {t("轮")}
             </span>
           )}
           {tokenTotal.any && (
@@ -796,7 +796,8 @@ function ChatView({
         <div className="min-w-0 max-w-full px-4 py-3" ref={contentRef}>
           {messages.length === 0 && !running ? (
             <div className="text-muted-foreground py-10 text-center text-sm">
-              开始和「{agent?.name ?? conv.agent_key}」对话
+              
+              {t("开始和「")}{agent?.name ?? conv.agent_key}{t("」对话")}
             </div>
           ) : (
             <>
@@ -990,7 +991,7 @@ const ConversationItem = React.memo(function ConversationItem({
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除对话「{conv.title || t("新对话")}」？</AlertDialogTitle>
+            <AlertDialogTitle>{t("删除对话「")}{conv.title || t("新对话")}」？</AlertDialogTitle>
             <AlertDialogDescription>{t("此操作不可撤销。")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1546,7 +1547,7 @@ export default function ChatPage() {
       <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>删除选中的 {selectedConversationCount} 个对话？</AlertDialogTitle>
+            <AlertDialogTitle>{t("删除选中的")} {selectedConversationCount}  {t("个对话？")}</AlertDialogTitle>
             <AlertDialogDescription>{t("对话消息和执行记录将一并删除，此操作不可撤销。")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

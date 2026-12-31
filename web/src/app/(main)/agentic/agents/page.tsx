@@ -108,7 +108,7 @@ function AgentGridCard({
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>删除 Agent「{agent.name}」？</AlertDialogTitle>
+              <AlertDialogTitle>{t("删除 Agent")}「{agent.name}」？</AlertDialogTitle>
               <AlertDialogDescription>
                 {t("将一并删除它的提示词、变量、可见性与工具绑定。此操作不可撤销。")}
 </AlertDialogDescription>
